@@ -12,12 +12,13 @@
   },
   "battery": {
     "display_name": "BATTERY",
-    "_placeholder": ["amount", "collect_radius_m", "shell_points"],
+    "_placeholder": ["amount", "collect_radius_m", "shell_points", "heat_vent"],
     "shell_points": 60,
     "kind": "battery",
     "amount": 35,
     "collect_radius_m": 0.8,
-    "sound": "pickup_battery"
+    "sound": "pickup_battery",
+    "heat_vent": 40.0
   },
   "ammo": {
     "display_name": "AMMO",

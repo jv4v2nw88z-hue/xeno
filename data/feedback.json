@@ -1,0 +1,8 @@
+{
+  "_doc": "Player feedback (Agent 3): heat and ability read-outs on the player HUD, hit-stop, screen-shake strengths and the damage-direction indicator. Colours are HTML hex. Keys listed in _placeholder are prototype guesses, not design.",
+  "_placeholder": ["heat_bar_color", "heat_bar_hot_color", "heat_bar_hot_fraction", "overheat_color"],
+  "heat_bar_color": "#ffb030",
+  "heat_bar_hot_color": "#ff5020",
+  "heat_bar_hot_fraction": 0.7,
+  "overheat_color": "#ff3020"
+}

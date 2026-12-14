@@ -11,15 +11,19 @@ extends CharacterBody3D
 ## scene. No natural regeneration: health comes from pickups, instantly (heal()) or over time
 ## (start_regen(): a medkit's 30 hp at 2.25 hp/s).
 ## "reload" (R / X) reloads the gun; "decoy" (G / Y) throws a carried decoy (PowerUps).
-## Tuning: data/characters.json, keyed by character_id.
+## Scanner: a "heat" character (WARDEN-7) gets a ScannerHeat child (`heat`); pulses build heat and
+## an overheat shuts the scanner off. A "battery" character uses the emitter's battery.
+## Tuning: data/characters.json, keyed by character_id (GameState.selected_character by default).
 
 const GROUP: StringName = &"player"
 const DATA_FILE: String = "characters"
 const MIN_AIM_DISTANCE_M: float = 0.1
 const AUDIO_FILE: String = "audio"
 const HURT_SOUND: AudioStream = preload("res://assets/audio/sfx/player_hurt.wav")
+const SCANNER_HEAT: String = "heat"
 
-@export var character_id: String = "warden_7"
+## Key into data/characters.json. Empty: the character picked in the hub (GameState).
+@export var character_id: String = ""
 
 var move_speed: float
 var acceleration: float
@@ -52,12 +56,16 @@ var _restart_on_death: bool = false
 @onready var sweep: PassiveSweep = $PassiveSweep
 @onready var gun: Gun = $Pivot/Weapon
 @onready var power_ups: PowerUps = $PowerUps
+## The scanner's heat, or null for a battery character.
+var heat: ScannerHeat
 var ears: AudioListener3D
 var _hurt_audio: AudioStreamPlayer
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	if character_id.is_empty():
+		character_id = GameState.selected_character
 	move_speed = Data.num(DATA_FILE, character_id + ".move_speed_mps")
 	acceleration = Data.num(DATA_FILE, character_id + ".acceleration_mps2")
 	deceleration = Data.num(DATA_FILE, character_id + ".deceleration_mps2")
@@ -68,6 +76,11 @@ func _ready() -> void:
 	hurt_invulnerable_s = Data.num(DATA_FILE, character_id + ".hurt_invulnerable_s")
 	health = max_health
 	gun.load_weapon(Data.text(DATA_FILE, character_id + ".starting_weapon"))
+	if Data.text(DATA_FILE, character_id + ".scanner") == SCANNER_HEAT:
+		heat = ScannerHeat.new()
+		heat.name = "ScannerHeat"
+		add_child(heat)
+		heat.setup(character_id, emitter)
 	_add_ears()
 	_hurt_audio = AudioStreamPlayer.new()
 	_hurt_audio.name = "HurtSound"
@@ -94,7 +107,7 @@ func _physics_process(delta: float) -> void:
 	_move(delta)
 	_update_aim(delta)
 	if Input.is_action_just_pressed(&"pulse"):
-		emitter.try_pulse()
+		try_pulse()
 	if Input.is_action_pressed(&"fire"):
 		gun.try_fire()
 	if Input.is_action_just_pressed(&"reload"):
@@ -103,6 +116,15 @@ func _physics_process(delta: float) -> void:
 		power_ups.throw_decoy()
 	if Input.is_action_just_pressed(&"toggle_sweep"):
 		sweep.enabled = not sweep.enabled
+
+
+## Fires the pulse if the scanner allows it (not overheated). Returns true if it fired.
+## Bridge: PulseEmitter will ask the scanner_power node itself (docs/contracts.md); until then the
+## player checks it here.
+func try_pulse() -> bool:
+	if heat != null and not heat.can_scan():
+		return false
+	return emitter.try_pulse()
 
 
 ## Takes a hit from something at `source_position`. Returns false if it did nothing (dead, or

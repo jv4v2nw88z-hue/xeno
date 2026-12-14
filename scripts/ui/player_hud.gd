@@ -5,9 +5,14 @@ extends CanvasLayer
 ## green flash on healing, and a
 ## "signal lost" message on death with the restart key. Child of the Player scene; reads the
 ## player it belongs to and listens to Events.player_damaged / player_died.
-## Look: data/view.json (hurt_flash_*, heal_flash_*, health_bar_*).
+## A heat scanner (WARDEN-7) adds a heat bar above the hull read-out, and "OVERHEAT n" while the
+## scanner is shut down.
+## Look: data/view.json (hurt_flash_*, heal_flash_*, health_bar_*); new read-outs in
+## data/feedback.json (heat_*, overheat_*).
 
 const VIEW_FILE: String = "view"
+const FEEDBACK_FILE: String = "feedback"
+const HEAT_BAR_HEIGHT_PX: float = 8.0
 const BAR_SIZE: Vector2 = Vector2(260.0, 14.0)
 const MARGIN: Vector2 = Vector2(24.0, 24.0)
 const LABEL_GAP_PX: float = 6.0
@@ -44,6 +49,13 @@ var _flash_s: float = 1.0
 var _bar_color: Color
 var _bar_low_color: Color
 var _bar_low_fraction: float
+var _heat_back: ColorRect
+var _heat_fill: ColorRect
+var _heat_label: Label
+var _heat_color: Color
+var _heat_hot_color: Color
+var _heat_hot_fraction: float
+var _overheat_color: Color
 
 
 func _ready() -> void:
@@ -61,6 +73,10 @@ func _ready() -> void:
 	_bar_color = Data.color(VIEW_FILE, "health_bar_color")
 	_bar_low_color = Data.color(VIEW_FILE, "health_bar_low_color")
 	_bar_low_fraction = Data.num(VIEW_FILE, "health_bar_low_fraction")
+	_heat_color = Data.color(FEEDBACK_FILE, "heat_bar_color")
+	_heat_hot_color = Data.color(FEEDBACK_FILE, "heat_bar_hot_color")
+	_heat_hot_fraction = Data.num(FEEDBACK_FILE, "heat_bar_hot_fraction")
+	_overheat_color = Data.color(FEEDBACK_FILE, "overheat_color")
 	_build()
 	Events.player_damaged.connect(_on_player_damaged)
 	Events.player_healed.connect(_on_player_healed)
@@ -80,6 +96,7 @@ func _process(delta: float) -> void:
 	_label.text = health_text()
 	_ammo.text = ammo_text()
 	_power.text = power_text()
+	_update_heat()
 
 
 func health_text() -> String:
@@ -87,6 +104,30 @@ func health_text() -> String:
 	if _player.regen_pending > 0.0:
 		text += "  +%d" % ceili(minf(_player.regen_pending, _player.max_health - _player.health))
 	return text
+
+
+## "HEAT 45%", or "OVERHEAT 4" (seconds left) while the scanner is shut down; "" with no heat.
+func heat_text() -> String:
+	var heat: ScannerHeat = _player.heat
+	if heat == null:
+		return ""
+	if heat.is_overheated():
+		return "OVERHEAT %d" % ceili(heat.shutdown_left)
+	return "HEAT %d%%" % roundi(heat.fraction() * 100.0)
+
+
+func _update_heat() -> void:
+	var heat: ScannerHeat = _player.heat
+	_heat_back.visible = heat != null
+	_heat_label.visible = heat != null
+	if heat == null:
+		return
+	var fraction: float = heat.fraction()
+	_heat_fill.size.x = BAR_SIZE.x * fraction
+	var hot: bool = heat.is_overheated() or fraction >= _heat_hot_fraction
+	_heat_fill.color = _overheat_color if heat.is_overheated() else (_heat_hot_color if hot else _heat_color)
+	_heat_label.text = heat_text()
+	_heat_label.add_theme_color_override(&"font_color", _overheat_color if heat.is_overheated() else TEXT_COLOR)
 
 
 func is_death_shown() -> bool:
@@ -187,6 +228,32 @@ func _build() -> void:
 	_label.offset_top = _label.offset_bottom - FONT_SIZE * 2.0
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	add_child(_label)
+
+	# Heat: a thin bar and its label above the hull read-out.
+	var heat_bottom: float = _label.offset_top - LABEL_GAP_PX
+	_heat_back = ColorRect.new()
+	_heat_back.name = "HeatBack"
+	_heat_back.color = BAR_BACK_COLOR
+	_heat_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_heat_back)
+	_heat_back.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_heat_back.offset_bottom = heat_bottom
+	_heat_back.offset_top = heat_bottom - HEAT_BAR_HEIGHT_PX
+	_heat_back.offset_left = MARGIN.x
+	_heat_back.offset_right = MARGIN.x + BAR_SIZE.x
+	_heat_fill = ColorRect.new()
+	_heat_fill.name = "HeatFill"
+	_heat_fill.size = Vector2(0.0, HEAT_BAR_HEIGHT_PX)
+	_heat_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_heat_back.add_child(_heat_fill)
+	_heat_label = _make_label(FONT_SIZE)
+	_heat_label.name = "HeatLabel"
+	_heat_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_heat_label.offset_left = MARGIN.x
+	_heat_label.offset_bottom = _heat_back.offset_top - LABEL_GAP_PX
+	_heat_label.offset_top = _heat_label.offset_bottom - FONT_SIZE * 2.0
+	_heat_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	add_child(_heat_label)
 
 	_ammo = _make_label(FONT_SIZE)
 	_ammo.name = "AmmoLabel"
