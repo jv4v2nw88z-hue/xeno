@@ -54,3 +54,35 @@ material (`assets/materials/sensor_black.tres`) unless it is inside a lit area.
 - `assets/audio/` `.wav` for short effects, `.ogg` for music and loops.
 - `assets/fonts/` open-licence fonts only.
 - Binary assets go through Git LFS (see `.gitattributes`). Commit the `.import` file next to each asset.
+
+## Blender to Godot: the scripted pipeline
+
+From Agent 4's log (2026-12-14). Scripts in `tools/blender/`; the import hook is `scripts/levels/unseen_import.gd`.
+
+**Not run yet:** Blender is not installed on the dev PC. Needs Blender 4.x on PATH.
+
+1. **Units.** Scene > Units: Metric, Unit Scale 1.0. Model Z-up; 1 unit = 1 m. Props have their origin
+   at the bottom centre, on the floor (Z = 0). Forward (Godot -Z) is Blender +Y.
+2. **One collection per exported file**, named like the file: `prop_generator` -> `prop_generator.glb`.
+3. **Names:** `snake_case`. Drawn meshes have no suffix. Colliders carry a Godot import suffix:
+   `-convcolonly` (convex, collider only; use one simple hull per part, like the kit pieces),
+   `-colonly` (trimesh, collider only), `-col` on a drawn mesh adds a trimesh collider to it (level
+   chunks only), `-navmesh`, `-noimp`. Level art must have at least one collider.
+4. **Block-out from the kit (optional):** `blender --background --python tools/blender/build_pump_hall_props.py -- --out assets/models/pump_halls/pump_hall_props.blend`
+   builds `prop_generator` and `prop_water_tank` from the same sizes as `tools/gen_kit.py` (one
+   joined mesh plus one `-convcolonly` hull per kit part, plain grey/blue materials). Model over it.
+5. **Export:** `blender --background <file>.blend --python tools/blender/xeno_export.py -- --collection prop_generator --out assets/models/pump_halls/prop_generator.glb`
+   (`--max-tris 10000` for characters, `--no-collision` for non-level art). It checks units, names
+   and suffixes, that a collider exists, the triangle budget (2,000 for props) and the origin; applies
+   rotation and scale; exports GLB, +Y up, modifiers applied, no cameras or lights. Any failed check
+   writes nothing and exits 1.
+6. **Import in Godot:** select the `.glb` > Import dock > Import Script =
+   `res://scripts/levels/unseen_import.gd` > Reimport. Every mesh goes to render layer 2 only and every
+   collider to physics layer 1, mask 0 (`LevelRules.apply_layer_rules`). Commit the `.glb` (Git LFS)
+   with its `.import` file; log the licence (none needed for our own models).
+7. **Use it:** for the lit layer, the `.glb` mesh can replace the black meshes of a kit piece while the
+   kit piece's box colliders stay (their silhouette is tuned for the pulse). For whole level chunks
+   (`lvl_*.glb`), the imported colliders are the level; check the dots with a pulse, as
+   `test_level_kit` does.
+
+CC0 lit-moment shortlist (pick: Kenney Factory Kit) and the import test steps: `docs/agents/4-levels.md`.
