@@ -48,6 +48,8 @@ func _ready() -> void:
 	Events.pulse_emitted.connect(_on_pulse_emitted)
 	Events.pickup_collected.connect(_on_pickup_collected)
 	load_meta()
+	# The player's saved volumes (user://settings.json, Agent 3's pause menu) apply from the first frame.
+	PauseSettings.apply(PauseSettings.load_from())
 
 
 func _process(delta: float) -> void:

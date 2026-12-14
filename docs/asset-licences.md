@@ -7,3 +7,6 @@ Only MIT, CC0 or CC-BY are allowed (see `CLAUDE.md`). For CC-BY, put the require
 | Asset | Path in repo | Source | Licence | Link | Credit | Added |
 | --- | --- | --- | --- | --- | --- | --- |
 | Placeholder SFX: pulse ping, pulse echo, gunshot, Drifter moan, Drifter death, Drifter attack, player hurt, medkit pickup, battery pickup, reload, dry fire, ammo pickup, power-up pickups, EMP, decoy ping | `assets/audio/sfx/*.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | — | None needed | 2026-12-14 |
+| Placeholder SFX: Overclock, WARDEN-7 footstep, Drifter footstep, dodge | `assets/audio/sfx/overclock.wav`, `footstep_warden.wav`, `footstep_drifter.wav`, `dodge.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | - | None needed | 2026-12-14 |
+| Placeholder SFX: nail gun, light footstep, survey beacon ping | `assets/audio/sfx/nail_gun.wav`, `footstep_light.wav`, `beacon_ping.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed | 2026-12-14 |
+| Placeholder music loops: drone, percussion 1, percussion 2 | `assets/audio/music/music_drone.wav`, `music_perc_1.wav`, `music_perc_2.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed | 2026-12-14 |
