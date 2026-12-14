@@ -26,6 +26,10 @@ func setup() -> void:
 	_cloud.record_history = true
 	# This scene checks the pulse alone: every point in the cloud must come from it.
 	_player.sweep.enabled = false
+	# It checks the battery rules, so a character's scanner heat (WARDEN-7) must not take over.
+	for child: Node in _player.get_children():
+		if child.is_in_group(PulseEmitter.SCANNER_POWER_GROUP):
+			child.remove_from_group(PulseEmitter.SCANNER_POWER_GROUP)
 
 
 func run_checks() -> void:

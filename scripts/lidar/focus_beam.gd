@@ -9,7 +9,8 @@ extends Node3D
 ##
 ## Add as a child of the player (Agent 3 adds it to player.tscn). It aims along the parent's
 ## aim_direction when the parent has one, and spends the battery of the parent's PulseEmitter.
-## WARDEN-7: with a node in group "scanner_power", the beam asks it can_scan() and, if it does not
+## WARDEN-7: with a "scanner_power" node beside it (a child of the same parent, the player; never
+## looked up tree-wide), the beam asks it can_scan() and, if it does not
 ## use battery, calls on_focus_tick(delta) instead of draining (docs/contracts.md).
 ## Cost: rays_per_frame rays each physics frame while held, nothing otherwise.
 ## Tuning: data/pulse.json "focus_beam" (all placeholders); look: data/view.json focus_beam_*.
@@ -23,7 +24,6 @@ const VIEW_FILE: String = "view"
 const ACTION: StringName = &"focus_beam"
 const ENEMY_GROUP: StringName = &"enemy"
 const PICKUP_GROUP: StringName = &"pickup"
-const SCANNER_POWER_GROUP: StringName = &"scanner_power"
 const FOCUS_HIT_METHOD: StringName = &"on_focus_hit"
 ## Fallback for enemies built before on_focus_hit existed: their pulse tag still shows them.
 const PULSE_HIT_METHOD: StringName = &"on_pulse_hit"
@@ -123,9 +123,9 @@ func can_fire() -> bool:
 	return emitter == null or not emitter.uses_battery or emitter.battery_pct >= min_battery
 
 
-## The scanner heat node (WARDEN-7), if the scene has one.
+## The scanner heat node (WARDEN-7) of this beam's player: a "scanner_power" child of its parent.
 func scanner_power() -> Node:
-	return get_tree().get_first_node_in_group(SCANNER_POWER_GROUP)
+	return PulseEmitter.find_scanner_power(get_parent())
 
 
 ## What the beam last read off an enemy, while it is still shown:
