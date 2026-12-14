@@ -1,0 +1,90 @@
+# CLAUDE.md: Xeno
+
+Xeno is a top-down roguelike horror shooter. You see the world only as a lidar point cloud, and every
+scan pulse that reveals enemies also tells them where you are. Two developers build it with Claude Code.
+The design source of truth is `docs/`. Start with `docs/00-overview.md`.
+
+## Project facts
+
+- **Engine:** Godot 4.6 or later, standard (non-.NET) build. Exact version: **not yet installed on the
+  dev machine (2026-12-14)**. Replace this line with the output of `godot --version` once it is.
+- **Language:** GDScript for gameplay. Always typed: `var speed: float`, `func f(x: int) -> void`.
+- **Renderer:** Forward+. **Physics:** Jolt (set in `project.godot`).
+- **Camera:** fixed top-down 3D at a steep angle, like Dead Ops Arcade. Not 2D.
+- **Scenes:** text only (`.tscn`, `.tres`). Never binary `.scn` or `.res`.
+- **Units:** 1 unit = 1 metre. Y is up. Screen up is world -Z.
+- **Physics layers:** 1 world, 2 player, 3 enemies, 4 pickups (named in `project.godot`).
+- **Autoloads:** `Data` (tuning loader), `Events` (signal bus), `GameState` (run state).
+
+## Hard rules
+
+1. **Godot 4 APIs only.** Never Godot 3 names:
+   - `CharacterBody3D` not `KinematicBody`; `StaticBody3D`, `Area3D`, `Node3D` not `Spatial`
+   - `await` not `yield`; `@export` not `export`; `@onready` not `onready`
+   - `signal.emit()` and `signal.connect(callable)`, not `emit_signal("x")` / `connect("x", self, "f")`
+   - `PhysicsRayQueryParameters3D` + `intersect_ray(query)`, not `intersect_ray(from, to)`
+   - `instantiate()` not `instance()`; `FileAccess` not `File`; `JSON.parse_string()` not `parse_json()`
+   - If unsure of an API, check the official 4.x docs (docs.godotengine.org/en/stable) before writing it.
+2. **No magic numbers.** Every tuning number lives in `data/*.json` and is read through `Data`
+   (`Data.num("pulse", "range_m")`). Constants that are not tuning (enum values, layer bits, buffer
+   strides) are named `const` at the top of the script.
+3. **Never loop over points one by one in GDScript every frame.** The point cloud is a fixed-size ring
+   buffer drawn by a MultiMesh; fading and colour happen in the shader. Each frame only the newly added
+   points are written. If profiling shows GDScript is the bottleneck, propose moving that path to a
+   compute shader or C#; don't just shrink the content.
+4. **One system per task.** Every system gets a test scene in `scenes/tests/` that shows it working on
+   its own, and that also runs as an automatic check headless (extend `XenoTestScene`).
+5. **Run it before calling it done.** After each change run the project headless and fix every error
+   and warning:
+   - `tools/run_tests.ps1` (all test scenes, headless, exit code = failures)
+   - or `godot --headless --path . res://scenes/tests/<scene>.tscn --quit-after 600`
+6. **Commit after each working step** with a conventional message: `feat(lidar): ...`,
+   `fix(player): ...`, `docs: ...`, `chore: ...`. Never commit a broken build. **Never push without
+   asking.**
+7. **Licences:** only plugins and assets under permissive licences (MIT, CC0, CC-BY). Log every one in
+   `docs/asset-licences.md` before committing it.
+8. Commit `*.import` and `*.uid` files; never commit `.godot/`.
+
+## Design pillars
+
+1. **You only see what you scan.** Dark is the default. The lidar is your eyes, your weapon and your biggest risk.
+2. **Arcade hands, survival pace.** Twin-stick controls and Dead Ops-style power-up pickups, but fewer, deadlier enemies, and ammo and battery that run short.
+3. **Every run tells part of the story.** Logs, bodies and scanned rooms reveal what happened, a piece at a time.
+4. **Four ways to see.** Each playable character scans differently, so each changes how a run plays, not just the numbers.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `docs/00-overview.md` | Pitch, pillars, links to every design doc |
+| `docs/03-lidar-system.md` | The pulse rules and the tuning table (the heart of the game) |
+| `docs/09-tech.md` | Engine choice and how the lidar rendering works |
+| `docs/tasks.md` | Checklist for the current phase |
+| `docs/decisions.md` | Every decision, with why and alternatives |
+| `docs/open-questions.md` | Undecided design questions |
+| `docs/playtest-log.md` | Playtest notes |
+| `docs/asset-licences.md` | Every third-party asset and its licence |
+| `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `mods`, `view` |
+| `scripts/core/` | Autoloads: `data_loader.gd`, `event_bus.gd`, `game_state.gd` |
+| `scripts/lidar/` | Pulse emitter, point cloud ring buffer |
+| `shaders/` | Point-cloud shaders |
+| `scenes/tests/` | One test scene per system |
+| `tools/` | `run_tests.ps1`, `run_stress_test.ps1` |
+| `.claude/skills/` | Project skills: `new-system`, `tune`, `playtest-notes`, `asset-import` |
+
+## Code conventions
+
+- Files and folders `snake_case`; classes `PascalCase` via `class_name` (not on autoloads).
+- Signals in the past tense (`pulse_emitted`, `enemy_tagged`). Cross-system signals go through `Events`.
+- Prefer composition: a child node per concern (`PulseEmitter`, `PulseTag`) over deep inheritance.
+- Find shared nodes by group (`point_cloud`, `enemy`, `pickup`, `player`), not by hard-coded paths.
+- Keep gameplay rules engine-light (plain functions on data) so an engine switch costs days, not weeks.
+
+## How to work with us
+
+- Work through tasks without stopping to ask. Make reasonable choices and keep going.
+- Flag big design changes in your end-of-task report instead of making them silently.
+- Log every decision in `docs/decisions.md` (date, decision, why, alternatives).
+- Keep `docs/tasks.md` current: tick off finished tasks, add newly found ones.
+- Don't invent new design in `docs/`; where something is undecided, add it to `docs/open-questions.md`.
+- Report at the end of a task: what was built, how to test it (scene and keys), what didn't work, what's next.

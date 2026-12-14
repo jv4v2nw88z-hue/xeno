@@ -1,2 +1,15 @@
 {
+  "_doc": "Enemy tuning (docs/05-enemies-director.md). Keys listed in _placeholder are prototype guesses, not design.",
+  "drifter": {
+    "display_name": "DRIFTER",
+    "_placeholder": ["move_speed_mps", "acceleration_mps2", "turn_speed_deg_s", "arrive_distance_m", "max_health"],
+    "move_speed_mps": 1.6,
+    "acceleration_mps2": 6.0,
+    "turn_speed_deg_s": 180.0,
+    "arrive_distance_m": 1.0,
+    "hearing_radius_mult": 1.0,
+    "group_size_min": 3,
+    "group_size_max": 6,
+    "max_health": 60
+  }
 }

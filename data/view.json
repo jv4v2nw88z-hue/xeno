@@ -1,0 +1,26 @@
+{
+  "_doc": "Camera and sensor-view look (docs/08-art-audio.md). Colours are hex strings. Camera numbers are prototype guesses.",
+  "camera_pitch_deg": 65.0,
+  "camera_distance_m": 34.0,
+  "camera_fov_deg": 45.0,
+  "camera_follow_speed": 8.0,
+  "camera_far_m": 250.0,
+
+  "point_mesh": "quad",
+  "point_size_m": 0.08,
+  "point_size_px": 3.0,
+  "point_min_size_factor": 0.35,
+  "point_size_variation": 0.2,
+  "point_fade_power": 1.6,
+  "wall_color_near": "#d8ffe6",
+  "wall_color_far": "#2f9c55",
+  "wall_color_far_distance_m": 30.0,
+  "enemy_color": "#ff2a1a",
+  "pickup_color": "#ffb020",
+  "reveal_color": "#2a302b",
+
+  "tag_label_font_size": 28,
+  "tag_label_pixel_size": 0.0006,
+  "tag_label_height_m": 2.3,
+  "hud_refresh_s": 0.25
+}

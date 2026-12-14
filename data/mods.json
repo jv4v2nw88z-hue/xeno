@@ -1,2 +1,11 @@
 {
+  "_doc": "Scanner mods, pick 1 of 3 after each floor (docs/06-progression.md). Effect sizes are open questions: null means not designed yet.",
+  "mods": [
+    { "id": "longer_range", "name": "Longer range", "description": "Longer pulse range.", "effect": { "range_mult": null } },
+    { "id": "faster_wave", "name": "Faster wave", "description": "The pulse wave travels faster.", "effect": { "wave_speed_mult": null } },
+    { "id": "echo", "name": "Echo", "description": "A free second pulse.", "effect": { "echo_delay_s": null } },
+    { "id": "ricochet", "name": "Ricochet", "description": "Pulses bounce off walls.", "effect": { "bounces": null } },
+    { "id": "heatmap", "name": "Heatmap", "description": "Dots coloured by enemy proximity.", "effect": {} },
+    { "id": "ghost_trail", "name": "Ghost trail", "description": "Tagged enemies leave a path.", "effect": { "trail_lifetime_s": null } }
+  ]
 }

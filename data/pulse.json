@@ -1,2 +1,25 @@
 {
+  "_doc": "Pulse tuning. The first nine keys are the design's starting values (docs/03-lidar-system.md). The rest are prototype engineering knobs for the raycast ring; see docs/decisions.md.",
+  "range_m": 30.0,
+  "wave_speed_mps": 25.0,
+  "cooldown_s": 3.0,
+  "noise_radius_m": 20.0,
+  "battery_per_pulse_pct": 8.0,
+  "wall_dot_lifetime_s": 30.0,
+  "enemy_tag_lifetime_s": 4.0,
+  "passive_sweep_radius_m": 6.0,
+  "point_buffer_size": 200000,
+
+  "battery_max_pct": 100.0,
+  "prototype_battery_regen_pct_per_s": 1.5,
+  "angle_bins": 180,
+  "ray_heights_m": [0.3, 0.9, 1.5],
+  "height_jitter_m": 0.25,
+  "jitter_rays_per_hit": 6,
+  "jitter_reach_m": 0.75,
+  "max_bin_rays_per_frame": 540,
+  "max_jitter_rays_per_frame": 600,
+  "segment_overlap_m": 0.05,
+  "tag_max_points": 384,
+  "tag_outline_points": 48
 }

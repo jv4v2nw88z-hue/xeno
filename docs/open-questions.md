@@ -1,0 +1,26 @@
+# Open questions
+
+Decisions the design leaves open. When one is settled, move it to [decisions.md](decisions.md) with the
+date and reason.
+
+## From the design doc
+
+- [ ] **Working title.** Xeno is a working title.
+- [x] **Engine.** Godot 4.6+ (see decisions.md). Revisit only if the stress test fails.
+- [ ] **Co-op.** Solo only, or 2–4 player co-op like Dead Ops? This affects netcode from day one, so it
+      should be settled before the vertical slice.
+- [ ] **Platform.** PC on Steam first, or a browser demo first?
+- [ ] **Levels.** Hand-built rooms stitched by a generator, or fully procedural?
+- [ ] **Art source.** Custom models, asset packs, or AI-generated models cleaned up by hand?
+
+## Found while setting up
+
+- [ ] **Mixamo.** Its licence (free, royalty-free in a game, no redistribution) is not MIT/CC0/CC-BY,
+      so the licence rule in `CLAUDE.md` currently excludes it. Allow it as an exception, or rig and
+      animate by other means?
+- [ ] **Focus beam numbers.** Cone angle, range, battery drain per second.
+- [ ] **WARDEN-7 heat model.** Heat per pulse, cooling rate, overheat threshold (the 5 s shutdown is set).
+- [ ] **Battery pickups.** How much a battery restores.
+- [ ] **Enemy and character stats.** Health, speed, damage for everything. The prototype uses
+      placeholder numbers marked as such in `data/`.
+- [ ] **Threat meter maths.** What raises it, how fast, and the surge threshold.

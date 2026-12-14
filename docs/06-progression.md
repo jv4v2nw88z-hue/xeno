@@ -1,0 +1,30 @@
+# Upgrades and meta progression
+
+Within a run you build a scanner and a loadout; between runs you rebuild the base and learn the story.
+Losing a run costs your build, not your progress.
+
+## In a run
+
+- **Scanner mods** (the main build choice, pick 1 of 3 after each floor): longer range, faster wave,
+  echo (a free second pulse), ricochet (pulses bounce off walls), heatmap (dots coloured by enemy
+  proximity), ghost trail (tagged enemies leave a path). Listed in [`data/mods.json`](../data/mods.json).
+- **Weapons:** found in lockers and dropped by elites. Ammo is scarce and weapon-specific.
+- **Arcade pickups**, in the spirit of Dead Ops power-ups but rarer: Overcharge (unlimited pulses for
+  10 s), Floodlight (the whole room lit for 8 s), Decoy, Medkit, Nuke-style EMP that clears the screen.
+- **Scrap:** crafted at workbenches into batteries, flares, ammo and traps.
+
+## Between runs (the hub)
+
+- **Base rooms** unlocked with salvaged data: workshop (new mods enter the pool), med bay (start with
+  more health), comms (unlocks story logs and hints).
+- **Character perks:** each character gets a small skill tree, about 8 nodes.
+- **Map memory:** rooms you scanned in earlier runs show as faint outlines on later visits. The world
+  remembers, and so do you.
+- **Heat levels** (like Hades' Pact of Punishment): optional modifiers for harder runs and better
+  rewards.
+
+## Open questions
+
+- Effect sizes for every mod (how much longer, how much faster).
+- Pickup drop rates, weapon list, crafting recipes.
+- Hub upgrade costs in salvaged data; the perk trees; the list of heat levels.
