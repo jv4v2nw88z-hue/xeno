@@ -1,9 +1,10 @@
 class_name PlayerHud
 extends CanvasLayer
-## The player's own HUD (prototype): a health bar bottom-left, a red flash on every hit, and a
+## The player's own HUD (prototype): a health bar bottom-left, a red flash on every hit, a soft
+## green flash on healing, and a
 ## "signal lost" message on death with the restart key. Child of the Player scene; reads the
 ## player it belongs to and listens to Events.player_damaged / player_died.
-## Look: data/view.json (hurt_flash_*, health_bar_*).
+## Look: data/view.json (hurt_flash_*, heal_flash_*, health_bar_*).
 
 const VIEW_FILE: String = "view"
 const BAR_SIZE: Vector2 = Vector2(260.0, 14.0)
@@ -22,9 +23,16 @@ var _flash: ColorRect
 var _bar_fill: ColorRect
 var _label: Label
 var _death: Label
+var _hurt_color: Color
+var _hurt_alpha: float
+var _hurt_s: float
+var _heal_color: Color
+var _heal_alpha: float
+var _heal_s: float
+## The flash now showing: hurt or heal.
 var _flash_color: Color
 var _flash_alpha: float
-var _flash_s: float
+var _flash_s: float = 1.0
 var _bar_color: Color
 var _bar_low_color: Color
 var _bar_low_fraction: float
@@ -32,14 +40,19 @@ var _bar_low_fraction: float
 
 func _ready() -> void:
 	_player = get_parent() as Player
-	_flash_color = Data.color(VIEW_FILE, "hurt_flash_color")
-	_flash_alpha = Data.num(VIEW_FILE, "hurt_flash_alpha")
-	_flash_s = Data.num(VIEW_FILE, "hurt_flash_s")
+	_hurt_color = Data.color(VIEW_FILE, "hurt_flash_color")
+	_hurt_alpha = Data.num(VIEW_FILE, "hurt_flash_alpha")
+	_hurt_s = Data.num(VIEW_FILE, "hurt_flash_s")
+	_heal_color = Data.color(VIEW_FILE, "heal_flash_color")
+	_heal_alpha = Data.num(VIEW_FILE, "heal_flash_alpha")
+	_heal_s = Data.num(VIEW_FILE, "heal_flash_s")
+	_flash_color = _hurt_color
 	_bar_color = Data.color(VIEW_FILE, "health_bar_color")
 	_bar_low_color = Data.color(VIEW_FILE, "health_bar_low_color")
 	_bar_low_fraction = Data.num(VIEW_FILE, "health_bar_low_fraction")
 	_build()
 	Events.player_damaged.connect(_on_player_damaged)
+	Events.player_healed.connect(_on_player_healed)
 	Events.player_died.connect(_on_player_died)
 
 
@@ -63,7 +76,25 @@ func is_death_shown() -> bool:
 
 
 func _on_player_damaged(_amount: float, _health: float, _source: Vector3) -> void:
-	flash_left = _flash_s
+	_start_flash(_hurt_color, _hurt_alpha, _hurt_s)
+
+
+func _on_player_healed(_amount: float, _health: float) -> void:
+	_start_flash(_heal_color, _heal_alpha, _heal_s)
+
+
+## Which flash is showing (for tests): "hurt", "heal" or "" when none.
+func flash_kind() -> String:
+	if flash_left <= 0.0:
+		return ""
+	return "heal" if _flash_color == _heal_color else "hurt"
+
+
+func _start_flash(color: Color, alpha: float, seconds: float) -> void:
+	_flash_color = color
+	_flash_alpha = alpha
+	_flash_s = seconds
+	flash_left = seconds
 
 
 func _on_player_died(_position: Vector3) -> void:

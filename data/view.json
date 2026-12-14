@@ -36,6 +36,9 @@
   "hurt_flash_color": "#ff1a1a",
   "hurt_flash_alpha": 0.35,
   "hurt_flash_s": 0.45,
+  "heal_flash_color": "#2fbf68",
+  "heal_flash_alpha": 0.18,
+  "heal_flash_s": 0.6,
   "health_bar_color": "#2fbf68",
   "health_bar_low_color": "#ff3b3b",
   "health_bar_low_fraction": 0.3

@@ -77,7 +77,10 @@ are found.
       (`scenes/tests/test_drifter_attack.tscn`)
 - [x] Any scan that touches an enemy shows its whole body (team request)
 - [x] Drifters notice the sweep, but only when it reaches them (team request)
-- [ ] Health pickups (health only comes from searching; there is no regeneration)
+- [x] Health pickups: medkits (`scenes/tests/test_pickups.tscn`); two placed in the grey box
+- [ ] Make the grey box's battery pickup a `Pickup` (kind "battery": restores pulse battery)
+- [ ] Other arcade pickups from docs/06-progression.md (Overcharge, Floodlight, Decoy, EMP)
+- [ ] Pickup drops: where medkits come from in a generated floor (drop rates are an open question)
 - [ ] Death ends the run properly (back to the hub, keep data, lose the build); for now R reloads
       the scene
 - [ ] Show which side a hit came from (`Events.player_damaged` already carries the position)

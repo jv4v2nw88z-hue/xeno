@@ -4,6 +4,7 @@
 [ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="2_black"]
 [ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="3_grid"]
 [ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="4_env"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="5_medkit"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_level"]
 geometry_parsed_geometry_type = 1
@@ -445,6 +446,12 @@ shape = SubResource("Shape_battery")
 layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_battery")
+
+[node name="MedkitA" parent="Pickups" instance=ExtResource("5_medkit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 4.5)
+
+[node name="MedkitB" parent="Pickups" instance=ExtResource("5_medkit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 6.5)
 
 [node name="Spawns" type="Node3D" parent="."]
 

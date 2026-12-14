@@ -34,6 +34,8 @@ date and reason.
       range, or blips that need two passes.
 - [ ] **Player health and Drifter damage.** 100 health, 20 per hit, 0.7 s wind-up, 0.5 s of
       invulnerability after a hit: all placeholders.
+- [ ] **Medkits.** How much one heals (prototype: 35 of 100), and whether walking over one at full
+      health should use it up (prototype: no, it stays for later).
 - [ ] **Weapon numbers.** Damage, fire rate, range and noise radius for the rifle (all placeholders),
       and how much ammo a floor gives.
 - [ ] **Camera framing.** The prototype camera shows about 47 x 26 m; a 30 m pulse is 60 m across.

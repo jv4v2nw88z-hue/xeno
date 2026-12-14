@@ -7,7 +7,7 @@ extends CharacterBody3D
 ## character's starting weapon), "toggle_sweep" turns the PassiveSweep child on and off.
 ## Health: take_damage() from enemies, a short invulnerability after each hit, a hurt sound and
 ## Events.player_damaged. At zero: Events.player_died, the lidar goes dark, controls stop, and
-## "restart" (R / Back) reloads the scene. No regeneration: health comes from pickups (not built).
+## "restart" (R / Back) reloads the scene. No regeneration: health comes from pickups (heal()).
 ## Tuning: data/characters.json, keyed by character_id.
 
 const GROUP: StringName = &"player"
@@ -101,6 +101,19 @@ func take_damage(amount: float, source_position: Vector3) -> bool:
 	if health <= 0.0:
 		_die()
 	return true
+
+
+## Restores up to `amount` health, never past max_health. Returns how much it actually restored
+## (0 if dead or already full), so a pickup can tell whether it was used.
+func heal(amount: float) -> float:
+	if dead or amount <= 0.0:
+		return 0.0
+	var before: float = health
+	health = minf(health + amount, max_health)
+	var healed: float = health - before
+	if healed > 0.0:
+		Events.player_healed.emit(healed, health)
+	return healed
 
 
 func health_fraction() -> float:

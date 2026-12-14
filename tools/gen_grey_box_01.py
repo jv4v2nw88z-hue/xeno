@@ -41,6 +41,8 @@ props = [
     ("BarrelB1", "cyl", (24, 0.5, -6.5), (0.4, 1.0)),
     ("BarrelB2", "cyl", (24.8, 0.5, -6.0), (0.4, 1.0)),
 ]
+# Pickup scenes placed in the level: (node name, ext_resource id, position on the floor).
+pickup_instances = [("MedkitA", "5_medkit", (-2.5, 0, 4.5)), ("MedkitB", "5_medkit", (24.5, 0, 6.5))]
 spawns = [("PlayerSpawn", (-8, 0, 0)), ("DrifterSpawnCorridor", (6, 0, 0)), ("DrifterSpawnFar", (23, 0, -6))]
 
 def f(v):
@@ -89,6 +91,7 @@ header = '''[gd_scene format=3]
 [ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="2_black"]
 [ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="3_grid"]
 [ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="4_env"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="5_medkit"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_level"]
 geometry_parsed_geometry_type = 1
@@ -137,7 +140,10 @@ tail = ['[node name="Pickups" type="Node3D" parent="."]\n',
         '[node name="Battery" type="StaticBody3D" parent="Pickups" groups=["pickup"]]\ntransform = %s\ncollision_layer = 8\ncollision_mask = 0\n' % xform((-10.5, 0.3, 4.5)),
         '[node name="CollisionShape3D" type="CollisionShape3D" parent="Pickups/Battery"]\nshape = SubResource("Shape_battery")\n',
         '[node name="MeshInstance3D" type="MeshInstance3D" parent="Pickups/Battery"]\nlayers = 2\ncast_shadow = 0\nmesh = SubResource("Mesh_battery")\n',
-        '[node name="Spawns" type="Node3D" parent="."]\n']
+        ]
+for n, res, p in pickup_instances:
+    tail.append('[node name="%s" parent="Pickups" instance=ExtResource("%s")]\ntransform = %s\n' % (n, res, xform(p)))
+tail.append('[node name="Spawns" type="Node3D" parent="."]\n')
 for n, p in spawns:
     tail.append('[node name="%s" type="Marker3D" parent="Spawns"]\ntransform = %s\n' % (n, xform(p)))
 

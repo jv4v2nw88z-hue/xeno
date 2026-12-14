@@ -284,6 +284,9 @@ func _record_hit(hit: Dictionary) -> void:
 			return
 		if node.is_in_group(PICKUP_GROUP):
 			_add_point(pos, PointCloud.PointType.PICKUP)
+			# Pickups may draw their whole shape too (Pickup.on_pulse_hit).
+			if node.has_method(HIT_METHOD):
+				node.call(HIT_METHOD, pos, _origin)
 			return
 	_add_point(pos, PointCloud.PointType.WALL)
 	_collect_echo(pos)

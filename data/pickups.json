@@ -1,0 +1,12 @@
+{
+  "_doc": "Pickups lying in levels (docs/06-progression.md arcade pickups; docs/02-core-loop.md scarcity). kind picks what it does; sound is a file in assets/audio/sfx/ without .wav. Keys listed in _placeholder are prototype guesses, not design.",
+  "medkit": {
+    "display_name": "MEDKIT",
+    "_placeholder": ["amount", "collect_radius_m", "shell_points"],
+    "shell_points": 70,
+    "kind": "health",
+    "amount": 35,
+    "collect_radius_m": 0.8,
+    "sound": "pickup_medkit"
+  }
+}

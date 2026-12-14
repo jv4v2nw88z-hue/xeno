@@ -20,5 +20,6 @@
   "drifter_pitch_variation": 0.08,
   "drifter_death_volume_db": 2.0,
   "drifter_attack_volume_db": 3.0,
-  "player_hurt_volume_db": -4.0
+  "player_hurt_volume_db": -4.0,
+  "pickup_volume_db": -6.0
 }

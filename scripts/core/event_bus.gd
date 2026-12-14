@@ -19,6 +19,14 @@ signal enemy_killed(enemy: Node3D, position: Vector3)
 @warning_ignore("unused_signal")
 signal player_damaged(amount: float, health: float, source_position: Vector3)
 
+## The player got `amount` health back (now `health`).
+@warning_ignore("unused_signal")
+signal player_healed(amount: float, health: float)
+
+## The player collected a pickup (`pickup_id` from data/pickups.json) that did `amount` of good.
+@warning_ignore("unused_signal")
+signal pickup_collected(pickup_id: String, amount: float, position: Vector3)
+
 ## The player's health reached zero. The run is over until they restart.
 @warning_ignore("unused_signal")
 signal player_died(position: Vector3)

@@ -144,6 +144,23 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
 
+## 2026-12-14: Health pickups (medkits)
+
+- **Decision:** a general `Pickup` (`scripts/pickups/pickup.gd`): a `StaticBody3D` on physics
+  layer 4 in the "pickup" group, with a black case on the unseen render layer, plus an `Area3D`
+  collector (radius from data) that sees only the player. `data/pickups.json` gives each pickup a
+  kind; the first is `medkit` (kind "health", heals 35, placeholder). Scene: `scenes/pickups/medkit.tscn`.
+- **Decision:** `Player.heal(amount)` never goes past max health and returns what it actually
+  restored; a pickup that would restore nothing (full health) stays where it is. Standing on one
+  when you get hurt takes it at once. Dead players can't collect. Events: `player_healed`,
+  `pickup_collected`. The HUD flashes soft green; a chime plays (`pickup_medkit.wav`).
+- **Decision:** like enemies, a pulse that touches a pickup draws its whole case (70 points over
+  every face, once per pulse), not just the side its rays hit. Without it a medkit read as a thin
+  amber line, easy to miss. The sweep still never shows pickups.
+- **Decision:** two medkits in the grey box (one per room), placed by `tools/gen_grey_box_01.py`.
+- **Alternatives:** a collect button (`interact`) instead of walking over (slower, more deliberate;
+  Dead Ops pickups are walk-over); always consuming at full health (wasteful in a scarcity game).
+
 ## 2026-12-14: Drifters notice the sweep only when it reaches them (team request)
 
 - **Decision (from the team):** a Drifter the passive sweep paints (inside its 6 m reach, with

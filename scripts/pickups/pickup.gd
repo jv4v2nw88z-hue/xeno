@@ -1,0 +1,155 @@
+class_name Pickup
+extends StaticBody3D
+## A pickup lying in a level (docs/06-progression.md arcade pickups; docs/02-core-loop.md: health
+## comes from searching). It is dark like everything else: the pulse paints it in the pickup colour
+## (group "pickup", physics layer 4) and the passive sweep never does. The player collects it by
+## walking over it. What it does comes from data/pickups.json, keyed by pickup_id:
+##   kind "health": heals the player by `amount`, up to their max.
+## A pickup that would do nothing (health already full) stays where it is, for later.
+## Like enemies, a pulse that touches a pickup draws its whole shape (every face of its case, once
+## per pulse), not just the side the rays hit, so it reads as an object in the dark.
+
+const GROUP: StringName = &"pickup"
+const DATA_FILE: String = "pickups"
+const AUDIO_FILE: String = "audio"
+const KIND_HEALTH: String = "health"
+const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
+## The collector area only looks for the player (physics layer 2).
+const PLAYER_LAYER_BIT: int = 1 << 1
+
+@export var pickup_id: String = "medkit"
+
+var kind: String
+var amount: float
+var display_name: String
+var collected: bool = false
+## Whole-shape outlines drawn by pulses (tests and debug).
+var shells_painted: int = 0
+
+var _sound: AudioStream
+## The player standing in the collector, if any. Checked every physics frame, so a pickup you are
+## standing on is taken the moment you can use it (after a hit, for example).
+var _inside: Player
+var _shell_points: int
+var _shell_lifetime: float
+## Set when a pulse has drawn the case; cleared when the next pulse starts.
+var _shelled: bool = false
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	var key: String = pickup_id + "."
+	kind = Data.text(DATA_FILE, key + "kind")
+	amount = Data.num(DATA_FILE, key + "amount")
+	display_name = Data.text(DATA_FILE, key + "display_name")
+	_sound = load(SOUND_PATH % Data.text(DATA_FILE, key + "sound")) as AudioStream
+	_shell_points = Data.integer(DATA_FILE, key + "shell_points")
+	_shell_lifetime = Data.num("pulse", "wall_dot_lifetime_s")
+	_build_collector(Data.num(DATA_FILE, key + "collect_radius_m"))
+	Events.pulse_emitted.connect(_on_pulse_emitted)
+
+
+## Called by PulseEmitter for every ray that hits this pickup. The first hit of a pulse draws the
+## whole case into the shared point cloud.
+func on_pulse_hit(_world_pos: Vector3, _origin: Vector3) -> void:
+	if not _shelled:
+		_shelled = true
+		_paint_shell()
+
+
+func _on_pulse_emitted(_origin: Vector3, _noise_radius: float, _source: Node) -> void:
+	_shelled = false
+
+
+func _physics_process(_delta: float) -> void:
+	if _inside != null and not collected:
+		try_collect(_inside)
+
+
+## Applies the pickup to `player`. Returns true (and removes the pickup) if it did something.
+func try_collect(player: Player) -> bool:
+	if collected or player == null or player.dead:
+		return false
+	var used: float = 0.0
+	match kind:
+		KIND_HEALTH:
+			used = player.heal(amount)
+		_:
+			push_error("Pickup %s: unknown kind '%s'" % [pickup_id, kind])
+			return false
+	if used <= 0.0:
+		return false
+	collected = true
+	_play_sound()
+	Events.pickup_collected.emit(pickup_id, used, global_position)
+	queue_free()
+	return true
+
+
+## Points spread over every face of the case (the first box collision shape), by area. Once per pulse.
+func _paint_shell() -> void:
+	var cloud := get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
+	var shape_node: CollisionShape3D = null
+	for child: Node in get_children():
+		if child is CollisionShape3D and (child as CollisionShape3D).shape is BoxShape3D:
+			shape_node = child
+			break
+	if cloud == null or shape_node == null:
+		return
+	shells_painted += 1
+	var half: Vector3 = (shape_node.shape as BoxShape3D).size * 0.5
+	var xform: Transform3D = shape_node.global_transform
+	# Face areas: two faces each across X, Y and Z.
+	var areas := Vector3(half.y * half.z, half.x * half.z, half.x * half.y)
+	var total: float = (areas.x + areas.y + areas.z) * 2.0
+	for i: int in _shell_points:
+		var pick: float = randf() * total * 0.5
+		var local := Vector3(randf_range(-half.x, half.x), randf_range(-half.y, half.y), randf_range(-half.z, half.z))
+		var side: float = 1.0 if randf() < 0.5 else -1.0
+		if pick < areas.x:
+			local.x = half.x * side
+		elif pick < areas.x + areas.y:
+			local.y = half.y * side
+		else:
+			local.z = half.z * side
+		cloud.add_point(xform * local, PointCloud.PointType.PICKUP, _shell_lifetime)
+
+
+func _build_collector(radius: float) -> void:
+	var area := Area3D.new()
+	area.name = "Collector"
+	area.collision_layer = 0
+	area.collision_mask = PLAYER_LAYER_BIT
+	area.monitorable = false
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	shape.shape = sphere
+	area.add_child(shape)
+	add_child(area)
+	area.body_entered.connect(_on_body_entered)
+	area.body_exited.connect(_on_body_exited)
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if body is Player:
+		_inside = body
+
+
+func _on_body_exited(body: Node3D) -> void:
+	if body == _inside:
+		_inside = null
+
+
+## The player's own kit chimes, so it isn't positional. The pickup is freed this frame, so the
+## sound gets its own player in the level that frees itself when done.
+func _play_sound() -> void:
+	if _sound == null:
+		return
+	var player := AudioStreamPlayer.new()
+	player.name = "PickupSound"
+	player.stream = _sound
+	player.volume_db = Data.num(AUDIO_FILE, "pickup_volume_db")
+	get_parent().add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()

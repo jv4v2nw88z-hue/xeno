@@ -143,6 +143,17 @@ def player_hurt():
     return normalize(thud + crunch + lowpass(beeps, 5000.0))
 
 
+def pickup_medkit():
+    # The suit taking a medkit: a soft hiss of seals, then two rising tones.
+    t = t_axis(0.7)
+    hiss = lowpass(rng.standard_normal(len(t)), 6000.0) * env_ad(t, 0.005, 0.06) * 0.4
+    tones = np.zeros_like(t)
+    for start, freq in ((0.06, 660.0), (0.2, 990.0)):
+        local = np.maximum(t - start, 0.0)
+        tones += np.sin(2.0 * np.pi * freq * t) * (t >= start) * np.exp(-local / 0.18) * np.clip(local / 0.01, 0.0, 1.0)
+    return normalize(hiss + tones * 0.6, 0.8)
+
+
 def main():
     if not os.path.isfile("project.godot"):
         sys.exit("Run from the project root (where project.godot is).")
@@ -154,6 +165,7 @@ def main():
     # New sounds go at the end: the noise generator is shared, so this keeps the ones above unchanged.
     write("drifter_attack", drifter_attack())
     write("player_hurt", player_hurt())
+    write("pickup_medkit", pickup_medkit())
 
 
 if __name__ == "__main__":
