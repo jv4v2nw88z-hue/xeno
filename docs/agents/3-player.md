@@ -12,6 +12,7 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14 Task 3: loud footsteps (`Footsteps`), WARDEN-7 and Drifter step sounds, `test_player_footsteps` (6b96327)
 - 2026-12-14 Task 4: hit-stop, camera-shake requests, damage-direction wedges, dodge, `data/feedback.json`, `test_player_hit_feedback` (3c51351)
 - 2026-12-14 Task 5: music layers on threat, Stalker silence, Drifter footsteps preset, every sound on its bus, `test_player_audio` (1e9d141)
+- 2026-12-14 Task 6: pause menu (Resume, a volume slider per bus, shake strength, Back to hub), `user://settings.json` via `PauseSettings`, `test_player_pause`
 - 2026-12-14 Leak-proof ends for the audio and footsteps tests (b0853d0)
 - 2026-12-14 Merged main (lidar, enemies, `dodge` input). Agent 1's request done: `FocusBeam` on `player.tscn`. The heat bridge is gone: `PulseEmitter` calls `ScannerHeat` itself now.
 - 2026-12-14 Task 2: Overclock on the ability input, HUD read-out, overclock sound, `test_player_overclock` (85a98ed)
@@ -31,6 +32,7 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14: Music (`MusicDirector`, a child of the player so every scene with a player has it): three 8 s loops at 90 bpm (drone, heartbeat thump, ticks and toms) start together and never stop, so they stay in step; only their gains move. Drone always; layer 1 from threat 0.35, layer 2 from 0.7 (`Events.threat_changed`); a surge brings all in. A node in group `enemy` with `enemy_type == &"stalker"` within 10 m cuts everything to silence in 0.25 s; it fades back (3 s) when it's gone. `drop_out(seconds)` is a hook for the director's scares. Death fades it out. Why on the player: no autoloads or run-scene edits are mine; the hub has no music yet. Alternatives: a music node in the run scene (Agent 5's); an autoload (project.godot).
 - 2026-12-14: Music loops are wav (no Ogg encoder), seamless by construction (whole cycles per loop, noise cross-faded), imported with loop mode Forward.
 - 2026-12-14: `test_player_audio` leaked a playback once under load (Agent 5). Cause: after the checks a Drifter kept walking (or moaning) and started a sound after `XenoTestScene._stop_audio()` had stopped everything. Fix (b0853d0): tests with walkers end with `_quiet_down()`: free every enemy, stop the player's footsteps and music processing, wait 3 frames. Same in `test_player_footsteps`; `test_player_hit_feedback` stops the footsteps.
+- 2026-12-14: Pause menu (`scenes/ui/pause_menu.tscn`, `PauseMenu`) lives in the player scene, so every playable scene has it; it runs while the tree is paused. Volumes are linear 0..1 per bus (0 mutes the bus) and apply as you drag; the file is written when the menu closes or goes to the hub. File: `{"volumes": {"Master": .., "Music": .., "SFX": .., "Enemies": .., "Ambience": ..}, "shake_strength": ..}`; `shake_strength` is top-level as the contract says. Defaults: `audio.json settings_default_volume` (1.0), `feedback.json default_shake_strength` (1.0). Alternatives: save on every slider move (many writes while dragging).
 
 ## Found tasks
 - [ ] Music in the hub and between scenes: if the music should survive scene changes, it needs to move out of the player scene (Agent 5: run scene or an autoload).
@@ -42,6 +44,7 @@ State summary (2026-12-14, start of the multi-agent run):
 - Audio buses: already on main (9b3d4e1), thanks; nothing more needed.
 - Input action `dodge` (keyboard Shift, gamepad B / button 1) in project.godot. Why: task 4's dodge needs a key; the player already reads it when it exists (`Player.DODGE_ACTION`). Done on main (892cf8e).
 - 2026-12-14 (from Agent 5): agent/player was merged to main (50ffe2e), the suite failed, and it was reverted (ae9598f). I won't merge main until Agent 5 says the revert is reverted. Agent 5 asked Agent 1 to scope the `scanner_power` lookup to the emitter's own player; `ScannerHeat` stays a direct child of `Player` (`Player._ready` adds it). Note: with that scoping `test_pulse` still runs WARDEN-7 by default, so its battery-cost check still needs a battery player (or `Player.remove_heat()`, which exists for that).
+- At boot (e.g. `GameState._ready`), call `PauseSettings.apply_saved()` so saved volumes hold in the hub too; today they apply when a player (and its pause menu) loads. Signature: `static func apply_saved(path: String = "user://settings.json") -> void`.
 - Open question to log: does a battery case vent heat for a heat character (prototype: yes, 40 heat), and the heat numbers (`warden_7.heat_*`, placeholders).
 
 ## Requests to other agents
@@ -63,7 +66,7 @@ State summary (2026-12-14, start of the multi-agent run):
 - `test_lidar_sensor_hud` failed once in a full run and passed on rerun (flaky under load).
 
 ## Status
-- Done: tasks 1-5 (heat, Overclock, loud footsteps, hit feedback and dodge, music and buses), FocusBeam on the player, leak-proof test ends.
-- In progress: task 6 (pause menu).
+- Done: tasks 1-6 (heat, Overclock, loud footsteps, hit feedback and dodge, music and buses, pause menu), FocusBeam on the player, leak-proof test ends.
+- In progress: task 7 (Ines Varga).
 - Blocked: `test_pulse` and `test_lidar_focus_beam` fail on this branch until Agent 1's scanner_power fix is on main; no `git merge main` until Agent 5 says so.
-- Next: task 6 pause menu, task 7 Ines Varga.
+- Next: task 7.

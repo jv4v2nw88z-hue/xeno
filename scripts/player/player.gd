@@ -82,6 +82,7 @@ var _restart_on_death: bool = false
 @onready var footsteps: Footsteps = $Footsteps
 @onready var hit_feedback: HitFeedback = $HitFeedback
 @onready var music: MusicDirector = $Music
+@onready var pause_menu: PauseMenu = $PauseMenu
 ## The scanner's heat, or null for a battery character.
 var heat: ScannerHeat
 var ears: AudioListener3D

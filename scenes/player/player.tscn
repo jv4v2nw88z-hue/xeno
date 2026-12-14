@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/player/hit_feedback.gd" id="9_hit_feedback"]
 [ext_resource type="Script" path="res://scripts/audio/music_director.gd" id="10_music"]
 [ext_resource type="Script" path="res://scripts/lidar/focus_beam.gd" id="11_focus_beam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="12_pause"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.45
@@ -99,3 +100,5 @@ script = ExtResource("10_music")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 script = ExtResource("6_hud")
+
+[node name="PauseMenu" parent="." instance=ExtResource("12_pause")]

@@ -20,5 +20,6 @@
   "damage_indicator_length_px": 34.0,
   "damage_indicator_width_px": 40.0,
   "damage_indicator_color": "#ff3030",
-  "damage_indicator_alpha": 0.9
+  "damage_indicator_alpha": 0.9,
+  "default_shake_strength": 1.0
 }
