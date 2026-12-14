@@ -8,6 +8,10 @@ extends MultiMeshInstance3D
 ## writes a full shell of points over the capsule here (it follows the enemy), and the passive
 ## sweep calls paint_shell_world() for a snapshot in the shared cloud that stays where it was
 ## painted. Both use shell_points(), an even spiral over the capsule's surface.
+##
+## Disguised mode (the Mimic, docs/contracts.md "disguised"): while `disguised` is on, a hit is a
+## plain white wall point, with no outline, no label and no tag, and add_hit() never reports a new
+## pulse, so nothing blips. Shells painted into the shared cloud are wall points too.
 
 ## Two hits further apart than this belong to different pulses (a pulse's hits on one enemy all
 ## land within a frame or two).
@@ -25,6 +29,8 @@ const SHELL_JITTER_M: float = 0.02
 @export var outline_radius_m: float = 0.4
 @export var outline_height_m: float = 1.8
 
+## Show hits as wall points, never as an enemy (a disguised Mimic).
+var disguised: bool = false
 var lifetime: float
 var tagged_until: float = -1.0
 ## Pulse hits received so far (tests and debug).
@@ -77,12 +83,23 @@ func _process(delta: float) -> void:
 
 
 func is_tagged() -> bool:
-	return _clock < tagged_until
+	return not disguised and _clock < tagged_until
+
+
+## Turns disguised mode on or off. Going into disguise drops any tag still showing.
+func set_disguised(enabled: bool) -> void:
+	disguised = enabled
+	if enabled:
+		tagged_until = -1.0
 
 
 ## Records one pulse hit at a world position. Returns true for the first hit of a new pulse.
+## A disguised tag only writes a white point and returns false.
 func add_hit(world_pos: Vector3, origin: Vector3) -> bool:
 	hit_count += 1
+	if disguised:
+		_write(to_local(world_pos), PointCloud.PointType.WALL)
+		return false
 	var new_pulse: bool = _clock - _last_hit_time > SAME_PULSE_WINDOW_S
 	_last_hit_time = _clock
 	_last_origin = origin
@@ -93,9 +110,9 @@ func add_hit(world_pos: Vector3, origin: Vector3) -> bool:
 	return new_pulse
 
 
-func _write(local_pos: Vector3) -> void:
+func _write(local_pos: Vector3, type: PointCloud.PointType = PointCloud.PointType.ENEMY) -> void:
 	_mm.set_instance_transform(_cursor, Transform3D(Basis.IDENTITY, local_pos))
-	_mm.set_instance_custom_data(_cursor, Color(_clock, lifetime, float(PointCloud.PointType.ENEMY), randf()))
+	_mm.set_instance_custom_data(_cursor, Color(_clock, lifetime, float(type), randf()))
 	_cursor = (_cursor + 1) % _capacity
 
 
@@ -117,8 +134,9 @@ func paint_shell_world(cloud: PointCloud, count: int, lifetime_s: float, cooldow
 	world_shells += 1
 	var xform: Transform3D = global_transform
 	var points: PackedVector3Array = shell_points(outline_radius_m, outline_height_m, count)
+	var type: PointCloud.PointType = PointCloud.PointType.WALL if disguised else PointCloud.PointType.ENEMY
 	for local_pos: Vector3 in points:
-		cloud.add_point(xform * local_pos, PointCloud.PointType.ENEMY, lifetime_s)
+		cloud.add_point(xform * local_pos, type, lifetime_s)
 	return points.size()
 
 
