@@ -10,7 +10,8 @@ State summary (2026-12-14, start of task list 1):
 ## Done
 - 2026-12-14 Task 1: camera look-ahead, pulse zoom-out, screen shake from `Events.camera_shake_requested`, physics interpolation; `test_lidar_camera` (33e8536)
 - 2026-12-14 Task 2: sensor HUD (`scripts/ui/sensor_hud.gd`, `scenes/ui/sensor_hud.tscn`): projected range rings with metre labels, "0° FRONT" heading ticks and aim bearing, brackets on tagged contacts, edge arrows with distance for off-screen ones, fake blips; contact tracker `SensorContacts`; `test_lidar_sensor_hud` (2f2fda6)
-- 2026-12-14 Task 3: last-seen ghosts (`scripts/lidar/last_seen_ghosts.gd`): a dim ring and outline where a contact's tag faded, a "NAME?" label on the sensor HUD, fading over `ghost_lifetime_s`; point type `GHOST`; `test_lidar_ghosts`
+- 2026-12-14 Task 3: last-seen ghosts (`scripts/lidar/last_seen_ghosts.gd`): a dim ring and outline where a contact's tag faded, a "NAME?" label on the sensor HUD, fading over `ghost_lifetime_s`; point type `GHOST`; `test_lidar_ghosts` (8852928)
+- 2026-12-14 Task 4: `FocusBeam` (`scripts/lidar/focus_beam.gd`, `shaders/focus_beam.gdshader`): hold `focus_beam` for a 14° cone of 48 rays a frame out to 20 m, 10 %/s battery, `on_focus_hit` once per tick per enemy, name/type/distance readout on the sensor HUD; `scanner_power` interface in `PulseEmitter` and `FocusBeam`; `test_lidar_focus_beam`
 
 ## Decisions
 - 2026-12-14: Camera framing answer to the open question: lean towards the aim (up to 6 m, `camera_lookahead_max_m`) and pull back to 1.3x distance while your own pulse wave travels (about 61 x 34 m), then hold 0.5 s and ease back. Accept that the outer ring of a 30 m pulse still runs off screen; the edge arrows (task 2) cover what is out of view. Why: a permanent 60 m view makes points and the player tiny; a short pull-back shows the wave doing its work. Alternatives: permanent zoom-out; shorter pulse range (design change, not mine).
@@ -25,6 +26,10 @@ State summary (2026-12-14, start of task list 1):
 - 2026-12-14: When the player is dead the sensor HUD draws nothing ("the suit's sensors die with you", as the sweep does).
 - 2026-12-14: Ghosts live in their own small MultiMesh (16 slots x 64 points), not the shared cloud. Why: a new tag or a kill must clear the ghost at once, and points in the shared ring buffer cannot be removed. A ghost is written once when it appears; the shader fades it. Ghost lifetime 8 s is a placeholder (`pulse.json _placeholder`). Fake blips leave ghosts too, so the director's lies stay convincing.
 - 2026-12-14: `fake_blip_radius_m`/`height_m` became `contact_shell_radius_m`/`height_m` (shared by fake blips and ghosts): the size of a body shell drawn without a real enemy to measure.
+- 2026-12-14: Focus beam placeholders (`pulse.json focus_beam`, all in `_placeholder`): cone 14°, range 20 m, 48 rays a frame (2,880 a second), 10 % battery a second (a full battery lasts 10 s; a pulse costs 8 %), points last 20 s (enemy points 1.5 s), readout lingers 1.5 s, silent (`noise_radius_m` 0). Why: "narrow, dense, drains quickly" with the cost well under the pulse's 1,140 rays a frame. Alternatives: a beam as loud as a pulse (makes it pointless as the careful option).
+- 2026-12-14: The beam paints enemy hits itself (red points, short life) and calls `on_focus_hit` once per tick per enemy, not per ray. Enemies without `on_focus_hit` (today's Drifter) get `on_pulse_hit` instead so they still show their tag. Names and types come from `display_name`/`enemy_type`, with the `PulseTag` name as fallback.
+- 2026-12-14: Scanner power is looked up by group only for an emitter with `uses_battery` on (the player's). The Floodlight, decoys and the stress-test emitter never use it, so WARDEN-7 heat never blocks a power-up. `on_pulse_fired()` is called on every player pulse, Overcharge included (the contract has it spend the Overclock charge).
+- 2026-12-14: The beam reads its own input (`read_input`, on by default), so adding the node to `player.tscn` is the only wiring needed. It aims along the parent's `aim_direction` and spends the battery of the parent's battery-using `PulseEmitter`.
 
 ## Found tasks
 
@@ -33,6 +38,9 @@ State summary (2026-12-14, start of task list 1):
 - `docs/open-questions.md` "Camera framing": proposed answer in my Decisions (lean + pulse zoom-out + edge arrows); numbers are in `view.json _placeholder`.
 
 ## Requests to other agents
+- Agent 3: add the focus beam to `scenes/player/player.tscn`: a `Node3D` named `FocusBeam`, child of `Player`, script `res://scripts/lidar/focus_beam.gd`, default exports. It reads `focus_beam` (RMB) itself, aims along `Player.aim_direction`, and drains the `PulseEmitter` battery (or your `scanner_power` node). `test_lidar_focus_beam` adds one itself only if the player has none.
+- Agent 3: the `scanner_power` interface is live in `PulseEmitter` and `FocusBeam` (exactly as in `docs/contracts.md`). `test_lidar_focus_beam` has a stand-in (`FakeScannerPower`) that shows the calls.
+- Agent 2: give the Drifter (and every enemy) `enemy_type: StringName` and `display_name: String`, and `on_focus_hit(world_pos, origin)`. Until then the focus beam falls back to `on_pulse_hit` and to `PulseTag.display_name`.
 
 ## Asset licences
 | Asset | Path | Source | Licence | Link | Credit |

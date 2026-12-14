@@ -35,6 +35,7 @@
   "sensor_bracket_px": 22.0,
   "sensor_bracket_arm_px": 8.0,
   "sensor_marker_height_m": 0.9,
+  "sensor_focus_offset_px": 28.0,
   "hud_ring_color": "#2fbf6860",
   "hud_text_color": "#7dffa8",
 
@@ -64,6 +65,11 @@
   "sweep_trail_power": 2.0,
   "sweep_trail_brightness": 0.08,
   "sweep_floor_height_m": 0.03,
+
+  "focus_beam_color": "#2fbf68",
+  "focus_beam_brightness": 0.05,
+  "focus_beam_edge_brightness": 0.35,
+  "focus_beam_floor_height_m": 0.035,
 
   "tracer_color": "#ffd27a",
   "tracer_width_m": 0.03,

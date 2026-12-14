@@ -1,6 +1,6 @@
 {
   "_doc": "Pulse tuning. The first nine keys are the design's starting values (docs/03-lidar-system.md). The rest are prototype engineering knobs for the raycast ring and the passive sweep; see docs/decisions.md.",
-  "_placeholder": ["ghost_lifetime_s"],
+  "_placeholder": ["ghost_lifetime_s", "focus_beam.cone_deg", "focus_beam.range_m", "focus_beam.rays_per_frame", "focus_beam.battery_per_s_pct", "focus_beam.min_battery_pct", "focus_beam.dot_lifetime_s", "focus_beam.enemy_dot_lifetime_s", "focus_beam.identify_linger_s", "focus_beam.noise_radius_m"],
   "range_m": 30.0,
   "wave_speed_mps": 25.0,
   "cooldown_s": 3.0,
@@ -44,5 +44,19 @@
   "ghost_ring_points": 28,
   "ghost_ring_radius_m": 0.6,
   "ghost_ring_height_m": 0.05,
-  "ghost_shell_points": 36
+  "ghost_shell_points": 36,
+
+  "focus_beam": {
+    "_doc": "Focus beam (docs/03-lidar-system.md). Every number is a placeholder: the design leaves cone, range and drain open (docs/open-questions.md). noise_radius_m 0 = silent.",
+    "cone_deg": 14.0,
+    "range_m": 20.0,
+    "rays_per_frame": 48,
+    "battery_per_s_pct": 10.0,
+    "min_battery_pct": 1.0,
+    "dot_lifetime_s": 20.0,
+    "enemy_dot_lifetime_s": 1.5,
+    "identify_linger_s": 1.5,
+    "noise_radius_m": 0.0,
+    "noise_interval_s": 0.5
+  }
 }

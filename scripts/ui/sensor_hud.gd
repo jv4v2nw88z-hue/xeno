@@ -6,6 +6,8 @@ extends CanvasLayer
 ## gets corner brackets; one off screen gets an arrow on the screen edge with its distance.
 ## Fake blips from the director (Events.fake_blip, via SensorContacts) draw exactly like real ones.
 ## A last-seen ghost on screen (LastSeenGhosts) gets a dim "NAME?" label that fades with it.
+## While the focus beam (FocusBeam) is on an enemy, a readout beside it shows its name, type and
+## distance.
 ##
 ## The rings are world circles on the floor, projected, so they match the perspective of the
 ## points. Everything is a few hundred projected vertices a frame, never a loop over points.
@@ -20,6 +22,7 @@ const RING_LABEL: String = "%d m"
 const DISTANCE_LABEL: String = "%d m"
 const BEARING_LABEL: String = "%03d°"
 const GHOST_LABEL: String = "%s?"
+const FOCUS_LABEL: String = "%s\nTYPE %s\n%.1f m"
 const FULL_TURN_DEG: float = 360.0
 ## Contacts and arrows are drawn in this order of corners: top-left, top-right, bottom-right, bottom-left.
 const CORNERS: Array[Vector2] = [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]
@@ -30,6 +33,8 @@ const TEXT_GAP_PX: float = 4.0
 var markers: Array[Dictionary] = []
 ## Last-seen ghosts on screen last frame, for tests: {id, screen_pos, name, life}.
 var ghost_markers: Array[Dictionary] = []
+## The focus readout drawn last frame ("" when none), for tests.
+var focus_text: String = ""
 ## Screen radius (px, horizontal) of each range ring last frame, for tests.
 var ring_screen_radii: PackedFloat32Array = PackedFloat32Array()
 ## Aim bearing shown last frame, in degrees clockwise from screen up.
@@ -57,6 +62,7 @@ var _ring_color: Color
 var _text_color: Color
 var _enemy_color: Color
 var _ghost_color: Color
+var _focus_offset: Vector2
 
 
 func _ready() -> void:
@@ -84,6 +90,7 @@ func _ready() -> void:
 	_text_color = SensorPalette.color("hud_text_color")
 	_enemy_color = SensorPalette.color("enemy_color")
 	_ghost_color = SensorPalette.color("ghost_color")
+	_focus_offset = Vector2(Data.num(VIEW_FILE, "sensor_focus_offset_px"), -Data.num(VIEW_FILE, "sensor_focus_offset_px"))
 
 
 func _process(_delta: float) -> void:
@@ -169,6 +176,7 @@ func _draw_overlay() -> void:
 	_draw_rings(camera, centre)
 	_draw_heading(camera, centre, player)
 	_draw_markers()
+	_draw_focus(camera)
 
 
 func _ground_screen(camera: Camera3D, centre: Vector3, bearing_deg: float, radius: float) -> Vector2:
@@ -232,6 +240,26 @@ func _draw_markers() -> void:
 			_draw_arrow(at, dir, _arrow_px, color)
 			var label_at: Vector2 = at - dir * (_arrow_px + _font_size)
 			_draw_centred(DISTANCE_LABEL % roundi(float(marker["distance"])), label_at, color)
+
+
+func _draw_focus(camera: Camera3D) -> void:
+	focus_text = ""
+	var beam := get_tree().get_first_node_in_group(FocusBeam.GROUP) as FocusBeam
+	if beam == null:
+		return
+	var reading: Dictionary = beam.readout()
+	if reading.is_empty():
+		return
+	var enemy: Node3D = reading["enemy"]
+	var spot: Vector3 = enemy.get_global_transform_interpolated().origin + Vector3.UP * _marker_height
+	if camera.is_position_behind(spot):
+		return
+	var at: Vector2 = camera.unproject_position(spot)
+	var color: Color = _enemy_color
+	color.a = float(reading["life"])
+	focus_text = FOCUS_LABEL % [str(reading["name"]), str(reading["type"]), float(reading["distance"])]
+	_draw_brackets(at, color)
+	_overlay.draw_multiline_string(_font, at + _focus_offset, focus_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, -1, color)
 
 
 func _draw_brackets(at: Vector2, color: Color) -> void:
