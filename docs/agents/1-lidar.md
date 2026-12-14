@@ -9,7 +9,8 @@ State summary (2026-12-14, start of task list 1):
 
 ## Done
 - 2026-12-14 Task 1: camera look-ahead, pulse zoom-out, screen shake from `Events.camera_shake_requested`, physics interpolation; `test_lidar_camera` (33e8536)
-- 2026-12-14 Task 2: sensor HUD (`scripts/ui/sensor_hud.gd`, `scenes/ui/sensor_hud.tscn`): projected range rings with metre labels, "0° FRONT" heading ticks and aim bearing, brackets on tagged contacts, edge arrows with distance for off-screen ones, fake blips; contact tracker `SensorContacts`; `test_lidar_sensor_hud`
+- 2026-12-14 Task 2: sensor HUD (`scripts/ui/sensor_hud.gd`, `scenes/ui/sensor_hud.tscn`): projected range rings with metre labels, "0° FRONT" heading ticks and aim bearing, brackets on tagged contacts, edge arrows with distance for off-screen ones, fake blips; contact tracker `SensorContacts`; `test_lidar_sensor_hud` (2f2fda6)
+- 2026-12-14 Task 3: last-seen ghosts (`scripts/lidar/last_seen_ghosts.gd`): a dim ring and outline where a contact's tag faded, a "NAME?" label on the sensor HUD, fading over `ghost_lifetime_s`; point type `GHOST`; `test_lidar_ghosts`
 
 ## Decisions
 - 2026-12-14: Camera framing answer to the open question: lean towards the aim (up to 6 m, `camera_lookahead_max_m`) and pull back to 1.3x distance while your own pulse wave travels (about 61 x 34 m), then hold 0.5 s and ease back. Accept that the outer ring of a 30 m pulse still runs off screen; the edge arrows (task 2) cover what is out of view. Why: a permanent 60 m view makes points and the player tiny; a short pull-back shows the wave doing its work. Alternatives: permanent zoom-out; shorter pulse range (design change, not mine).
@@ -22,6 +23,8 @@ State summary (2026-12-14, start of task list 1):
 - 2026-12-14: Range rings are world circles on the floor, projected each frame (3 rings x 96 segments), not screen circles. Why: they match the perspective of the points, so "10 m" on the ring is 10 m in the cloud. Cost is a few hundred `unproject_position` calls, not a loop over points.
 - 2026-12-14: Contacts come from `Events.enemy_tagged` (+ tag lifetime), not by polling each enemy's `PulseTag`. Fake blips (`Events.fake_blip`) are drawn the same way and paint a red body shell in the cloud, so the player cannot tell them apart. Enemy names and types come from `display_name`/`enemy_type` (contracts) with the `PulseTag` name as a fallback.
 - 2026-12-14: When the player is dead the sensor HUD draws nothing ("the suit's sensors die with you", as the sweep does).
+- 2026-12-14: Ghosts live in their own small MultiMesh (16 slots x 64 points), not the shared cloud. Why: a new tag or a kill must clear the ghost at once, and points in the shared ring buffer cannot be removed. A ghost is written once when it appears; the shader fades it. Ghost lifetime 8 s is a placeholder (`pulse.json _placeholder`). Fake blips leave ghosts too, so the director's lies stay convincing.
+- 2026-12-14: `fake_blip_radius_m`/`height_m` became `contact_shell_radius_m`/`height_m` (shared by fake blips and ghosts): the size of a body shell drawn without a real enemy to measure.
 
 ## Found tasks
 

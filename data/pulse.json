@@ -1,5 +1,6 @@
 {
   "_doc": "Pulse tuning. The first nine keys are the design's starting values (docs/03-lidar-system.md). The rest are prototype engineering knobs for the raycast ring and the passive sweep; see docs/decisions.md.",
+  "_placeholder": ["ghost_lifetime_s"],
   "range_m": 30.0,
   "wave_speed_mps": 25.0,
   "cooldown_s": 3.0,
@@ -35,6 +36,13 @@
   "echo_delay_mult": 1.0,
 
   "fake_blip_shell_points": 120,
-  "fake_blip_radius_m": 0.4,
-  "fake_blip_height_m": 1.8
+  "contact_shell_radius_m": 0.4,
+  "contact_shell_height_m": 1.8,
+
+  "ghost_lifetime_s": 8.0,
+  "max_ghosts": 16,
+  "ghost_ring_points": 28,
+  "ghost_ring_radius_m": 0.6,
+  "ghost_ring_height_m": 0.05,
+  "ghost_shell_points": 36
 }

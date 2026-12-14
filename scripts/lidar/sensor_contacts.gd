@@ -5,7 +5,7 @@ extends Node3D
 ## ones. The sensor HUD reads contacts() for brackets and edge arrows.
 ##
 ## PointCloud adds one of these as a child, so any scene with a point cloud has it. Find it by group.
-## Tuning: data/pulse.json (enemy_tag_lifetime_s, fake_blip_*).
+## Tuning: data/pulse.json (enemy_tag_lifetime_s, fake_blip_shell_points, contact_shell_*).
 
 ## A contact's tag ran out (it was not killed). `contact` is its last record.
 signal contact_faded(contact: Dictionary)
@@ -34,8 +34,8 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_tag_lifetime = Data.num(DATA_FILE, "enemy_tag_lifetime_s")
 	_fake_shell_points = Data.integer(DATA_FILE, "fake_blip_shell_points")
-	_fake_radius = Data.num(DATA_FILE, "fake_blip_radius_m")
-	_fake_height = Data.num(DATA_FILE, "fake_blip_height_m")
+	_fake_radius = Data.num(DATA_FILE, "contact_shell_radius_m")
+	_fake_height = Data.num(DATA_FILE, "contact_shell_height_m")
 	Events.enemy_tagged.connect(_on_enemy_tagged)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.fake_blip.connect(_on_fake_blip)

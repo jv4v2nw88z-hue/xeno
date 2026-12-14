@@ -5,6 +5,7 @@ extends CanvasLayer
 ## with ticks and the current aim bearing, and markers for tagged contacts. A contact on screen
 ## gets corner brackets; one off screen gets an arrow on the screen edge with its distance.
 ## Fake blips from the director (Events.fake_blip, via SensorContacts) draw exactly like real ones.
+## A last-seen ghost on screen (LastSeenGhosts) gets a dim "NAME?" label that fades with it.
 ##
 ## The rings are world circles on the floor, projected, so they match the perspective of the
 ## points. Everything is a few hundred projected vertices a frame, never a loop over points.
@@ -18,6 +19,7 @@ const HEADING_TEXT: String = "0° FRONT"
 const RING_LABEL: String = "%d m"
 const DISTANCE_LABEL: String = "%d m"
 const BEARING_LABEL: String = "%03d°"
+const GHOST_LABEL: String = "%s?"
 const FULL_TURN_DEG: float = 360.0
 ## Contacts and arrows are drawn in this order of corners: top-left, top-right, bottom-right, bottom-left.
 const CORNERS: Array[Vector2] = [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]
@@ -26,6 +28,8 @@ const TEXT_GAP_PX: float = 4.0
 ## What was drawn last frame, for tests: one entry per contact,
 ## {id, screen_pos, on_screen, distance, type, name, fake}.
 var markers: Array[Dictionary] = []
+## Last-seen ghosts on screen last frame, for tests: {id, screen_pos, name, life}.
+var ghost_markers: Array[Dictionary] = []
 ## Screen radius (px, horizontal) of each range ring last frame, for tests.
 var ring_screen_radii: PackedFloat32Array = PackedFloat32Array()
 ## Aim bearing shown last frame, in degrees clockwise from screen up.
@@ -52,6 +56,7 @@ var _marker_height: float
 var _ring_color: Color
 var _text_color: Color
 var _enemy_color: Color
+var _ghost_color: Color
 
 
 func _ready() -> void:
@@ -78,6 +83,7 @@ func _ready() -> void:
 	_ring_color = SensorPalette.color("hud_ring_color")
 	_text_color = SensorPalette.color("hud_text_color")
 	_enemy_color = SensorPalette.color("enemy_color")
+	_ghost_color = SensorPalette.color("ghost_color")
 
 
 func _process(_delta: float) -> void:
@@ -126,13 +132,23 @@ func _inner_rect() -> Rect2:
 
 func _update_markers() -> void:
 	markers.clear()
+	ghost_markers.clear()
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var player: Node3D = _player()
+	if camera == null or not _sensors_on(player):
+		return
+	var inner: Rect2 = _inner_rect()
+	var ghosts := get_tree().get_first_node_in_group(LastSeenGhosts.GROUP) as LastSeenGhosts
+	if ghosts != null:
+		for ghost: Dictionary in ghosts.ghosts():
+			var spot: Vector3 = Vector3(ghost["position"]) + Vector3.UP * _marker_height
+			var px: Vector2 = camera.unproject_position(spot)
+			if not camera.is_position_behind(spot) and inner.has_point(px):
+				ghost_markers.append({"id": ghost["id"], "screen_pos": px, "name": ghost["name"], "life": ghosts.life_fraction(ghost)})
 	var tracker := get_tree().get_first_node_in_group(SensorContacts.GROUP) as SensorContacts
-	if camera == null or tracker == null or not _sensors_on(player):
+	if tracker == null:
 		return
 	var from: Vector3 = player.global_position
-	var inner: Rect2 = _inner_rect()
 	for contact: Dictionary in tracker.contacts():
 		var pos: Vector3 = contact["position"]
 		var world: Vector3 = pos + Vector3.UP * _marker_height
@@ -200,6 +216,10 @@ func _draw_heading(camera: Camera3D, centre: Vector3, player: Node3D) -> void:
 
 
 func _draw_markers() -> void:
+	for ghost: Dictionary in ghost_markers:
+		var dim: Color = _ghost_color
+		dim.a = float(ghost["life"])
+		_draw_centred(GHOST_LABEL % str(ghost["name"]), Vector2(ghost["screen_pos"]) - Vector2(0.0, _bracket_px), dim)
 	var centre: Vector2 = _inner_rect().get_center()
 	for marker: Dictionary in markers:
 		var at: Vector2 = marker["screen_pos"]

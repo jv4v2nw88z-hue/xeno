@@ -49,6 +49,7 @@
   "wall_color_far_distance_m": 30.0,
   "enemy_color": "#ff2a1a",
   "pickup_color": "#ffb020",
+  "ghost_color": "#8a2a20",
   "reveal_color": "#2a302b",
   "palette": "default",
   "palettes": {},
