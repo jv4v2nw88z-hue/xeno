@@ -4,7 +4,7 @@ extends Node3D
 ## Bakes its navigation mesh when it loads, and shows the geometry in dim grey while the
 ## F1 debug reveal is on (colour from data/view.json reveal_color).
 
-const SENSOR_MATERIAL: StandardMaterial3D = preload("res://assets/materials/sensor_black.tres")
+static var sensor_material: StandardMaterial3D = preload("res://assets/materials/sensor_black.tres")
 const SPAWNS_NODE: String = "Spawns"
 
 @onready var _nav_region: NavigationRegion3D = $NavigationRegion3D
@@ -19,7 +19,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	# The material is shared; never leave it grey for the next scene.
-	SENSOR_MATERIAL.albedo_color = Color.BLACK
+	sensor_material.albedo_color = Color.BLACK
 
 
 ## World position of a Marker3D under Spawns/ (PlayerSpawn, DrifterSpawnCorridor, DrifterSpawnFar).
@@ -32,4 +32,4 @@ func get_spawn(spawn_name: String) -> Vector3:
 
 
 func _on_debug_reveal_changed(enabled: bool) -> void:
-	SENSOR_MATERIAL.albedo_color = Data.color("view", "reveal_color") if enabled else Color.BLACK
+	sensor_material.albedo_color = Data.color("view", "reveal_color") if enabled else Color.BLACK

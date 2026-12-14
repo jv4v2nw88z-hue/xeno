@@ -27,6 +27,9 @@ var target_position: Vector3 = Vector3.ZERO
 var heard_count: int = 0
 
 var _gravity: float
+## Our own waypoint cursor into _path; it only moves forward (see _next_flat_waypoint).
+var _path: PackedVector3Array = PackedVector3Array()
+var _waypoint: int = 0
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var tag: PulseTag = $PulseTag
@@ -87,12 +90,32 @@ func _investigate_velocity() -> Vector3:
 		if _agent.is_navigation_finished():
 			state = State.IDLE
 			return Vector3.ZERO
-		next = _agent.get_next_path_position()
+		_agent.get_next_path_position()  # refreshes the path and the agent's waypoint index
+		next = _next_flat_waypoint()
 	var to_next: Vector3 = next - global_position
 	to_next.y = 0.0
 	if to_next.length() < MIN_STEER_M:
 		return Vector3.ZERO
 	return to_next.normalized() * move_speed
+
+
+## The next path point not yet reached, measured on the ground plane. The navigation mesh floats
+## about half a metre above the floor, so the agent's own 3D "waypoint reached" check never fires
+## and its path index stays at 0. We keep our own index instead, and only ever move it forward, so
+## the Drifter can't turn back to a waypoint it has already passed.
+func _next_flat_waypoint() -> Vector3:
+	var path: PackedVector3Array = _agent.get_current_navigation_path()
+	if path != _path:
+		_path = path
+		_waypoint = 0
+	_waypoint = maxi(_waypoint, _agent.get_current_navigation_path_index())
+	while _waypoint < path.size():
+		var flat: Vector3 = path[_waypoint] - global_position
+		flat.y = 0.0
+		if flat.length() > _agent.path_desired_distance:
+			return path[_waypoint]
+		_waypoint += 1
+	return target_position
 
 
 func _face_movement(delta: float) -> void:

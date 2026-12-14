@@ -12,7 +12,7 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 if (-not $Godot) {
-    foreach ($name in @("godot", "godot4", "Godot_v4.6-stable_win64_console")) {
+    foreach ($name in @("godot_console", "godot4_console", "godot", "godot4")) {
         $cmd = Get-Command $name -ErrorAction SilentlyContinue
         if ($cmd) { $Godot = $cmd.Source; break }
     }

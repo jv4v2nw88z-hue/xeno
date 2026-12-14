@@ -9,12 +9,12 @@ are found.
 - [x] `CLAUDE.md`, `docs/`, `data/pulse.json`
 - [x] Project skills: `new-system`, `tune`, `playtest-notes`, `asset-import`
 
-## Blocked on installing Godot (nothing has been run yet)
+## First run on Godot
 
-- [ ] Install Godot 4.6+ (standard build) and record `godot --version` in `CLAUDE.md`
-- [ ] `.\tools\run_tests.ps1`: first headless run of all five test scenes; fix every error and warning
+- [x] Install Godot (4.8 via winget) and record `godot --version` in `CLAUDE.md`
+- [x] `.\tools\run_tests.ps1`: all five test scenes pass headless, no errors or warnings
 - [ ] `.\tools\run_stress_test.ps1` on the RTX 3070 Ti; log the result in `decisions.md`
-- [ ] Open the project in the editor once; commit the generated `.uid` and `.import` files
+- [x] Commit the generated `.uid` files (no `.import` files yet: there are no imported assets)
 - [ ] Play `test_drifter.tscn` for 10 minutes and write the first `playtest-log.md` entry
 
 ## 1. Top-down camera and twin-stick movement for a capsule player

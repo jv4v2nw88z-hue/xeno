@@ -21,13 +21,13 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Alternatives:** C# for the pulse/point hot path if profiling shows GDScript is the bottleneck;
   GDExtension or a compute shader after that.
 
-## 2026-12-14: Godot was not installed, so nothing has been run yet
+## 2026-12-14: Godot was not installed at first, so the first build was written blind
 
 - **Decision:** wrote every file (project, scenes, scripts, shaders, tests) without an engine, as the
-  setup prompt asked. No headless run and no stress test have happened. The first job on a machine
-  with Godot is `tools/run_tests.ps1`, then `tools/run_stress_test.ps1`.
-- **Why:** `godot`, `godot4`, winget, scoop and the usual install folders had no Godot. Downloading
-  an engine needs the user's go-ahead.
+  setup prompt asked, then installed Godot 4.8 with winget once the user said yes.
+- **First headless run found three bugs**, all fixed: a `const` preloaded material was being edited
+  (4.8 refuses that; it is now a `static var`); the navigation agent height (1.8 m) was not a
+  multiple of the 0.25 m cell height (warning; now 2.0 m); and the Drifter never walked (below).
 - **Alternatives:** stop and wait (the prompt said not to).
 
 ## 2026-12-14: Repository layout and git
@@ -119,6 +119,11 @@ Newest last. Each entry: date, decision, why, alternatives considered.
   on layer 1. The Drifter uses `NavigationAgent3D` (no avoidance), walks straight at the target until
   the map has synced, and goes idle when it arrives or the path ends.
 - **Decision:** the Drifter targets where the pulse *started*, and a newer pulse replaces the target.
+- **Decision:** the Drifter keeps its own forward-only waypoint index, measured on the ground plane.
+  **Why:** the baked navigation mesh sits about 0.5 m above the floor, so `NavigationAgent3D`'s 3D
+  "waypoint reached" check never fires and its index stays at 0; steering at that first waypoint
+  left the Drifter standing still or rocking back and forth. **Alternatives:** a hard-coded
+  `path_height_offset` (breaks if cell sizes change); a larger `path_desired_distance` (cuts corners).
 
 ## 2026-12-14: Tests
 

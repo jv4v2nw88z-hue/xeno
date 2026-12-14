@@ -47,6 +47,6 @@ func run_checks() -> void:
 	check(z > ROOM_A_NORTH_FACE_Z and z < ROOM_A_NORTH_FACE_Z + 1.0, "room A's north wall stops the player (z = %.2f)" % z)
 
 	GameState.set_debug_reveal(true)
-	check(GreyBoxLevel.SENSOR_MATERIAL.albedo_color != Color.BLACK, "F1 reveal turns the grey box grey")
+	check(GreyBoxLevel.sensor_material.albedo_color != Color.BLACK, "F1 reveal turns the grey box grey")
 	GameState.set_debug_reveal(false)
-	check(GreyBoxLevel.SENSOR_MATERIAL.albedo_color == Color.BLACK, "turning reveal off makes it black again")
+	check(GreyBoxLevel.sensor_material.albedo_color == Color.BLACK, "turning reveal off makes it black again")

@@ -6,8 +6,8 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 
 ## Project facts
 
-- **Engine:** Godot 4.6 or later, standard (non-.NET) build. Exact version: **not yet installed on the
-  dev machine (2026-12-14)**. Replace this line with the output of `godot --version` once it is.
+- **Engine:** Godot 4.6 or later, standard (non-.NET) build. Dev machine: `4.8.stable.official.6b1d9928d`
+  (installed with winget 2026-12-14; `godot_console` is on PATH for headless runs).
 - **Language:** GDScript for gameplay. Always typed: `var speed: float`, `func f(x: int) -> void`.
 - **Renderer:** Forward+. **Physics:** Jolt (set in `project.godot`).
 - **Camera:** fixed top-down 3D at a steep angle, like Dead Ops Arcade. Not 2D.
