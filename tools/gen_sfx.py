@@ -296,6 +296,34 @@ def dodge():
     return normalize(rush + whine, 0.7)
 
 
+def nail_gun():
+    # Ines' nail gun: a pneumatic puff and a sharp tack, much quieter in character than the rifle.
+    r = own_rng("nail_gun")
+    t = t_axis(0.25)
+    puff = lowpass(r.standard_normal(len(t)), 3000.0) * env_ad(t, 0.002, 0.03)
+    tack = np.sin(2.0 * np.pi * 2300.0 * t) * np.exp(-t / 0.01) * 0.5
+    return normalize(puff + tack, 0.6)
+
+
+def footstep_light():
+    # A light boot on deck plate: a soft tap with a little grit.
+    r = own_rng("footstep_light")
+    t = t_axis(0.2)
+    tap = lowpass(r.standard_normal(len(t)), 2000.0) * env_ad(t, 0.001, 0.015)
+    knock = glide_sine(t, 220.0, 140.0, 0.02) * env_ad(t, 0.001, 0.03) * 0.6
+    return normalize(tap + knock, 0.6)
+
+
+def beacon_ping():
+    # The survey beacon: a lower, double sonar ping, so it never sounds like your own scanner.
+    t = t_axis(1.0)
+    out = np.zeros(len(t))
+    for start in (0.0, 0.16):
+        local = np.maximum(t - start, 0.0)
+        out += (t >= start) * np.sin(2.0 * np.pi * 880.0 * local) * np.exp(-local / 0.25) * np.clip(local / 0.004, 0.0, 1.0)
+    return normalize(out, 0.75)
+
+
 # --- Music loops: LOOP_S long, a whole number of beats at MUSIC_BPM, so the layers stay in step. ---
 MUSIC_BPM = 90.0
 LOOP_S = 8.0  # 12 beats at 90 bpm
@@ -380,6 +408,9 @@ def music_perc_2():
 
 
 NEW_SOUNDS = {
+    "nail_gun": (nail_gun, OUT_DIR, True),
+    "footstep_light": (footstep_light, OUT_DIR, True),
+    "beacon_ping": (beacon_ping, OUT_DIR, True),
     "music_drone": (music_drone, MUSIC_DIR, False),
     "music_perc_1": (music_perc_1, MUSIC_DIR, False),
     "music_perc_2": (music_perc_2, MUSIC_DIR, False),

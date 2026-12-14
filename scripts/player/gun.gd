@@ -31,6 +31,7 @@ const SHOT_SOUND: AudioStream = preload("res://assets/audio/sfx/gunshot.wav")
 const RELOAD_SOUND: AudioStream = preload("res://assets/audio/sfx/reload.wav")
 const DRY_FIRE_SOUND: AudioStream = preload("res://assets/audio/sfx/dry_fire.wav")
 const SFX_BUS: StringName = &"SFX"
+const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 
 ## Key into data/weapons.json.
 @export var weapon_id: String = "assault_rifle"
@@ -66,6 +67,7 @@ var _point_cloud: PointCloud
 var _shot_audio: AudioStreamPlayer
 var _reload_audio: AudioStreamPlayer
 var _dry_audio: AudioStreamPlayer
+var _shot_stream: AudioStream = SHOT_SOUND
 
 
 func _ready() -> void:
@@ -79,7 +81,7 @@ func _ready() -> void:
 	# The player's own gun: not positional, like the ping.
 	_shot_audio = AudioStreamPlayer.new()
 	_shot_audio.name = "ShotSound"
-	_shot_audio.stream = SHOT_SOUND
+	_shot_audio.stream = _shot_stream
 	_shot_audio.volume_db = Data.num(AUDIO_FILE, "gunshot_volume_db")
 	_shot_audio.max_polyphony = Data.integer(AUDIO_FILE, "gunshot_voices")
 	_shot_audio.bus = SFX_BUS
@@ -103,6 +105,12 @@ func load_weapon(id: String) -> void:
 	magazine_size = Data.integer(DATA_FILE, key + "magazine_size")
 	reserve_max = Data.integer(DATA_FILE, key + "reserve_max")
 	reload_time = Data.num(DATA_FILE, key + "reload_s")
+	# A weapon may name its own shot sound (assets/audio/sfx/<sound>.wav); else the rifle's.
+	_shot_stream = SHOT_SOUND
+	if Data.has_value(DATA_FILE, key + "sound"):
+		_shot_stream = load(SOUND_PATH % Data.text(DATA_FILE, key + "sound")) as AudioStream
+	if _shot_audio != null:
+		_shot_audio.stream = _shot_stream
 	# A fresh weapon comes loaded, with its starting reserve.
 	magazine = magazine_size
 	reserve = mini(Data.integer(DATA_FILE, key + "reserve_start"), reserve_max)

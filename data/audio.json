@@ -58,5 +58,16 @@
   "music_stalker_radius_m": 10.0,
   "music_stalker_check_s": 0.25,
 
-  "settings_default_volume": 1.0
+  "settings_default_volume": 1.0,
+
+  "footstep_ines_varga_sound": "footstep_light",
+  "footstep_ines_varga_volume_db": -16.0,
+  "footstep_ines_varga_bus": "SFX",
+  "footstep_ines_varga_positional": false,
+  "footstep_ines_varga_pitch_variation": 0.08,
+  "ability_survey_beacon_sound": "pickup_decoy",
+  "ability_survey_beacon_volume_db": -6.0,
+  "beacon_ping_sound": "beacon_ping",
+  "beacon_ping_volume_db": -4.0,
+  "beacon_ping_max_distance_m": 35.0
 }
