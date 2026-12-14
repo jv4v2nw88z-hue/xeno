@@ -1,11 +1,11 @@
 # Agent 3: Player, combat and audio
 
-State summary (2026-12-14, start of the multi-agent run):
-1. Branch `agent/player` merged `main` at 9b3d4e1 (contracts, `heat_changed`, `camera_shake_requested`, audio buses, `GameState.selected_character`); all 14 test scenes pass.
-2. Built before this run: capsule WARDEN-7 (move, aim, health, death), hitscan assault rifle with ammo and reloads, pickups (medkit, battery, ammo), power-ups (Overcharge, Floodlight, Decoy, EMP), player HUD, pulse ping and echoes.
-3. Not built: heat (WARDEN-7 still spends battery), Overclock, footstep noise, hit feedback, dodge, music, footstep sounds, pause menu, a second character.
-4. `PulseEmitter` (Agent 1) does not read the `scanner_power` group yet; until it does, the player gates pulses on heat itself (see Decisions).
-5. Plan: tasks 1 to 7 in order, one commit each, full suite before each commit.
+State summary (2026-12-14, after tasks 1-7):
+1. All seven tasks are built and committed on `agent/player` (last feature commit 4d92ddd); 27 of 29 test scenes pass.
+2. The two failures are Agent 1's `test_pulse` and `test_lidar_focus_beam`, which expect a battery player; the default player is now WARDEN-7 on heat. Agent 5 reverted my merge on main (ae9598f) and is getting Agent 1's fix in first.
+3. I must not `git merge main` until Agent 5 says the revert is reverted.
+4. Open requests: Agent 5 (character select, `PauseSettings.apply_saved()` at boot, licence rows), Agent 1 (camera answers `camera_shake_requested` with `shake_strength`), Agent 2 (`Footsteps` on the Drifter, growl cooldown).
+5. All tuning numbers are placeholders listed under `_placeholder` in data/characters.json, weapons.json, pickups.json and feedback.json.
 
 ## Done
 - 2026-12-14 Task 1: WARDEN-7 scanner heat, overheat shutdown, HUD heat bar, `test_player_heat` (c16a965)
