@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/test_level_rooms.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/player/top_down_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/lidar/point_cloud.gd" id="4_cloud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="5_hud"]
+[ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="6_grid"]
+[ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="7_env"]
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+material = ExtResource("6_grid")
+size = Vector2(40, 40)
+
+[node name="TestLevelRooms" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("7_env")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("Shape_ground")
+
+[node name="Grid" type="MeshInstance3D" parent="Ground"]
+cast_shadow = 0
+mesh = SubResource("Mesh_ground")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("3_camera")
+
+[node name="PointCloud" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("4_cloud")
+
+[node name="DebugHud" parent="." instance=ExtResource("5_hud")]

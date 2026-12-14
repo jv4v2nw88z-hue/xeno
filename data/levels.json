@@ -1,0 +1,34 @@
+{
+  "_doc": "Levels (Agent 4): the floor list, floor objectives, interact points and locked exits (docs/02-core-loop.md: each floor has an objective; the exit opens when it is done). Keys in _placeholder are prototype guesses, not design.",
+  "_placeholder": ["interact.radius_m", "interact.hold_s", "objectives.restore_power.noise_radius_m", "locked_exit.open_s"],
+  "interact": {
+    "_doc": "Stand within radius_m of an interact point and hold interact (E / A) for hold_s. 0 = instant.",
+    "radius_m": 1.4,
+    "hold_s": 2.0,
+    "label_height_m": 2.2
+  },
+  "objectives": {
+    "restore_power": {
+      "_doc": "Pump halls: start the generator. It roars to life: a noise every enemy within noise_radius_m hears.",
+      "prompt": "HOLD [E]  RESTORE POWER",
+      "progress": "RESTORING POWER  %d%%",
+      "done": "POWER RESTORED",
+      "noise_radius_m": 30.0
+    }
+  },
+  "locked_exit": {
+    "_doc": "A door that sinks into the floor over open_s once its objective is done.",
+    "open_s": 1.5,
+    "sink_m": 2.6
+  },
+  "_floors_doc": "floors: every hand-built floor, keyed by id. act and floor number from docs/02-core-loop.md (3 floors per act); objective is a key of objectives; scene is the floor scene (root script FloorLevel).",
+  "floors": {
+    "pump_halls_01": {
+      "display_name": "PUMP HALLS 1",
+      "act": 1,
+      "floor": 1,
+      "scene": "res://scenes/levels/pump_halls_01.tscn",
+      "objective": "restore_power"
+    }
+  }
+}

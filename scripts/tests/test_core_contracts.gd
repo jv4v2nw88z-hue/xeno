@@ -13,7 +13,7 @@ const CORE_SIGNALS: PackedStringArray = [
 ]
 const INPUT_ACTIONS: PackedStringArray = [
 	"move_left", "move_right", "move_up", "move_down", "fire", "pulse", "focus_beam", "ability",
-	"interact", "pause", "reload", "decoy", "debug_reveal", "toggle_sweep", "debug_overlay",
+	"interact", "pause", "reload", "decoy", "debug_reveal", "toggle_sweep", "debug_overlay", "dodge",
 ]
 const AUDIO_BUSES: PackedStringArray = ["Master", "Music", "SFX", "Enemies", "Ambience"]
 

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="1_sensor_black"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = ExtResource("1_sensor_black")
+size = Vector3(1, 1, 1)
+
+[node name="KitCrate" type="StaticBody3D"]
+collision_mask = 0
+metadata/kit_piece = "crate"
+metadata/footprint_cells = Vector2i(1, 1)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2")

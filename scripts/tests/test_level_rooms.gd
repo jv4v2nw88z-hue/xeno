@@ -1,0 +1,179 @@
+extends XenoTestScene
+## Test: the room scenes (scenes/levels/rooms/, made by tools/gen_rooms.py). Each room keeps the
+## layer rules, has door sockets on its edge at grid vertices facing out, enemy and pickup spawns
+## standing clear of every collider, a clear square inside each doorway, and a NavigationRegion3D
+## that bakes on its own and reaches every spawn and socket. Sealing a socket closes it with wall.
+## Play (F6): the rooms stand in a row; walk with WASD, Space pulses, F1 shows the meshes.
+
+const ROOMS_DIR: String = "res://scenes/levels/rooms/"
+const SCENE_EXT: String = ".tscn"
+const KINDS: PackedStringArray = ["small", "medium", "large", "corridor", "junction", "safe"]
+const ROOM_SPACING_M: float = 40.0
+const SETTLE_FRAMES: int = 2
+const CELL_M: float = 2.0
+const TOLERANCE_M: float = 0.01
+const WORLD_MASK: int = 1
+## Every spawn keeps this clear of colliders: the 0.5 m navigation agent radius and a margin.
+const SPAWN_CLEARANCE_M: float = 0.6
+const PROBE_HEIGHT_M: float = 1.0
+## The 2 x 2 m square inside a doorway (in from the jambs) must stay empty.
+const DOOR_CLEAR_HALF_WIDTH_M: float = 1.0
+const DOOR_CLEAR_FROM_M: float = 0.35
+const DOOR_CLEAR_TO_M: float = 2.0
+const DOOR_CLEAR_HEIGHT_M: float = 1.8
+## A socket's inside point, for navigation checks.
+const SOCKET_INSIDE_M: float = 1.5
+const NAV_SNAP_M: float = 0.6
+const RAY_HEIGHT_M: float = 0.9
+const RAY_LENGTH_M: float = 30.0
+const SEALED_KIND: String = "medium"
+const SEALED_SOCKET: String = "SocketN"
+## Half the kit's wall thickness (tools/gen_kit.py WALL_T).
+const WALL_HALF_M: float = 0.2
+
+var _rooms: Array[RoomModule] = []
+var _sealed: RoomModule
+
+@onready var _player: Player = $Player
+
+
+func setup() -> void:
+	for i: int in KINDS.size():
+		var room := (load(ROOMS_DIR + "room_" + KINDS[i] + SCENE_EXT) as PackedScene).instantiate() as RoomModule
+		room.position = Vector3(i * ROOM_SPACING_M, 0.0, 0.0)
+		add_child(room)
+		room.bake_navigation()
+		_rooms.append(room)
+	_sealed = (load(ROOMS_DIR + "room_" + SEALED_KIND + SCENE_EXT) as PackedScene).instantiate() as RoomModule
+	_sealed.sealed_sockets = PackedStringArray([SEALED_SOCKET])
+	_sealed.position = Vector3(0.0, 0.0, ROOM_SPACING_M)
+	add_child(_sealed)
+	_player.global_position = _rooms[0].global_position
+
+
+func run_checks() -> void:
+	await wait_physics_frames(SETTLE_FRAMES)
+	var probe: Vector3 = _rooms[0].get_enemy_spawns()[0].global_position
+	check(await LevelRules.wait_for_navigation(self, probe, NAV_SNAP_M), "the navigation map picks up the baked rooms")
+	var kinds := PackedStringArray()
+	for room: RoomModule in _rooms:
+		kinds.append(room.room_kind)
+	check(kinds == KINDS, "all six room kinds load (%s)" % ", ".join(kinds))
+
+	for room: RoomModule in _rooms:
+		_check_room(room)
+
+	check(_sealed.get_open_sockets().size() == 3 and _sealed.find_child(SEALED_SOCKET, true, false).get_meta(&"sealed", false),
+		"sealing SocketN leaves 3 open sockets on the medium room")
+	var half_z: float = _sealed.size_m().y / 2.0
+	var wall_face_z: float = _sealed.global_position.z - half_z + WALL_HALF_M
+	var hit: Dictionary = _ray(_sealed.global_position, Vector3.FORWARD)
+	check(not hit.is_empty() and absf((hit.position as Vector3).z - wall_face_z) < TOLERANCE_M,
+		"a ray north from the sealed room's centre stops at the new wall")
+	var open_room: RoomModule = _rooms[KINDS.find(SEALED_KIND)]
+	hit = _ray(open_room.global_position, Vector3.FORWARD)
+	check(hit.is_empty() or (hit.position as Vector3).z < open_room.global_position.z - half_z - TOLERANCE_M,
+		"the same ray in the open medium room goes out through the doorway")
+
+
+func _check_room(room: RoomModule) -> void:
+	var kind: String = room.room_kind
+	check(LevelRules.unseen_violations(room).is_empty() and LevelRules.collider_violations(room).is_empty()
+		and not LevelRules.black_meshes(room).is_empty(), "%s: black meshes unseen, colliders on layer 1" % kind)
+
+	var sockets: Array[Marker3D] = room.get_open_sockets()
+	var bad_sockets := PackedStringArray()
+	for socket: Marker3D in sockets:
+		if not _socket_ok(room, socket):
+			bad_sockets.append(socket.name)
+	check(not sockets.is_empty() and bad_sockets.is_empty(),
+		"%s: %d door sockets on the edge, on grid vertices, facing out (not: %s)" % [kind, sockets.size(), ", ".join(bad_sockets)])
+
+	var enemies: Array[Marker3D] = room.get_enemy_spawns()
+	if room.is_safe_room:
+		var zones: Array[Node] = room.find_children("*", "Area3D", false, false).filter(
+			func(n: Node) -> bool: return n.is_in_group(RoomModule.SAFE_ROOM_GROUP))
+		check(enemies.is_empty() and zones.size() == 1,
+			"%s: a safe room has no enemy spawns and a safe zone" % kind)
+	else:
+		check(not enemies.is_empty(), "%s: has enemy spawns (%d)" % [kind, enemies.size()])
+	var pickups: Array[Marker3D] = room.get_pickup_spawns()
+	check(not pickups.is_empty(), "%s: has pickup spawns (%d)" % [kind, pickups.size()])
+
+	var spawns: Array[Marker3D] = enemies + pickups + room.get_objective_spots()
+	var blocked := PackedStringArray()
+	for marker: Marker3D in spawns:
+		if not _is_clear(marker.global_position + Vector3.UP * PROBE_HEIGHT_M, SPAWN_CLEARANCE_M) \
+				or not _inside(room, marker.global_position):
+			blocked.append(marker.name)
+	check(blocked.is_empty(), "%s: every spawn is inside and %.1f m clear of colliders (not: %s)" % [kind, SPAWN_CLEARANCE_M, ", ".join(blocked)])
+
+	var cluttered := PackedStringArray()
+	for socket: Marker3D in sockets:
+		if not _doorway_clear(socket):
+			cluttered.append(socket.name)
+	check(cluttered.is_empty(), "%s: the square inside every doorway is clear (not: %s)" % [kind, ", ".join(cluttered)])
+
+	var region: NavigationRegion3D = room.get_nav_region()
+	check(region.navigation_mesh.get_polygon_count() > 0, "%s: its navigation mesh bakes (%d polygons)" % [kind, region.navigation_mesh.get_polygon_count()])
+	var map: RID = get_world_3d().navigation_map
+	var start: Vector3 = _inside_point(sockets[0]) if not sockets.is_empty() else room.global_position
+	var unreachable := PackedStringArray()
+	var targets: Array[Marker3D] = spawns.duplicate()
+	targets.append_array(sockets)
+	for marker: Marker3D in targets:
+		var goal: Vector3 = _inside_point(marker) if sockets.has(marker) else marker.global_position
+		var path: PackedVector3Array = NavigationServer3D.map_get_path(map, start, goal, true)
+		if path.is_empty() or path[path.size() - 1].distance_to(goal) > NAV_SNAP_M:
+			unreachable.append(marker.name)
+	check(unreachable.is_empty(), "%s: navigation reaches every spawn and doorway (not: %s)" % [kind, ", ".join(unreachable)])
+
+
+func _socket_ok(room: RoomModule, socket: Marker3D) -> bool:
+	var local: Vector3 = room.to_local(socket.global_position)
+	var half: Vector2 = room.size_m() / 2.0
+	var on_x_edge: bool = is_equal_approx(absf(local.x), half.x) and absf(local.z) <= half.y - CELL_M + TOLERANCE_M
+	var on_z_edge: bool = is_equal_approx(absf(local.z), half.y) and absf(local.x) <= half.x - CELL_M + TOLERANCE_M
+	var on_vertex: bool = is_zero_approx(fposmod(local.x, CELL_M)) and is_zero_approx(fposmod(local.z, CELL_M))
+	var out_dir: Vector3 = -socket.global_basis.z
+	var flat := Vector3(local.x, 0.0, local.z).normalized()
+	return (on_x_edge or on_z_edge) and on_vertex and out_dir.dot(flat) > 0.0 and is_zero_approx(out_dir.y)
+
+
+func _inside(room: RoomModule, pos: Vector3) -> bool:
+	var local: Vector3 = room.to_local(pos)
+	var half: Vector2 = room.size_m() / 2.0
+	return absf(local.x) < half.x and absf(local.z) < half.y
+
+
+func _inside_point(socket: Marker3D) -> Vector3:
+	return socket.global_position + socket.global_basis.z * SOCKET_INSIDE_M
+
+
+func _doorway_clear(socket: Marker3D) -> bool:
+	var depth: float = DOOR_CLEAR_TO_M - DOOR_CLEAR_FROM_M
+	var box := BoxShape3D.new()
+	box.size = Vector3(DOOR_CLEAR_HALF_WIDTH_M * 2.0, DOOR_CLEAR_HEIGHT_M, depth)
+	var center: Vector3 = socket.global_position + socket.global_basis.z * (DOOR_CLEAR_FROM_M + depth / 2.0) \
+		+ Vector3.UP * (DOOR_CLEAR_HEIGHT_M / 2.0 + TOLERANCE_M)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = box
+	query.transform = Transform3D(socket.global_basis, center)
+	query.collision_mask = WORLD_MASK
+	return get_world_3d().direct_space_state.intersect_shape(query).is_empty()
+
+
+func _is_clear(pos: Vector3, radius: float) -> bool:
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = sphere
+	query.transform = Transform3D(Basis.IDENTITY, pos)
+	query.collision_mask = WORLD_MASK
+	return get_world_3d().direct_space_state.intersect_shape(query).is_empty()
+
+
+func _ray(from: Vector3, direction: Vector3) -> Dictionary:
+	var start: Vector3 = from + Vector3.UP * RAY_HEIGHT_M
+	var query := PhysicsRayQueryParameters3D.create(start, start + direction * RAY_LENGTH_M, WORLD_MASK)
+	return get_world_3d().direct_space_state.intersect_ray(query)
