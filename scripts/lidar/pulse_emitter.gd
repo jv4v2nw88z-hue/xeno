@@ -6,6 +6,16 @@ extends Node3D
 ## each open slot casts only the segment between the radius it last checked and the current wave
 ## front, so the wave stops at the first thing it meets. That hit closes the slot, stores a point,
 ## and queues a few jittered rays around it for density. Per-frame ray budgets cap the cost.
+## Thin targets (pulse.json stratify_heights): the heights of a bin each cast in their own slice of
+## the bin, at a fresh random angle per pulse, so the ring samples bins x heights directions, not
+## one per bin, and a narrow body standing between two bins is still crossed. Slots are walked
+## with the bins interleaved: when the slot budget is below the slot count, each frame advances
+## every n-th bin all round the ring instead of one arc, so a lower budget spreads the cost of a
+## wave over n frames without the ring lagging in one sector.
+## Shared budget (pulse.json shared_rays_per_frame): the player's own pulse (an emitter that uses
+## battery) runs first each physics frame; helper emitters (Floodlight, survey beacon, stress
+## tests) run after it and cast only what is left of the shared budget. A helper starved for a frame
+## loses nothing: its slots cast from where they last checked to the current front next time.
 ##
 ## Hits on nodes in the "enemy" group go to the enemy's on_pulse_hit(world_pos, origin). Everything
 ## else becomes a PointCloud point: a pickup for nodes in the "pickup" group, otherwise a wall.
@@ -31,6 +41,8 @@ signal pulse_echo(position: Vector3, delay: float)
 
 const GROUP: StringName = &"pulse_emitter"
 const ENEMY_GROUP: StringName = &"enemy"
+## Physics priority of helper emitters: after the default 0, so after the player's pulse.
+const HELPER_PHYSICS_PRIORITY: int = 1
 const PICKUP_GROUP: StringName = &"pickup"
 const HIT_METHOD: StringName = &"on_pulse_hit"
 const SCANNER_POWER_GROUP: StringName = &"scanner_power"
@@ -69,6 +81,8 @@ var pulse_points: int = 0
 ## Overcharge (arcade pickup): pulses cost no battery and cool down in overcharge_cooldown_s.
 var overcharged: bool = false
 var overcharge_cooldown_s: float = 0.0
+## pulse.json stratify_heights (see the class notes); a test may switch it to compare.
+var stratify_heights: bool = true
 
 var _angle_bins: int
 var _heights: PackedFloat32Array
@@ -86,9 +100,12 @@ var _sector_sum: PackedVector3Array = PackedVector3Array()
 
 var _origin: Vector3 = Vector3.ZERO
 var _elapsed: float = 0.0
-var _bin_angles: PackedFloat32Array = PackedFloat32Array()
-var _bin_dirs: PackedVector3Array = PackedVector3Array()
+var _bin_rand: PackedFloat32Array = PackedFloat32Array()
+var _slot_angles: PackedFloat32Array = PackedFloat32Array()
+var _slot_dirs: PackedVector3Array = PackedVector3Array()
 var _slot_bin: PackedInt32Array = PackedInt32Array()
+## Index of the slot's height in ray_heights_m, which is also its slice of the bin.
+var _slot_stratum: PackedInt32Array = PackedInt32Array()
 var _slot_height: PackedFloat32Array = PackedFloat32Array()
 var _slot_checked: PackedFloat32Array = PackedFloat32Array()
 var _open_slots: int = 0
@@ -98,6 +115,11 @@ var _jitter_queue: PackedFloat32Array = PackedFloat32Array()
 var _jitter_head: int = 0
 var _query: PhysicsRayQueryParameters3D
 var _point_cloud: PointCloud
+var _shared_cap: int = 0
+
+## Rays all helper emitters may still cast this physics frame (see the class notes).
+static var _shared_frame: int = -1
+static var _shared_used: int = 0
 
 
 func _ready() -> void:
@@ -109,6 +131,9 @@ func _ready() -> void:
 	_query.collide_with_areas = false
 	_query.collide_with_bodies = true
 	_build_slots()
+	# Helpers run after the player's pulse in the physics step, so the pulse has first call.
+	if not is_primary():
+		process_physics_priority = HELPER_PHYSICS_PRIORITY
 
 
 func can_pulse() -> bool:
@@ -183,7 +208,10 @@ func _physics_process(delta: float) -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	_elapsed += delta
 	front_m = minf(wave_speed * _elapsed, range_m)
-	last_frame_rays = _advance_slots(space) + _cast_jitter(space)
+	var allowance: int = shared_allowance()
+	var slot_rays: int = _advance_slots(space, mini(_max_slot_rays, allowance))
+	last_frame_rays = slot_rays + _cast_jitter(space, mini(_max_jitter_rays, allowance - slot_rays))
+	_shared_used += last_frame_rays
 	if _open_slots == 0 and _jitter_head >= _jitter_queue.size():
 		active = false
 		pulse_finished.emit(pulse_points)
@@ -206,6 +234,8 @@ func _load_tuning() -> void:
 	_jitter_reach = Data.num(DATA_FILE, "jitter_reach_m")
 	_max_slot_rays = Data.integer(DATA_FILE, "max_bin_rays_per_frame")
 	_max_jitter_rays = Data.integer(DATA_FILE, "max_jitter_rays_per_frame")
+	stratify_heights = Data.flag(DATA_FILE, "stratify_heights")
+	_shared_cap = Data.integer(DATA_FILE, "shared_rays_per_frame")
 	_overlap = Data.num(DATA_FILE, "segment_overlap_m")
 	_echo_sectors = Data.integer(DATA_FILE, "echo_sectors")
 	_echo_min_hits = Data.integer(DATA_FILE, "echo_min_hits")
@@ -214,31 +244,43 @@ func _load_tuning() -> void:
 
 func _build_slots() -> void:
 	var slot_count: int = _angle_bins * _heights.size()
-	_bin_angles.resize(_angle_bins)
-	_bin_dirs.resize(_angle_bins)
+	_bin_rand.resize(_angle_bins)
+	_slot_angles.resize(slot_count)
+	_slot_dirs.resize(slot_count)
 	_slot_bin.resize(slot_count)
+	_slot_stratum.resize(slot_count)
 	_slot_height.resize(slot_count)
 	_slot_checked.resize(slot_count)
 	_slot_checked.fill(CLOSED)
+	# Interleave: with a budget of a third of the slots, the walk visits bins 0, 3, 6, ... first.
+	var stride: int = maxi(ceili(float(slot_count) / float(maxi(_max_slot_rays, 1))), 1)
 	var slot: int = 0
-	for bin: int in _angle_bins:
-		for height: float in _heights:
-			_slot_bin[slot] = bin
-			_slot_height[slot] = height
-			slot += 1
+	for phase: int in stride:
+		for bin: int in range(phase, _angle_bins, stride):
+			for stratum: int in _heights.size():
+				_slot_bin[slot] = bin
+				_slot_stratum[slot] = stratum
+				_slot_height[slot] = _heights[stratum]
+				slot += 1
 
 
 func _start_pulse() -> void:
 	_origin = global_position
 	_elapsed = 0.0
 	front_m = 0.0
-	# Per-pulse setup over the angle bins (a few hundred), not over points.
-	# Each bin gets a fresh random angle, so repeated pulses fill in different spots.
+	# Per-pulse setup over the slots (a few hundred), not over points. Every slot gets a fresh
+	# random angle, so repeated pulses fill in different spots; stratified, each height has its
+	# own slice of the bin, otherwise all heights of a bin share one angle.
 	var step: float = TAU / float(_angle_bins)
+	var strata: float = float(_heights.size()) if stratify_heights else 1.0
 	for bin: int in _angle_bins:
-		var angle: float = (float(bin) + randf()) * step
-		_bin_angles[bin] = angle
-		_bin_dirs[bin] = Vector3(cos(angle), 0.0, sin(angle))
+		_bin_rand[bin] = randf()
+	for slot: int in _slot_angles.size():
+		var bin: int = _slot_bin[slot]
+		var within: float = (float(_slot_stratum[slot]) + randf()) / strata if stratify_heights else _bin_rand[bin]
+		var angle: float = (float(bin) + within) * step
+		_slot_angles[slot] = angle
+		_slot_dirs[slot] = Vector3(cos(angle), 0.0, sin(angle))
 	_slot_checked.fill(0.0)
 	_open_slots = _slot_checked.size()
 	_slot_cursor = 0
@@ -265,12 +307,29 @@ func _start_pulse() -> void:
 		Events.noise_made.emit(_origin, noise_radius, self)
 
 
-## Casts the next segment of every open slot, round-robin, up to the per-frame budget.
-func _advance_slots(space: PhysicsDirectSpaceState3D) -> int:
+## True for the player's own pulse, which has first call on the shared ray budget.
+func is_primary() -> bool:
+	return uses_battery
+
+
+## Rays this emitter may cast this physics frame: unlimited (its own budgets) for the player's
+## pulse, what is left of shared_rays_per_frame for a helper.
+func shared_allowance() -> int:
+	var frame: int = Engine.get_physics_frames()
+	if frame != _shared_frame:
+		_shared_frame = frame
+		_shared_used = 0
+	if is_primary():
+		return _max_slot_rays + _max_jitter_rays
+	return maxi(_shared_cap - _shared_used, 0)
+
+
+## Casts the next segment of every open slot, round-robin, up to `budget` rays.
+func _advance_slots(space: PhysicsDirectSpaceState3D, budget: int) -> int:
 	var total: int = _slot_checked.size()
 	var cast: int = 0
 	var visited: int = 0
-	while visited < total and cast < _max_slot_rays:
+	while visited < total and cast < budget:
 		var slot: int = _slot_cursor
 		_slot_cursor = (_slot_cursor + 1) % total
 		visited += 1
@@ -280,8 +339,7 @@ func _advance_slots(space: PhysicsDirectSpaceState3D) -> int:
 		if checked < 0.0 or (checked >= front_m and front_m < range_m):
 			continue
 		cast += 1
-		var bin: int = _slot_bin[slot]
-		var dir: Vector3 = _bin_dirs[bin]
+		var dir: Vector3 = _slot_dirs[slot]
 		var base: Vector3 = _origin + Vector3(0.0, _slot_height[slot], 0.0)
 		var hit: Dictionary = _cast(space, base + dir * maxf(checked - _overlap, 0.0), base + dir * front_m)
 		if hit.is_empty():
@@ -293,7 +351,7 @@ func _advance_slots(space: PhysicsDirectSpaceState3D) -> int:
 		_close_slot(slot)
 		_record_hit(hit)
 		var hit_pos: Vector3 = hit["position"]
-		_queue_jitter(_bin_angles[bin], _slot_height[slot], base.distance_to(hit_pos))
+		_queue_jitter(_slot_angles[slot], _slot_height[slot], base.distance_to(hit_pos))
 	return cast
 
 
@@ -311,10 +369,10 @@ func _queue_jitter(angle: float, height: float, distance: float) -> void:
 
 ## Casts queued jitter rays from the pulse origin, each at a random angle inside its bin and a
 ## random height near its slot, reaching a little past the hit that spawned it.
-func _cast_jitter(space: PhysicsDirectSpaceState3D) -> int:
+func _cast_jitter(space: PhysicsDirectSpaceState3D, budget: int) -> int:
 	var half_bin: float = PI / float(_angle_bins)
 	var cast: int = 0
-	while _jitter_head < _jitter_queue.size() and cast < _max_jitter_rays:
+	while _jitter_head < _jitter_queue.size() and cast < budget:
 		var angle: float = _jitter_queue[_jitter_head] + randf_range(-half_bin, half_bin)
 		var height: float = maxf(_jitter_queue[_jitter_head + 1] + randf_range(-_height_jitter, _height_jitter), MIN_RAY_HEIGHT_M)
 		var reach: float = _jitter_queue[_jitter_head + 2] + _jitter_reach
@@ -352,7 +410,7 @@ func _record_hit(hit: Dictionary) -> void:
 			if node.has_method(HIT_METHOD):
 				node.call(HIT_METHOD, pos, _origin)
 			return
-	_add_point(pos, PointCloud.PointType.WALL)
+	_add_point(pos, PointCloud.surface_type(collider))
 	_collect_echo(pos)
 
 

@@ -142,7 +142,7 @@ func _paint_hit(pos: Vector3, collider: Object) -> int:
 		if shell > 0 and collider.has_method(SWEEP_HIT_METHOD):
 			collider.call(SWEEP_HIT_METHOD, global_position)
 		return 1 + shell
-	_point_cloud.add_point(pos, PointCloud.PointType.WALL, dot_lifetime)
+	_point_cloud.add_point(pos, PointCloud.surface_type(collider), dot_lifetime)
 	return 1
 
 
