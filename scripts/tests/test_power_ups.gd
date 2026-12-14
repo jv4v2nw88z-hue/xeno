@@ -54,9 +54,7 @@ func run_checks() -> void:
 	check(ups.is_active("overcharge") and _started == ["overcharge"], "walking onto OVERCHARGE starts it")
 	check(hud.power_text().begins_with("OVERCHARGE"), "the HUD shows it with its time left (%s)" % hud.power_text())
 	var battery: float = emitter.battery_pct
-	var heat: float = _player.heat.heat
 	check(emitter.try_pulse() and emitter.battery_pct >= battery, "an overcharged pulse costs no battery")
-	check(_player.heat.heat <= heat, "and no heat")
 	await wait_physics_frames(ceili(over_cd * tick) + SPARE_FRAMES)
 	check(emitter.try_pulse(), "and the next one is ready after overcharge.cooldown_s (%.1f s, not %.1f)" % [over_cd, emitter.cooldown_s])
 	await wait_physics_frames(ceili(over_s * tick) + SPARE_FRAMES)
@@ -64,11 +62,8 @@ func run_checks() -> void:
 		"it ends after duration_s (%.0f s)" % over_s)
 	await wait_physics_frames(ceili(emitter.cooldown_s * tick) + SPARE_FRAMES)
 	battery = emitter.battery_pct
-	heat = _player.heat.heat
 	emitter.try_pulse()
-	# WARDEN-7 pays in heat; until PulseEmitter honours scanner_power it pays battery as well.
-	check(emitter.battery_pct < battery - emitter.battery_cost * 0.5 or _player.heat.heat > heat,
-		"afterwards pulses cost again (heat %.0f -> %.0f)" % [heat, _player.heat.heat])
+	check(emitter.battery_pct < battery - emitter.battery_cost * 0.5, "afterwards pulses cost battery again")
 
 	# --- Floodlight: silent repeated scans.
 	var flood_s: float = Data.num("pickups", "floodlight.duration_s")

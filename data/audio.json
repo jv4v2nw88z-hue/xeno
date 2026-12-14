@@ -25,36 +25,5 @@
   "reload_volume_db": -6.0,
   "dry_fire_volume_db": -8.0,
   "decoy_ping_volume_db": -2.0,
-  "decoy_ping_max_distance_m": 30.0,
-
-  "ability_overclock_sound": "overclock",
-  "ability_overclock_volume_db": -4.0,
-
-  "footstep_warden_7_sound": "footstep_warden",
-  "footstep_warden_7_volume_db": -12.0,
-  "footstep_warden_7_bus": "SFX",
-  "footstep_warden_7_positional": false,
-  "footstep_warden_7_pitch_variation": 0.06,
-
-  "dodge_volume_db": -6.0,
-
-  "footstep_drifter_sound": "footstep_drifter",
-  "footstep_drifter_volume_db": -4.0,
-  "footstep_drifter_bus": "Enemies",
-  "footstep_drifter_positional": true,
-  "footstep_drifter_pitch_variation": 0.1,
-  "footstep_drifter_unit_size_m": 3.0,
-  "footstep_drifter_max_distance_m": 20.0,
-  "footstep_drifter_stride_m": 0.9,
-
-  "music_drone_volume_db": -10.0,
-  "music_perc_1_volume_db": -12.0,
-  "music_perc_2_volume_db": -14.0,
-  "music_perc_1_threat": 0.35,
-  "music_perc_2_threat": 0.7,
-  "music_fade_in_s": 3.0,
-  "music_fade_out_s": 2.0,
-  "music_cut_s": 0.25,
-  "music_stalker_radius_m": 10.0,
-  "music_stalker_check_s": 0.25
+  "decoy_ping_max_distance_m": 30.0
 }

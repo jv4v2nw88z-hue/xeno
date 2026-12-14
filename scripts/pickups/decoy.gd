@@ -10,7 +10,6 @@ const KEY: String = "decoy."
 const AUDIO_FILE: String = "audio"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 const RING_HEIGHT_M: float = 0.1
-const SFX_BUS: StringName = &"SFX"
 
 var pings: int = 0
 var noise_radius: float
@@ -34,7 +33,6 @@ func _ready() -> void:
 	_audio.stream = load(SOUND_PATH % Data.text(DATA_FILE, KEY + "ping_sound")) as AudioStream
 	_audio.volume_db = Data.num(AUDIO_FILE, "decoy_ping_volume_db")
 	_audio.max_distance = Data.num(AUDIO_FILE, "decoy_ping_max_distance_m")
-	_audio.bus = SFX_BUS
 	add_child(_audio)
 
 

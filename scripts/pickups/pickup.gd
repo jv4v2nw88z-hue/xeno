@@ -5,8 +5,7 @@ extends StaticBody3D
 ## (group "pickup", physics layer 4) and the passive sweep never does. The player collects it by
 ## walking over it. What it does comes from data/pickups.json, keyed by pickup_id:
 ##   kind "health": heals the player `amount` over time at `heal_rate_per_s` (Player.start_regen).
-##   kind "battery": adds `amount` % pulse battery (PulseEmitter.add_battery); on a heat scanner
-##     (WARDEN-7) it vents `heat_vent` heat instead (ScannerHeat.vent).
+##   kind "battery": adds `amount` % pulse battery (PulseEmitter.add_battery).
 ##   kind "ammo": adds `amount` rounds to the held weapon's reserve (Gun.add_ammo).
 ##   kinds "overcharge", "floodlight": timed power-ups (PowerUps.start_timed); always taken.
 ##   kind "decoy": `amount` decoys to carry and throw, up to a cap (PowerUps.add_decoys).
@@ -21,7 +20,6 @@ const DATA_FILE: String = "pickups"
 const AUDIO_FILE: String = "audio"
 const KIND_HEALTH: String = "health"
 const KIND_BATTERY: String = "battery"
-const SFX_BUS: StringName = &"SFX"
 const KIND_AMMO: String = "ammo"
 const KIND_OVERCHARGE: String = "overcharge"
 const KIND_FLOODLIGHT: String = "floodlight"
@@ -108,11 +106,7 @@ func try_collect(player: Player) -> bool:
 		KIND_HEALTH:
 			used = player.start_regen(amount, Data.num(DATA_FILE, pickup_id + ".heal_rate_per_s"))
 		KIND_BATTERY:
-			# A heat scanner (WARDEN-7) has no battery to fill: the cell vents heat instead.
-			if player.heat != null:
-				used = player.heat.vent(Data.num(DATA_FILE, pickup_id + ".heat_vent"))
-			else:
-				used = player.emitter.add_battery(amount)
+			used = player.emitter.add_battery(amount)
 		KIND_AMMO:
 			used = float(player.gun.add_ammo(roundi(amount)))
 		KIND_OVERCHARGE, KIND_FLOODLIGHT:
@@ -216,7 +210,6 @@ func _play_sound() -> void:
 	player.name = "PickupSound"
 	player.stream = _sound
 	player.volume_db = Data.num(AUDIO_FILE, "pickup_volume_db")
-	player.bus = SFX_BUS
 	get_parent().add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()

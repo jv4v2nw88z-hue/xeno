@@ -30,7 +30,6 @@ const AUDIO_FILE: String = "audio"
 const SHOT_SOUND: AudioStream = preload("res://assets/audio/sfx/gunshot.wav")
 const RELOAD_SOUND: AudioStream = preload("res://assets/audio/sfx/reload.wav")
 const DRY_FIRE_SOUND: AudioStream = preload("res://assets/audio/sfx/dry_fire.wav")
-const SFX_BUS: StringName = &"SFX"
 
 ## Key into data/weapons.json.
 @export var weapon_id: String = "assault_rifle"
@@ -82,7 +81,6 @@ func _ready() -> void:
 	_shot_audio.stream = SHOT_SOUND
 	_shot_audio.volume_db = Data.num(AUDIO_FILE, "gunshot_volume_db")
 	_shot_audio.max_polyphony = Data.integer(AUDIO_FILE, "gunshot_voices")
-	_shot_audio.bus = SFX_BUS
 	add_child(_shot_audio)
 	_reload_audio = _make_player("ReloadSound", RELOAD_SOUND, "reload_volume_db")
 	_dry_audio = _make_player("DryFireSound", DRY_FIRE_SOUND, "dry_fire_volume_db")
@@ -180,7 +178,6 @@ func _make_player(node_name: String, stream: AudioStream, volume_key: String) ->
 	audio.name = node_name
 	audio.stream = stream
 	audio.volume_db = Data.num(AUDIO_FILE, volume_key)
-	audio.bus = SFX_BUS
 	add_child(audio)
 	return audio
 
