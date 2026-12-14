@@ -65,7 +65,8 @@ func run_checks() -> void:
 	await wait_physics_frames(2)
 	check(_mimic.reveals == 1 and not _mimic.is_disguised(), "within reveal_radius_m it reveals itself")
 	check(_mimic.is_in_group(Enemy.ENEMY_GROUP) and not _mimic.is_in_group(Mimic.DISGUISED_GROUP), "it rejoins the enemy group")
-	check(_mimic.voice.attack_voice.playing, "with a short shriek")
+	check(_mimic.voice.attack_voice.playing and _mimic.voice.attack_voice.stream == Mimic.REVEAL_SHRIEK,
+		"with a short shriek (mimic_reveal.wav)")
 	var gap_before: float = _mimic.global_position.distance_to(_player.global_position)
 	await wait_physics_frames(MOVE_FRAMES)
 	check(_mimic.state == Enemy.State.WINDUP or _mimic.global_position.distance_to(_player.global_position) < gap_before,

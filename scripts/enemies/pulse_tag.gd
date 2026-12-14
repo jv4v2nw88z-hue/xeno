@@ -3,6 +3,9 @@ extends MultiMeshInstance3D
 ## The red tag on an enemy the pulse touched (docs/03-lidar-system.md): red points stored in the
 ## enemy's local space, so the outline moves with it, plus a distance label. Both fade over
 ## data/pulse.json enemy_tag_lifetime_s. Add as a child of the enemy, at its origin (the feet).
+## The label is a fallback for scenes without the sensor HUD (SensorHud): when the HUD is up it
+## already marks and names contacts, so the label stays hidden instead of drawing over them. Its
+## colour is the active palette's enemy colour (SensorPalette).
 ##
 ## Any scan that touches an enemy shows its whole body, not just the side the rays hit: the pulse
 ## writes a full shell of points over the capsule here (it follows the enemy), and the passive
@@ -23,6 +26,7 @@ const SAME_PULSE_WINDOW_S: float = 0.25
 const SCAN_ORIGIN_TOLERANCE_M: float = 0.01
 const LOCAL_BOUNDS_HALF_EXTENT_M: float = 4.0
 const VIEW_FILE: String = "view"
+const ENEMY_COLOR_KEY: String = "enemy_color"
 ## Golden angle in radians: successive shell points turn by this, so they never line up in rows.
 const GOLDEN_ANGLE: float = PI * (3.0 - sqrt(5.0))
 ## Random wobble on shell points, so the body reads as scanned rather than drawn.
@@ -202,7 +206,7 @@ func _build_label() -> void:
 	_label.shaded = false
 	_label.font_size = Data.integer(VIEW_FILE, "tag_label_font_size")
 	_label.pixel_size = Data.num(VIEW_FILE, "tag_label_pixel_size")
-	_label.modulate = Data.color(VIEW_FILE, "enemy_color")
+	_label.modulate = SensorPalette.color(ENEMY_COLOR_KEY)
 	_label.outline_modulate = Color.BLACK
 	_label.position = Vector3(0.0, Data.num(VIEW_FILE, "tag_label_height_m"), 0.0)
 	_label.visible = false
@@ -210,12 +214,28 @@ func _build_label() -> void:
 
 
 func _update_label() -> void:
-	if not is_tagged():
+	if not is_tagged() or _hud_shown():
 		_label.visible = false
 		return
 	var player := get_tree().get_first_node_in_group(Player.GROUP) as Node3D
 	var from: Vector3 = player.global_position if player != null else _last_origin
 	var here: Vector3 = global_position
 	_label.text = "%s  %.1f m\nX %.1f  Y %.1f" % [display_name, from.distance_to(here), here.x, here.z]
-	_label.modulate.a = clampf((tagged_until - _clock) / lifetime, 0.0, 1.0)
+	var color: Color = SensorPalette.color(ENEMY_COLOR_KEY)
+	color.a = clampf((tagged_until - _clock) / lifetime, 0.0, 1.0)
+	_label.modulate = color
 	_label.visible = true
+
+
+## True while the world label is drawn (tagged, and no sensor HUD in the scene).
+func is_label_shown() -> bool:
+	return _label != null and _label.visible
+
+
+## The world label's colour, palette and fade included.
+func label_color() -> Color:
+	return _label.modulate
+
+
+func _hud_shown() -> bool:
+	return get_tree().get_first_node_in_group(SensorHud.GROUP) != null

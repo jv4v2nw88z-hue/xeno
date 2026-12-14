@@ -24,6 +24,7 @@ var _body: Node3D
 var _file: String
 var _prefix: String
 var _death_stream: AudioStream
+var _snarl_stream: AudioStream
 var _cry_name: String
 var _moan_left: float = 0.0
 var _moan_min: float
@@ -37,6 +38,7 @@ func _init(body: Node3D, file: String, prefix: String, moan: AudioStream, snarl:
 	_file = file
 	_prefix = prefix
 	_death_stream = death
+	_snarl_stream = snarl
 	_cry_name = cry_name
 	_moan_min = _num("moan_interval_min_s")
 	_moan_max = _num("moan_interval_max_s")
@@ -80,6 +82,13 @@ func say(pitch: float) -> void:
 
 ## The rising snarl of a wind-up.
 func snarl(pitch: float = 1.0) -> void:
+	snarl_with(_snarl_stream, pitch)
+
+
+## Plays `stream` on the attack voice instead of the snarl (the Mimic's reveal shriek). The next
+## snarl() puts the snarl back.
+func snarl_with(stream: AudioStream, pitch: float = 1.0) -> void:
+	attack_voice.stream = stream
 	attack_voice.pitch_scale = base_pitch * pitch * (1.0 + randf_range(-_pitch_variation, _pitch_variation))
 	attack_voice.play()
 

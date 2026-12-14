@@ -7,18 +7,19 @@ extends Enemy
 ##   red tag, no blip, no damage, no EMP. Its PulseTag is in disguised mode too, for any scanner
 ##   that calls its hooks directly (the focus beam). It doesn't moan and ignores noises: it waits.
 ## - Reveal: when the player comes within reveal_radius_m with a clear line (or something hurts
-##   it), it moves: back into "enemy", a short shriek (its snarl at reveal_pitch), and it hunts like
+##   it), it moves: back into "enemy", a short shriek (mimic_reveal.wav), and it hunts like
 ##   a Drifter, faster.
 ## - Disguise again: after redisguise_s standing idle (it lost you), it goes still and white again.
 ## Shape: a squat block, so its white points read as a crate or a pillar stub.
-## Sound: the Drifter's placeholder sounds, pitched (voice.base_pitch).
+## Sound: its own placeholder voice (assets/audio/sfx/mimic_*.wav, tools/gen_sfx.py).
 ## Tuning: data/enemies.json "mimic".
 
 const DISGUISED_GROUP: StringName = &"disguised"
-const MOAN: AudioStream = preload("res://assets/audio/sfx/drifter_moan.wav")
-const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/drifter_death.wav")
-const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/drifter_attack.wav")
+const MOAN: AudioStream = preload("res://assets/audio/sfx/mimic_moan.wav")
+const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/mimic_death.wav")
+const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/mimic_attack.wav")
 const DEATH_CRY_NAME: String = "MimicDeathCry"
+const REVEAL_SHRIEK: AudioStream = preload("res://assets/audio/sfx/mimic_reveal.wav")
 const VOICE_PREFIX: String = "mimic.voice."
 
 var reveal_radius: float
@@ -70,7 +71,7 @@ func reveal() -> void:
 	add_to_group(ENEMY_GROUP)
 	tag.set_disguised(false)
 	voice.muted = false
-	voice.snarl(reveal_pitch)
+	voice.snarl_with(REVEAL_SHRIEK, reveal_pitch)
 	reveals += 1
 	state = State.IDLE
 	_idle_left = redisguise_s

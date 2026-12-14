@@ -4,12 +4,12 @@ extends Enemy
 ## threat meter peaks (a surge). Each one knows roughly where the player is: every retarget_s it
 ## heads for the player's current position, and in sense range it chases and nips (a short
 ## wind-up, little damage). The crowd-clearing moment, not a stealth test.
-## Sound: the Drifter's placeholder sounds, pitched well up (voice.base_pitch).
+## Sound: its own placeholder voice (assets/audio/sfx/swarm_*.wav, tools/gen_sfx.py).
 ## Tuning: data/enemies.json "swarm".
 
-const MOAN: AudioStream = preload("res://assets/audio/sfx/drifter_moan.wav")
-const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/drifter_death.wav")
-const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/drifter_attack.wav")
+const MOAN: AudioStream = preload("res://assets/audio/sfx/swarm_moan.wav")
+const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/swarm_death.wav")
+const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/swarm_attack.wav")
 const DEATH_CRY_NAME: String = "SwarmDeathCry"
 const VOICE_PREFIX: String = "swarm.voice."
 
