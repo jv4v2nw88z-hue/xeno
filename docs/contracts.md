@@ -115,7 +115,7 @@ the player there. The interact point reads the `interact` input itself and emits
 `move_left/right/up/down`, `aim_left/right/up/down` (right stick), `fire` (LMB), `pulse` (Space),
 `focus_beam` (RMB), `ability` (Q), `interact` (E), `reload` (R), `decoy` (G), `pause` (Esc),
 `toggle_sweep` (Tab), `restart` (R in test scenes), `debug_reveal` (F1), **`debug_overlay` (F3, new,
-Agent 2)**. Only Agent 5 edits the input map.
+Agent 2)**, **`dodge` (Shift / pad B, new, Agent 3)**. Only Agent 5 edits the input map.
 
 ## Audio buses
 

@@ -7,7 +7,8 @@ extends MultiMeshInstance3D
 ##   x = spawn time (seconds on this node's clock), y = lifetime (s), z = PointType, w = random 0..1
 ## Never loop over the buffer per frame in GDScript (CLAUDE.md rule 3).
 
-enum PointType { WALL = 0, ENEMY = 1, PICKUP = 2 }
+## GHOST: a last-seen marker (LastSeenGhosts), dim and hollow.
+enum PointType { WALL = 0, ENEMY = 1, PICKUP = 2, GHOST = 3 }
 
 const GROUP: StringName = &"point_cloud"
 const VIEW_FILE: String = "view"
@@ -53,6 +54,9 @@ var _frame_expiry: float = 0.0
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	# Points are written in world space and never move. Interpolating the node (or, through it, the
+	# instances) would only smear a newly written point from the one it overwrote.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	capacity = capacity_override if capacity_override > 0 else Data.integer("pulse", "point_buffer_size")
 	points_mode = Data.text(VIEW_FILE, "point_mesh") == POINT_MESH_MODE
 	_mm = MultiMesh.new()
@@ -69,6 +73,13 @@ func _ready() -> void:
 	_material = make_material(points_mode)
 	material_override = _material
 	_find_track()
+	# What the sensor knows about enemies lives with the cloud, so every lidar scene has it.
+	var contacts := SensorContacts.new()
+	contacts.name = "SensorContacts"
+	add_child(contacts)
+	var ghosts := LastSeenGhosts.new()
+	ghosts.name = "LastSeenGhosts"
+	add_child(ghosts)
 
 
 func _process(delta: float) -> void:
@@ -165,6 +176,7 @@ static func make_material(use_points: bool) -> ShaderMaterial:
 	mat.set_shader_parameter(&"wall_color_far", Data.color(VIEW_FILE, "wall_color_far"))
 	mat.set_shader_parameter(&"enemy_color", Data.color(VIEW_FILE, "enemy_color"))
 	mat.set_shader_parameter(&"pickup_color", Data.color(VIEW_FILE, "pickup_color"))
+	mat.set_shader_parameter(&"ghost_color", Data.color(VIEW_FILE, "ghost_color"))
 	return mat
 
 

@@ -1,0 +1,113 @@
+class_name EnemyVoice
+extends RefCounted
+## An enemy's voice (a component of Enemy, not a node): 3D players for its idle moan and alert
+## growl ("Voice") and its attack snarl ("AttackVoice"), added as children of the body, plus a
+## death cry that outlives the body. All on the Enemies bus.
+## Tuning is read from `file` with every key behind `prefix`: the Drifter keeps its keys in
+## data/audio.json ("drifter_moan_interval_min_s"), newer enemies in data/enemies.json
+## ("stalker.voice.moan_interval_min_s"). Keys: moan_interval_min_s, moan_interval_max_s,
+## alert_pitch, pitch_variation, voice_volume_db, attack_volume_db, death_volume_db, unit_size_m,
+## max_distance_m.
+
+const BUS: StringName = &"Enemies"
+## Height of the voice above the enemy's feet.
+const VOICE_HEIGHT_M: float = 1.5
+
+## Multiplies every pitch, so one placeholder sound can serve several enemies.
+var base_pitch: float = 1.0
+## A muted voice never moans (a disguised Mimic); alerts, snarls and cries still play.
+var muted: bool = false
+var voice: AudioStreamPlayer3D
+var attack_voice: AudioStreamPlayer3D
+
+var _body: Node3D
+var _file: String
+var _prefix: String
+var _death_stream: AudioStream
+var _cry_name: String
+var _moan_left: float = 0.0
+var _moan_min: float
+var _moan_max: float
+var _alert_pitch: float
+var _pitch_variation: float
+
+
+func _init(body: Node3D, file: String, prefix: String, moan: AudioStream, snarl: AudioStream, death: AudioStream, cry_name: String) -> void:
+	_body = body
+	_file = file
+	_prefix = prefix
+	_death_stream = death
+	_cry_name = cry_name
+	_moan_min = _num("moan_interval_min_s")
+	_moan_max = _num("moan_interval_max_s")
+	_alert_pitch = _num("alert_pitch")
+	_pitch_variation = _num("pitch_variation")
+	voice = _make_player(moan, _num("voice_volume_db"))
+	voice.name = "Voice"
+	voice.position = Vector3(0.0, VOICE_HEIGHT_M, 0.0)
+	body.add_child(voice)
+	attack_voice = _make_player(snarl, _num("attack_volume_db"))
+	attack_voice.name = "AttackVoice"
+	attack_voice.position = voice.position
+	body.add_child(attack_voice)
+	# Start each enemy at a different point in its cycle, so a group doesn't moan in unison.
+	_moan_left = randf_range(0.0, _moan_max)
+
+
+## Counts down to the next moan and plays it. Returns true if it moaned this frame.
+func tick(delta: float) -> bool:
+	_moan_left -= delta
+	if _moan_left > 0.0:
+		return false
+	if muted:
+		_moan_left = randf_range(_moan_min, _moan_max)
+		return false
+	say(1.0)
+	return true
+
+
+## The higher growl of an enemy that just noticed something.
+func alert() -> void:
+	say(_alert_pitch)
+
+
+## Plays the voice (restarting it) at `pitch`, with a little random variation, and resets the moan timer.
+func say(pitch: float) -> void:
+	voice.pitch_scale = base_pitch * pitch * (1.0 + randf_range(-_pitch_variation, _pitch_variation))
+	voice.play()
+	_moan_left = randf_range(_moan_min, _moan_max)
+
+
+## The rising snarl of a wind-up.
+func snarl(pitch: float = 1.0) -> void:
+	attack_voice.pitch_scale = base_pitch * pitch * (1.0 + randf_range(-_pitch_variation, _pitch_variation))
+	attack_voice.play()
+
+
+func stop_snarl() -> void:
+	attack_voice.stop()
+
+
+## The body is freed this frame, so the cry gets its own player in the level that frees itself.
+func death_cry(pos: Vector3) -> void:
+	var cry := _make_player(_death_stream, _num("death_volume_db"))
+	cry.name = _cry_name
+	cry.pitch_scale = base_pitch
+	_body.get_parent().add_child(cry)
+	cry.global_position = pos + Vector3(0.0, VOICE_HEIGHT_M, 0.0)
+	cry.finished.connect(cry.queue_free)
+	cry.play()
+
+
+func _make_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.volume_db = volume_db
+	player.bus = BUS
+	player.unit_size = _num("unit_size_m")
+	player.max_distance = _num("max_distance_m")
+	return player
+
+
+func _num(key: String) -> float:
+	return Data.num(_file, _prefix + key)
