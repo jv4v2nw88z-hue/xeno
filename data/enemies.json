@@ -8,6 +8,8 @@
     "turn_speed_deg_s": 180.0,
     "arrive_distance_m": 1.0,
     "hearing_radius_mult": 1.0,
+    "hears_noise": true,
+    "hears_decoys": true,
     "group_size_min": 3,
     "group_size_max": 6,
     "max_health": 60,
