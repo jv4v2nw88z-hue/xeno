@@ -13,7 +13,12 @@ State summary (2026-12-14, start of the multi-agent run):
 10. Nobody pushes. Only Agent 5 merges into `main`.
 
 ## Done
-- 2026-12-14 Task 1: contracts, signals, input action, audio buses, `docs/agents/` (see git log)
+- 2026-12-14 Task 1: contracts, signals, input action, audio buses, `docs/agents/` (9b3d4e1)
+- 2026-12-14 Task 4 (partial): Windows export preset with `data/*.json` included; a test `--export-pack` holds all nine data files. The `.exe` is not built: Godot 4.8 export templates are not installed (needs the owner's OK to download) (54de2fe)
+- 2026-12-14 Task 3 (start): hub character select from `data/characters.json`; `RunScene` takes any level root with `get_spawn()` (54de2fe)
+
+## Found tasks
+- [ ] `test_power_ups` printed one engine error/warning once while five suites ran at the same time; it passed 2 of 2 reruns alone. Likely the known Jolt job-limit flake under load. Capture the full line if it repeats.
 
 ## Decisions
 - 2026-12-14: Screen shake goes through `Events.camera_shake_requested`, because the camera is Agent 1's and hit feedback is Agent 3's. Alternatives: give Agent 3 the camera (splits Agent 1's framing work).
