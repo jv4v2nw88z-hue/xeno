@@ -8,6 +8,8 @@ extends CanvasLayer
 ## A last-seen ghost on screen (LastSeenGhosts) gets a dim "NAME?" label that fades with it.
 ## While the focus beam (FocusBeam) is on an enemy, a readout beside it shows its name, type and
 ## distance.
+## Readability without colour: contact markers blink in a rhythm per enemy type
+## (view.json blink_rhythms), so a Stalker's fast flicker reads apart from a Drifter's slow beat.
 ##
 ## The rings are world circles on the floor, projected, so they match the perspective of the
 ## points. Everything is a few hundred projected vertices a frame, never a loop over points.
@@ -27,6 +29,8 @@ const FULL_TURN_DEG: float = 360.0
 ## Contacts and arrows are drawn in this order of corners: top-left, top-right, bottom-right, bottom-left.
 const CORNERS: Array[Vector2] = [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]
 const TEXT_GAP_PX: float = 4.0
+const RHYTHMS_KEY: String = "blink_rhythms"
+const DEFAULT_RHYTHM: String = "default"
 
 ## What was drawn last frame, for tests: one entry per contact,
 ## {id, screen_pos, on_screen, distance, type, name, fake}.
@@ -63,6 +67,8 @@ var _text_color: Color
 var _enemy_color: Color
 var _ghost_color: Color
 var _focus_offset: Vector2
+var _blink_min_alpha: float
+var _clock: float = 0.0
 
 
 func _ready() -> void:
@@ -90,12 +96,26 @@ func _ready() -> void:
 	_text_color = SensorPalette.color("hud_text_color")
 	_enemy_color = SensorPalette.color("enemy_color")
 	_ghost_color = SensorPalette.color("ghost_color")
+	_blink_min_alpha = Data.num(VIEW_FILE, "blink_min_alpha")
 	_focus_offset = Vector2(Data.num(VIEW_FILE, "sensor_focus_offset_px"), -Data.num(VIEW_FILE, "sensor_focus_offset_px"))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_clock += delta
 	_update_markers()
 	_overlay.queue_redraw()
+
+
+## Whether a marker for an enemy of `type` is in the "on" part of its blink at time `t` (seconds).
+## Each type blinks with its own period and duty (view.json blink_rhythms; unknown types: default).
+static func blink_on(type: StringName, t: float) -> bool:
+	var rhythm: String = "%s.%s" % [RHYTHMS_KEY, type]
+	if not Data.has_value(VIEW_FILE, rhythm):
+		rhythm = "%s.%s" % [RHYTHMS_KEY, DEFAULT_RHYTHM]
+	var period: float = Data.num(VIEW_FILE, rhythm + ".period_s")
+	if period <= 0.0:
+		return true
+	return fposmod(t, period) / period < Data.num(VIEW_FILE, rhythm + ".duty")
 
 
 ## World direction on the floor for a bearing in degrees clockwise from screen up (world -Z).
@@ -232,7 +252,9 @@ func _draw_markers() -> void:
 	for marker: Dictionary in markers:
 		var at: Vector2 = marker["screen_pos"]
 		var color: Color = _enemy_color
-		color.a = float(marker["life"])
+		var beat: float = 1.0 if blink_on(StringName(marker["type"]), _clock) else _blink_min_alpha
+		color.a = float(marker["life"]) * beat
+		marker["alpha"] = color.a
 		if marker["on_screen"]:
 			_draw_brackets(at, color)
 		else:

@@ -15,6 +15,7 @@ const DATA_FILE: String = "pulse"
 const ENEMY_TYPE_PROPERTY: StringName = &"enemy_type"
 const DISPLAY_NAME_PROPERTY: StringName = &"display_name"
 const TAG_NODE: NodePath = ^"PulseTag"
+const ENEMY_GROUP: StringName = &"enemy"
 ## Shown when an enemy offers neither a display_name nor a PulseTag.
 const UNKNOWN_NAME: String = "CONTACT"
 const UNKNOWN_TYPE: StringName = &"unknown"
@@ -128,12 +129,15 @@ func _on_enemy_killed(enemy: Node3D, _position: Vector3) -> void:
 
 
 ## A blip that isn't there (the director's horror tool). It must look like a real tag: a red
-## body shell in the cloud and the same HUD marker. Its type is unknown, as a first glimpse is.
+## body shell in the cloud and the same HUD marker, with the name and type (so the blink rhythm)
+## of an enemy that really is on the floor somewhere.
 func _on_fake_blip(position: Vector3) -> void:
 	var id: int = _next_fake_id
 	_next_fake_id -= 1
+	var enemies: Array[Node] = get_tree().get_nodes_in_group(ENEMY_GROUP)
+	var like: Node = enemies.pick_random() if not enemies.is_empty() else null
 	_contacts[id] = {"id": id, "node": null, "fake": true, "position": position, "tagged_at": _clock,
-		"until": _clock + _tag_lifetime, "type": UNKNOWN_TYPE, "name": UNKNOWN_NAME}
+		"until": _clock + _tag_lifetime, "type": type_of(like), "name": name_of(like)}
 	var cloud := get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
 	if cloud == null:
 		return

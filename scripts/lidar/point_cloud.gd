@@ -22,6 +22,8 @@ const CUSTOM_OFFSET: int = 12
 const BOUNDS_HALF_EXTENT_M: float = 2000.0
 ## Drop expired live-count batches from the front of the queue once this many have piled up.
 const BATCH_COMPACT_THRESHOLD: int = 4096
+## Shader colour uniforms named like their data/view.json keys, set through SensorPalette.
+const PALETTE_UNIFORMS: Array[String] = ["wall_color_near", "wall_color_far", "enemy_color", "pickup_color", "ghost_color"]
 
 ## Buffer size. 0 = data/pulse.json point_buffer_size.
 @export var capacity_override: int = 0
@@ -160,8 +162,11 @@ static func make_mesh(use_points: bool) -> Mesh:
 	return quad
 
 
-## A point material with every look value from data/view.json.
-static func make_material(use_points: bool) -> ShaderMaterial:
+## A point material with every look value from data/view.json, in palette `palette` (empty: the
+## active one, view.json "palette"; see SensorPalette).
+static func make_material(use_points: bool, palette: String = "") -> ShaderMaterial:
+	if palette.is_empty():
+		palette = SensorPalette.active()
 	var mat := ShaderMaterial.new()
 	mat.shader = POINTS_SHADER if use_points else QUAD_SHADER
 	if use_points:
@@ -172,11 +177,13 @@ static func make_material(use_points: bool) -> ShaderMaterial:
 	mat.set_shader_parameter(&"size_variation", Data.num(VIEW_FILE, "point_size_variation"))
 	mat.set_shader_parameter(&"fade_power", Data.num(VIEW_FILE, "point_fade_power"))
 	mat.set_shader_parameter(&"far_distance", Data.num(VIEW_FILE, "wall_color_far_distance_m"))
-	mat.set_shader_parameter(&"wall_color_near", Data.color(VIEW_FILE, "wall_color_near"))
-	mat.set_shader_parameter(&"wall_color_far", Data.color(VIEW_FILE, "wall_color_far"))
-	mat.set_shader_parameter(&"enemy_color", Data.color(VIEW_FILE, "enemy_color"))
-	mat.set_shader_parameter(&"pickup_color", Data.color(VIEW_FILE, "pickup_color"))
-	mat.set_shader_parameter(&"ghost_color", Data.color(VIEW_FILE, "ghost_color"))
+	for key: String in PALETTE_UNIFORMS:
+		mat.set_shader_parameter(StringName(key), SensorPalette.color_in(palette, key))
+	mat.set_shader_parameter(&"enemy_blink_period", Data.num(VIEW_FILE, "enemy_blink_period_s"))
+	mat.set_shader_parameter(&"enemy_blink_duty", Data.num(VIEW_FILE, "enemy_blink_duty"))
+	mat.set_shader_parameter(&"enemy_blink_min", Data.num(VIEW_FILE, "enemy_blink_min"))
+	mat.set_shader_parameter(&"enemy_size_mult", Data.num(VIEW_FILE, "enemy_point_size_mult"))
+	mat.set_shader_parameter(&"ghost_ring_inner", Data.num(VIEW_FILE, "ghost_ring_inner_frac"))
 	return mat
 
 
