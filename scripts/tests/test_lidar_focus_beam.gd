@@ -52,6 +52,11 @@ func setup() -> void:
 	_drifter.global_position = _level.get_spawn("DrifterSpawnCorridor")
 	_player.sweep.enabled = false
 	_cloud.record_history = true
+	# Battery rules first: a character's own scanner heat (WARDEN-7) must not take over. The
+	# stand-in below goes under the player, where the beam and the pulse look for it.
+	for child: Node in _player.get_children():
+		if child.is_in_group(PulseEmitter.SCANNER_POWER_GROUP):
+			child.remove_from_group(PulseEmitter.SCANNER_POWER_GROUP)
 	if _player.get_node_or_null(^"FocusBeam") == null:
 		_beam = FocusBeam.new()
 		_beam.name = "FocusBeam"
@@ -119,8 +124,8 @@ func run_checks() -> void:
 	# WARDEN-7: scanner power instead of battery.
 	var power := FakeScannerPower.new()
 	power.name = "FakeScannerPower"
-	power.add_to_group(&"scanner_power")
-	add_child(power)
+	power.add_to_group(PulseEmitter.SCANNER_POWER_GROUP)
+	_player.add_child(power)
 	emitter.battery_pct = BATTERY_START
 	_beam.set_held(true)
 	await wait_physics_frames(HOLD_FRAMES)
@@ -132,6 +137,13 @@ func run_checks() -> void:
 	check(emitter.try_pulse(), "the pulse fires on scanner power")
 	check(is_equal_approx(emitter.battery_pct, BATTERY_START) and power.pulses == 1, "it costs no battery and calls on_pulse_fired()")
 	check(_player.power_ups.floodlight.scanner_power() == null, "the Floodlight never uses scanner power")
+	var stray := FakeScannerPower.new()
+	stray.name = "StrayScannerPower"
+	stray.add_to_group(PulseEmitter.SCANNER_POWER_GROUP)
+	add_child(stray)
+	check(emitter.scanner_power() == power and _beam.scanner_power() == power,
+		"scanner power is per player: a scanner_power node elsewhere in the scene is ignored")
+	stray.queue_free()
 	power.scan_ok = false
 	emitter.cooldown_left = 0.0
 	check(not emitter.can_pulse(), "overheated (can_scan false), the pulse will not fire")

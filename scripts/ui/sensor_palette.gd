@@ -23,7 +23,8 @@ static func active() -> String:
 static func names() -> PackedStringArray:
 	var out := PackedStringArray([DEFAULT_PALETTE])
 	for name: Variant in Data.section(VIEW_FILE, PALETTES_KEY).keys():
-		if str(name) != DEFAULT_PALETTE:
+		# Keys starting with "_" are notes (_doc), not palettes.
+		if str(name) != DEFAULT_PALETTE and not str(name).begins_with("_"):
 			out.append(str(name))
 	return out
 

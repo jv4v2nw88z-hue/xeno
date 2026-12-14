@@ -42,6 +42,7 @@ var enemy_shell_cooldown: float
 var angle: float = 0.0
 ## Stats for tests and the HUD.
 var last_frame_rays: int = 0
+var last_frame_usec: int = 0
 var rays_cast: int = 0
 var points_written: int = 0
 
@@ -86,13 +87,16 @@ func set_enabled(value: bool) -> void:
 		_wedge.visible = value
 	if not value:
 		last_frame_rays = 0
+		last_frame_usec = 0
 
 
 func _physics_process(delta: float) -> void:
 	if not enabled:
 		return
+	var start_usec: int = Time.get_ticks_usec()
 	angle += TAU / period_s * delta
 	last_frame_rays = _cast_rays_up_to(angle)
+	last_frame_usec = Time.get_ticks_usec() - start_usec
 	# Keep both angles small so float precision never drifts over a long run.
 	if angle >= TAU:
 		angle -= TAU
@@ -174,7 +178,7 @@ func _build_wedge() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mat := ShaderMaterial.new()
 	mat.shader = WEDGE_SHADER
-	mat.set_shader_parameter(&"sweep_color", Data.color(VIEW_FILE, "sweep_color"))
+	mat.set_shader_parameter(&"sweep_color", SensorPalette.color("sweep_color"))
 	mat.set_shader_parameter(&"trail_power", Data.num(VIEW_FILE, "sweep_trail_power"))
 	mat.set_shader_parameter(&"trail_brightness", Data.num(VIEW_FILE, "sweep_trail_brightness"))
 	_wedge = MeshInstance3D.new()

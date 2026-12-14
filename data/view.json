@@ -53,7 +53,43 @@
   "ghost_color": "#8a2a20",
   "reveal_color": "#2a302b",
   "palette": "default",
-  "palettes": {},
+  "palettes": {
+    "_doc": "Colour-blind palettes. Set \"palette\" above to one of these names. A palette overrides only the keys it lists; the rest come from the top-level keys (the default palette). Shapes and blink rhythms tell types apart as well, so colour is never the only cue.",
+    "red_green": {
+      "_doc": "Deuteranopia and protanopia: walls blue to white, enemies orange, pickups yellow (Okabe-Ito hues).",
+      "wall_color_near": "#e6f2ff",
+      "wall_color_far": "#2f74c8",
+      "enemy_color": "#ff6a00",
+      "pickup_color": "#f0e442",
+      "ghost_color": "#7a3c12",
+      "sweep_color": "#2f74c8",
+      "focus_beam_color": "#2f74c8",
+      "hud_ring_color": "#4f8ee060",
+      "hud_text_color": "#a8d0ff"
+    },
+    "blue_yellow": {
+      "_doc": "Tritanopia: walls white to teal-green, enemies red, pickups pink.",
+      "wall_color_near": "#e8fff4",
+      "wall_color_far": "#2f9c6e",
+      "enemy_color": "#ff2a1a",
+      "pickup_color": "#ff8fd0",
+      "ghost_color": "#7a1d16"
+    }
+  },
+  "enemy_blink_period_s": 0.8,
+  "enemy_blink_duty": 0.65,
+  "enemy_blink_min": 0.35,
+  "enemy_point_size_mult": 1.4,
+  "ghost_ring_inner_frac": 0.6,
+  "blink_rhythms": {
+    "_doc": "Sensor HUD markers blink per enemy type, so contacts read by rhythm as well as colour: period_s, and duty = fraction of each period the marker is fully on. Types without an entry use default.",
+    "default": {"period_s": 0.8, "duty": 0.65},
+    "drifter": {"period_s": 1.0, "duty": 0.7},
+    "stalker": {"period_s": 0.35, "duty": 0.5},
+    "mimic": {"period_s": 1.4, "duty": 0.9},
+    "listener": {"period_s": 1.8, "duty": 0.3}
+  },
+  "blink_min_alpha": 0.3,
 
   "tag_label_font_size": 28,
   "tag_label_pixel_size": 0.0006,

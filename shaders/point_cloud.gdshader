@@ -1,12 +1,14 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 
-// Lidar points as round, camera-facing quads. Mesh: a 1 x 1 QuadMesh, scaled here.
+// Lidar points as camera-facing quads, cut to a shape per type (point_shape). Mesh: a 1 x 1
+// QuadMesh, scaled here.
 #include "res://shaders/point_common.gdshaderinc"
 
 uniform float point_size = 0.08;
 
 varying vec3 v_color;
+varying float v_type;
 
 void vertex() {
 	float life = point_life(INSTANCE_CUSTOM);
@@ -15,11 +17,11 @@ void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 	v_color = point_color(life, INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
+	v_type = INSTANCE_CUSTOM.z;
 }
 
 void fragment() {
-	vec2 d = UV - vec2(0.5);
-	if (dot(d, d) > 0.25) {
+	if (!point_shape(UV, v_type)) {
 		discard;
 	}
 	ALBEDO = v_color;

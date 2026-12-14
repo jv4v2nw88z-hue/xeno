@@ -18,7 +18,8 @@ extends Node3D
 ## echo_delay_mult), so the echo arrives after the round trip. Near walls answer fast, far walls
 ## late, open directions not at all. PulseAudio plays them.
 ## Scanner power (WARDEN-7 heat, docs/contracts.md): an emitter that uses battery (the player's)
-## defers to a node in group "scanner_power" if one exists: no pulse while can_scan() is false, no
+## defers to a node in group "scanner_power" that is a child of its own parent (scanner power is
+## per player, never looked up tree-wide) if one exists: no pulse while can_scan() is false, no
 ## battery cost while uses_battery() is false, and on_pulse_fired() on every pulse. With no such
 ## node (other characters, tests) the battery rules stay as they are.
 ## Tuning: data/pulse.json.
@@ -122,12 +123,23 @@ func can_pulse() -> bool:
 	return not uses_battery or overcharged or battery_pct >= battery_cost
 
 
-## The scanner heat node (WARDEN-7) this emitter defers to, or null. Only an emitter that uses
-## battery (the player's) has one; the Floodlight, decoys and stress tests never do.
+## The scanner heat node (WARDEN-7) this emitter defers to, or null: a "scanner_power" child of
+## this emitter's parent (the player). Only an emitter that uses battery (the player's) has one;
+## the Floodlight, decoys and stress tests never do.
 func scanner_power() -> Node:
-	if not uses_battery or not is_inside_tree():
+	if not uses_battery:
 		return null
-	return get_tree().get_first_node_in_group(SCANNER_POWER_GROUP)
+	return find_scanner_power(get_parent())
+
+
+## The first child of `owner_node` in group "scanner_power", or null.
+static func find_scanner_power(owner_node: Node) -> Node:
+	if owner_node == null:
+		return null
+	for child: Node in owner_node.get_children():
+		if child.is_in_group(SCANNER_POWER_GROUP):
+			return child
+	return null
 
 
 static func _power_uses_battery(power: Node) -> bool:

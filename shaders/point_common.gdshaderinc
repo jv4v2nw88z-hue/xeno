@@ -6,6 +6,10 @@
 //   w = random 0..1 for size variation.
 // Every uniform is set from data/view.json by PointCloud.make_material(); `now` and `player_pos`
 // are updated every frame.
+//
+// Readability without colour (docs/08-art-audio.md): each type has its own shape (walls round,
+// enemies diamonds, pickups squares, ghosts hollow rings; see point_shape) and enemy points blink
+// on a fixed rhythm (enemy_blink_*), so a colour-blind player can still tell them apart.
 
 uniform float now = 0.0;
 uniform vec3 player_pos = vec3(0.0);
@@ -18,6 +22,11 @@ uniform vec4 wall_color_far : source_color = vec4(0.18, 0.61, 0.33, 1.0);
 uniform vec4 enemy_color : source_color = vec4(1.0, 0.16, 0.1, 1.0);
 uniform vec4 pickup_color : source_color = vec4(1.0, 0.69, 0.13, 1.0);
 uniform vec4 ghost_color : source_color = vec4(0.54, 0.16, 0.13, 1.0);
+uniform float enemy_blink_period = 0.8;
+uniform float enemy_blink_duty = 0.65;
+uniform float enemy_blink_min = 0.35;
+uniform float enemy_size_mult = 1.4;
+uniform float ghost_ring_inner = 0.6;
 
 const float TYPE_ENEMY = 1.0;
 const float TYPE_PICKUP = 2.0;
@@ -39,11 +48,37 @@ float point_life(vec4 custom) {
 }
 
 // Older points shrink (docs/08-art-audio.md: "older dots dim and shrink"). 0 hides the point.
+// Enemy diamonds are drawn larger, so their area matches a round dot's.
 float point_scale(float life, vec4 custom) {
 	if (life <= 0.0) {
 		return 0.0;
 	}
-	return mix(min_size_factor, 1.0, life) * (1.0 + size_variation * (custom.w * 2.0 - 1.0));
+	float type_mult = is_type(custom, TYPE_ENEMY) ? enemy_size_mult : 1.0;
+	return type_mult * mix(min_size_factor, 1.0, life) * (1.0 + size_variation * (custom.w * 2.0 - 1.0));
+}
+
+// 1 while an enemy point's blink is on, enemy_blink_min while it is off. Every enemy point blinks
+// in step, so a contact pulses as one shape.
+float enemy_blink() {
+	float phase = fract(now / max(enemy_blink_period, 0.001));
+	return phase < enemy_blink_duty ? 1.0 : enemy_blink_min;
+}
+
+// Whether a fragment at `uv` (0..1 across the point) is inside the point's shape for `type`.
+bool point_shape(vec2 uv, float type) {
+	vec2 d = uv - vec2(0.5);
+	if (abs(type - TYPE_ENEMY) < 0.5) {
+		return abs(d.x) + abs(d.y) <= 0.5;
+	}
+	if (abs(type - TYPE_PICKUP) < 0.5) {
+		return true;
+	}
+	float r2 = dot(d, d);
+	if (abs(type - TYPE_GHOST) < 0.5) {
+		float inner = 0.5 * ghost_ring_inner;
+		return r2 <= 0.25 && r2 >= inner * inner;
+	}
+	return r2 <= 0.25;
 }
 
 // Walls are coloured by distance from the player, enemies red, pickups amber, ghosts dim red. Fading dims towards
@@ -55,7 +90,7 @@ vec3 point_color(float life, vec4 custom, vec3 world_pos) {
 	} else if (is_type(custom, TYPE_PICKUP)) {
 		base = pickup_color.rgb;
 	} else if (is_type(custom, TYPE_ENEMY)) {
-		base = enemy_color.rgb;
+		base = enemy_color.rgb * enemy_blink();
 	} else {
 		float t = clamp(distance(world_pos.xz, player_pos.xz) / max(far_distance, 0.001), 0.0, 1.0);
 		base = mix(wall_color_near.rgb, wall_color_far.rgb, t);
