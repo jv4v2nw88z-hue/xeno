@@ -29,6 +29,7 @@ State summary (2026-12-14, start of the multi-agent run):
 ## Requests handled
 
 ## Merges
+- 2026-12-14 agent/enemies cf83a56 (Enemy base class) -> 708b80e, 15/15 pass
 
 ## Sent back
 

@@ -414,3 +414,18 @@ Newest last. Each entry: date, decision, why, alternatives considered.
   with no data. The character list comes from data so a new character needs no hub change.
 - **Not done:** the .exe itself. Godot's export templates for 4.8 are not installed on this PC, and
   downloading them needs the owner's go-ahead.
+
+## 2026-12-14: Enemy base class (Agent 2)
+
+- **Decision:** every enemy extends Enemy (scripts/enemies/enemy.gd), with EnemyNavigator and
+  EnemyVoice components. Melee (wind-up, strike, recover), hearing, senses and navigation live in
+  the base; a type overrides _think, _on_scanned, _is_busy, _arrived, _after_attack,
+  _speed, _build_voice. One shared Enemy.State enum (IDLE, INVESTIGATING, CHASING, WINDUP,
+  RECOVERING, FROZEN, LUNGING, DISGUISED, CHARGING). drifter.gd went from 424 to 28 lines with
+  behaviour unchanged.
+- **Why:** every planned enemy walks and hits the same way; only the triggers differ. One enum lets
+  the director and the F3 overlay read any enemy alike.
+- **Alternatives:** one enum per type; separate component nodes per concern (more wiring, no gain yet).
+- Hearing flags per enemy in data/enemies.json: hears_noise and hears_decoys (a Decoy can still
+  draw the Listener, which ignores gunshots). Enemy voices play on the Enemies bus; newer enemies keep
+  voice numbers under <type>.voice in data/enemies.json.
