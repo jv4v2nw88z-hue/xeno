@@ -26,6 +26,7 @@ var _gravity: float
 
 @onready var _pivot: Node3D = $Pivot
 @onready var emitter: PulseEmitter = $PulseEmitter
+@onready var sweep: PassiveSweep = $PassiveSweep
 
 
 func _ready() -> void:

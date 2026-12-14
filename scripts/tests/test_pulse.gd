@@ -24,6 +24,8 @@ var _heard_radius: float = 0.0
 func setup() -> void:
 	_player.global_position = _level.get_spawn("PlayerSpawn")
 	_cloud.record_history = true
+	# This scene checks the pulse alone: every point in the cloud must come from it.
+	_player.sweep.enabled = false
 
 
 func run_checks() -> void:

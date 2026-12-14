@@ -60,7 +60,11 @@ are found.
 
 - [ ] Add `data/*.json` to the export filter ("Filters to export non-resource files") when the first
       export preset is made, or the game will not find its tuning data
-- [ ] Passive sweep (6 m, free, walls only): needed for the prototype to be playable in the dark
+- [x] Passive sweep (6 m, free, walls only): `PassiveSweep` on the player, test scene
+      `scenes/tests/test_passive_sweep.tscn`
+- [ ] **The floor grid shows the level layout.** The walls are black but opaque, so they cut holes
+      in the green grid and every wall's outline is visible without scanning (pillar 1). Fix: stop
+      the sensor-mode walls hiding the grid (don't draw them, or draw the grid over them)
 - [ ] Pulse sound (sonar ping) and a placeholder Drifter sound, placed in 3D
 - [ ] Drifter "last seen" ghost after the tag fades
 - [ ] Fire: a placeholder hitscan rifle so the Drifter can be killed

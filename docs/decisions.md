@@ -105,6 +105,28 @@ Newest last. Each entry: date, decision, why, alternatives considered.
   0 to test the real rule. Listed in open questions.
 - **Alternatives:** a debug refill key; battery pickups (a task).
 
+## 2026-12-14: Passive sweep
+
+- **Decision:** a `PassiveSweep` node on the player (`scripts/lidar/passive_sweep.gd`). The line
+  turns once every `passive_sweep_period_s` (2.5 s), clockwise on screen. Every physics frame it
+  casts one ray per angle step it passed (`passive_sweep_rays_per_rev` = 240 a turn, about 1.6 a
+  frame, capped at `passive_sweep_max_rays_per_frame`), each at a random spot inside its step and a
+  random height inside the pulse's height band, from wherever the player stands now. Hits become
+  wall points that last `passive_sweep_dot_lifetime_s` (3 s).
+- **Why these numbers:** the design only says "slow", "about 6 m" and "low density". 240 rays a
+  turn puts dots about 16 cm apart at 6 m, sparse next to a pulse (thousands of points). A 3 s
+  lifetime is a little over one turn, so the nearby walls stay faintly visible as a radar afterglow
+  but never build into a map; only pulses do that. All four are open questions to tune in playtests.
+- **Decision:** its rays see only physics layer 1 (world). They pass through enemies and pickups,
+  so the sweep can never reveal them, not even as a gap in a wall. It is silent (no
+  `Events.pulse_emitted`) and costs no battery.
+- **Decision:** a dim radar wedge on the floor shows the line: a 1.5 px bright leading edge and a
+  faint 40 degree afterglow (`sweep_*` in `data/view.json`). It is additive and ignores depth, so
+  the invisible black walls can't cut its outline and give the room's shape away.
+- **Alternatives:** a 360 degree "breathing" ring (no direction to read); casting from a fixed
+  point (the design says "around the player"); a continuous beam with dense points (that is the
+  focus beam's job).
+
 ## 2026-12-14: Camera framing and the floor grid
 
 - **Decision:** pitch 65 degrees, 34 m back, 45 degree FOV: about 47 x 26 m on screen at 16:9. That

@@ -1,0 +1,160 @@
+class_name PassiveSweep
+extends Node3D
+## The passive sweep (docs/03-lidar-system.md): a slow rotating line around its owner that paints
+## nearby walls at low density, for free. It never reveals enemies or pickups (its rays only see the
+## world layer) and it makes no noise.
+##
+## The line turns at a constant rate. Each physics frame it casts one ray for every angle step it
+## passed, at a random height, from wherever the owner stands now; hits become short-lived wall
+## points. A few rays a frame, so the cost stays flat. A dim radar wedge on the floor shows where
+## the line is.
+## Tuning: data/pulse.json (passive_sweep_*) and data/view.json (sweep_*).
+
+const GROUP: StringName = &"passive_sweep"
+const DATA_FILE: String = "pulse"
+const VIEW_FILE: String = "view"
+const WEDGE_SHADER: Shader = preload("res://shaders/sweep_wedge.gdshader")
+## Physics layer the sweep sees: 1 world only. Enemies (3) and pickups (4) stay hidden.
+const RAY_MASK: int = 1 << 0
+## Wedge mesh resolution: one triangle per this many degrees of trail.
+const WEDGE_STEP_DEG: float = 2.0
+
+## Off: no rays, no wedge. Characters that scan differently (docs/04-characters.md) turn it off.
+@export var enabled: bool = true:
+	set = set_enabled
+
+var radius_m: float
+var period_s: float
+var rays_per_rev: int
+var dot_lifetime: float
+var max_rays_per_frame: int
+
+## Where the line points now, in radians (0 = +X, turning towards +Z; clockwise on screen).
+var angle: float = 0.0
+## Stats for tests and the HUD.
+var last_frame_rays: int = 0
+var rays_cast: int = 0
+var points_written: int = 0
+
+var _step: float
+var _next_ray_angle: float = 0.0
+var _min_height: float
+var _max_height: float
+var _query: PhysicsRayQueryParameters3D
+var _point_cloud: PointCloud
+var _wedge: MeshInstance3D
+var _wedge_height: float
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	radius_m = Data.num(DATA_FILE, "passive_sweep_radius_m")
+	period_s = Data.num(DATA_FILE, "passive_sweep_period_s")
+	rays_per_rev = Data.integer(DATA_FILE, "passive_sweep_rays_per_rev")
+	dot_lifetime = Data.num(DATA_FILE, "passive_sweep_dot_lifetime_s")
+	max_rays_per_frame = Data.integer(DATA_FILE, "passive_sweep_max_rays_per_frame")
+	# The sweep scans the same band of heights as the pulse rings.
+	var heights: PackedFloat32Array = Data.floats(DATA_FILE, "ray_heights_m")
+	_min_height = heights[0]
+	_max_height = heights[0]
+	for h: float in heights:
+		_min_height = minf(_min_height, h)
+		_max_height = maxf(_max_height, h)
+	_step = TAU / float(maxi(rays_per_rev, 1))
+	_query = PhysicsRayQueryParameters3D.new()
+	_query.collision_mask = RAY_MASK
+	_query.collide_with_areas = false
+	_query.collide_with_bodies = true
+	_build_wedge()
+	set_enabled(enabled)
+
+
+func set_enabled(value: bool) -> void:
+	enabled = value
+	if _wedge != null:
+		_wedge.visible = value
+	if not value:
+		last_frame_rays = 0
+
+
+func _physics_process(delta: float) -> void:
+	if not enabled:
+		return
+	angle += TAU / period_s * delta
+	last_frame_rays = _cast_rays_up_to(angle)
+	# Keep both angles small so float precision never drifts over a long run.
+	if angle >= TAU:
+		angle -= TAU
+		_next_ray_angle -= TAU
+	_update_wedge()
+
+
+## Casts one ray per angle step from the last cast up to `target`, capped per frame.
+func _cast_rays_up_to(target: float) -> int:
+	if _point_cloud == null:
+		_point_cloud = get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var origin: Vector3 = global_position
+	var cast: int = 0
+	while _next_ray_angle < target and cast < max_rays_per_frame:
+		# A random spot inside each step, so successive turns fill in different points.
+		var a: float = _next_ray_angle + randf() * _step
+		_next_ray_angle += _step
+		cast += 1
+		var base: Vector3 = origin + Vector3(0.0, randf_range(_min_height, _max_height), 0.0)
+		_query.from = base
+		_query.to = base + Vector3(cos(a), 0.0, sin(a)) * radius_m
+		var hit: Dictionary = space.intersect_ray(_query)
+		if not hit.is_empty() and _point_cloud != null:
+			_point_cloud.add_point(hit["position"], PointCloud.PointType.WALL, dot_lifetime)
+			points_written += 1
+	# Over budget (a long frame): drop the rest of the arc rather than fall behind.
+	if _next_ray_angle < target:
+		_next_ray_angle = target
+	rays_cast += cast
+	return cast
+
+
+func _update_wedge() -> void:
+	var p: Vector3 = global_position
+	# Rotating by -angle about Y maps the mesh's leading edge (local +X) onto the line's direction.
+	_wedge.global_transform = Transform3D(Basis(Vector3.UP, -angle), Vector3(p.x, p.y + _wedge_height, p.z))
+
+
+func _build_wedge() -> void:
+	_wedge_height = Data.num(VIEW_FILE, "sweep_floor_height_m")
+	var trail: float = deg_to_rad(Data.num(VIEW_FILE, "sweep_trail_deg"))
+	var segments: int = maxi(ceili(rad_to_deg(trail) / WEDGE_STEP_DEG), 1)
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	# One-off mesh build: a fan of triangles from the centre, the trail behind the leading edge.
+	for i: int in segments:
+		var t0: float = float(i) / float(segments)
+		var t1: float = float(i + 1) / float(segments)
+		var a0: float = -t0 * trail
+		var a1: float = -t1 * trail
+		verts.append(Vector3.ZERO)
+		verts.append(Vector3(cos(a0), 0.0, sin(a0)) * radius_m)
+		verts.append(Vector3(cos(a1), 0.0, sin(a1)) * radius_m)
+		uvs.append(Vector2(t0, 0.0))
+		uvs.append(Vector2(t0, 1.0))
+		uvs.append(Vector2(t1, 1.0))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mat := ShaderMaterial.new()
+	mat.shader = WEDGE_SHADER
+	mat.set_shader_parameter(&"sweep_color", Data.color(VIEW_FILE, "sweep_color"))
+	mat.set_shader_parameter(&"trail_power", Data.num(VIEW_FILE, "sweep_trail_power"))
+	mat.set_shader_parameter(&"trail_brightness", Data.num(VIEW_FILE, "sweep_trail_brightness"))
+	_wedge = MeshInstance3D.new()
+	_wedge.name = "SweepWedge"
+	_wedge.mesh = mesh
+	_wedge.material_override = mat
+	_wedge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_wedge.top_level = true
+	add_child(_wedge)
+	_update_wedge()

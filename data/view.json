@@ -22,5 +22,11 @@
   "tag_label_font_size": 28,
   "tag_label_pixel_size": 0.0006,
   "tag_label_height_m": 2.3,
-  "hud_refresh_s": 0.25
+  "hud_refresh_s": 0.25,
+
+  "sweep_color": "#2fbf68",
+  "sweep_trail_deg": 40.0,
+  "sweep_trail_power": 2.0,
+  "sweep_trail_brightness": 0.08,
+  "sweep_floor_height_m": 0.03
 }

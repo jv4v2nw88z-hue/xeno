@@ -1,5 +1,5 @@
 {
-  "_doc": "Pulse tuning. The first nine keys are the design's starting values (docs/03-lidar-system.md). The rest are prototype engineering knobs for the raycast ring; see docs/decisions.md.",
+  "_doc": "Pulse tuning. The first nine keys are the design's starting values (docs/03-lidar-system.md). The rest are prototype engineering knobs for the raycast ring and the passive sweep; see docs/decisions.md.",
   "range_m": 30.0,
   "wave_speed_mps": 25.0,
   "cooldown_s": 3.0,
@@ -21,5 +21,10 @@
   "max_jitter_rays_per_frame": 600,
   "segment_overlap_m": 0.05,
   "tag_max_points": 384,
-  "tag_outline_points": 48
+  "tag_outline_points": 48,
+
+  "passive_sweep_period_s": 2.5,
+  "passive_sweep_rays_per_rev": 240,
+  "passive_sweep_dot_lifetime_s": 3.0,
+  "passive_sweep_max_rays_per_frame": 16
 }

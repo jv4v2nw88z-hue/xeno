@@ -48,6 +48,7 @@ Fire, focus beam, ability, interact and pause are mapped but not built yet.
 | `scenes/tests/test_player.tscn` | Move and aim on a dark floor with a faint grid. The camera follows. |
 | `scenes/tests/test_grey_box.tscn` | Two rooms and a corridor, all black. Walk into walls; F1 shows them. |
 | `scenes/tests/test_pulse.tscn` | Space sends a pulse: a ring that paints walls with dots that fade over 30 s. The battery pickup shows amber. HUD top left. |
+| `scenes/tests/test_passive_sweep.tscn` | Stand still: a green radar line circles you and paints the walls within 6 m with faint dots that fade in 3 s. The Drifter 3 m away and the battery pickup stay dark until you pulse (Space). |
 | `scenes/tests/test_point_cloud.tscn` | Rings of points every second: green walls, red enemies, amber pickups, dimming and shrinking with age. P swaps quads and hardware points. |
 | `scenes/tests/test_drifter.tscn` | Pulse once: the Drifter in the corridor flashes red with a distance label, then shuffles to where you pulsed. Move away after pulsing; it goes to the old spot. |
 | `scenes/tests/test_stress.tscn` | 200,000 points, four measured phases, then it quits. Run it through `tools/run_stress_test.ps1`. |

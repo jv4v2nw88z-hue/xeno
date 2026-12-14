@@ -26,5 +26,8 @@ date and reason.
 - [ ] **Threat meter maths.** What raises it, how fast, and the surge threshold.
 - [ ] **Battery regeneration.** The prototype regenerates 1.5 %/s so playtests last. Does the real
       game have any regeneration, or only found batteries?
+- [ ] **Passive sweep feel.** Prototype values: one turn every 2.5 s, 240 rays a turn, dots last
+      3 s, radar wedge visible. Faster or slower? Denser? Should the line itself be visible, or only
+      its dots?
 - [ ] **Camera framing.** The prototype camera shows about 47 x 26 m; a 30 m pulse is 60 m across.
       Zoom out, let the camera look ahead of aim, or accept that the pulse runs off screen?

@@ -67,6 +67,7 @@ any content exists.
 | --- | --- | --- |
 | 1. Black geometry | `scenes/levels/grey_box_01.tscn`, `assets/materials/sensor_black.tres` | Unlit black material on every wall; black clear colour. Walls still write depth, so dots behind them are hidden. |
 | 2. Pulse raycasts | `scripts/lidar/pulse_emitter.gd` | The ring is split into angle bins at several heights. Each frame every open bin casts only the segment between the last checked radius and the wave front; the first hit closes the bin, then a few jittered rays around it add density. Per-frame ray budgets come from `data/pulse.json`. |
+| 2b. Passive sweep | `scripts/lidar/passive_sweep.gd` | A rotating line around the player casts about two rays a frame against walls only, writing short-lived wall points into the same buffer. A radar wedge mesh on the floor shows the line. |
 | 3. Ring buffer | `scripts/lidar/point_cloud.gd` | One `MultiMesh` with `point_buffer_size` instances. A write cursor wraps around; only new points are written each frame. |
 | 4. Shader | `shaders/point_cloud.gdshader` | Instance custom data holds spawn time, lifetime and type. The shader fades by age (dims to black, shrinks), colours walls by distance from the player and enemies/pickups by type. Expired points collapse to zero size. |
 | 5. Enemy points | `scripts/enemies/pulse_tag.gd` | Each enemy owns a small MultiMesh child in its local space, so tag points move with it. |
