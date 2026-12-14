@@ -13,7 +13,26 @@ State summary (2026-12-14, start of task list 1):
 - 2026-12-14 Task 3: last-seen ghosts (`scripts/lidar/last_seen_ghosts.gd`): a dim ring and outline where a contact's tag faded, a "NAME?" label on the sensor HUD, fading over `ghost_lifetime_s`; point type `GHOST`; `test_lidar_ghosts` (8852928)
 - 2026-12-14 Task 4: `FocusBeam` (`scripts/lidar/focus_beam.gd`, `shaders/focus_beam.gdshader`): hold `focus_beam` for a 14° cone of 48 rays a frame out to 20 m, 10 %/s battery, `on_focus_hit` once per tick per enemy, name/type/distance readout on the sensor HUD; `scanner_power` interface in `PulseEmitter` and `FocusBeam`; `test_lidar_focus_beam` (8bc483c)
 - 2026-12-14 Task 5: readability without colour: colour-blind palettes `red_green` and `blue_yellow` (`view.json palette`/`palettes`, `SensorPalette`), a shape per point type (walls round, enemies diamonds, pickups squares, ghosts hollow rings), enemy points blink in step, HUD markers blink in a rhythm per enemy type (`blink_rhythms`); `test_lidar_readability` (a70ae66)
-- 2026-12-14 Fix (Agent 5's ruling): scanner power is per player. `PulseEmitter.scanner_power()` and `FocusBeam.scanner_power()` use the "scanner_power" child of their own parent (`PulseEmitter.find_scanner_power`), never a tree-wide lookup. `test_pulse` and `test_lidar_focus_beam` take any scanner_power child off the player's group before their battery checks; the focus-beam test's stand-in sits under the player, and a new check shows a stray scanner_power node elsewhere is ignored. Full suite 30/30.
+- 2026-12-14 Fix (Agent 5's ruling): scanner power is per player. `PulseEmitter.scanner_power()` and `FocusBeam.scanner_power()` use the "scanner_power" child of their own parent (`PulseEmitter.find_scanner_power`), never a tree-wide lookup. `test_pulse` and `test_lidar_focus_beam` take any scanner_power child off the player's group before their battery checks; the focus-beam test's stand-in sits under the player, and a new check shows a stray scanner_power node elsewhere is ignored. Full suite 30/30. (bfcf79a)
+- 2026-12-14 Checked the director's fake blips (`HorrorTools.fake_blip()`, Agent 2) reach the sensor HUD through `Events.fake_blip` as a contact marker; new check in `test_lidar_sensor_hud`.
+- 2026-12-14 Task 6: ray-cost profile `test_lidar_profile` (282d909; results below). Average lidar query time is under 2 ms a frame, but wave starts peak at 3 to 6 ms. Next step proposed below, not built.
+
+## Task 6: ray-cost profile
+Setup: Lab room, player pulsing every cooldown, three Drifters, two Decoys pinging, Floodlight running, focus beam held, sweep on. Time measured between a first-priority and a last-priority physics probe node (Godot's `TIME_PHYSICS_PROCESS` monitor updates too coarsely). Run headless with `-Only test_lidar_profile`; windowed bench with `godot --path . res://scenes/tests/test_lidar_profile.tscn -- --bench` (writes `user://lidar_profile_result.md` and a screenshot). Godot 4.8, Jolt, this PC.
+
+| Run | Lidar queries avg / p99 / max ms | Physics scripts avg / p99 / max ms | Avg rays a frame (pulse, flood, sweep, beam) | Peak ms (pulse, flood, sweep, beam) | Peak rays a frame | fps | GPU ms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Headless | 0.94 / 3.6-4.9 / 5.4-6.0 | 1.06 / 3.7-5.1 / 5.6-6.2 | 150, 177, 1, 48 | 3.80, 4.13, 0.11, 0.30 | 2,079 | - | - |
+| Windowed, interpolation off | 0.93 / 3.47 / 5.00 | 1.15 / 3.66 / 5.21 | 153, 182, 1, 48 | 2.88, 2.97, 0.12, 0.32 | 2,089 | 243 | 0.55 |
+| Windowed, interpolation on | 0.98 / 4.99 / 6.26 | 1.22 / 5.36 / 6.77 | 152, 176, 1, 48 | 3.21, 4.63, 0.26, 0.30 | 2,117 | 243 | 0.52 |
+| Sweep only | 0.01 | - | 0, 0, 1, 0 | - | - | - | - |
+
+Reading: about 3.5 µs a ray. The cost is the wave-start frames, when the pulse (about 1,100 slot rays) and the Floodlight (about 1,100) cast their first ring in the same frame; between wave starts a frame is well under 1 ms. The sweep (1 ray) and the beam (48 rays, 0.3 ms) are cheap. Physics interpolation has no measurable cost (fps capped at 243 both ways, GPU 0.5 ms; the p99 differences are noise, four agents were running suites at the same time). Camera before/after (task 1): interpolation off, the camera and points step at 60 Hz on a 240 Hz screen; on, the camera moves every rendered frame.
+
+Proposal (not built), in order:
+1. Cheap first: spread a wave's first ring over 2-3 frames (the ring is angle bins, so casting a third of the bins a frame is invisible at 60 Hz), and offset the Floodlight's period so its wave start never lands on the pulse's. Expected peak: about 1.5 ms. No new language, about a day.
+2. If the room count or enemy count grows: batched queries in C#. Most of the 3.5 µs is GDScript call overhead and a `Dictionary` per `intersect_ray`; a C# helper taking a packed array of ray ends and returning packed hits should cut that by 3 to 5x. Cost: the project would need the .NET build of Godot (a team decision for Agent 5).
+3. Only if both fall short: a compute shader against a signed-distance field of the level. Rays become nearly free but enemies (moving bodies) need a separate path, and the level needs an SDF bake. Weeks, not days.
 
 ## Decisions
 - 2026-12-14: Camera framing answer to the open question: lean towards the aim (up to 6 m, `camera_lookahead_max_m`) and pull back to 1.3x distance while your own pulse wave travels (about 61 x 34 m), then hold 0.5 s and ease back. Accept that the outer ring of a 30 m pulse still runs off screen; the edge arrows (task 2) cover what is out of view. Why: a permanent 60 m view makes points and the player tiny; a short pull-back shows the wave doing its work. Alternatives: permanent zoom-out; shorter pulse range (design change, not mine).
@@ -30,7 +49,7 @@ State summary (2026-12-14, start of task list 1):
 - 2026-12-14: `fake_blip_radius_m`/`height_m` became `contact_shell_radius_m`/`height_m` (shared by fake blips and ghosts): the size of a body shell drawn without a real enemy to measure.
 - 2026-12-14: Focus beam placeholders (`pulse.json focus_beam`, all in `_placeholder`): cone 14°, range 20 m, 48 rays a frame (2,880 a second), 10 % battery a second (a full battery lasts 10 s; a pulse costs 8 %), points last 20 s (enemy points 1.5 s), readout lingers 1.5 s, silent (`noise_radius_m` 0). Why: "narrow, dense, drains quickly" with the cost well under the pulse's 1,140 rays a frame. Alternatives: a beam as loud as a pulse (makes it pointless as the careful option).
 - 2026-12-14: The beam paints enemy hits itself (red points, short life) and calls `on_focus_hit` once per tick per enemy, not per ray. Enemies without `on_focus_hit` (today's Drifter) get `on_pulse_hit` instead so they still show their tag. Names and types come from `display_name`/`enemy_type`, with the `PulseTag` name as fallback.
-- 2026-12-14: Scanner power is looked up by group only for an emitter with `uses_battery` on (the player's). The Floodlight, decoys and the stress-test emitter never use it, so WARDEN-7 heat never blocks a power-up. `on_pulse_fired()` is called on every player pulse, Overcharge included (the contract has it spend the Overclock charge).
+- 2026-12-14: Scanner power is per player (Agent 5's ruling): the "scanner_power" child of the emitter's or beam's own parent, never a tree-wide lookup, and only for an emitter with `uses_battery` on (the player's). The Floodlight, decoys and the stress-test emitter never use it, so WARDEN-7 heat never blocks a power-up. `on_pulse_fired()` is called on every player pulse, Overcharge included (the contract has it spend the Overclock charge).
 - 2026-12-14: The beam reads its own input (`read_input`, on by default), so adding the node to `player.tscn` is the only wiring needed. It aims along the parent's `aim_direction` and spends the battery of the parent's battery-using `PulseEmitter`.
 - 2026-12-14: A palette overrides only the colour keys it lists and falls back to the top-level keys, which stay the default palette (other agents' code reads `enemy_color` etc. directly). Palettes are checked in `test_lidar_readability` against the Machado (2009) colour-blindness simulation: every pair of point types differs by at least 0.2 (sRGB distance) for the eyes the palette is for. Under deuteranopia the default palette's enemies vs far walls differ by only 0.37; `red_green` gets 0.97.
 - 2026-12-14: Shapes come from the point type in the shader (no new per-point data): walls round, enemies diamonds drawn 1.4x larger (same area), pickups squares, ghosts hollow rings. Hardware-point mode cuts the same shapes with `POINT_COORD`.
@@ -40,16 +59,19 @@ State summary (2026-12-14, start of task list 1):
 - [ ] Palette as a player setting: today it is `view.json palette`. A pause-menu option (Agent 3) would save it in `user://settings.json` and `SensorPalette.active()` would read it there first.
 - [ ] The floor grid colours live in `assets/materials/sensor_grid.tres` (Agent 4's), so they do not follow the palette. Green grid lines are fine for red-green eyes, but the `red_green` palette would look more coherent with a blue grid.
 - [ ] `PulseTag`'s label colour reads `view.json enemy_color` directly, so it ignores the palette (request to Agent 2 below).
+- [ ] In the bench screenshot, `PulseTag`'s world labels ("DRIFTER 3.8 m", "X -8.1 Y 3.8") draw over the sensor HUD's bracket and name for the same enemy. One of them should go: either the HUD skips its name when the enemy has a `PulseTag` label on screen, or `PulseTag` drops its label now that the HUD names contacts (Agent 2's call; I would drop the coordinates line at least).
+- [ ] Spread a wave's first ring over 2-3 frames and offset the Floodlight against the pulse (task 6 proposal, step 1).
 
 ## Requests to Agent 5
-- Physics interpolation: if the task 6 bench shows no cost, set `physics/common/physics_interpolation = true` in `project.godot` so it is on from the first frame (hub and menus too). Until then `TopDownCamera` turns it on at runtime from `data/view.json physics_interpolation`. Why: smooth motion above 60 Hz (found task in `docs/tasks.md`).
+- Physics interpolation: the task 6 bench shows no cost, so please set `physics/common/physics_interpolation = true` in `project.godot` so it is on from the first frame (hub and menus too). Until then `TopDownCamera` turns it on at runtime from `data/view.json physics_interpolation`. Why: smooth motion above 60 Hz (found task in `docs/tasks.md`).
 - `docs/open-questions.md` "Camera framing": proposed answer in my Decisions (lean + pulse zoom-out + edge arrows); numbers are in `view.json _placeholder`.
 
 ## Requests to other agents
 - Agent 3: add the focus beam to `scenes/player/player.tscn`: a `Node3D` named `FocusBeam`, child of `Player`, script `res://scripts/lidar/focus_beam.gd`, default exports. It reads `focus_beam` (RMB) itself, aims along `Player.aim_direction`, and drains the `PulseEmitter` battery (or your `scanner_power` node). `test_lidar_focus_beam` adds one itself only if the player has none.
 - Agent 3: the `scanner_power` interface is live in `PulseEmitter` and `FocusBeam` (exactly as in `docs/contracts.md`). `test_lidar_focus_beam` has a stand-in (`FakeScannerPower`) that shows the calls.
 - Agent 2: in `PulseTag._build_label()`, use `SensorPalette.color("enemy_color")` instead of `Data.color(VIEW_FILE, "enemy_color")`, so the tag label follows the colour-blind palette. The tag's points already do (they use `PointCloud.make_material`).
-- Agent 2: give the Drifter (and every enemy) `enemy_type: StringName` and `display_name: String`, and `on_focus_hit(world_pos, origin)`. Until then the focus beam falls back to `on_pulse_hit` and to `PulseTag.display_name`.
+- Agent 2: (done on main) every enemy has `enemy_type`, `display_name` and `on_focus_hit`.
+- Agent 2: see Found tasks: the `PulseTag` world label overlaps the sensor HUD's contact name.
 
 ## Asset licences
 | Asset | Path | Source | Licence | Link | Credit |
@@ -58,7 +80,7 @@ State summary (2026-12-14, start of task list 1):
 ## Blocked
 
 ## Status
-- Done: orientation, baseline suite 14/14
-- In progress: task 1, camera framing
-- Blocked: nothing
-- Next: tasks 2 to 6
+- Done: tasks 1-5 (camera, sensor HUD, ghosts, focus beam, palettes/blink); scanner_power per player fix (bfcf79a); director fake blips verified on the HUD; task 6 profile and proposal (above).
+- In progress: nothing.
+- Blocked: nothing. Waiting on: Agent 3 adding `FocusBeam` to `player.tscn`; Agent 5 setting physics interpolation in `project.godot`; Agent 2 palette colour for the `PulseTag` label.
+- Next: task 6 proposal step 1 (spread wave starts) if approved; palette as a player setting; HUD/PulseTag label overlap once Agent 2 decides.
