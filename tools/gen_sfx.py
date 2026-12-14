@@ -120,6 +120,29 @@ def drifter_death():
     return normalize(mix, 0.85)
 
 
+def drifter_attack():
+    # The wind-up: a snarl that rises and tightens, so you hear the swing coming.
+    t = t_axis(0.75)
+    freq = 150.0 + 260.0 * (t / t[-1]) ** 2
+    phase = 2.0 * np.pi * np.cumsum(freq * (1.0 + 0.06 * np.sin(2.0 * np.pi * 31.0 * t))) / RATE
+    buzz = sum(np.sin(k * phase) / k for k in range(1, 10))
+    grit = lowpass(rng.standard_normal(len(t)), 3000.0) * 0.5
+    swell = np.clip(t / 0.5, 0.0, 1.0) ** 1.5 * np.exp(-np.maximum(t - 0.62, 0.0) / 0.04)
+    return normalize(lowpass(buzz + grit, 2400.0) * swell, 0.9)
+
+
+def player_hurt():
+    # A dull impact on the suit, then two short warning beeps.
+    t = t_axis(0.6)
+    thud = glide_sine(t, 110.0, 50.0, 0.04) * env_ad(t, 0.002, 0.07)
+    crunch = lowpass(rng.standard_normal(len(t)), 1800.0) * env_ad(t, 0.001, 0.03) * 0.7
+    beeps = np.zeros_like(t)
+    for start in (0.18, 0.34):
+        gate = ((t >= start) & (t < start + 0.09)).astype(float)
+        beeps += np.sin(2.0 * np.pi * 1320.0 * t) * gate * 0.35
+    return normalize(thud + crunch + lowpass(beeps, 5000.0))
+
+
 def main():
     if not os.path.isfile("project.godot"):
         sys.exit("Run from the project root (where project.godot is).")
@@ -128,6 +151,9 @@ def main():
     write("gunshot", gunshot())
     write("drifter_moan", drifter_moan())
     write("drifter_death", drifter_death())
+    # New sounds go at the end: the noise generator is shared, so this keeps the ones above unchanged.
+    write("drifter_attack", drifter_attack())
+    write("player_hurt", player_hurt())
 
 
 if __name__ == "__main__":

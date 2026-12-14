@@ -68,7 +68,9 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 | `docs/asset-licences.md` | Every third-party asset and its licence |
 | `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `audio`, `mods`, `view` |
 | `scripts/core/` | Autoloads: `data_loader.gd`, `event_bus.gd`, `game_state.gd` |
-| `scripts/lidar/` | Pulse emitter, point cloud ring buffer |
+| `scripts/lidar/` | Pulse emitter, passive sweep, point cloud ring buffer |
+| `scripts/enemies/` | `Drifter`, `PulseTag` (red tag and full-body shells) |
+| `scripts/ui/` | `DebugHud`, `PlayerHud` (health, hurt flash, death) |
 | `shaders/` | Point-cloud shaders |
 | `scenes/tests/` | One test scene per system |
 | `tools/` | `run_tests.ps1`, `run_stress_test.ps1`, generators (`gen_grey_box_01.py`, `gen_sfx.py`) |

@@ -5,11 +5,17 @@ extends CharacterBody3D
 ## not to where the player is now. Pulse, then move. A pulse that touches it tags it red (PulseTag
 ## child). Shots hurt it and stagger it (it slows to a crawl for a moment); at zero health it
 ## bursts into red dots and is freed.
+## Up close it senses the player without a sound (within sense_radius_m, with a clear line) and
+## shuffles straight at them. In reach it winds up (a rising snarl, attack_windup_s), then strikes:
+## if the player is still within attack_reach_m they take attack_damage, and either way its whole
+## body flashes in red so you see what swung at you. Step back during the wind-up to dodge; a shot
+## during it staggers the Drifter and cancels the strike. Then it recovers, and heads for wherever
+## the player is now.
 ## Sound (placeholder, 3D, heard from the player): a moan every few seconds, a higher growl when it
 ## hears a noise, a death cry that outlives the body. Often heard before it is seen.
 ## Tuning: data/enemies.json "drifter"; sound in data/audio.json (drifter_*).
 
-enum State { IDLE, INVESTIGATING }
+enum State { IDLE, INVESTIGATING, CHASING, WINDUP, RECOVERING }
 
 const ENEMY_GROUP: StringName = &"enemy"
 const DATA_FILE: String = "enemies"
@@ -20,6 +26,10 @@ const MIN_STEER_M: float = 0.05
 const AUDIO_FILE: String = "audio"
 const MOAN: AudioStream = preload("res://assets/audio/sfx/drifter_moan.wav")
 const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/drifter_death.wav")
+const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/drifter_attack.wav")
+## Line-of-sight checks run between chests at this height. Only the world (layer 1) blocks them.
+const CHEST_HEIGHT_M: float = 1.0
+const SIGHT_MASK: int = 1 << 0
 ## Height of the voice above the Drifter's feet.
 const VOICE_HEIGHT_M: float = 1.5
 
@@ -33,6 +43,14 @@ var stagger_s: float
 var stagger_speed_mult: float
 var death_burst_points: int
 var death_burst_lifetime: float
+var sense_radius: float
+var attack_range: float
+var attack_reach: float
+var attack_windup: float
+var attack_recover: float
+var attack_damage: float
+var strike_shell_points: int
+var strike_shell_lifetime: float
 
 var state: State = State.IDLE
 ## Where the last pulse it heard started.
@@ -46,6 +64,11 @@ var stagger_left: float = 0.0
 ## Sound counters, for tests and debugging.
 var moans_played: int = 0
 var alerts_played: int = 0
+## Attack counters, for tests and debugging.
+var attacks_started: int = 0
+var attacks_landed: int = 0
+var attacks_missed: int = 0
+var attacks_interrupted: int = 0
 
 var _gravity: float
 ## Our own waypoint cursor into _path; it only moves forward (see _next_flat_waypoint).
@@ -57,6 +80,11 @@ var _moan_min: float
 var _moan_max: float
 var _alert_pitch: float
 var _pitch_variation: float
+var _attack_voice: AudioStreamPlayer3D
+## Seconds left in WINDUP or RECOVERING.
+var _state_left: float = 0.0
+var _player: Player
+var _sight_query: PhysicsRayQueryParameters3D
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var tag: PulseTag = $PulseTag
@@ -74,6 +102,16 @@ func _ready() -> void:
 	stagger_speed_mult = Data.num(DATA_FILE, DATA_KEY + "stagger_speed_mult")
 	death_burst_points = Data.integer(DATA_FILE, DATA_KEY + "death_burst_points")
 	death_burst_lifetime = Data.num(DATA_FILE, DATA_KEY + "death_burst_lifetime_s")
+	sense_radius = Data.num(DATA_FILE, DATA_KEY + "sense_radius_m")
+	attack_range = Data.num(DATA_FILE, DATA_KEY + "attack_range_m")
+	attack_reach = Data.num(DATA_FILE, DATA_KEY + "attack_reach_m")
+	attack_windup = Data.num(DATA_FILE, DATA_KEY + "attack_windup_s")
+	attack_recover = Data.num(DATA_FILE, DATA_KEY + "attack_recover_s")
+	attack_damage = Data.num(DATA_FILE, DATA_KEY + "attack_damage")
+	strike_shell_points = Data.integer(DATA_FILE, DATA_KEY + "strike_shell_points")
+	strike_shell_lifetime = Data.num(DATA_FILE, DATA_KEY + "strike_shell_lifetime_s")
+	_sight_query = PhysicsRayQueryParameters3D.new()
+	_sight_query.collision_mask = SIGHT_MASK
 	health = max_health
 	_build_voice()
 	tag.display_name = Data.text(DATA_FILE, DATA_KEY + "display_name")
@@ -95,6 +133,11 @@ func take_damage(amount: float, _hit_pos: Vector3, _from: Vector3) -> void:
 		return
 	health -= amount
 	stagger_left = stagger_s
+	if state == State.WINDUP:
+		# A hit during the wind-up knocks it off balance: no strike.
+		attacks_interrupted += 1
+		_attack_voice.stop()
+		state = State.CHASING
 	# Flinch now, not after the acceleration catches up.
 	velocity.x *= stagger_speed_mult
 	velocity.z *= stagger_speed_mult
@@ -104,8 +147,14 @@ func take_damage(amount: float, _hit_pos: Vector3, _from: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	var desired := Vector3.ZERO
-	if state == State.INVESTIGATING:
-		desired = _investigate_velocity()
+	_update_senses()
+	match state:
+		State.INVESTIGATING:
+			desired = _investigate_velocity()
+		State.CHASING:
+			desired = _chase_velocity()
+		State.WINDUP, State.RECOVERING:
+			_tick_attack(delta)
 	if stagger_left > 0.0:
 		stagger_left = maxf(stagger_left - delta, 0.0)
 		desired *= stagger_speed_mult
@@ -126,12 +175,108 @@ func _physics_process(delta: float) -> void:
 func _on_noise_made(origin: Vector3, noise_radius: float, _source: Node) -> void:
 	if dead or global_position.distance_to(origin) > noise_radius * hearing_mult:
 		return
+	# Already on the player: a noise doesn't pull it away.
+	if state == State.CHASING or state == State.WINDUP or state == State.RECOVERING:
+		return
 	heard_count += 1
 	_say(_alert_pitch)
 	alerts_played += 1
 	target_position = origin
 	_agent.target_position = origin
 	state = State.INVESTIGATING
+
+
+## True if `target` is alive, within sense_radius_m on the ground plane and nothing solid is between
+## their chests.
+func can_sense(target: Player) -> bool:
+	if target == null or target.dead:
+		return false
+	var flat: Vector3 = target.global_position - global_position
+	flat.y = 0.0
+	if flat.length() > sense_radius:
+		return false
+	return _clear_line_to(target)
+
+
+func _clear_line_to(target: Node3D) -> bool:
+	_sight_query.from = global_position + Vector3.UP * CHEST_HEIGHT_M
+	_sight_query.to = target.global_position + Vector3.UP * CHEST_HEIGHT_M
+	return get_world_3d().direct_space_state.intersect_ray(_sight_query).is_empty()
+
+
+func _get_player() -> Player:
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(Player.GROUP) as Player
+	return _player
+
+
+## Close and in sight: chase. Lost it while chasing: go to where it was last seen.
+func _update_senses() -> void:
+	if state == State.WINDUP or state == State.RECOVERING:
+		return
+	var player: Player = _get_player()
+	if can_sense(player):
+		state = State.CHASING
+		target_position = player.global_position
+	elif state == State.CHASING:
+		state = State.INVESTIGATING
+		_agent.target_position = target_position
+
+
+func _chase_velocity() -> Vector3:
+	var to_player: Vector3 = target_position - global_position
+	to_player.y = 0.0
+	if to_player.length() <= attack_range:
+		# Staggered: it can't start a swing until it has its balance back.
+		if stagger_left <= 0.0:
+			_start_windup()
+		return Vector3.ZERO
+	return to_player.normalized() * move_speed
+
+
+func _start_windup() -> void:
+	state = State.WINDUP
+	_state_left = attack_windup
+	attacks_started += 1
+	_attack_voice.pitch_scale = 1.0 + randf_range(-_pitch_variation, _pitch_variation)
+	_attack_voice.play()
+
+
+func _tick_attack(delta: float) -> void:
+	_state_left -= delta
+	if _state_left > 0.0:
+		return
+	if state == State.WINDUP:
+		_strike()
+		state = State.RECOVERING
+		_state_left = attack_recover
+		return
+	# After the swing it lurches after wherever you went, so a dodge buys time, not escape.
+	var player: Player = _get_player()
+	if player != null and not player.dead:
+		target_position = player.global_position
+		_agent.target_position = target_position
+		state = State.INVESTIGATING
+	else:
+		state = State.IDLE
+
+
+## The blow lands if the player is still in reach with nothing in between. Either way the whole
+## body flashes red for a moment: you see what swung at you.
+func _strike() -> void:
+	var cloud := get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
+	tag.paint_shell_world(cloud, strike_shell_points, strike_shell_lifetime, 0.0)
+	var player: Player = _get_player()
+	var hit: bool = false
+	if player != null and not player.dead:
+		var flat: Vector3 = player.global_position - global_position
+		flat.y = 0.0
+		if flat.length() <= attack_reach and _clear_line_to(player):
+			hit = player.take_damage(attack_damage, global_position)
+	if hit:
+		attacks_landed += 1
+	else:
+		attacks_missed += 1
 
 
 func _investigate_velocity() -> Vector3:
@@ -175,9 +320,12 @@ func _next_flat_waypoint() -> Vector3:
 
 
 func _face_movement(delta: float) -> void:
-	if Vector2(velocity.x, velocity.z).length() < MIN_STEER_M:
+	var facing: Vector3 = velocity
+	if state == State.WINDUP and _player != null:
+		facing = _player.global_position - global_position
+	if Vector2(facing.x, facing.z).length() < MIN_STEER_M:
 		return
-	var yaw: float = atan2(-velocity.x, -velocity.z)
+	var yaw: float = atan2(-facing.x, -facing.z)
 	rotation.y = rotate_toward(rotation.y, yaw, turn_speed_rad * delta)
 
 
@@ -213,6 +361,10 @@ func _build_voice() -> void:
 	_voice.name = "Voice"
 	_voice.position = Vector3(0.0, VOICE_HEIGHT_M, 0.0)
 	add_child(_voice)
+	_attack_voice = _make_voice(ATTACK_SNARL, Data.num(AUDIO_FILE, "drifter_attack_volume_db"))
+	_attack_voice.name = "AttackVoice"
+	_attack_voice.position = _voice.position
+	add_child(_attack_voice)
 	# Start each Drifter at a different point in its cycle, so a group doesn't moan in unison.
 	_moan_left = randf_range(0.0, _moan_max)
 

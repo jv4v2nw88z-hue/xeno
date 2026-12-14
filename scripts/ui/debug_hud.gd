@@ -49,7 +49,7 @@ func build_text() -> String:
 	var sweep := get_tree().get_first_node_in_group(PassiveSweep.GROUP) as PassiveSweep
 	if sweep != null:
 		lines.append("SWEEP %s" % ("ON" if sweep.enabled else "OFF"))
-	lines.append("SPACE pulse   LMB fire   TAB sweep on/off   WASD move   mouse aim   F1 show grey box")
+	lines.append("SPACE pulse   LMB fire   TAB sweep on/off   WASD move   mouse aim   R restart (dead)   F1 show grey box")
 	return "\n".join(lines)
 
 

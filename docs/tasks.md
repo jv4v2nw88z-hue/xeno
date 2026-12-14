@@ -73,7 +73,14 @@ are found.
 - [x] Fire: a placeholder hitscan rifle so the Drifter can be killed (`scenes/tests/test_gun.tscn`)
 - [x] Passive sweep shows enemies as red blips; Tab turns it off and on (team request)
 - [ ] Ammo and reloads (weapon-specific, scarce); a `reload` input
-- [ ] The Drifter attacks: damage to the player when it reaches you, player health and death
+- [x] The Drifter attacks: damage to the player when it reaches you, player health and death
+      (`scenes/tests/test_drifter_attack.tscn`)
+- [x] Any scan that touches an enemy shows its whole body (team request)
+- [ ] Health pickups (health only comes from searching; there is no regeneration)
+- [ ] Death ends the run properly (back to the hub, keep data, lose the build); for now R reloads
+      the scene
+- [ ] Show which side a hit came from (`Events.player_damaged` already carries the position)
+- [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free
 - [ ] Inputs `focus_beam`, `ability`, `interact` and `pause` are mapped but do nothing yet
 - [ ] **Flaky engine warning.** Once in 8 headless runs of `test_passive_sweep`, Godot 4.8's Jolt
       printed "job system exceeded the maximum number of jobs. This should not happen. Please

@@ -1,9 +1,10 @@
 class_name PassiveSweep
 extends Node3D
 ## The passive sweep (docs/03-lidar-system.md): a slow rotating line around its owner that paints
-## nearby walls at low density, for free. Enemies it crosses get red blips that stay where they were
-## painted, so a moving enemy leaves a fading trail that shows where it is heading. It never shows
-## pickups, never tags (no outline or label: that takes a pulse) and makes no noise.
+## nearby walls at low density, for free. An enemy it crosses is painted whole, once per pass: a
+## shell of red points over its body that stays where it was painted, so a moving enemy leaves a
+## fading trail of snapshots that shows where it is heading. It never shows pickups, never tags
+## (no label, no outline that follows the enemy: that takes a pulse) and makes no noise.
 ## Tab (toggle_sweep) turns it on and off.
 ##
 ## The line turns at a constant rate. Each physics frame it casts one ray for every angle step it
@@ -31,6 +32,8 @@ var period_s: float
 var rays_per_rev: int
 var dot_lifetime: float
 var max_rays_per_frame: int
+var enemy_shell_points: int
+var enemy_shell_cooldown: float
 
 ## Where the line points now, in radians (0 = +X, turning towards +Z; clockwise on screen).
 var angle: float = 0.0
@@ -56,6 +59,8 @@ func _ready() -> void:
 	rays_per_rev = Data.integer(DATA_FILE, "passive_sweep_rays_per_rev")
 	dot_lifetime = Data.num(DATA_FILE, "passive_sweep_dot_lifetime_s")
 	max_rays_per_frame = Data.integer(DATA_FILE, "passive_sweep_max_rays_per_frame")
+	enemy_shell_points = Data.integer(DATA_FILE, "passive_sweep_enemy_shell_points")
+	enemy_shell_cooldown = Data.num(DATA_FILE, "passive_sweep_enemy_shell_cooldown_s")
 	# The sweep scans the same band of heights as the pulse rings.
 	var heights: PackedFloat32Array = Data.floats(DATA_FILE, "ray_heights_m")
 	_min_height = heights[0]
@@ -109,8 +114,7 @@ func _cast_rays_up_to(target: float) -> int:
 		_query.to = base + Vector3(cos(a), 0.0, sin(a)) * radius_m
 		var hit: Dictionary = space.intersect_ray(_query)
 		if not hit.is_empty() and _point_cloud != null:
-			_point_cloud.add_point(hit["position"], _point_type(hit["collider"]), dot_lifetime)
-			points_written += 1
+			points_written += _paint_hit(hit["position"], hit["collider"])
 	# Over budget (a long frame): drop the rest of the arc rather than fall behind.
 	if _next_ray_angle < target:
 		_next_ray_angle = target
@@ -118,10 +122,17 @@ func _cast_rays_up_to(target: float) -> int:
 	return cast
 
 
-func _point_type(collider: Object) -> PointCloud.PointType:
+## A wall hit is one dot. An enemy hit is a dot plus, once per pass, the enemy's whole body.
+## Returns the number of points written.
+func _paint_hit(pos: Vector3, collider: Object) -> int:
 	if collider is Node and (collider as Node).is_in_group(ENEMY_GROUP):
-		return PointCloud.PointType.ENEMY
-	return PointCloud.PointType.WALL
+		_point_cloud.add_point(pos, PointCloud.PointType.ENEMY, dot_lifetime)
+		var tag := (collider as Node).get_node_or_null(^"PulseTag") as PulseTag
+		if tag == null:
+			return 1
+		return 1 + tag.paint_shell_world(_point_cloud, enemy_shell_points, dot_lifetime, enemy_shell_cooldown)
+	_point_cloud.add_point(pos, PointCloud.PointType.WALL, dot_lifetime)
+	return 1
 
 
 func _update_wedge() -> void:

@@ -2,7 +2,7 @@
   "_doc": "Enemy tuning (docs/05-enemies-director.md). Keys listed in _placeholder are prototype guesses, not design.",
   "drifter": {
     "display_name": "DRIFTER",
-    "_placeholder": ["move_speed_mps", "acceleration_mps2", "turn_speed_deg_s", "arrive_distance_m", "max_health", "stagger_s", "stagger_speed_mult", "death_burst_points", "death_burst_lifetime_s"],
+    "_placeholder": ["move_speed_mps", "acceleration_mps2", "turn_speed_deg_s", "arrive_distance_m", "max_health", "stagger_s", "stagger_speed_mult", "death_burst_points", "death_burst_lifetime_s", "sense_radius_m", "attack_range_m", "attack_reach_m", "attack_windup_s", "attack_recover_s", "attack_damage"],
     "move_speed_mps": 1.6,
     "acceleration_mps2": 6.0,
     "turn_speed_deg_s": 180.0,
@@ -14,6 +14,14 @@
     "stagger_s": 0.4,
     "stagger_speed_mult": 0.2,
     "death_burst_points": 60,
-    "death_burst_lifetime_s": 2.5
+    "death_burst_lifetime_s": 2.5,
+    "sense_radius_m": 3.5,
+    "attack_range_m": 1.3,
+    "attack_reach_m": 1.8,
+    "attack_windup_s": 0.7,
+    "attack_recover_s": 1.0,
+    "attack_damage": 20,
+    "strike_shell_points": 140,
+    "strike_shell_lifetime_s": 0.8
   }
 }

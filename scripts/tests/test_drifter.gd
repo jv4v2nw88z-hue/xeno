@@ -49,6 +49,7 @@ func run_checks() -> void:
 		frames += 1
 	check(_near.tag.hit_count > 0, "the pulse hits the near Drifter (%d hits)" % _near.tag.hit_count)
 	check(_near.tag.is_tagged(), "the near Drifter is red-tagged")
+	check(_near.tag.pulse_shells == 1, "the pulse draws its whole body once, not just the side it hit")
 	check(_tagged.has(_near), "Events.enemy_tagged fires for it")
 	check(_far.tag.hit_count == 0, "the far Drifter, out of sight, is not tagged")
 

@@ -15,6 +15,14 @@ signal noise_made(origin: Vector3, radius: float, source: Node)
 @warning_ignore("unused_signal")
 signal enemy_killed(enemy: Node3D, position: Vector3)
 
+## The player lost `amount` health (now `health`) to a blow from `source_position`.
+@warning_ignore("unused_signal")
+signal player_damaged(amount: float, health: float, source_position: Vector3)
+
+## The player's health reached zero. The run is over until they restart.
+@warning_ignore("unused_signal")
+signal player_died(position: Vector3)
+
 ## A pulse touched an enemy. `distance` is from the pulse origin, in metres.
 @warning_ignore("unused_signal")
 signal enemy_tagged(enemy: Node3D, distance: float)

@@ -5,12 +5,16 @@ extends CharacterBody3D
 ## face the aim; the body itself never rotates, so movement stays screen-relative.
 ## "pulse" fires the PulseEmitter child, holding "fire" shoots the Gun (Pivot/Weapon, the
 ## character's starting weapon), "toggle_sweep" turns the PassiveSweep child on and off.
+## Health: take_damage() from enemies, a short invulnerability after each hit, a hurt sound and
+## Events.player_damaged. At zero: Events.player_died, the lidar goes dark, controls stop, and
+## "restart" (R / Back) reloads the scene. No regeneration: health comes from pickups (not built).
 ## Tuning: data/characters.json, keyed by character_id.
 
 const GROUP: StringName = &"player"
 const DATA_FILE: String = "characters"
 const MIN_AIM_DISTANCE_M: float = 0.1
 const AUDIO_FILE: String = "audio"
+const HURT_SOUND: AudioStream = preload("res://assets/audio/sfx/player_hurt.wav")
 
 @export var character_id: String = "warden_7"
 
@@ -21,8 +25,15 @@ var turn_speed_rad: float
 var aim_height: float
 var aim_stick_deadzone: float
 
+var max_health: float
+var hurt_invulnerable_s: float
+
 ## Unit vector on the XZ plane the character is aiming along.
 var aim_direction: Vector3 = Vector3.FORWARD
+var health: float = 0.0
+var dead: bool = false
+## Seconds left in which further hits do nothing.
+var invulnerable_left: float = 0.0
 
 var _using_stick: bool = false
 var _gravity: float
@@ -32,6 +43,7 @@ var _gravity: float
 @onready var sweep: PassiveSweep = $PassiveSweep
 @onready var gun: Gun = $Pivot/Weapon
 var ears: AudioListener3D
+var _hurt_audio: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -42,8 +54,16 @@ func _ready() -> void:
 	turn_speed_rad = deg_to_rad(Data.num(DATA_FILE, character_id + ".turn_speed_deg_s"))
 	aim_height = Data.num(DATA_FILE, character_id + ".aim_height_m")
 	aim_stick_deadzone = Data.num(DATA_FILE, character_id + ".aim_stick_deadzone")
+	max_health = Data.num(DATA_FILE, character_id + ".max_health")
+	hurt_invulnerable_s = Data.num(DATA_FILE, character_id + ".hurt_invulnerable_s")
+	health = max_health
 	gun.load_weapon(Data.text(DATA_FILE, character_id + ".starting_weapon"))
 	_add_ears()
+	_hurt_audio = AudioStreamPlayer.new()
+	_hurt_audio.name = "HurtSound"
+	_hurt_audio.stream = HURT_SOUND
+	_hurt_audio.volume_db = Data.num(AUDIO_FILE, "player_hurt_volume_db")
+	add_child(_hurt_audio)
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -53,6 +73,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	invulnerable_left = maxf(invulnerable_left - delta, 0.0)
+	if dead:
+		_fall(delta)
+		if Input.is_action_just_pressed(&"restart"):
+			get_tree().reload_current_scene()
+		return
 	_move(delta)
 	_update_aim(delta)
 	if Input.is_action_just_pressed(&"pulse"):
@@ -61,6 +87,40 @@ func _physics_process(delta: float) -> void:
 		gun.try_fire()
 	if Input.is_action_just_pressed(&"toggle_sweep"):
 		sweep.enabled = not sweep.enabled
+
+
+## Takes a hit from something at `source_position`. Returns false if it did nothing (dead, or
+## still invulnerable from the last hit).
+func take_damage(amount: float, source_position: Vector3) -> bool:
+	if dead or invulnerable_left > 0.0:
+		return false
+	health = maxf(health - amount, 0.0)
+	invulnerable_left = hurt_invulnerable_s
+	_hurt_audio.play()
+	Events.player_damaged.emit(amount, health, source_position)
+	if health <= 0.0:
+		_die()
+	return true
+
+
+func health_fraction() -> float:
+	return health / max_health if max_health > 0.0 else 0.0
+
+
+func _die() -> void:
+	dead = true
+	velocity = Vector3.ZERO
+	# The suit's sensors die with you: the sweep stops and the world stays dark.
+	sweep.enabled = false
+	Events.player_died.emit(global_position)
+
+
+## Dead: no control, but the body still rests on the floor.
+func _fall(delta: float) -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
+	velocity.y = 0.0 if is_on_floor() else velocity.y - _gravity * delta
+	move_and_slide()
 
 
 func _move(delta: float) -> void:

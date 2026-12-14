@@ -21,12 +21,14 @@
   "max_jitter_rays_per_frame": 600,
   "segment_overlap_m": 0.05,
   "tag_max_points": 384,
-  "tag_outline_points": 48,
+  "tag_outline_points": 160,
 
   "passive_sweep_period_s": 2.5,
   "passive_sweep_rays_per_rev": 240,
   "passive_sweep_dot_lifetime_s": 3.0,
   "passive_sweep_max_rays_per_frame": 16,
+  "passive_sweep_enemy_shell_points": 120,
+  "passive_sweep_enemy_shell_cooldown_s": 1.0,
 
   "echo_sectors": 8,
   "echo_min_hits": 6,

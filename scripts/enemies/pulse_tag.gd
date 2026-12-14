@@ -3,13 +3,21 @@ extends MultiMeshInstance3D
 ## The red tag on an enemy the pulse touched (docs/03-lidar-system.md): red points stored in the
 ## enemy's local space, so the outline moves with it, plus a distance label. Both fade over
 ## data/pulse.json enemy_tag_lifetime_s. Add as a child of the enemy, at its origin (the feet).
+##
+## Any scan that touches an enemy shows its whole body, not just the side the rays hit: the pulse
+## writes a full shell of points over the capsule here (it follows the enemy), and the passive
+## sweep calls paint_shell_world() for a snapshot in the shared cloud that stays where it was
+## painted. Both use shell_points(), an even spiral over the capsule's surface.
 
 ## Two hits further apart than this belong to different pulses (a pulse's hits on one enemy all
 ## land within a frame or two).
 const SAME_PULSE_WINDOW_S: float = 0.25
-const OUTLINE_MIN_HEIGHT_M: float = 0.1
 const LOCAL_BOUNDS_HALF_EXTENT_M: float = 4.0
 const VIEW_FILE: String = "view"
+## Golden angle in radians: successive shell points turn by this, so they never line up in rows.
+const GOLDEN_ANGLE: float = PI * (3.0 - sqrt(5.0))
+## Random wobble on shell points, so the body reads as scanned rather than drawn.
+const SHELL_JITTER_M: float = 0.02
 
 ## Name on the label, for example "DRIFTER".
 @export var display_name: String = "CONTACT"
@@ -21,6 +29,9 @@ var lifetime: float
 var tagged_until: float = -1.0
 ## Pulse hits received so far (tests and debug).
 var hit_count: int = 0
+## Full-body shells drawn: by pulses (in the tag) and by the sweep or a strike (in the shared cloud).
+var pulse_shells: int = 0
+var world_shells: int = 0
 
 var _mm: MultiMesh
 var _material: ShaderMaterial
@@ -31,6 +42,7 @@ var _clock: float = 0.0
 var _last_hit_time: float = -INF
 var _last_origin: Vector3 = Vector3.ZERO
 var _label: Label3D
+var _last_world_shell: float = -INF
 
 
 func _ready() -> void:
@@ -87,13 +99,57 @@ func _write(local_pos: Vector3) -> void:
 	_cursor = (_cursor + 1) % _capacity
 
 
-## A ring of points on the enemy's capsule, so even a glancing hit shows its whole shape.
-## Runs once per tag (tag_outline_points points), not per frame.
+## The whole body as points, so even a glancing hit shows its full shape, back included.
+## Runs once per pulse that touches the enemy (tag_outline_points points), not per frame.
 func _write_outline() -> void:
-	for i: int in _outline_points:
-		var angle: float = TAU * float(i) / float(_outline_points)
-		var height: float = randf_range(OUTLINE_MIN_HEIGHT_M, outline_height_m)
-		_write(Vector3(cos(angle) * outline_radius_m, height, sin(angle) * outline_radius_m))
+	pulse_shells += 1
+	for local_pos: Vector3 in shell_points(outline_radius_m, outline_height_m, _outline_points):
+		_write(local_pos)
+
+
+## Writes the whole body into the shared point cloud as it stands now; the points stay where they
+## were painted. At most once per `cooldown` seconds, so one sweep pass draws one shell however
+## many of its rays hit. Returns the number of points written.
+func paint_shell_world(cloud: PointCloud, count: int, lifetime_s: float, cooldown: float) -> int:
+	if cloud == null or _clock - _last_world_shell < cooldown:
+		return 0
+	_last_world_shell = _clock
+	world_shells += 1
+	var xform: Transform3D = global_transform
+	var points: PackedVector3Array = shell_points(outline_radius_m, outline_height_m, count)
+	for local_pos: Vector3 in points:
+		cloud.add_point(xform * local_pos, PointCloud.PointType.ENEMY, lifetime_s)
+	return points.size()
+
+
+## `count` points spread evenly over a vertical capsule standing on the origin: a spiral by area
+## over the bottom cap, the side and the top cap, with a little jitter.
+static func shell_points(radius: float, height: float, count: int) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	out.resize(count)
+	var side: float = maxf(height - 2.0 * radius, 0.0)
+	var cap_area: float = TAU * radius * radius  # each hemisphere
+	var total: float = 2.0 * cap_area + TAU * radius * side
+	for i: int in count:
+		var s: float = (float(i) + 0.5) / float(count) * total
+		var y: float
+		if s < cap_area:
+			# Bottom cap; height is uniform in area on a sphere (Archimedes).
+			y = radius * (s / cap_area)
+		elif s < cap_area + TAU * radius * side:
+			y = radius + (s - cap_area) / (TAU * radius)
+		else:
+			y = radius + side + radius * ((s - cap_area - TAU * radius * side) / cap_area)
+		var from_centre: float = 0.0
+		if y < radius:
+			from_centre = radius - y
+		elif y > radius + side:
+			from_centre = y - radius - side
+		var ring: float = sqrt(maxf(radius * radius - from_centre * from_centre, 0.0))
+		var angle: float = float(i) * GOLDEN_ANGLE
+		var jitter := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * SHELL_JITTER_M
+		out[i] = Vector3(cos(angle) * ring, y, sin(angle) * ring) + jitter
+	return out
 
 
 func _build_label() -> void:

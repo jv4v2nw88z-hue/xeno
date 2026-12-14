@@ -144,6 +144,39 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
 
+## 2026-12-14: Any scan shows the whole enemy (team request)
+
+- **Decision (from the team):** when a scan touches an enemy, draw its whole body, not just the few
+  points the rays hit. `PulseTag.shell_points()` spreads points evenly over the enemy's capsule
+  (a spiral by area, bottom cap to top cap, back included).
+  - **Pulse:** the tag's outline is now that full shell (160 points, was a 48-point ring), stored
+    in the enemy's space so it moves with it.
+  - **Sweep:** an enemy hit paints a 120-point shell into the shared cloud, at most once a second,
+    so one pass draws one body however many rays hit. It stays where it was painted, so a walking
+    Drifter leaves a trail of fading snapshots.
+- **Why a capsule:** it matches the collision shape; real enemy silhouettes come with real models.
+
+## 2026-12-14: Drifter attack and player health
+
+- **Decision:** the player has health (100, `characters.json`), `take_damage()`, 0.5 s of
+  invulnerability after a hit, a hurt sound and `Events.player_damaged(amount, health, source)`.
+  At zero: `Events.player_died`, controls stop, the sweep switches off (the lidar dies with you)
+  and R / Back (`restart`, a new input) reloads the scene. No regeneration (design: health comes
+  from searching).
+- **Decision:** a `PlayerHud` CanvasLayer inside the player scene: hull bar bottom-left (red below
+  30 %), a red screen flash on each hit, "SIGNAL LOST" on death. It lives in the player scene so
+  every scene with a player gets it.
+- **Decision:** the Drifter senses the player within 3.5 m if nothing solid is between their chests,
+  and shuffles straight at them. Within 1.3 m it winds up for 0.7 s (a rising snarl), then strikes:
+  20 damage if the player is still within 1.8 m. Its whole body flashes red on the swing. Then it
+  recovers for 1 s and heads for wherever the player is now. Ways out: step back during the
+  wind-up (dodge), or shoot it (the stagger cancels the swing and it can't start another until it
+  recovers its balance). A noise doesn't pull a Drifter off a player it is already after.
+- **Why sensing:** without it a Drifter only ever walks to a noise, and a quiet player could stand
+  next to one with no danger. This goes beyond the design doc, so it is an open question.
+- **Alternatives:** contact damage (simpler, but no tell and no way to dodge); attacks only after a
+  noise (truer to the doc, but no threat up close).
+
 ## 2026-12-14: Placeholder audio
 
 - **Decision:** five placeholder sounds synthesized by `tools/gen_sfx.py` (numpy, fixed seed): pulse

@@ -1,0 +1,126 @@
+class_name PlayerHud
+extends CanvasLayer
+## The player's own HUD (prototype): a health bar bottom-left, a red flash on every hit, and a
+## "signal lost" message on death with the restart key. Child of the Player scene; reads the
+## player it belongs to and listens to Events.player_damaged / player_died.
+## Look: data/view.json (hurt_flash_*, health_bar_*).
+
+const VIEW_FILE: String = "view"
+const BAR_SIZE: Vector2 = Vector2(260.0, 14.0)
+const MARGIN: Vector2 = Vector2(24.0, 24.0)
+const LABEL_GAP_PX: float = 6.0
+const FONT_SIZE: int = 18
+const DEATH_FONT_SIZE: int = 44
+const BAR_BACK_COLOR: Color = Color(0.0, 0.0, 0.0, 0.6)
+const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
+const DEATH_TEXT: String = "SIGNAL LOST\n\nR / Back to restart"
+
+var flash_left: float = 0.0
+
+var _player: Player
+var _flash: ColorRect
+var _bar_fill: ColorRect
+var _label: Label
+var _death: Label
+var _flash_color: Color
+var _flash_alpha: float
+var _flash_s: float
+var _bar_color: Color
+var _bar_low_color: Color
+var _bar_low_fraction: float
+
+
+func _ready() -> void:
+	_player = get_parent() as Player
+	_flash_color = Data.color(VIEW_FILE, "hurt_flash_color")
+	_flash_alpha = Data.num(VIEW_FILE, "hurt_flash_alpha")
+	_flash_s = Data.num(VIEW_FILE, "hurt_flash_s")
+	_bar_color = Data.color(VIEW_FILE, "health_bar_color")
+	_bar_low_color = Data.color(VIEW_FILE, "health_bar_low_color")
+	_bar_low_fraction = Data.num(VIEW_FILE, "health_bar_low_fraction")
+	_build()
+	Events.player_damaged.connect(_on_player_damaged)
+	Events.player_died.connect(_on_player_died)
+
+
+func _process(delta: float) -> void:
+	flash_left = maxf(flash_left - delta, 0.0)
+	_flash.color = Color(_flash_color, _flash_alpha * flash_left / _flash_s if _flash_s > 0.0 else 0.0)
+	if _player == null:
+		return
+	var fraction: float = _player.health_fraction()
+	_bar_fill.size.x = BAR_SIZE.x * fraction
+	_bar_fill.color = _bar_low_color if fraction <= _bar_low_fraction else _bar_color
+	_label.text = health_text()
+
+
+func health_text() -> String:
+	return "HULL %d / %d" % [ceili(_player.health), roundi(_player.max_health)]
+
+
+func is_death_shown() -> bool:
+	return _death.visible
+
+
+func _on_player_damaged(_amount: float, _health: float, _source: Vector3) -> void:
+	flash_left = _flash_s
+
+
+func _on_player_died(_position: Vector3) -> void:
+	_death.visible = true
+
+
+func _build() -> void:
+	_flash = ColorRect.new()
+	_flash.name = "HurtFlash"
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.color = Color(_flash_color, 0.0)
+	add_child(_flash)
+
+	var back := ColorRect.new()
+	back.name = "HealthBack"
+	back.color = BAR_BACK_COLOR
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(back)
+	# Anchored bottom-left, so the offsets are measured from that corner.
+	back.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	back.offset_top = -MARGIN.y - BAR_SIZE.y
+	back.offset_bottom = -MARGIN.y
+	back.offset_left = MARGIN.x
+	back.offset_right = MARGIN.x + BAR_SIZE.x
+
+	_bar_fill = ColorRect.new()
+	_bar_fill.name = "HealthFill"
+	_bar_fill.size = BAR_SIZE
+	_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_child(_bar_fill)
+
+	_label = _make_label(FONT_SIZE)
+	_label.name = "HealthLabel"
+	_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_label.offset_left = MARGIN.x
+	_label.offset_bottom = -MARGIN.y - BAR_SIZE.y - LABEL_GAP_PX
+	_label.offset_top = _label.offset_bottom - FONT_SIZE * 2.0
+	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	add_child(_label)
+
+	_death = _make_label(DEATH_FONT_SIZE)
+	_death.name = "DeathMessage"
+	_death.text = DEATH_TEXT
+	_death.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_death.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_death.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_death.add_theme_color_override(&"font_color", _bar_low_color)
+	_death.visible = false
+	add_child(_death)
+
+
+func _make_label(font_size: int) -> Label:
+	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_color_override(&"font_color", TEXT_COLOR)
+	label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	label.add_theme_constant_override(&"outline_size", 4)
+	label.add_theme_font_size_override(&"font_size", font_size)
+	return label

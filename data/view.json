@@ -31,5 +31,12 @@
   "sweep_floor_height_m": 0.03,
 
   "tracer_color": "#ffd27a",
-  "tracer_width_m": 0.03
+  "tracer_width_m": 0.03,
+
+  "hurt_flash_color": "#ff1a1a",
+  "hurt_flash_alpha": 0.35,
+  "hurt_flash_s": 0.45,
+  "health_bar_color": "#2fbf68",
+  "health_bar_low_color": "#ff3b3b",
+  "health_bar_low_fraction": 0.3
 }

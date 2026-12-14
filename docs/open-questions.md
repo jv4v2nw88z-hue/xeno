@@ -32,6 +32,14 @@ date and reason.
 - [ ] **Sweep shows enemies.** Now that the free sweep blips enemies within 6 m, is the pulse still
       worth its noise up close? Options if not: blips only for moving enemies, a shorter enemy
       range, or blips that need two passes.
+- [ ] **Drifters sensing you up close.** The design says Drifters go to the last noise they heard.
+      The prototype also lets one sense the player within 3.5 m with a clear line (no noise needed),
+      or a silent player could stand next to one forever. Is that right for the Drifter, or should
+      it need a noise (or touch) even up close?
+- [ ] **Strike flash.** A Drifter's swing flashes its whole body red even if you never scanned it.
+      It makes the hit readable, but it is a free reveal. Keep it, or only show the hit direction?
+- [ ] **Player health and Drifter damage.** 100 health, 20 per hit, 0.7 s wind-up, 0.5 s of
+      invulnerability after a hit: all placeholders.
 - [ ] **Weapon numbers.** Damage, fire rate, range and noise radius for the rifle (all placeholders),
       and how much ammo a floor gives.
 - [ ] **Camera framing.** The prototype camera shows about 47 x 26 m; a 30 m pulse is 60 m across.

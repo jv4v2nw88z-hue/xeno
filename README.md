@@ -38,6 +38,7 @@ run yet** (no Godot on the machine they were written on). Start with "First run"
 | Pulse | Space | RB |
 | Fire (hold) | Left mouse button | RT |
 | Passive sweep on/off | Tab | D-pad up |
+| Restart after death | R | Back |
 | Show the grey box (debug) | F1 | — |
 | Focus beam, ability, interact, pause | RMB, Q, E, Esc | LT, LB, A, Start |
 
@@ -51,9 +52,10 @@ Focus beam, ability, interact and pause are mapped but not built yet.
 | `scenes/tests/test_audio.tscn` | Use headphones. Pulse (Space): a ping, then echoes from each wall, nearest first, placed where the wall is. A Drifter in the corridor moans every few seconds off to your right, growls when it hears you and cries out when you shoot it dead. |
 | `scenes/tests/test_grey_box.tscn` | Two rooms and a corridor you can't see: only the unbroken floor grid shows. Walk into walls; F1 shows them. |
 | `scenes/tests/test_pulse.tscn` | Space sends a pulse: a ring that paints walls with dots that fade over 30 s. The battery pickup shows amber. HUD top left. |
-| `scenes/tests/test_passive_sweep.tscn` | Stand still: a green radar line circles you and paints the walls within 6 m with faint dots that fade in 3 s. Each pass leaves red blips on the Drifter 3 m away; the battery pickup stays dark. Tab turns the sweep off and on. |
+| `scenes/tests/test_passive_sweep.tscn` | Stand still: a green radar line circles you and paints the walls within 6 m with faint dots that fade in 3 s. Each pass paints the whole body of the Drifter 3 m away (frozen for this test) in red; the battery pickup stays dark. Tab turns the sweep off and on. |
 | `scenes/tests/test_gun.tscn` | A Drifter stands 4 m east in the dark; the sweep shows it as red blips. Hold the left mouse button on it: each hit flashes red and slows it, the noise draws it to you, six hits burst it into red dots. Shoot a wall to see impact dots. |
 | `scenes/tests/test_point_cloud.tscn` | Rings of points every second: green walls, red enemies, amber pickups, dimming and shrinking with age. P swaps quads and hardware points. |
+| `scenes/tests/test_drifter_attack.tscn` | A Drifter 3 m east senses you and shuffles over. Listen for the snarl: back off (A) to dodge, or shoot it to cancel the swing. Stand still and it hits you: its body flashes red, the screen flashes, the hull bar drops. Five hits and the signal is lost; press R to restart. |
 | `scenes/tests/test_drifter.tscn` | Pulse once: the Drifter in the corridor flashes red with a distance label, then shuffles to where you pulsed. Move away after pulsing; it goes to the old spot. |
 | `scenes/tests/test_stress.tscn` | 200,000 points, four measured phases, then it quits. Run it through `tools/run_stress_test.ps1`. |
 

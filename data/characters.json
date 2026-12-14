@@ -2,7 +2,7 @@
   "_doc": "Per-character tuning (docs/04-characters.md). Keys listed in _placeholder are prototype guesses, not design.",
   "warden_7": {
     "display_name": "WARDEN-7",
-    "_placeholder": ["move_speed_mps", "acceleration_mps2", "deceleration_mps2", "turn_speed_deg_s", "max_health"],
+    "_placeholder": ["move_speed_mps", "acceleration_mps2", "deceleration_mps2", "turn_speed_deg_s", "max_health", "hurt_invulnerable_s"],
     "move_speed_mps": 4.5,
     "acceleration_mps2": 30.0,
     "deceleration_mps2": 40.0,
@@ -10,6 +10,7 @@
     "aim_height_m": 1.0,
     "aim_stick_deadzone": 0.25,
     "starting_weapon": "assault_rifle",
-    "max_health": 100
+    "max_health": 100,
+    "hurt_invulnerable_s": 0.5
   }
 }
