@@ -10,10 +10,8 @@ extends GreyBoxLevel
 ## Enemy spawns, pickup spawns and door sockets are Marker3D nodes in groups (enemy_spawn,
 ## pickup_spawn, door_socket) inside the rooms; get_markers() lists them for this floor only.
 ##
-## The floor is complete when the player reaches an ExitZone after the objective is done
-## (floor_completed; Agent 5 is asked for an Events signal).
-
-signal floor_completed(floor_id: String)
+## The floor is complete when the player reaches an ExitZone after the objective is done:
+## Events.floor_completed(floor_id), once.
 
 const DATA_FILE: String = "levels"
 const ROOMS_NODE: String = "NavigationRegion3D/Rooms"
@@ -72,4 +70,4 @@ func _on_objective_completed(id: String) -> void:
 func _on_exit_reached() -> void:
 	if objective_done and not completed:
 		completed = true
-		floor_completed.emit(floor_id)
+		Events.floor_completed.emit(floor_id)
