@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/player/power_ups.gd" id="20_power_ups"]
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/lidar/pulse_emitter.gd" id="2_pulse"]
 [ext_resource type="Script" path="res://scripts/lidar/passive_sweep.gd" id="3_sweep"]
@@ -72,6 +73,9 @@ script = ExtResource("5_pulse_audio")
 
 [node name="PassiveSweep" type="Node3D" parent="."]
 script = ExtResource("3_sweep")
+
+[node name="PowerUps" type="Node3D" parent="."]
+script = ExtResource("20_power_ups")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 script = ExtResource("6_hud")

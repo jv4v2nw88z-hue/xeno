@@ -23,6 +23,26 @@ signal player_damaged(amount: float, health: float, source_position: Vector3)
 @warning_ignore("unused_signal")
 signal player_regen_started(total: float, rate: float)
 
+## Any scan wave started at `origin` (loud pulses and silent ones such as the Floodlight).
+@warning_ignore("unused_signal")
+signal scan_started(origin: Vector3, source: Node)
+
+## An arcade power-up (Overcharge, Floodlight) started or was refreshed, for `seconds`.
+@warning_ignore("unused_signal")
+signal power_up_started(kind: String, seconds: float)
+
+## A timed power-up ran out.
+@warning_ignore("unused_signal")
+signal power_up_ended(kind: String)
+
+## An EMP went off at `origin`, killing `killed` enemies within `radius`.
+@warning_ignore("unused_signal")
+signal emp_fired(origin: Vector3, radius: float, killed: int)
+
+## A thrown decoy landed at `position`.
+@warning_ignore("unused_signal")
+signal decoy_landed(position: Vector3)
+
 ## The player got `amount` health back (now `health`).
 @warning_ignore("unused_signal")
 signal player_healed(amount: float, health: float)

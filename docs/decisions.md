@@ -144,6 +144,28 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
 
+## 2026-12-14: Arcade power-ups (Overcharge, Floodlight, Decoy, EMP)
+
+- **Decision:** a `PowerUps` node on the player runs them; each is a pickup kind
+  (`scenes/pickups/<kind>.tscn`, numbers in `data/pickups.json`, all placeholders except the
+  design's 10 s and 8 s durations).
+- **Overcharge (10 s):** "unlimited pulses" read as: no battery cost and a 0.5 s cooldown instead of
+  3 s (not zero, or holding Space would fire 60 pulses a second). Every pulse is still loud.
+- **Floodlight (8 s):** "the whole room lit" done the lidar way, not by turning on lights: a silent
+  scan (14 m, fast wave, dots that fade in 1.4 s) repeats every 0.6 s around the player. Nothing
+  hears it. A second, silent `PulseEmitter`; new `Events.scan_started` covers silent scans too.
+- **Decoy (carried, max 2):** the docs only name it. Made it a throwable: the new "decoy" action
+  (G / Y) throws one 8 m along your aim (short of walls); for 10 s it pings like a pulse every 1.5 s
+  (18 m noise), and Drifters that hear it go there. Unlike the others, it isn't used on the spot.
+- **EMP (instant):** "clears the screen": every enemy within 20 m dies at once (`on_emp`), with a
+  pale-blue flash, a loud bang (30 m noise) and one silent scan so you see what's left.
+- **Taking a running timed power-up** refreshes it to its full duration; it doesn't stack.
+- **Fix found on the way:** a pulse wave could stay open forever when its front rounded up in a
+  32-bit slot distance (seen with the Floodlight's 14 m at 60 m/s). Slots now always get their last
+  cast once the wave reaches full range.
+- **Alternatives:** Floodlight as a real light showing the grey box meshes (breaks "you only see
+  what you scan"); Decoy that deploys on the spot (simpler, much less useful).
+
 ## 2026-12-14: Ammo and reloads
 
 - **Decision:** each weapon has a magazine and a carried reserve (`data/weapons.json`; rifle:

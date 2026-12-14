@@ -134,6 +134,14 @@ func on_pulse_hit(world_pos: Vector3, origin: Vector3) -> void:
 		Events.enemy_tagged.emit(self, origin.distance_to(global_position))
 
 
+## Called by an EMP (arcade pickup) that reaches this Drifter: it dies outright.
+func on_emp(_origin: Vector3) -> void:
+	if dead:
+		return
+	health = 0.0
+	_die()
+
+
 ## Called by PassiveSweep once per pass that paints this body; `origin` is where the sweep is.
 func on_sweep_hit(origin: Vector3) -> void:
 	if not reacts_to_sweep:

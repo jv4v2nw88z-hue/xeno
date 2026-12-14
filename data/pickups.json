@@ -27,5 +27,59 @@
     "amount": 30,
     "collect_radius_m": 0.8,
     "sound": "pickup_ammo"
+  },
+  "overcharge": {
+    "display_name": "OVERCHARGE",
+    "_placeholder": ["cooldown_s", "collect_radius_m", "shell_points"],
+    "_doc": "docs/06-progression.md: unlimited pulses for 10 s. Pulses cost no battery and recharge in cooldown_s; they are still loud.",
+    "shell_points": 70,
+    "kind": "overcharge",
+    "duration_s": 10.0,
+    "cooldown_s": 0.5,
+    "collect_radius_m": 0.8,
+    "sound": "pickup_overcharge"
+  },
+  "floodlight": {
+    "display_name": "FLOODLIGHT",
+    "_placeholder": ["interval_s", "range_m", "wave_speed_mps", "dot_lifetime_s", "collect_radius_m", "shell_points"],
+    "_doc": "docs/06-progression.md: the whole room lit for 8 s. A silent scan around the player every interval_s, short-lived dots.",
+    "shell_points": 70,
+    "kind": "floodlight",
+    "duration_s": 8.0,
+    "interval_s": 0.6,
+    "range_m": 14.0,
+    "wave_speed_mps": 60.0,
+    "dot_lifetime_s": 1.4,
+    "collect_radius_m": 0.8,
+    "sound": "pickup_floodlight"
+  },
+  "decoy": {
+    "display_name": "DECOY",
+    "_placeholder": ["amount", "max_carried", "throw_m", "lifetime_s", "ping_interval_s", "noise_radius_m", "ping_points", "ping_radius_m", "collect_radius_m", "shell_points"],
+    "_doc": "Carried, thrown with the decoy action (G / Y). It pings like a pulse, drawing enemies that hear it.",
+    "shell_points": 50,
+    "kind": "decoy",
+    "amount": 1,
+    "max_carried": 2,
+    "throw_m": 8.0,
+    "lifetime_s": 10.0,
+    "ping_interval_s": 1.5,
+    "noise_radius_m": 18.0,
+    "ping_points": 36,
+    "ping_radius_m": 0.5,
+    "collect_radius_m": 0.8,
+    "sound": "pickup_decoy",
+    "ping_sound": "decoy_ping"
+  },
+  "emp": {
+    "display_name": "EMP",
+    "_placeholder": ["radius_m", "noise_radius_m", "collect_radius_m", "shell_points"],
+    "_doc": "docs/06-progression.md: Nuke-style EMP that clears the screen. Goes off when taken.",
+    "shell_points": 70,
+    "kind": "emp",
+    "radius_m": 20.0,
+    "noise_radius_m": 30.0,
+    "collect_radius_m": 0.8,
+    "sound": "pickup_emp"
   }
 }

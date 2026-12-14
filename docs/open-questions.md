@@ -40,6 +40,9 @@ date and reason.
       stays for later), and whether healing left over at max health should be kept (prototype: lost).
 - [ ] **Weapon numbers.** Damage, fire rate, range and noise radius for the rifle (all placeholders),
       magazine size, starting and maximum reserve, reload time, and how much ammo a floor gives.
+- [ ] **Arcade power-ups.** How rare (drop rates), and their numbers: Overcharge cooldown, Floodlight
+      range, Decoy throw distance, ping noise and how many you can carry, EMP radius. Should the EMP
+      also knock out your own scanner for a moment? Should a Decoy be thrown, or dropped?
 - [ ] **Reloads.** Should a reload make noise Drifters can hear, and should the rounds left in the
       magazine be kept (prototype) or thrown away?
 - [ ] **Camera framing.** The prototype camera shows about 47 x 26 m; a 30 m pulse is 60 m across.

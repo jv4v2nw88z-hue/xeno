@@ -7,7 +7,7 @@ extends CharacterBody3D
 ## character's starting weapon), "toggle_sweep" turns the PassiveSweep child on and off.
 ## Health: take_damage() from enemies, a short invulnerability after each hit, a hurt sound and
 ## Events.player_damaged. At zero: Events.player_died, the lidar goes dark, controls stop, and
-## "reload" (R / X) reloads the gun. "restart" (R / Back, only once dead) reloads the scene. No natural regeneration: health comes from pickups,
+## "reload" (R / X) reloads the gun; "decoy" (G / Y) throws a carried decoy (PowerUps). "restart" (R / Back, only once dead) reloads the scene. No natural regeneration: health comes from pickups,
 ## instantly (heal()) or over time (start_regen(): a medkit's 30 hp at 2.25 hp/s).
 ## Tuning: data/characters.json, keyed by character_id.
 
@@ -46,6 +46,7 @@ var _gravity: float
 @onready var emitter: PulseEmitter = $PulseEmitter
 @onready var sweep: PassiveSweep = $PassiveSweep
 @onready var gun: Gun = $Pivot/Weapon
+@onready var power_ups: PowerUps = $PowerUps
 var ears: AudioListener3D
 var _hurt_audio: AudioStreamPlayer
 
@@ -92,6 +93,8 @@ func _physics_process(delta: float) -> void:
 		gun.try_fire()
 	if Input.is_action_just_pressed(&"reload"):
 		gun.reload()
+	if Input.is_action_just_pressed(&"decoy"):
+		power_ups.throw_decoy()
 	if Input.is_action_just_pressed(&"toggle_sweep"):
 		sweep.enabled = not sweep.enabled
 

@@ -7,3 +7,4 @@ physics layer 4, a box collision shape for the case, and a black mesh on render 
 - `medkit.tscn`: heals 30 hp over time.
 - `battery.tscn`: adds pulse battery.
 - `ammo.tscn`: adds rounds to the held weapon's reserve.
+- `overcharge.tscn`, `floodlight.tscn`, `decoy.tscn`, `emp.tscn`: arcade power-ups (`scripts/player/power_ups.gd`).

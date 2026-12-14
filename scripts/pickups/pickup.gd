@@ -7,6 +7,9 @@ extends StaticBody3D
 ##   kind "health": heals the player `amount` over time at `heal_rate_per_s` (Player.start_regen).
 ##   kind "battery": adds `amount` % pulse battery (PulseEmitter.add_battery).
 ##   kind "ammo": adds `amount` rounds to the held weapon's reserve (Gun.add_ammo).
+##   kinds "overcharge", "floodlight": timed power-ups (PowerUps.start_timed); always taken.
+##   kind "decoy": `amount` decoys to carry and throw, up to a cap (PowerUps.add_decoys).
+##   kind "emp": goes off at once, killing every enemy in range (PowerUps.fire_emp); always taken.
 ## A pickup that would do nothing (health already full) stays where it is, for later.
 ## Like enemies, a pulse that touches a pickup draws its whole shape (every face of its case, once
 ## per pulse), not just the side the rays hit, so it reads as an object in the dark, and shows its
@@ -18,6 +21,10 @@ const AUDIO_FILE: String = "audio"
 const KIND_HEALTH: String = "health"
 const KIND_BATTERY: String = "battery"
 const KIND_AMMO: String = "ammo"
+const KIND_OVERCHARGE: String = "overcharge"
+const KIND_FLOODLIGHT: String = "floodlight"
+const KIND_DECOY: String = "decoy"
+const KIND_EMP: String = "emp"
 const VIEW_FILE: String = "view"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 ## The collector area only looks for the player (physics layer 2).
@@ -49,14 +56,14 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	var key: String = pickup_id + "."
 	kind = Data.text(DATA_FILE, key + "kind")
-	amount = Data.num(DATA_FILE, key + "amount")
+	amount = Data.num(DATA_FILE, key + "amount") if Data.has_value(DATA_FILE, key + "amount") else 0.0
 	display_name = Data.text(DATA_FILE, key + "display_name")
 	_sound = load(SOUND_PATH % Data.text(DATA_FILE, key + "sound")) as AudioStream
 	_shell_points = Data.integer(DATA_FILE, key + "shell_points")
 	_shell_lifetime = Data.num("pulse", "wall_dot_lifetime_s")
 	_build_collector(Data.num(DATA_FILE, key + "collect_radius_m"))
 	_build_label()
-	Events.pulse_emitted.connect(_on_pulse_emitted)
+	Events.scan_started.connect(_on_scan_started)
 
 
 ## Called by PulseEmitter for every ray that hits this pickup. The first hit of a pulse draws the
@@ -81,7 +88,7 @@ func _process(delta: float) -> void:
 	_label.modulate.a = _label_left / _label_lifetime
 
 
-func _on_pulse_emitted(_origin: Vector3, _noise_radius: float, _source: Node) -> void:
+func _on_scan_started(_origin: Vector3, _source: Node) -> void:
 	_shelled = false
 
 
@@ -102,6 +109,13 @@ func try_collect(player: Player) -> bool:
 			used = player.emitter.add_battery(amount)
 		KIND_AMMO:
 			used = float(player.gun.add_ammo(roundi(amount)))
+		KIND_OVERCHARGE, KIND_FLOODLIGHT:
+			used = player.power_ups.start_timed(kind)
+		KIND_DECOY:
+			used = float(player.power_ups.add_decoys(roundi(amount)))
+		KIND_EMP:
+			# Reported as 1 + kills, so it always counts as used.
+			used = 1.0 + float(player.power_ups.fire_emp())
 		_:
 			push_error("Pickup %s: unknown kind '%s'" % [pickup_id, kind])
 			return false

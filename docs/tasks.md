@@ -79,7 +79,7 @@ are found.
 - [x] Drifters notice the sweep, but only when it reaches them (team request)
 - [x] Health pickups: medkits (`scenes/tests/test_pickups.tscn`); two placed in the grey box
 - [x] Make the grey box's battery pickup a `Pickup` (kind "battery": restores pulse battery)
-- [ ] Other arcade pickups from docs/06-progression.md (Overcharge, Floodlight, Decoy, EMP)
+- [x] Other arcade pickups from docs/06-progression.md (Overcharge, Floodlight, Decoy, EMP) (`scenes/tests/test_power_ups.tscn`); one of each in grey box room B
 - [ ] Pickup drops: where medkits come from in a generated floor (drop rates are an open question)
 - [ ] Death ends the run properly (back to the hub, keep data, lose the build); for now R reloads
       the scene

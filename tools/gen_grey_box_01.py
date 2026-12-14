@@ -47,6 +47,11 @@ pickup_instances = [
     ("MedkitA", "5_medkit", (-2.5, 0, 4.5)),
     ("MedkitB", "5_medkit", (24.5, 0, 6.5)),
     ("AmmoBox", "7_ammo", (12.0, 0, -6.5)),
+    # Arcade power-ups: one of each in room B for now (rarer in real floors).
+    ("Overcharge", "8_overcharge", (25.0, 0, -2.0)),
+    ("Floodlight", "9_floodlight", (12.0, 0, 6.5)),
+    ("Decoy", "10_decoy", (17.0, 0, -6.5)),
+    ("Emp", "11_emp", (25.0, 0, 3.0)),
 ]
 spawns = [("PlayerSpawn", (-8, 0, 0)), ("DrifterSpawnCorridor", (6, 0, 0)), ("DrifterSpawnFar", (23, 0, -6))]
 
@@ -99,6 +104,10 @@ header = '''[gd_scene format=3]
 [ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="5_medkit"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="6_battery"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="7_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/overcharge.tscn" id="8_overcharge"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/floodlight.tscn" id="9_floodlight"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/decoy.tscn" id="10_decoy"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/emp.tscn" id="11_emp"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_level"]
 geometry_parsed_geometry_type = 1

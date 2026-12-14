@@ -195,6 +195,53 @@ def pickup_ammo():
     return normalize(lowpass(out, 7000.0), 0.7)
 
 
+def pickup_overcharge():
+    # A capacitor charging: a fast rising whine with a buzz on top.
+    t = t_axis(0.9)
+    freq = 200.0 + 1800.0 * (t / 0.9) ** 2
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    tone = np.sin(phase) + 0.4 * np.sign(np.sin(phase * 0.5))
+    return normalize(lowpass(tone, 5000.0) * np.clip(t / 0.05, 0.0, 1.0) * np.exp(-np.maximum(t - 0.75, 0.0) / 0.04), 0.75)
+
+
+def pickup_floodlight():
+    # A heavy switch, then a mains hum swelling in.
+    t = t_axis(1.0)
+    thunk = lowpass(rng.standard_normal(len(t)), 1500.0) * np.exp(-t / 0.02)
+    hum = (np.sin(2.0 * np.pi * 100.0 * t) + 0.5 * np.sin(2.0 * np.pi * 200.0 * t) + 0.25 * np.sin(2.0 * np.pi * 300.0 * t))
+    hum *= np.clip((t - 0.05) / 0.3, 0.0, 1.0) * np.exp(-np.maximum(t - 0.7, 0.0) / 0.1)
+    return normalize(thunk + 0.5 * hum, 0.75)
+
+
+def pickup_decoy():
+    # Two quick rising chirps.
+    t = t_axis(0.35)
+    out = np.zeros(len(t))
+    for start in (0.0, 0.15):
+        local = np.maximum(t - start, 0.0)
+        phase = 2.0 * np.pi * (900.0 * local + 3000.0 * local ** 2)
+        out += (t >= start) * np.sin(phase) * np.exp(-local / 0.05)
+    return normalize(out, 0.7)
+
+
+def pickup_emp():
+    # The blast: a crack, a falling electrical tear and a long low thump.
+    t = t_axis(1.6)
+    crack = rng.standard_normal(len(t)) * np.exp(-t / 0.015)
+    freq = 1600.0 * np.exp(-t / 0.25) + 60.0
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    tear = np.sign(np.sin(phase)) * (0.5 + 0.5 * rng.random(len(t))) * np.exp(-t / 0.35)
+    thump = np.sin(2.0 * np.pi * 45.0 * t) * np.exp(-t / 0.5)
+    return normalize(crack + lowpass(tear, 4000.0) * 0.6 + thump, 0.9)
+
+
+def decoy_ping():
+    # Like the sonar ping but thinner and higher, so it reads as a fake.
+    t = t_axis(0.5)
+    tone = np.sin(2.0 * np.pi * 1900.0 * t) * np.exp(-t / 0.09) + 0.3 * np.sin(2.0 * np.pi * 3800.0 * t) * np.exp(-t / 0.05)
+    return normalize(tone * np.clip(t / 0.003, 0.0, 1.0), 0.7)
+
+
 def main():
     if not os.path.isfile("project.godot"):
         sys.exit("Run from the project root (where project.godot is).")
@@ -211,6 +258,11 @@ def main():
     write("reload", reload_sound())
     write("dry_fire", dry_fire())
     write("pickup_ammo", pickup_ammo())
+    write("pickup_overcharge", pickup_overcharge())
+    write("pickup_floodlight", pickup_floodlight())
+    write("pickup_decoy", pickup_decoy())
+    write("pickup_emp", pickup_emp())
+    write("decoy_ping", decoy_ping())
 
 
 if __name__ == "__main__":

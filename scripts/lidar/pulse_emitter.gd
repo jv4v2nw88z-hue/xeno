@@ -37,8 +37,10 @@ const MIN_RAY_HEIGHT_M: float = 0.05
 
 ## Spend battery on each pulse. Off for stress tests and beacons.
 @export var uses_battery: bool = true
-## Fire even while cooling down. Stress tests and debug only.
+## Fire even while cooling down. Stress tests, debug and the Floodlight.
 @export var ignore_cooldown: bool = false
+## A silent scan (the Floodlight): no pulse_emitted or noise_made, so nothing hears it.
+@export var silent: bool = false
 
 var range_m: float
 var wave_speed: float
@@ -58,6 +60,9 @@ var front_m: float = 0.0
 var last_frame_rays: int = 0
 var last_frame_usec: int = 0
 var pulse_points: int = 0
+## Overcharge (arcade pickup): pulses cost no battery and cool down in overcharge_cooldown_s.
+var overcharged: bool = false
+var overcharge_cooldown_s: float = 0.0
 
 var _angle_bins: int
 var _heights: PackedFloat32Array
@@ -103,7 +108,15 @@ func _ready() -> void:
 func can_pulse() -> bool:
 	if not ignore_cooldown and cooldown_left > 0.0:
 		return false
-	return not uses_battery or battery_pct >= battery_cost
+	return not uses_battery or overcharged or battery_pct >= battery_cost
+
+
+## Starts or ends Overcharge. Starting it cuts any cooldown under way down to `cooldown`.
+func set_overcharge(enabled: bool, cooldown: float = 0.0) -> void:
+	overcharged = enabled
+	overcharge_cooldown_s = cooldown
+	if enabled:
+		cooldown_left = minf(cooldown_left, cooldown)
 
 
 ## Adds `pct` battery, never past battery_max. Returns how much it actually added (0 if full).
@@ -202,14 +215,16 @@ func _start_pulse() -> void:
 	_sector_sum.resize(_echo_sectors)
 	_sector_sum.fill(Vector3.ZERO)
 	active = true
-	cooldown_left = cooldown_s
-	if uses_battery:
+	cooldown_left = overcharge_cooldown_s if overcharged else cooldown_s
+	if uses_battery and not overcharged:
 		battery_pct = maxf(battery_pct - battery_cost, 0.0)
 	if _point_cloud == null:
 		_point_cloud = get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
 	pulse_started.emit(_origin)
-	Events.pulse_emitted.emit(_origin, noise_radius, self)
-	Events.noise_made.emit(_origin, noise_radius, self)
+	Events.scan_started.emit(_origin, self)
+	if not silent:
+		Events.pulse_emitted.emit(_origin, noise_radius, self)
+		Events.noise_made.emit(_origin, noise_radius, self)
 
 
 ## Casts the next segment of every open slot, round-robin, up to the per-frame budget.
@@ -222,7 +237,9 @@ func _advance_slots(space: PhysicsDirectSpaceState3D) -> int:
 		_slot_cursor = (_slot_cursor + 1) % total
 		visited += 1
 		var checked: float = _slot_checked[slot]
-		if checked < 0.0 or checked >= front_m:
+		# Once the wave is at full range every open slot gets its last cast, even if its stored
+		# distance (32-bit) rounded up to the front; otherwise the wave could never finish.
+		if checked < 0.0 or (checked >= front_m and front_m < range_m):
 			continue
 		cast += 1
 		var bin: int = _slot_bin[slot]

@@ -7,6 +7,10 @@
 [ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="5_medkit"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="6_battery"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="7_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/overcharge.tscn" id="8_overcharge"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/floodlight.tscn" id="9_floodlight"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/decoy.tscn" id="10_decoy"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/emp.tscn" id="11_emp"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_level"]
 geometry_parsed_geometry_type = 1
@@ -440,6 +444,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 6.5)
 
 [node name="AmmoBox" parent="Pickups" instance=ExtResource("7_ammo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -6.5)
+
+[node name="Overcharge" parent="Pickups" instance=ExtResource("8_overcharge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -2)
+
+[node name="Floodlight" parent="Pickups" instance=ExtResource("9_floodlight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 6.5)
+
+[node name="Decoy" parent="Pickups" instance=ExtResource("10_decoy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -6.5)
+
+[node name="Emp" parent="Pickups" instance=ExtResource("11_emp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 3)
 
 [node name="Spawns" type="Node3D" parent="."]
 

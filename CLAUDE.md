@@ -71,7 +71,7 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 | `scripts/lidar/` | Pulse emitter, passive sweep, point cloud ring buffer |
 | `scripts/enemies/` | `Drifter`, `PulseTag` (red tag and full-body shells) |
 | `scripts/ui/` | `DebugHud`, `PlayerHud` (health, hurt and heal flash, death) |
-| `scripts/pickups/`, `scenes/pickups/` | `Pickup` and one scene per pickup (`medkit.tscn`); tuning in `data/pickups.json` |
+| `scripts/pickups/`, `scenes/pickups/` | `Pickup`, `Decoy` and one scene per pickup; tuning in `data/pickups.json`. Power-ups run in `scripts/player/power_ups.gd` |
 | `shaders/` | Point-cloud shaders |
 | `scenes/tests/` | One test scene per system |
 | `tools/` | `run_tests.ps1`, `run_stress_test.ps1`, generators (`gen_grey_box_01.py`, `gen_sfx.py`) |

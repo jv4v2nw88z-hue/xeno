@@ -1,6 +1,7 @@
 class_name PlayerHud
 extends CanvasLayer
-## The player's own HUD (prototype): a health bar bottom-left, ammo bottom-right, a red flash on every hit, a soft
+## The player's own HUD (prototype): a health bar bottom-left, ammo and carried decoys
+## bottom-right, running power-ups top-centre, an EMP flash, a red flash on every hit, a soft
 ## green flash on healing, and a
 ## "signal lost" message on death with the restart key. Child of the Player scene; reads the
 ## player it belongs to and listens to Events.player_damaged / player_died.
@@ -23,6 +24,10 @@ var _flash: ColorRect
 var _bar_fill: ColorRect
 var _label: Label
 var _ammo: Label
+var _power: Label
+var _emp_color: Color
+var _emp_alpha: float
+var _emp_s: float
 var _death: Label
 var _hurt_color: Color
 var _hurt_alpha: float
@@ -47,6 +52,9 @@ func _ready() -> void:
 	_heal_color = Data.color(VIEW_FILE, "heal_flash_color")
 	_heal_alpha = Data.num(VIEW_FILE, "heal_flash_alpha")
 	_heal_s = Data.num(VIEW_FILE, "heal_flash_s")
+	_emp_color = Data.color(VIEW_FILE, "emp_flash_color")
+	_emp_alpha = Data.num(VIEW_FILE, "emp_flash_alpha")
+	_emp_s = Data.num(VIEW_FILE, "emp_flash_s")
 	_flash_color = _hurt_color
 	_bar_color = Data.color(VIEW_FILE, "health_bar_color")
 	_bar_low_color = Data.color(VIEW_FILE, "health_bar_low_color")
@@ -56,6 +64,7 @@ func _ready() -> void:
 	Events.player_healed.connect(_on_player_healed)
 	Events.player_regen_started.connect(_on_player_regen_started)
 	Events.player_died.connect(_on_player_died)
+	Events.emp_fired.connect(_on_emp_fired)
 
 
 func _process(delta: float) -> void:
@@ -68,6 +77,7 @@ func _process(delta: float) -> void:
 	_bar_fill.color = _bar_low_color if fraction <= _bar_low_fraction else _bar_color
 	_label.text = health_text()
 	_ammo.text = ammo_text()
+	_power.text = power_text()
 
 
 func health_text() -> String:
@@ -103,6 +113,25 @@ func flash_kind() -> String:
 ## "30 / 60" (magazine / reserve), "RELOADING" while reloading, "EMPTY" with nothing left.
 func ammo_text() -> String:
 	var gun: Gun = _player.gun
+	var decoys: String = ""
+	if _player.power_ups.decoys > 0:
+		decoys = "DECOY x%d  [G]\n" % _player.power_ups.decoys
+	return decoys + _gun_text(gun)
+
+
+## Running power-ups with whole seconds left, e.g. "OVERCHARGE 7   FLOODLIGHT 3".
+func power_text() -> String:
+	var parts: PackedStringArray = []
+	for kind: String in _player.power_ups.timers.keys():
+		parts.append("%s %d" % [kind.to_upper(), ceili(_player.power_ups.time_left(kind))])
+	return "   ".join(parts)
+
+
+func _on_emp_fired(_origin: Vector3, _radius: float, _killed: int) -> void:
+	_start_flash(_emp_color, _emp_alpha, _emp_s)
+
+
+func _gun_text(gun: Gun) -> String:
 	if gun.is_reloading():
 		return "RELOADING\n%d / %d" % [gun.magazine, gun.reserve]
 	if gun.magazine == 0 and gun.reserve == 0:
@@ -162,10 +191,20 @@ func _build() -> void:
 	_ammo.offset_right = -MARGIN.x
 	_ammo.offset_left = _ammo.offset_right - BAR_SIZE.x
 	_ammo.offset_bottom = -MARGIN.y
-	_ammo.offset_top = _ammo.offset_bottom - FONT_SIZE * 3.0
+	_ammo.offset_top = _ammo.offset_bottom - FONT_SIZE * 4.0
 	_ammo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_ammo.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	add_child(_ammo)
+
+	_power = _make_label(FONT_SIZE)
+	_power.name = "PowerUpLabel"
+	_power.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_power.offset_left = -BAR_SIZE.x * 2.0
+	_power.offset_right = BAR_SIZE.x * 2.0
+	_power.offset_top = MARGIN.y
+	_power.offset_bottom = MARGIN.y + FONT_SIZE * 2.0
+	_power.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_power)
 
 	_death = _make_label(DEATH_FONT_SIZE)
 	_death.name = "DeathMessage"

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickups/pickup.gd" id="1_pickup"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="2_black"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_case"]
+size = Vector3(0.45, 0.45, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_case"]
+material = ExtResource("2_black")
+size = Vector3(0.45, 0.45, 0.45)
+
+[node name="Overcharge" type="StaticBody3D" groups=["pickup"]]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_pickup")
+pickup_id = "overcharge"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("BoxShape3D_case")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+layers = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_case")
