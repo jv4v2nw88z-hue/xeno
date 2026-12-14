@@ -6,6 +6,7 @@ extends StaticBody3D
 ## walking over it. What it does comes from data/pickups.json, keyed by pickup_id:
 ##   kind "health": heals the player `amount` over time at `heal_rate_per_s` (Player.start_regen).
 ##   kind "battery": adds `amount` % pulse battery (PulseEmitter.add_battery).
+##   kind "ammo": adds `amount` rounds to the held weapon's reserve (Gun.add_ammo).
 ## A pickup that would do nothing (health already full) stays where it is, for later.
 ## Like enemies, a pulse that touches a pickup draws its whole shape (every face of its case, once
 ## per pulse), not just the side the rays hit, so it reads as an object in the dark, and shows its
@@ -16,6 +17,7 @@ const DATA_FILE: String = "pickups"
 const AUDIO_FILE: String = "audio"
 const KIND_HEALTH: String = "health"
 const KIND_BATTERY: String = "battery"
+const KIND_AMMO: String = "ammo"
 const VIEW_FILE: String = "view"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 ## The collector area only looks for the player (physics layer 2).
@@ -98,6 +100,8 @@ func try_collect(player: Player) -> bool:
 			used = player.start_regen(amount, Data.num(DATA_FILE, pickup_id + ".heal_rate_per_s"))
 		KIND_BATTERY:
 			used = player.emitter.add_battery(amount)
+		KIND_AMMO:
+			used = float(player.gun.add_ammo(roundi(amount)))
 		_:
 			push_error("Pickup %s: unknown kind '%s'" % [pickup_id, kind])
 			return false

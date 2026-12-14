@@ -72,7 +72,7 @@ are found.
 - [ ] Drifter "last seen" ghost after the tag fades
 - [x] Fire: a placeholder hitscan rifle so the Drifter can be killed (`scenes/tests/test_gun.tscn`)
 - [x] Passive sweep shows enemies as red blips; Tab turns it off and on (team request)
-- [ ] Ammo and reloads (weapon-specific, scarce); a `reload` input
+- [x] Ammo and reloads (weapon-specific, scarce); a `reload` input; ammo boxes (`scenes/tests/test_ammo.tscn`)
 - [x] The Drifter attacks: damage to the player when it reaches you, player health and death
       (`scenes/tests/test_drifter_attack.tscn`)
 - [x] Any scan that touches an enemy shows its whole body (team request)

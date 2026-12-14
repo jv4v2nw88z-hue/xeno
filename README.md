@@ -38,6 +38,7 @@ run yet** (no Godot on the machine they were written on). Start with "First run"
 | Pulse | Space | RB |
 | Fire (hold) | Left mouse button | RT |
 | Passive sweep on/off | Tab | D-pad up |
+| Reload | R | X |
 | Restart after death | R | Back |
 | Show the grey box (debug) | F1 | — |
 | Focus beam, ability, interact, pause | RMB, Q, E, Esc | LT, LB, A, Start |
@@ -55,6 +56,7 @@ Focus beam, ability, interact and pause are mapped but not built yet.
 | `scenes/tests/test_passive_sweep.tscn` | Stand still: a green radar line circles you and paints the walls within 6 m with faint dots that fade in 3 s. Each pass paints the whole body of the Drifter 3 m away (frozen for this test) in red; the battery pickup stays dark. Tab turns the sweep off and on. |
 | `scenes/tests/test_gun.tscn` | A Drifter stands 4 m east in the dark; the sweep shows it as red blips. Hold the left mouse button on it: each hit flashes red and slows it, the noise draws it to you, six hits burst it into red dots. Shoot a wall to see impact dots. |
 | `scenes/tests/test_point_cloud.tscn` | Rings of points every second: green walls, red enemies, amber pickups, dimming and shrinking with age. P swaps quads and hardware points. |
+| `scenes/tests/test_ammo.tscn` | Hold fire and watch the count bottom-right (magazine / reserve). Empty the magazine and it reloads itself (about 2 s); R reloads early. Run both dry and the trigger just clicks. Walk east (D) over the ammo box to refill the reserve. |
 | `scenes/tests/test_pickups.tscn` | Three medkits and a battery case lie around you, invisible. Pulse (Space) and they show as amber cases with their names. At full health walking over one does nothing; press K (this scene only) to lose 40 health, then walk over one: a chime, a green flash, and the hull bar climbs 30 hp over about 13 s. |
 | `scenes/tests/test_drifter_attack.tscn` | A Drifter 3 m east senses you and shuffles over. Listen for the snarl: back off (A) to dodge, or shoot it to cancel the swing. Stand still and it hits you: its body flashes red, the screen flashes, the hull bar drops. Five hits and the signal is lost; press R to restart. |
 | `scenes/tests/test_drifter.tscn` | Pulse once: the Drifter in the corridor flashes red with a distance label, then shuffles to where you pulsed. Move away after pulsing; it goes to the old spot. |

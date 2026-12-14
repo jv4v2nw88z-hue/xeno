@@ -18,5 +18,14 @@
     "amount": 35,
     "collect_radius_m": 0.8,
     "sound": "pickup_battery"
+  },
+  "ammo": {
+    "display_name": "AMMO",
+    "_placeholder": ["amount", "collect_radius_m", "shell_points"],
+    "shell_points": 60,
+    "kind": "ammo",
+    "amount": 30,
+    "collect_radius_m": 0.8,
+    "sound": "pickup_ammo"
   }
 }

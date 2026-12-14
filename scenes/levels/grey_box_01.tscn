@@ -6,6 +6,7 @@
 [ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="4_env"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="5_medkit"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="6_battery"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="7_ammo"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_level"]
 geometry_parsed_geometry_type = 1
@@ -436,6 +437,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 4.5)
 
 [node name="MedkitB" parent="Pickups" instance=ExtResource("5_medkit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 6.5)
+
+[node name="AmmoBox" parent="Pickups" instance=ExtResource("7_ammo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -6.5)
 
 [node name="Spawns" type="Node3D" parent="."]
 

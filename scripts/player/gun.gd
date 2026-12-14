@@ -6,9 +6,16 @@ extends Node3D
 ## hits the first wall or enemy in range. Enemies get take_damage(amount, hit_pos, from); walls get
 ## a small splash of short-lived dots, so firing in the dark shows a little of what you hit. Every
 ## shot is loud: Events.noise_made, with the weapon's noise radius. A brief tracer shows the line.
+## Ammo: a magazine and a reserve (scarce, weapon-specific: docs/06-progression.md). Each shot
+## takes one round from the magazine. reload() moves rounds from the reserve into the magazine after
+## reload_s; firing on an empty magazine starts a reload on its own, or clicks dry if the reserve is
+## empty too. add_ammo() (ammo boxes) refills the reserve up to reserve_max.
 ## Tuning: data/weapons.json (one entry per weapon id); tracer look in data/view.json.
 
 signal shot_fired(from: Vector3, to: Vector3, hit_enemy: bool)
+signal reload_started(seconds: float)
+signal reload_finished(magazine: int, reserve: int)
+signal dry_fired()
 
 const GROUP: StringName = &"gun"
 const DATA_FILE: String = "weapons"
@@ -21,6 +28,8 @@ const RAY_MASK: int = (1 << 0) | (1 << 2)
 const COOLDOWN_EPSILON_S: float = 0.0001
 const AUDIO_FILE: String = "audio"
 const SHOT_SOUND: AudioStream = preload("res://assets/audio/sfx/gunshot.wav")
+const RELOAD_SOUND: AudioStream = preload("res://assets/audio/sfx/reload.wav")
+const DRY_FIRE_SOUND: AudioStream = preload("res://assets/audio/sfx/dry_fire.wav")
 
 ## Key into data/weapons.json.
 @export var weapon_id: String = "assault_rifle"
@@ -33,6 +42,15 @@ var cooldown_left: float = 0.0
 ## Stats for tests and the HUD.
 var shots_fired: int = 0
 var last_hit_position: Vector3 = Vector3.ZERO
+var magazine_size: int
+var reserve_max: int
+var reload_time: float
+## Rounds in the magazine and carried for this weapon.
+var magazine: int = 0
+var reserve: int = 0
+## Seconds left on the reload now under way (0 if none).
+var reload_left: float = 0.0
+var dry_fires: int = 0
 
 var _impact_points: int
 var _impact_spread: float
@@ -45,6 +63,8 @@ var _tracer: MeshInstance3D
 var _query: PhysicsRayQueryParameters3D
 var _point_cloud: PointCloud
 var _shot_audio: AudioStreamPlayer
+var _reload_audio: AudioStreamPlayer
+var _dry_audio: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -62,6 +82,8 @@ func _ready() -> void:
 	_shot_audio.volume_db = Data.num(AUDIO_FILE, "gunshot_volume_db")
 	_shot_audio.max_polyphony = Data.integer(AUDIO_FILE, "gunshot_voices")
 	add_child(_shot_audio)
+	_reload_audio = _make_player("ReloadSound", RELOAD_SOUND, "reload_volume_db")
+	_dry_audio = _make_player("DryFireSound", DRY_FIRE_SOUND, "dry_fire_volume_db")
 
 
 func load_weapon(id: String) -> void:
@@ -76,30 +98,93 @@ func load_weapon(id: String) -> void:
 	_impact_lifetime = Data.num(DATA_FILE, key + "impact_dot_lifetime_s")
 	_enemy_hit_lifetime = Data.num(DATA_FILE, key + "enemy_hit_dot_lifetime_s")
 	_tracer_time = Data.num(DATA_FILE, key + "tracer_time_s")
+	magazine_size = Data.integer(DATA_FILE, key + "magazine_size")
+	reserve_max = Data.integer(DATA_FILE, key + "reserve_max")
+	reload_time = Data.num(DATA_FILE, key + "reload_s")
+	# A fresh weapon comes loaded, with its starting reserve.
+	magazine = magazine_size
+	reserve = mini(Data.integer(DATA_FILE, key + "reserve_start"), reserve_max)
+	reload_left = 0.0
+
+
+func is_reloading() -> bool:
+	return reload_left > 0.0
 
 
 func can_fire() -> bool:
-	return cooldown_left <= COOLDOWN_EPSILON_S
+	return cooldown_left <= COOLDOWN_EPSILON_S and magazine > 0 and not is_reloading()
 
 
-## Fires one shot if the gun has cycled. Returns true if it fired.
+## Fires one shot if the gun has cycled and has a round. On an empty magazine it starts a reload
+## instead, or clicks dry when there is nothing to reload. Returns true if it fired.
 func try_fire() -> bool:
-	if not can_fire():
+	if is_reloading() or cooldown_left > COOLDOWN_EPSILON_S:
+		return false
+	if magazine <= 0:
+		if not reload():
+			_dry_fire()
 		return false
 	_fire()
 	return true
 
 
+## Starts a reload if the magazine isn't full and there is reserve ammo. Returns true if it started.
+func reload() -> bool:
+	if is_reloading() or magazine >= magazine_size or reserve <= 0:
+		return false
+	reload_left = reload_time
+	_reload_audio.play()
+	reload_started.emit(reload_time)
+	return true
+
+
+## Adds `rounds` to the reserve, never past reserve_max. Returns how many it actually took.
+func add_ammo(rounds: int) -> int:
+	var taken: int = clampi(reserve_max - reserve, 0, maxi(rounds, 0))
+	reserve += taken
+	return taken
+
+
 func _physics_process(delta: float) -> void:
 	cooldown_left = maxf(cooldown_left - delta, 0.0)
+	if reload_left > 0.0:
+		reload_left = maxf(reload_left - delta, 0.0)
+		if reload_left <= 0.0:
+			_finish_reload()
 	if _tracer_left > 0.0:
 		_tracer_left -= delta
 		if _tracer_left <= 0.0:
 			_tracer.visible = false
 
 
+func _finish_reload() -> void:
+	var moved: int = mini(magazine_size - magazine, reserve)
+	magazine += moved
+	reserve -= moved
+	reload_finished.emit(magazine, reserve)
+
+
+## The trigger on an empty gun with nothing to load: a click, once per trigger cycle.
+func _dry_fire() -> void:
+	cooldown_left += fire_interval
+	dry_fires += 1
+	if not _dry_audio.playing:
+		_dry_audio.play()
+	dry_fired.emit()
+
+
+func _make_player(node_name: String, stream: AudioStream, volume_key: String) -> AudioStreamPlayer:
+	var audio := AudioStreamPlayer.new()
+	audio.name = node_name
+	audio.stream = stream
+	audio.volume_db = Data.num(AUDIO_FILE, volume_key)
+	add_child(audio)
+	return audio
+
+
 func _fire() -> void:
 	cooldown_left += fire_interval
+	magazine -= 1
 	shots_fired += 1
 	var from: Vector3 = global_position
 	var forward: Vector3 = -global_basis.z

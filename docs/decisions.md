@@ -144,6 +144,20 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
 
+## 2026-12-14: Ammo and reloads
+
+- **Decision:** each weapon has a magazine and a carried reserve (`data/weapons.json`; rifle:
+  30-round magazine, 60 carried at the start, 180 max, 1.8 s reload, all placeholders). Every
+  shot spends a round. "reload" (R / X) moves only the missing rounds out of the reserve when the
+  reload ends; a reload can't be cancelled and you can't fire during it.
+- **Decision:** pulling the trigger on an empty magazine reloads by itself; with no reserve either
+  it clicks dry (`dry_fire.wav`). The HUD shows "30 / 60" bottom-right, "RELOADING", "EMPTY".
+- **Decision:** ammo boxes (`scenes/pickups/ammo.tscn`, kind "ammo", +30 rounds) refill the held
+  weapon's reserve, never past the cap, and stay put if it's full. One in room B of the grey box.
+- **Decision:** R is both reload (alive) and restart (dead); they never overlap.
+- **Alternatives:** a single ammo pool with no magazines (less tension); dropping the rest of the
+  magazine on reload, as in some survival games (harsher; open question).
+
 ## 2026-12-14: Battery pickup and pickup labels
 
 - **Decision:** the grey box's battery case is now a `Pickup` (`scenes/pickups/battery.tscn`, kind

@@ -1,6 +1,6 @@
 class_name PlayerHud
 extends CanvasLayer
-## The player's own HUD (prototype): a health bar bottom-left, a red flash on every hit, a soft
+## The player's own HUD (prototype): a health bar bottom-left, ammo bottom-right, a red flash on every hit, a soft
 ## green flash on healing, and a
 ## "signal lost" message on death with the restart key. Child of the Player scene; reads the
 ## player it belongs to and listens to Events.player_damaged / player_died.
@@ -22,6 +22,7 @@ var _player: Player
 var _flash: ColorRect
 var _bar_fill: ColorRect
 var _label: Label
+var _ammo: Label
 var _death: Label
 var _hurt_color: Color
 var _hurt_alpha: float
@@ -66,6 +67,7 @@ func _process(delta: float) -> void:
 	_bar_fill.size.x = BAR_SIZE.x * fraction
 	_bar_fill.color = _bar_low_color if fraction <= _bar_low_fraction else _bar_color
 	_label.text = health_text()
+	_ammo.text = ammo_text()
 
 
 func health_text() -> String:
@@ -96,6 +98,16 @@ func flash_kind() -> String:
 	if flash_left <= 0.0:
 		return ""
 	return "heal" if _flash_color == _heal_color else "hurt"
+
+
+## "30 / 60" (magazine / reserve), "RELOADING" while reloading, "EMPTY" with nothing left.
+func ammo_text() -> String:
+	var gun: Gun = _player.gun
+	if gun.is_reloading():
+		return "RELOADING\n%d / %d" % [gun.magazine, gun.reserve]
+	if gun.magazine == 0 and gun.reserve == 0:
+		return "EMPTY\n0 / 0"
+	return "%d / %d" % [gun.magazine, gun.reserve]
 
 
 func _start_flash(color: Color, alpha: float, seconds: float) -> void:
@@ -143,6 +155,17 @@ func _build() -> void:
 	_label.offset_top = _label.offset_bottom - FONT_SIZE * 2.0
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	add_child(_label)
+
+	_ammo = _make_label(FONT_SIZE)
+	_ammo.name = "AmmoLabel"
+	_ammo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_ammo.offset_right = -MARGIN.x
+	_ammo.offset_left = _ammo.offset_right - BAR_SIZE.x
+	_ammo.offset_bottom = -MARGIN.y
+	_ammo.offset_top = _ammo.offset_bottom - FONT_SIZE * 3.0
+	_ammo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_ammo.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	add_child(_ammo)
 
 	_death = _make_label(DEATH_FONT_SIZE)
 	_death.name = "DeathMessage"

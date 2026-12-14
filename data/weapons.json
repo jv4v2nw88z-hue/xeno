@@ -1,8 +1,8 @@
 {
-  "_doc": "Weapon tuning (docs/04-characters.md starting weapons, docs/06-progression.md). Keys listed in _placeholder are prototype guesses, not design. Ammo is not modelled yet (see docs/tasks.md).",
+  "_doc": "Weapon tuning (docs/04-characters.md starting weapons, docs/06-progression.md). Keys listed in _placeholder are prototype guesses, not design. Ammo: a magazine and a carried reserve, per weapon; ammo boxes (data/pickups.json) refill the reserve.",
   "assault_rifle": {
     "display_name": "ASSAULT RIFLE",
-    "_placeholder": ["damage", "fire_interval_s", "range_m", "noise_radius_m", "impact_points", "impact_spread_m", "impact_dot_lifetime_s", "enemy_hit_dot_lifetime_s"],
+    "_placeholder": ["damage", "fire_interval_s", "range_m", "noise_radius_m", "impact_points", "impact_spread_m", "impact_dot_lifetime_s", "enemy_hit_dot_lifetime_s", "magazine_size", "reserve_start", "reserve_max", "reload_s"],
     "damage": 10.0,
     "fire_interval_s": 0.1,
     "range_m": 40.0,
@@ -11,6 +11,10 @@
     "impact_spread_m": 0.15,
     "impact_dot_lifetime_s": 2.0,
     "enemy_hit_dot_lifetime_s": 1.0,
-    "tracer_time_s": 0.04
+    "tracer_time_s": 0.04,
+    "magazine_size": 30,
+    "reserve_start": 60,
+    "reserve_max": 180,
+    "reload_s": 1.8
   }
 }

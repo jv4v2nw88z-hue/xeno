@@ -46,6 +46,7 @@ pickup_instances = [
     ("Battery", "6_battery", (-10.5, 0, 4.5)),
     ("MedkitA", "5_medkit", (-2.5, 0, 4.5)),
     ("MedkitB", "5_medkit", (24.5, 0, 6.5)),
+    ("AmmoBox", "7_ammo", (12.0, 0, -6.5)),
 ]
 spawns = [("PlayerSpawn", (-8, 0, 0)), ("DrifterSpawnCorridor", (6, 0, 0)), ("DrifterSpawnFar", (23, 0, -6))]
 
@@ -97,6 +98,7 @@ header = '''[gd_scene format=3]
 [ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="4_env"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="5_medkit"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="6_battery"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="7_ammo"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_level"]
 geometry_parsed_geometry_type = 1

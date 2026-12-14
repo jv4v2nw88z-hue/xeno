@@ -39,6 +39,8 @@ date and reason.
 - [ ] **Medkits.** Whether walking over one at full health should use it up (prototype: no, it
       stays for later), and whether healing left over at max health should be kept (prototype: lost).
 - [ ] **Weapon numbers.** Damage, fire rate, range and noise radius for the rifle (all placeholders),
-      and how much ammo a floor gives.
+      magazine size, starting and maximum reserve, reload time, and how much ammo a floor gives.
+- [ ] **Reloads.** Should a reload make noise Drifters can hear, and should the rounds left in the
+      magazine be kept (prototype) or thrown away?
 - [ ] **Camera framing.** The prototype camera shows about 47 x 26 m; a 30 m pulse is 60 m across.
       Zoom out, let the camera look ahead of aim, or accept that the pulse runs off screen?

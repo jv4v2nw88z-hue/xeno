@@ -6,4 +6,4 @@ Only MIT, CC0 or CC-BY are allowed (see `CLAUDE.md`). For CC-BY, put the require
 
 | Asset | Path in repo | Source | Licence | Link | Credit | Added |
 | --- | --- | --- | --- | --- | --- | --- |
-| Placeholder SFX: pulse ping, pulse echo, gunshot, Drifter moan, Drifter death, Drifter attack, player hurt, medkit pickup, battery pickup | `assets/audio/sfx/*.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | — | None needed | 2026-12-14 |
+| Placeholder SFX: pulse ping, pulse echo, gunshot, Drifter moan, Drifter death, Drifter attack, player hurt, medkit pickup, battery pickup, reload, dry fire, ammo pickup | `assets/audio/sfx/*.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | — | None needed | 2026-12-14 |

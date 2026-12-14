@@ -164,6 +164,37 @@ def pickup_battery():
     return normalize(click + lowpass(whine, 4000.0) * 0.5, 0.8)
 
 
+def reload_sound():
+    # Magazine out, magazine in, bolt: three metallic clacks over about a second.
+    t = t_axis(1.1)
+    out = np.zeros(len(t))
+    for start, pitch, gain in ((0.05, 1800.0, 0.7), (0.62, 1400.0, 1.0), (0.92, 2400.0, 0.8)):
+        local = np.maximum(t - start, 0.0)
+        gate = (t >= start).astype(float)
+        hit = lowpass(rng.standard_normal(len(t)), 6000.0) * np.exp(-local / 0.012)
+        ring = np.sin(2.0 * np.pi * pitch * local) * np.exp(-local / 0.04)
+        out += gate * gain * (hit + 0.5 * ring)
+    return normalize(out, 0.75)
+
+
+def dry_fire():
+    # A light, hollow click.
+    t = t_axis(0.12)
+    click = lowpass(rng.standard_normal(len(t)), 5000.0) * np.exp(-t / 0.004)
+    tick = np.sin(2.0 * np.pi * 2600.0 * t) * np.exp(-t / 0.015)
+    return normalize(click + 0.4 * tick, 0.6)
+
+
+def pickup_ammo():
+    # Rounds rattling in a box.
+    t = t_axis(0.5)
+    out = np.zeros(len(t))
+    for start in (0.0, 0.07, 0.11, 0.19, 0.26):
+        local = np.maximum(t - start, 0.0)
+        out += (t >= start) * np.sin(2.0 * np.pi * (3000.0 + 900.0 * rng.random()) * local) * np.exp(-local / 0.02)
+    return normalize(lowpass(out, 7000.0), 0.7)
+
+
 def main():
     if not os.path.isfile("project.godot"):
         sys.exit("Run from the project root (where project.godot is).")
@@ -177,6 +208,9 @@ def main():
     write("player_hurt", player_hurt())
     write("pickup_medkit", pickup_medkit())
     write("pickup_battery", pickup_battery())
+    write("reload", reload_sound())
+    write("dry_fire", dry_fire())
+    write("pickup_ammo", pickup_ammo())
 
 
 if __name__ == "__main__":
