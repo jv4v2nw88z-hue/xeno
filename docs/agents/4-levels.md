@@ -10,7 +10,8 @@ State summary (2026-12-14, start of task 1):
 ## Done
 - 2026-12-14 Task 1: modular kit, 12 pieces in `scenes/levels/kit/` from `tools/gen_kit.py` (helpers in `tools/gen_common.py`); `LevelRules` layer checks; `test_level_kit`; `test_grey_box` now checks the layer rule on every scene under `scenes/levels/`. (5effac0)
 - 2026-12-14 Task 2: six rooms (small, medium, large, corridor, junction, safe) in `scenes/levels/rooms/` from `tools/gen_rooms.py`; `RoomModule` (sockets, spawns, sealing, own bake); `test_level_rooms`. (49f1c66)
-- 2026-12-14 Task 3: Pump halls floor 1, `scenes/levels/pump_halls_01.tscn` from `tools/gen_pump_halls_01.py`: 11 rooms, 10 doorways, generator objective (`InteractPoint`, hold E 2 s), `LockedExit` that sinks when `Events.objective_completed("restore_power")` fires, safe room with `ExitZone` behind it, 10 pickups on markers (5 ammo, 3 medkits, 1 battery, 1 Overcharge). Root script `FloorLevel` (extends `GreyBoxLevel`). `data/levels.json` (new). `test_level_pump_halls`.
+- 2026-12-14 Task 3 (c39c1da): Pump halls floor 1, `scenes/levels/pump_halls_01.tscn` from `tools/gen_pump_halls_01.py`: 11 rooms, 10 doorways, generator objective (`InteractPoint`, hold E 2 s), `LockedExit` that sinks when `Events.objective_completed("restore_power")` fires, safe room with `ExitZone` behind it, 10 pickups on markers (5 ammo, 3 medkits, 1 battery, 1 Overcharge). Root script `FloorLevel` (extends `GreyBoxLevel`). `data/levels.json` (new). `test_level_pump_halls`.
+- 2026-12-14 Task 4: how a room-stitching generator would use the rooms (section below). Not built.
 
 ## Decisions
 - 2026-12-14: Kit grid is 2 m. Walls are 0.4 m thick and 3 m high, centred on grid lines; +Z of a long piece is the room side. Why: rooms of whole cells line up when placed edge to edge. Alternatives: walls inside the cell (rooms would need a 0.4 m gap between them).
@@ -29,14 +30,61 @@ State summary (2026-12-14, start of task 1):
 - 2026-12-14: Pickups are placed in the floor scene as children of room `PickupSpawns` markers (instanced under the room instance), not spawned by code. A generator would do the same at run time.
 - 2026-12-14: `test_grey_box` instances every `.tscn` under `scenes/levels/` and checks both layer rules with `LevelRules`, so any new piece, room or floor is covered without editing the test. Pickups (group `pickup`, Agent 3) keep physics layer 4.
 
+## How a generator would use the rooms (task 4, not built)
+
+Levels are still an open question (hand-built rooms stitched by a generator, or fully procedural).
+The rooms are built so the first option costs little. `tools/gen_pump_halls_01.py` `check_layout()`
+already does the checking half offline; a run-time generator in GDScript would mirror it.
+
+**What it reads from a room** (instance the scene; it need not be in the tree):
+`RoomModule.size_cells` (x, z), `room_kind`, `is_safe_room`, `get_open_sockets()` (local position;
+outward direction = the marker's -Z), `get_enemy_spawns()`, `get_pickup_spawns()`,
+`get_objective_spots()`. Per-room weights and tags (act, "corridor", "leaf only") would go in
+`data/levels.json`, not in the scenes.
+
+**Grid and placement rules**
+- One occupancy grid of 2 m cells per floor. A room fills `size_cells` (x and z swap at yaw 90/270).
+  Rooms may share an edge line, never a cell.
+- Yaw is 0, 90, 180 or 270. The origin is the room centre, a grid vertex (even cell counts), so any
+  turn keeps the room and its sockets on the grid.
+- Two rooms join where a socket of each sits at the same point with opposite outward directions.
+  Every doorway is the same size (2 cells, 2 m clear), so any socket fits any socket. If a second
+  door size arrives, sockets get a `width_cells` meta and only equal widths join.
+- The 2 x 2 m square inside each socket is kept clear (tested), so a generator never checks props.
+
+**Stitching, step by step**
+1. Seeded RNG (seed in the run state, so a run can be replayed). Start room at (0, 0).
+2. Keep a list of open sockets. Take one; pick a room kind by weight; pick one of its sockets and the
+   yaw that turns that socket to face the open one; the room centre is then
+   `open_socket_pos - rotate(yaw, room_socket_local)`. Reject on any cell overlap and try another
+   socket, yaw or kind; after N tries give up on that socket (it gets sealed).
+3. After placing, link any other socket of the new room that lands on an open socket (loops).
+4. Stop at the room budget (8 to 12 on floor 1). Seal every unlinked socket by setting
+   `sealed_sockets` on the room before `add_child` (the room swaps those doorways for wall in `_ready`).
+5. Floor rules: exactly one safe room, a leaf (one used socket) at the greatest door distance from the
+   start, with the `LockedExit` on its doorway and the `ExitZone` inside; the objective in a room with
+   an `objective_spot`, at least half the floor's door distance from the start and not next to the
+   safe room; at most two corridors in a row; only a few dead ends.
+6. Content: the objective machine on the objective spot and the `InteractPoint` at its machine-local
+   offset; pickups from a per-floor budget (ammo, medkits, one battery, maybe one power-up) on
+   `pickup_spawn` markers, weighted away from the start; enemies stay with the director, which reads
+   `enemy_spawn` markers.
+7. Bake once: every room sits under the floor's `NavigationRegion3D`, which parses them all, so
+   doorways join. Wait for the map (`LevelRules.wait_for_navigation`) before anything paths.
+8. Validate with the same checks as `test_level_pump_halls` (sockets paired, every room reachable,
+   pickups on markers, layer rules) and reroll the seed on failure.
+
+**Missing before it can be built:** more room kinds per act (6 now), room weights and budgets in
+`data/levels.json`, whether a second door size exists, and the open question itself.
+
 ## Found tasks
 - [ ] Agent 5's `RunScene` names two Drifter spawns (`DrifterSpawnCorridor`, `DrifterSpawnFar`) that floor 1 doesn't have; floor 1 should place enemies from `FloorLevel.get_markers(&"enemy_spawn")` (Requests to Agent 5).
 - [ ] Floors 2 and 3 of the Pump halls (roadmap): same kit and rooms, new layouts; a second objective type (keycard, log) needs a new `objectives` entry and maybe a pickup-like key.
-- [ ] A ramp and raised platform are in the kit but in no room: the pulse measures ray heights from the emitter and assumes flat floors (docs/decisions.md), so raised floors need a lidar check first.
-- [ ] Generated levels: `tools/__pycache__/` appears after running the generators (`python -B` avoids it); `.gitignore` should list it.
+- [ ] The kit's ramp is in no room yet: the pulse measures ray heights from the emitter and assumes flat floors (docs/decisions.md), so raised floors need a lidar check first.
+- [ ] `tools/__pycache__/` appears after running the generators (`python -B` avoids it); `.gitignore` should list it.
 
 ## Requests to Agent 5
-- Run scene: load `res://scenes/levels/pump_halls_01.tscn` (root `FloorLevel`, which `extends GreyBoxLevel`, so the existing `as GreyBoxLevel` cast and `get_spawn("PlayerSpawn")` work). Place enemies on `level.get_markers(&"enemy_spawn")` (19 markers, none in the safe room) instead of the `ENEMY_SPAWNS` names, which floor 1 doesn't have (`get_spawn` would `push_error`). Floor list and scene path: `data/levels.json` `floors`.
+- Run scene: load `res://scenes/levels/pump_halls_01.tscn` (root `FloorLevel`, which `extends GreyBoxLevel`, so the existing `as GreyBoxLevel` cast and `get_spawn("PlayerSpawn")` work). Place enemies on `level.get_markers(&"enemy_spawn")` (16 markers, none in the safe room) instead of the `ENEMY_SPAWNS` names, which floor 1 doesn't have (`get_spawn` would `push_error`). Floor list and scene path: `data/levels.json` `floors`.
 - New signal `Events.floor_completed(floor_id: String)`: the player reached the floor's `ExitZone` after its objective. Why: the run scene needs to end the floor (safe room, mod pick, next floor). Until then `FloorLevel` emits its own `floor_completed(floor_id: String)`; I'll switch it to `Events` when it lands.
 - `docs/contracts.md` groups to add: `safe_room` (the safe room's `SafeZone` Area3D, mask player; the director should leave it alone), `door` (`LockedExit`; for Agent 1's amber accent), `exit_zone` (`ExitZone`), `interact_point` (`InteractPoint`), `objective_spot` (Marker3D where a floor's objective machine stands). And: navigation maps update a few physics frames after a floor loads (Godot 4.8 async map sync), so paths asked for on the first frames come back empty.
 - `.gitignore`: add `__pycache__/` (the Python generators make `tools/__pycache__/`).
