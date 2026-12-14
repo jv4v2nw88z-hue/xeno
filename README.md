@@ -7,9 +7,53 @@ survival-horror pacing, a story told across runs.
 Built with **Godot 4.6+** (standard build, GDScript). The design lives in [`docs/`](docs/00-overview.md);
 the working rules for Claude Code live in [`CLAUDE.md`](CLAUDE.md).
 
+**Status:** phase 1, pulse prototype. All five prototype systems are written but have **not been
+run yet** (no Godot on the machine they were written on). Start with "First run" below.
+
 ## Open and run
 
-1. Install Godot 4.6 or later (standard build): https://godotengine.org/download
+1. Install Godot 4.6 or later, standard build: https://godotengine.org/download
+   On Windows, keep the `_console.exe` next to the main exe; the scripts below use it.
 2. Install Git LFS once per machine: `git lfs install`
 3. In Godot's Project Manager, choose **Import** and pick this folder's `project.godot`.
-4. Press **F5** to run the main scene, or open any scene in `scenes/tests/` and press **F6**.
+4. Press **F5** to run the main scene (`test_drifter`), or open a scene in `scenes/tests/` and press **F6**.
+
+## First run
+
+```powershell
+.\tools\run_tests.ps1 -Godot "C:\path\to\Godot_v4.6-stable_win64_console.exe"
+.\tools\run_stress_test.ps1 -Godot "C:\path\to\Godot_v4.6-stable_win64_console.exe"
+```
+
+`run_tests.ps1` runs every test scene headless and exits with the number of failed scenes.
+`run_stress_test.ps1` opens a 1920x1080 window for about 40 seconds and writes
+`docs/stress-test-latest.md`. Or set `$env:GODOT` once and drop `-Godot`.
+
+## Controls
+
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Move | WASD | Left stick |
+| Aim | Mouse | Right stick |
+| Pulse | Space | RB |
+| Show the grey box (debug) | F1 | — |
+| Fire, focus beam, ability, interact, pause | LMB, RMB, Q, E, Esc | RT, LT, LB, A, Start |
+
+Fire, focus beam, ability, interact and pause are mapped but not built yet.
+
+## Test scenes
+
+| Scene | What to look at |
+| --- | --- |
+| `scenes/tests/test_player.tscn` | Move and aim on a dark floor with a faint grid. The camera follows. |
+| `scenes/tests/test_grey_box.tscn` | Two rooms and a corridor, all black. Walk into walls; F1 shows them. |
+| `scenes/tests/test_pulse.tscn` | Space sends a pulse: a ring that paints walls with dots that fade over 30 s. The battery pickup shows amber. HUD top left. |
+| `scenes/tests/test_point_cloud.tscn` | Rings of points every second: green walls, red enemies, amber pickups, dimming and shrinking with age. P swaps quads and hardware points. |
+| `scenes/tests/test_drifter.tscn` | Pulse once: the Drifter in the corridor flashes red with a distance label, then shuffles to where you pulsed. Move away after pulsing; it goes to the old spot. |
+| `scenes/tests/test_stress.tscn` | 200,000 points, four measured phases, then it quits. Run it through `tools/run_stress_test.ps1`. |
+
+## Layout
+
+`data/` tuning JSON · `scenes/` · `scripts/` · `shaders/` · `assets/` · `docs/` design and working docs ·
+`tools/` test and stress runners · `.claude/skills/` project skills (`/new-system`, `/tune`,
+`/playtest-notes`, `/asset-import`).

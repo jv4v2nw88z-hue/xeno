@@ -5,7 +5,9 @@
 
 param([string]$Godot = $env:GODOT)
 
-$ErrorActionPreference = "Stop"
+# "Continue", not "Stop": in Windows PowerShell 5.1, 2>&1 on a native exe turns each stderr
+# line into an error record, and "Stop" would abort on the first one Godot prints.
+$ErrorActionPreference = "Continue"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
@@ -16,7 +18,8 @@ if (-not $Godot) {
     }
 }
 if (-not $Godot) {
-    Write-Error "Godot not found. Install Godot 4.6+ and put it on PATH, or pass -Godot <path> or set `$env:GODOT."
+    Write-Host "Godot not found. Install Godot 4.6+ and put it on PATH, or pass -Godot <path> or set `$env:GODOT." -ForegroundColor Red
+    exit 100
 }
 
 & $Godot --headless --path . --import 2>&1 | Out-Null

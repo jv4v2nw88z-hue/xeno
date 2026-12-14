@@ -24,3 +24,7 @@ date and reason.
 - [ ] **Enemy and character stats.** Health, speed, damage for everything. The prototype uses
       placeholder numbers marked as such in `data/`.
 - [ ] **Threat meter maths.** What raises it, how fast, and the surge threshold.
+- [ ] **Battery regeneration.** The prototype regenerates 1.5 %/s so playtests last. Does the real
+      game have any regeneration, or only found batteries?
+- [ ] **Camera framing.** The prototype camera shows about 47 x 26 m; a 30 m pulse is 60 m across.
+      Zoom out, let the camera look ahead of aim, or accept that the pulse runs off screen?

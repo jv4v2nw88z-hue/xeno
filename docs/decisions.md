@@ -20,3 +20,120 @@ Newest last. Each entry: date, decision, why, alternatives considered.
   out of GDScript by design (MultiMesh ring buffer + shader).
 - **Alternatives:** C# for the pulse/point hot path if profiling shows GDScript is the bottleneck;
   GDExtension or a compute shader after that.
+
+## 2026-12-14: Godot was not installed, so nothing has been run yet
+
+- **Decision:** wrote every file (project, scenes, scripts, shaders, tests) without an engine, as the
+  setup prompt asked. No headless run and no stress test have happened. The first job on a machine
+  with Godot is `tools/run_tests.ps1`, then `tools/run_stress_test.ps1`.
+- **Why:** `godot`, `godot4`, winget, scoop and the usual install folders had no Godot. Downloading
+  an engine needs the user's go-ahead.
+- **Alternatives:** stop and wait (the prompt said not to).
+
+## 2026-12-14: Repository layout and git
+
+- **Decision:** the project lives in `xeno/` (the folder that holds `project.godot`), on branch
+  `main`. No global git identity was set, so a repo-local `user.name`/`user.email` was set for the
+  commits. Commits are local only; nothing is pushed.
+- **Decision:** `.gitignore` ignores `.godot/` (Godot 4's import and shader cache) but **not**
+  `*.import` or `*.uid` files. Godot 4 keeps import settings and stable resource IDs in those, and
+  its docs say to commit them. The setup prompt listed "`*.import` cache"; read that as the cache.
+- **Decision:** Git LFS for `.png .jpg .wav .ogg .glb .blend .fbx .ttf .otf`; `.ps1` files keep CRLF.
+
+## 2026-12-14: Input map
+
+- **Decision:** `aim` is four actions (`aim_left/right/up/down`) on the right stick, because an input
+  action cannot hold a mouse position. Mouse aim is a ray from the camera onto the ground plane; the
+  last device moved wins. Bindings: move WASD / left stick; fire LMB / RT; pulse Space / RB;
+  focus beam RMB / LT; ability Q / LB; interact E / A; pause Esc / Start. Added `debug_reveal` (F1).
+  Letter keys use physical keycodes, so WASD works on any keyboard layout.
+- **Alternatives:** pulse on RMB (but focus beam is a hold, which suits a trigger/mouse button better).
+
+## 2026-12-14: Physics layers and groups
+
+- **Decision:** layers 1 world, 2 player, 3 enemies, 4 pickups. Pulse rays see 1, 3 and 4, never the
+  player. Groups: `player`, `enemy`, `pickup`, `point_cloud`, `pulse_emitter`.
+
+## 2026-12-14: Data files and the Data API
+
+- **Decision:** added `data/view.json` for camera and sensor-view look (point size, colours, label
+  size), beside the four files the prompt listed. `Data.num/integer/text/color/floats/flag/section`
+  read values with dotted keys (`"warden_7.move_speed_mps"`) and `push_error` on a missing key.
+- **Decision:** numbers the design does not set yet (move speeds, camera framing, enemy stats) are
+  filled with prototype guesses and listed under a `_placeholder` key in their JSON object.
+- **Decision:** colours and sizes for the floor grid live in its material (`sensor_grid.tres`), as
+  cosmetic art values; anything that affects how readable the scan is lives in `data/view.json`.
+
+## 2026-12-14: How the pulse casts rays
+
+- **Decision:** the ring is 180 angle bins x 3 heights (0.3, 0.9, 1.5 m) = 540 slots. Each physics
+  frame every open slot casts only the segment from where it last checked to the wave front; the
+  first hit closes the slot (walls block the wave) and queues 6 jittered rays (random angle inside
+  the bin, height +/- 0.25 m, from the origin, reaching 0.75 m past the hit). Budgets: 540 slot
+  rays and 600 jitter rays per frame. Each bin gets a fresh random angle per pulse, so repeated
+  pulses fill in different spots. About 3,000-4,000 points per pulse in the grey box.
+- **Why:** firing rays from the origin to the front each frame and keeping only hits in the newest
+  band paints each direction once per pulse (a few hundred points); casting everything at pulse
+  start is a 15,000-ray hitch. Segments keep the work proportional to the wave and give a clean
+  front edge.
+- **Alternatives:** compute-shader ray marching against a signed distance field (later, if the ray
+  cost shows up in profiles); Jolt batch queries from C#.
+- **Note:** ray heights are measured from the emitter's own height, which assumes flat floors.
+
+## 2026-12-14: How points are stored and drawn
+
+- **Decision:** one `MultiMesh` of `point_buffer_size` instances is the ring buffer. Each write sets
+  one instance's transform and custom data (spawn time, lifetime, type, random). Only new points
+  are written. The buffer is zero-filled and copied to the CPU at load, so the first pulse does not
+  trigger a GPU read-back. A fixed custom AABB stops Godot rebuilding bounds from 200,000
+  instances after each write.
+- **Decision:** the shader fades points by dimming them to black (the background) and shrinking
+  them, so points stay opaque: no blending, no sorting. Points are round billboard quads by default;
+  `data/view.json` `point_mesh: "point"` switches to hardware points (cheaper, square, fixed pixel
+  size). The stress test measures both.
+- **Decision:** enemy points do not go in the shared buffer. Each enemy has a small `PulseTag`
+  MultiMesh (384 points) in its own local space, so the outline moves with it, plus a synthetic ring
+  of 48 points on its capsule so a glancing hit still shows its shape, and a `Label3D` with name,
+  distance and X/Y.
+- **Decision:** headless tests cannot read MultiMesh instances back (the dummy renderer returns
+  defaults), so `PointCloud.record_history` keeps a CPU copy of every point for tests only.
+
+## 2026-12-14: Prototype battery regenerates
+
+- **Decision:** `prototype_battery_regen_pct_per_s` = 1.5 %/s, so a playtest does not end after 12
+  pulses. This is **not design**: the design says batteries are found, crafted or bought. Set it to
+  0 to test the real rule. Listed in open questions.
+- **Alternatives:** a debug refill key; battery pickups (a task).
+
+## 2026-12-14: Camera framing and the floor grid
+
+- **Decision:** pitch 65 degrees, 34 m back, 45 degree FOV: about 47 x 26 m on screen at 16:9. That
+  shows most of a 30 m pulse sideways but not up and down. The camera follows in the physics step;
+  physics interpolation is off for now (untested interaction with the per-instance MultiMesh writes).
+- **Decision:** a faint world-space green grid on the floor gives a sense of motion in the dark.
+  It stands in for the sensor HUD grid (vertical slice). It reveals no walls.
+
+## 2026-12-14: Drifter navigation
+
+- **Decision:** the grey box bakes its navigation mesh synchronously at load from static colliders
+  on layer 1. The Drifter uses `NavigationAgent3D` (no avoidance), walks straight at the target until
+  the map has synced, and goes idle when it arrives or the path ends.
+- **Decision:** the Drifter targets where the pulse *started*, and a newer pulse replaces the target.
+
+## 2026-12-14: Tests
+
+- **Decision:** every test scene extends `XenoTestScene`. Played with F6 it is a sandbox; started
+  headless it runs `run_checks()` and exits with the number of failed checks. `tools/run_tests.ps1`
+  runs them all with `--fixed-fps 60` (deterministic time) and also fails a scene on any `ERROR:`
+  or `WARNING:` line. The stress test is a separate, windowed run.
+
+## 2026-12-14: Stress test (week one, 200,000 points at 1080p)
+
+- **Result: not run yet** (no Godot on this machine). The pass bar: average 60 fps or more at
+  1920x1080, vsync off, with 200,000 live points, in both the static and the live-pulse phases.
+- **What it measures**, per phase (`static_quad`, `static_points`, `writes_quad`, `pulses_quad`):
+  average and 1% low fps, worst frame, GPU ms, render CPU ms, script ms, rays per frame.
+- **If it fails, try in this order** (each is a data change or already built): `point_mesh: "point"`;
+  smaller `point_size_m`; lower `max_bin_rays_per_frame` / `max_jitter_rays_per_frame`; fewer
+  `angle_bins`; then move the pulse ray loop to C# and, last, the point writes to a compute shader.
+  Record each attempt here with its numbers.
