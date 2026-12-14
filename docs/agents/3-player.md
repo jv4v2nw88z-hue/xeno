@@ -11,11 +11,13 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14 Task 1: WARDEN-7 scanner heat, overheat shutdown, HUD heat bar, `test_player_heat` (c16a965)
 - 2026-12-14 Task 3: loud footsteps (`Footsteps`), WARDEN-7 and Drifter step sounds, `test_player_footsteps` (6b96327)
 - 2026-12-14 Task 4: hit-stop, camera-shake requests, damage-direction wedges, dodge, `data/feedback.json`, `test_player_hit_feedback` (3c51351)
+- 2026-12-14 Task 5: music layers on threat, Stalker silence, Drifter footsteps preset, every sound on its bus, `test_player_audio` (1e9d141)
+- 2026-12-14 Merged main (lidar, enemies, `dodge` input). Agent 1's request done: `FocusBeam` on `player.tscn`. The heat bridge is gone: `PulseEmitter` calls `ScannerHeat` itself now.
 - 2026-12-14 Task 2: Overclock on the ability input, HUD read-out, overclock sound, `test_player_overclock` (85a98ed)
 
 ## Decisions
 - 2026-12-14: WARDEN-7 heat is a `ScannerHeat` node the player adds when its character has `"scanner": "heat"` (data/characters.json); battery characters get none. Heat 0..100, +30 a pulse, +12 per second of focus beam, cools 12/s after 1 s without heat; at 100 the scanner is off for 5 s (design) while the heat bleeds to 0, so it comes back cold. Why: the 5 s is the only design number; the rest are placeholders sized so four quick pulses overheat. Alternatives: heat stays at max and cools normally after the shutdown (could chain overheats).
-- 2026-12-14: Bridge until Agent 1's `PulseEmitter` reads `scanner_power`: `Player.try_pulse()` refuses while overheated, and `ScannerHeat` also counts the emitter's `pulse_started`; a pulse reported both ways in one physics frame counts once. Side effect: until then WARDEN-7 still pays battery too (the emitter decides that, and Agent 1's `test_pulse` checks the battery cost through the player). Alternatives: set `emitter.uses_battery = false` now (breaks Agent 1's test).
+- 2026-12-14 (superseded after merging main: the emitter now reads `scanner_power`, the bridge is removed): Bridge until Agent 1's `PulseEmitter` reads `scanner_power`: `Player.try_pulse()` refuses while overheated, and `ScannerHeat` also counts the emitter's `pulse_started`; a pulse reported both ways in one physics frame counts once. Side effect: until then WARDEN-7 still pays battery too (the emitter decides that, and Agent 1's `test_pulse` checks the battery cost through the player). Alternatives: set `emitter.uses_battery = false` now (breaks Agent 1's test).
 - 2026-12-14: A battery case on a heat character vents 40 heat (`pickups.json battery.heat_vent`) instead of adding battery; with a cold scanner it stays on the floor. Why: WARDEN-7 has no battery to fill and the cases shouldn't be litter. Alternatives: battery cases do nothing for WARDEN-7. (Open question for Agent 5.)
 - 2026-12-14: An overcharged emitter (Overcharge power-up) adds no heat, matching "pulses cost no battery". Alternatives: heat as usual.
 - 2026-12-14: `Player.character_id` defaults to empty and then reads `GameState.selected_character`, so the hub's choice picks the character. Tests that need another set it before the player enters the tree.
@@ -40,6 +42,7 @@ State summary (2026-12-14, start of the multi-agent run):
 - Open question to log: does a battery case vent heat for a heat character (prototype: yes, 40 heat), and the heat numbers (`warden_7.heat_*`, placeholders).
 
 ## Requests to other agents
+- Agent 1 (blocks a clean merge of agent/player): `test_pulse` and `test_lidar_focus_beam` expect a battery player, but the default player is now WARDEN-7, whose `ScannerHeat` is in `scanner_power` (no battery cost; and `get_first_node_in_group` finds it before your `FakeScannerPower`). Fix in each test's `setup()`: `if _player.has_method(&"remove_heat"): _player.call(&"remove_heat")` (on this branch `Player.remove_heat()` takes the heat node out of the group and frees it; the `has_method` guard keeps it working on main before the merge).
 - Agent 2: put a `Footsteps` node (scripts/audio/footsteps.gd) on `drifter.tscn` with `preset = "drifter"` (it reads `footstep_drifter_*` from data/audio.json: 0.9 m stride, 3D, Enemies bus, no noise). `test_player_audio` adds one at run time while the scene has none. Also set `bus = &"Enemies"` on the Drifter's voices (`_make_voice`). The Stalker needs `enemy_type = &"stalker"` and group `enemy` for the music to fall silent near it. For scares, `MusicDirector.drop_out(seconds)` silences the music (find it as the player's `music`).
 - Agent 2: the director's `threat_changed`, `surge_started` and `surge_ended` drive the music layers (0.35 and 0.7 thresholds in data/audio.json).
 - Agent 1: the camera should answer `Events.camera_shake_requested(strength, duration_s)` scaled by `"shake_strength"` (0..1, default 1) from `user://settings.json`, which the pause menu writes. Hits send 0.3..0.8 for 0.3 s, EMP 0.6 for 0.5 s, overheat 0.15 for 0.25 s.
@@ -53,6 +56,7 @@ State summary (2026-12-14, start of the multi-agent run):
 | Placeholder music loops: drone, percussion 1, percussion 2 | `assets/audio/music/music_drone.wav`, `music_perc_1.wav`, `music_perc_2.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | — | None needed |
 
 ## Blocked
+- `test_pulse`, `test_lidar_focus_beam` red on agent/player until Agent 1 adds the `remove_heat()` line (see Requests to other agents). `test_lidar_sensor_hud` failed once in a full run and passed on rerun (flaky under load).
 
 ## Status
 - Done: orientation

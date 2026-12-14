@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/audio/footsteps.gd" id="8_footsteps"]
 [ext_resource type="Script" path="res://scripts/player/hit_feedback.gd" id="9_hit_feedback"]
 [ext_resource type="Script" path="res://scripts/audio/music_director.gd" id="10_music"]
+[ext_resource type="Script" path="res://scripts/lidar/focus_beam.gd" id="11_focus_beam"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.45
@@ -77,6 +78,9 @@ script = ExtResource("5_pulse_audio")
 
 [node name="PassiveSweep" type="Node3D" parent="."]
 script = ExtResource("3_sweep")
+
+[node name="FocusBeam" type="Node3D" parent="."]
+script = ExtResource("11_focus_beam")
 
 [node name="PowerUps" type="Node3D" parent="."]
 script = ExtResource("20_power_ups")
