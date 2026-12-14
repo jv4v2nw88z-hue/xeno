@@ -10,6 +10,8 @@ const MAX_WAVE_FRAMES: int = 240
 const WALK_FRAMES: int = 360
 const MIN_APPROACH_M: float = 3.0
 const STILL_TOLERANCE_M: float = 0.1
+## Fixed seed for the pulse's random bin angles and jitter, so the hit count repeats run to run.
+const PULSE_SEED: int = 1234
 
 var _tagged: Array[Node3D] = []
 
@@ -23,6 +25,22 @@ func setup() -> void:
 	_player.global_position = _level.get_spawn("PlayerSpawn")
 	_near.global_position = _level.get_spawn("DrifterSpawnCorridor")
 	_far.global_position = _level.get_spawn("DrifterSpawnFar")
+	_centre_on_bin(_near)
+
+
+## The pulse casts one ray per angle bin at a random angle inside the bin, and bin edges sit at
+## fixed multiples of TAU / angle_bins. Due east of the player the Drifter straddles the edge at
+## angle 0 and is narrower than two bins, so about one pulse in fifty missed it with both
+## neighbouring rays. Nudged sideways onto a bin centre (it still walks straight at the origin, so
+## its bearing stays put), a whole bin always lies inside its silhouette: a hit is certain.
+func _centre_on_bin(drifter: Drifter) -> void:
+	var origin: Vector3 = _player.emitter.global_position
+	var step: float = TAU / float(Data.integer("pulse", "angle_bins"))
+	var offset: Vector3 = drifter.global_position - origin
+	var bearing: float = atan2(offset.z, offset.x)
+	var centre: float = (floorf(bearing / step) + 0.5) * step
+	var flat: float = Vector2(offset.x, offset.z).length()
+	drifter.global_position = Vector3(origin.x + cos(centre) * flat, drifter.global_position.y, origin.z + sin(centre) * flat)
 
 
 func run_checks() -> void:
@@ -38,6 +56,14 @@ func run_checks() -> void:
 	check(body.layers == TopDownCamera.UNSEEN_LAYER_BIT,
 		"the Drifter's black body is on the unseen render layer (never drawn, so it can't blot out the grid)")
 
+	var step: float = TAU / float(Data.integer("pulse", "angle_bins"))
+	var to_near: Vector3 = near_start - _player.emitter.global_position
+	var half_width: float = asin(_near.tag.outline_radius_m / Vector2(to_near.x, to_near.z).length())
+	var off_centre: float = absf(fposmod(atan2(to_near.z, to_near.x), step) - step * 0.5)
+	check(half_width - off_centre >= step * 0.5,
+		"setup: the corridor Drifter sits on a pulse bin centre and is wider than a bin, so a ray must hit it")
+
+	seed(PULSE_SEED)
 	check(_player.emitter.try_pulse(), "the player pulses")
 	check(_near.heard_count == 1 and _near.state == Drifter.State.INVESTIGATING, "the near Drifter hears the pulse")
 	check(_near.target_position.distance_to(origin) < STILL_TOLERANCE_M, "it heads for the pulse origin")

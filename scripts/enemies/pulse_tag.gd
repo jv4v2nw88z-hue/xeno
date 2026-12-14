@@ -13,9 +13,14 @@ extends MultiMeshInstance3D
 ## plain white wall point, with no outline, no label and no tag, and add_hit() never reports a new
 ## pulse, so nothing blips. Shells painted into the shared cloud are wall points too.
 
-## Two hits further apart than this belong to different pulses (a pulse's hits on one enemy all
-## land within a frame or two).
+## Hits that can't be traced to a scan (the focus beam, direct calls) belong to different pulses
+## when they are further apart than this.
 const SAME_PULSE_WINDOW_S: float = 0.25
+## A hit belongs to the latest scan (Events.scan_started) if it comes from within this distance of
+## the scan's origin while that wave can still be travelling. Not just a time window: a pulse's
+## jitter rays, queued by walls the wave reaches later, can hit an enemy in front of those walls
+## half a second after its first hit, and that is still the same pulse.
+const SCAN_ORIGIN_TOLERANCE_M: float = 0.01
 const LOCAL_BOUNDS_HALF_EXTENT_M: float = 4.0
 const VIEW_FILE: String = "view"
 ## Golden angle in radians: successive shell points turn by this, so they never line up in rows.
@@ -47,6 +52,12 @@ var _cursor: int = 0
 var _clock: float = 0.0
 var _last_hit_time: float = -INF
 var _last_origin: Vector3 = Vector3.ZERO
+## The latest scan wave anywhere (Events.scan_started), how long a wave can travel, and the scan
+## our last traced hit came from.
+var _scan_time: float = -INF
+var _scan_origin: Vector3 = Vector3.ZERO
+var _scan_window: float
+var _hit_scan_time: float = -INF
 var _label: Label3D
 var _last_world_shell: float = -INF
 
@@ -74,6 +85,8 @@ func _ready() -> void:
 	_material = PointCloud.make_material(use_points)
 	material_override = _material
 	_build_label()
+	_scan_window = Data.num("pulse", "range_m") / Data.num("pulse", "wave_speed_mps")
+	Events.scan_started.connect(_on_scan_started)
 
 
 func _process(delta: float) -> void:
@@ -100,7 +113,13 @@ func add_hit(world_pos: Vector3, origin: Vector3) -> bool:
 	if disguised:
 		_write(to_local(world_pos), PointCloud.PointType.WALL)
 		return false
-	var new_pulse: bool = _clock - _last_hit_time > SAME_PULSE_WINDOW_S
+	var new_pulse: bool
+	if _clock - _scan_time <= _scan_window and origin.distance_to(_scan_origin) <= SCAN_ORIGIN_TOLERANCE_M:
+		# Traced to the latest scan: only its first hit on us is a new pulse.
+		new_pulse = _hit_scan_time != _scan_time
+		_hit_scan_time = _scan_time
+	else:
+		new_pulse = _clock - _last_hit_time > SAME_PULSE_WINDOW_S
 	_last_hit_time = _clock
 	_last_origin = origin
 	tagged_until = _clock + lifetime
@@ -108,6 +127,11 @@ func add_hit(world_pos: Vector3, origin: Vector3) -> bool:
 	if new_pulse:
 		_write_outline()
 	return new_pulse
+
+
+func _on_scan_started(origin: Vector3, _source: Node) -> void:
+	_scan_time = _clock
+	_scan_origin = origin
 
 
 func _write(local_pos: Vector3, type: PointCloud.PointType = PointCloud.PointType.ENEMY) -> void:
