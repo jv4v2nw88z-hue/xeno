@@ -52,7 +52,7 @@ func run_checks() -> void:
 	await wait_physics_frames(SETTLE_FRAMES)
 	Events.objective_completed.connect(func(id: String) -> void: _objectives_heard.append(id))
 	Events.noise_made.connect(_on_noise)
-	_floor.floor_completed.connect(func(id: String) -> void: _completed_floor = id)
+	Events.floor_completed.connect(func(id: String) -> void: _completed_floor = id)
 
 	var rooms: Array[RoomModule] = _floor.get_rooms()
 	var safe: Array = rooms.filter(func(r: RoomModule) -> bool: return r.is_safe_room)
@@ -162,7 +162,7 @@ func _check_objective_loop() -> void:
 
 	_player.global_position = exit_zone.global_position
 	await wait_physics_frames(SETTLE_FRAMES)
-	check(_completed_floor == FLOOR_ID, "reaching the safe room after the objective completes the floor")
+	check(_completed_floor == FLOOR_ID, "reaching the safe room after the objective emits Events.floor_completed")
 
 
 func _interact() -> InteractPoint:

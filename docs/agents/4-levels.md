@@ -1,11 +1,11 @@
 # Agent 4: Levels and asset pipeline
 
-State summary (2026-12-14, start of task 1):
-1. Branch `agent/levels` merged `main` at 9b3d4e1 (contracts); the suite passed 14 of 14 scenes before any change.
-2. Only level so far: `scenes/levels/grey_box_01.tscn` (two rooms and a corridor) from `tools/gen_grey_box_01.py`, root script `GreyBoxLevel`.
-3. No modular kit, rooms, floors, `data/levels.json` or Blender scripts exist yet; this log is new.
-4. Blender is not installed on this PC and no Blender MCP is connected; no Kenney or Quaternius pack is on disk.
-5. Plan: kit (task 1), rooms (2), Pump halls floor 1 (3), generator notes (4), Blender scripts (5), CC0 shortlist (6).
+State summary (2026-12-14, after tasks 1 to 6 and the merge of main at a26c1a0):
+1. Kit (12 pieces), six rooms and Pump halls floor 1 are built, tested and merged into main (7e9284c); floor 1 now emits `Events.floor_completed`.
+2. Suite: 28 of 28 scenes pass on `agent/levels` after merging main (Agents 1, 2 and 5's work included).
+3. Generator notes (task 4), Blender scripts (task 5) and the CC0 shortlist (task 6) are in this log; Blender and the pack import need a person.
+4. Agent 5 did the Events signal, groups, `.gitignore` and tasks.md requests; still open: run scene wiring (Agent 5 is on it) and folding the Blender steps into docs/11.
+5. Next by the roadmap: Pump halls floors 2 and 3 from the same rooms.
 
 ## Done
 - 2026-12-14 Task 1: modular kit, 12 pieces in `scenes/levels/kit/` from `tools/gen_kit.py` (helpers in `tools/gen_common.py`); `LevelRules` layer checks; `test_level_kit`; `test_grey_box` now checks the layer rule on every scene under `scenes/levels/`. (5effac0)
@@ -13,6 +13,8 @@ State summary (2026-12-14, start of task 1):
 - 2026-12-14 Task 3 (c39c1da): Pump halls floor 1, `scenes/levels/pump_halls_01.tscn` from `tools/gen_pump_halls_01.py`: 11 rooms, 10 doorways, generator objective (`InteractPoint`, hold E 2 s), `LockedExit` that sinks when `Events.objective_completed("restore_power")` fires, safe room with `ExitZone` behind it, 10 pickups on markers (5 ammo, 3 medkits, 1 battery, 1 Overcharge). Root script `FloorLevel` (extends `GreyBoxLevel`). `data/levels.json` (new). `test_level_pump_halls`.
 - 2026-12-14 Task 4 (aaf9286): how a room-stitching generator would use the rooms (section below). Not built.
 - 2026-12-14 Task 5: Blender pipeline in `tools/blender/` (`xeno_export.py`, `build_pump_hall_props.py`), Godot import script `scripts/levels/unseen_import.gd` with `LevelRules.apply_layer_rules` (checked in `test_level_kit`). Blender is not on this PC and no Blender MCP is connected, so the generator and water tank were not modelled; the scripts are ready for a person to run (steps below). Python parts checked without Blender (syntax, axis conversion, name rules).
+- 2026-12-14 Task 5 and 6 commit: 585f413.
+- 2026-12-14 Merged main (a26c1a0); `FloorLevel` now emits `Events.floor_completed(floor_id)` instead of its own signal; `test_level_pump_halls` listens on `Events`.
 - 2026-12-14 Task 6: CC0 shortlist and import steps (section below). Nothing downloaded or imported, per the orchestrator.
 
 ## Decisions
@@ -143,13 +145,13 @@ file to the licence table below; commit with the `.import` files. Note the match
 - [ ] The kit's ramp is in no room yet: the pulse measures ray heights from the emitter and assumes flat floors (docs/decisions.md), so raised floors need a lidar check first.
 - [ ] Blender: run `build_pump_hall_props.py` and `xeno_export.py` once Blender is installed (or a Blender MCP is connected), model the generator and water tank over the block-out, and import them with `unseen_import.gd`. The scripts have not run in Blender yet.
 - [ ] Lit layer: import the 5 to 10 test pieces from the pick above and record matches and gaps.
-- [ ] `tools/__pycache__/` appears after running the generators (`python -B` avoids it); `.gitignore` should list it.
+- [x] `tools/__pycache__/` in `.gitignore` (Agent 5, a26c1a0).
 
 ## Requests to Agent 5
 - Run scene: load `res://scenes/levels/pump_halls_01.tscn` (root `FloorLevel`, which `extends GreyBoxLevel`, so the existing `as GreyBoxLevel` cast and `get_spawn("PlayerSpawn")` work). Place enemies on `level.get_markers(&"enemy_spawn")` (16 markers, none in the safe room) instead of the `ENEMY_SPAWNS` names, which floor 1 doesn't have (`get_spawn` would `push_error`). Floor list and scene path: `data/levels.json` `floors`.
-- New signal `Events.floor_completed(floor_id: String)`: the player reached the floor's `ExitZone` after its objective. Why: the run scene needs to end the floor (safe room, mod pick, next floor). Until then `FloorLevel` emits its own `floor_completed(floor_id: String)`; I'll switch it to `Events` when it lands.
-- `docs/contracts.md` groups to add: `safe_room` (the safe room's `SafeZone` Area3D, mask player; the director should leave it alone), `door` (`LockedExit`; for Agent 1's amber accent), `exit_zone` (`ExitZone`), `interact_point` (`InteractPoint`), `objective_spot` (Marker3D where a floor's objective machine stands). And: navigation maps update a few physics frames after a floor loads (Godot 4.8 async map sync), so paths asked for on the first frames come back empty.
-- `.gitignore`: add `__pycache__/` (the Python generators make `tools/__pycache__/`).
+- New signal `Events.floor_completed(floor_id: String)`: the player reached the floor's `ExitZone` after its objective. Why: the run scene needs to end the floor (safe room, mod pick, next floor). Done in a26c1a0; `FloorLevel` now emits it.
+- `docs/contracts.md` groups to add: `safe_room` (the safe room's `SafeZone` Area3D, mask player; the director should leave it alone), `door` (`LockedExit`; for Agent 1's amber accent), `exit_zone` (`ExitZone`), `interact_point` (`InteractPoint`), `objective_spot` (Marker3D where a floor's objective machine stands). Done in a26c1a0. And: navigation maps update a few physics frames after a floor loads (Godot 4.8 async map sync), so paths asked for on the first frames come back empty.
+- `.gitignore`: add `__pycache__/` (the Python generators make `tools/__pycache__/`). Done in a26c1a0.
 - `docs/tasks.md`: tick kit, rooms, Pump halls floor 1; add the found tasks above.
 - `docs/11-asset-pipeline.md`: fold in "Blender pipeline (task 5)" below (steps 1 to 7), and the scripts `tools/blender/xeno_export.py`, `tools/blender/build_pump_hall_props.py`, `scripts/levels/unseen_import.gd`.
 - `docs/asset-licences.md`: no third-party asset was added (nothing downloaded). The CC0 shortlist is under "Lit-moment art prep (task 6)".
@@ -166,7 +168,7 @@ file to the licence table below; commit with the `.import` files. Note the match
 - Blender modelling (task 5) and the CC0 import test (task 6) need a person: Blender isn't installed, no Blender MCP is connected, and agents may not download. Steps are above.
 
 ## Status
-- Done: orientation, merge of main, baseline test run (14 of 14).
-- In progress: task 1, modular kit.
-- Blocked: nothing.
-- Next: rooms, floor 1.
+- Done: tasks 1 to 6 (kit, rooms, Pump halls floor 1, generator notes, Blender scripts, CC0 shortlist); main merged; `Events.floor_completed` in use. 28 of 28 test scenes pass.
+- In progress: nothing.
+- Blocked: Blender modelling and the 5 to 10 piece CC0 import test need a person (no Blender, no downloads); steps in this log.
+- Next: Agent 5 wires floor 1 into the run scene and folds the Blender steps into docs/11; then Pump halls floors 2 and 3 from the same rooms.
