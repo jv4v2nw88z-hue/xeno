@@ -2,13 +2,13 @@
 //
 // Per-instance custom data (INSTANCE_CUSTOM), written by scripts/lidar/point_cloud.gd:
 //   x = spawn time (s, the owning node's clock), y = lifetime (s), z = type (0 wall, 1 enemy, 2 pickup,
-//   3 last-seen ghost),
+//   3 last-seen ghost, 4 door),
 //   w = random 0..1 for size variation.
 // Every uniform is set from data/view.json by PointCloud.make_material(); `now` and `player_pos`
 // are updated every frame.
 //
 // Readability without colour (docs/08-art-audio.md): each type has its own shape (walls round,
-// enemies diamonds, pickups squares, ghosts hollow rings; see point_shape) and enemy points blink
+// enemies diamonds, pickups squares, ghosts hollow rings, doors flat dashes; see point_shape) and enemy points blink
 // on a fixed rhythm (enemy_blink_*), so a colour-blind player can still tell them apart.
 
 uniform float now = 0.0;
@@ -22,6 +22,8 @@ uniform vec4 wall_color_far : source_color = vec4(0.18, 0.61, 0.33, 1.0);
 uniform vec4 enemy_color : source_color = vec4(1.0, 0.16, 0.1, 1.0);
 uniform vec4 pickup_color : source_color = vec4(1.0, 0.69, 0.13, 1.0);
 uniform vec4 ghost_color : source_color = vec4(0.54, 0.16, 0.13, 1.0);
+uniform vec4 door_color : source_color = vec4(0.82, 0.54, 0.06, 1.0);
+uniform float door_dash_frac = 0.4;
 uniform float enemy_blink_period = 0.8;
 uniform float enemy_blink_duty = 0.65;
 uniform float enemy_blink_min = 0.35;
@@ -31,6 +33,7 @@ uniform float ghost_ring_inner = 0.6;
 const float TYPE_ENEMY = 1.0;
 const float TYPE_PICKUP = 2.0;
 const float TYPE_GHOST = 3.0;
+const float TYPE_DOOR = 4.0;
 
 // True when the point's type (custom.z, stored as a float) is `type`.
 bool is_type(vec4 custom, float type) {
@@ -73,6 +76,9 @@ bool point_shape(vec2 uv, float type) {
 	if (abs(type - TYPE_PICKUP) < 0.5) {
 		return true;
 	}
+	if (abs(type - TYPE_DOOR) < 0.5) {
+		return abs(d.y) <= 0.5 * door_dash_frac;
+	}
 	float r2 = dot(d, d);
 	if (abs(type - TYPE_GHOST) < 0.5) {
 		float inner = 0.5 * ghost_ring_inner;
@@ -81,12 +87,14 @@ bool point_shape(vec2 uv, float type) {
 	return r2 <= 0.25;
 }
 
-// Walls are coloured by distance from the player, enemies red, pickups amber, ghosts dim red. Fading dims towards
+// Walls are coloured by distance from the player, enemies red, pickups amber, doors deep amber, ghosts dim red. Fading dims towards
 // black, which is the background, so no blending is needed and points stay opaque.
 vec3 point_color(float life, vec4 custom, vec3 world_pos) {
 	vec3 base;
 	if (is_type(custom, TYPE_GHOST)) {
 		base = ghost_color.rgb;
+	} else if (is_type(custom, TYPE_DOOR)) {
+		base = door_color.rgb;
 	} else if (is_type(custom, TYPE_PICKUP)) {
 		base = pickup_color.rgb;
 	} else if (is_type(custom, TYPE_ENEMY)) {

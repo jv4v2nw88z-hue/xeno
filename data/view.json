@@ -51,6 +51,8 @@
   "enemy_color": "#ff2a1a",
   "pickup_color": "#ffb020",
   "ghost_color": "#8a2a20",
+  "door_color": "#d08a10",
+  "door_dash_height_frac": 0.4,
   "reveal_color": "#2a302b",
   "palette": "default",
   "palettes": {
@@ -62,6 +64,7 @@
       "enemy_color": "#ff6a00",
       "pickup_color": "#f0e442",
       "ghost_color": "#7a3c12",
+      "door_color": "#a08060",
       "sweep_color": "#2f74c8",
       "focus_beam_color": "#2f74c8",
       "hud_ring_color": "#4f8ee060",
@@ -73,7 +76,8 @@
       "wall_color_far": "#2f9c6e",
       "enemy_color": "#ff2a1a",
       "pickup_color": "#ff8fd0",
-      "ghost_color": "#7a1d16"
+      "ghost_color": "#7a1d16",
+      "door_color": "#c0c000"
     }
   },
   "enemy_blink_period_s": 0.8,

@@ -81,6 +81,11 @@ func run_checks() -> void:
 	check(int(load["sweep_rays"]) > 0, "the sweep was measured (%d rays a frame)" % int(load["sweep_rays"]))
 	check(int(load["beam_rays"]) > 0, "the focus beam was measured (%d rays a frame)" % int(load["beam_rays"]))
 	check(int(load["decoy_pings"]) > 0, "the decoys pinged (%d)" % int(load["decoy_pings"]))
+	# Pulse and helpers together never pass the player's pulse budget plus the shared helper budget.
+	var pulse_cap: int = Data.integer("pulse", "max_bin_rays_per_frame") + Data.integer("pulse", "max_jitter_rays_per_frame")
+	var emitter_cap: int = maxi(pulse_cap, Data.integer("pulse", "shared_rays_per_frame"))
+	check(int(load["peak_emitter_rays"]) <= emitter_cap,
+		"pulse + Floodlight peak at %d rays a frame (cap %d)" % [int(load["peak_emitter_rays"]), emitter_cap])
 	_write_results()
 	print(_report())
 	# Let the last pulse's delayed echoes (PulseAudio) finish before the scene quits.
@@ -142,6 +147,7 @@ func _measure(phase: String, full_load: bool, bench: bool) -> void:
 	var rays: Dictionary[String, int] = {"pulse_rays": 0, "flood_rays": 0, "sweep_rays": 0, "beam_rays": 0}
 	var peaks: Dictionary[String, float] = {"pulse_peak_ms": 0.0, "flood_peak_ms": 0.0, "sweep_peak_ms": 0.0, "beam_peak_ms": 0.0}
 	var peak_rays: int = 0
+	var peak_emitter_rays: int = 0
 	var pings_before: int = _decoy_pings()
 	var elapsed: float = 0.0
 	var pulse_timer: float = 0.0
@@ -166,6 +172,7 @@ func _measure(phase: String, full_load: bool, bench: bool) -> void:
 		peaks["sweep_peak_ms"] = maxf(peaks["sweep_peak_ms"], _player.sweep.last_frame_usec / USEC_PER_MS)
 		peaks["beam_peak_ms"] = maxf(peaks["beam_peak_ms"], _beam.last_frame_usec / USEC_PER_MS)
 		peak_rays = maxi(peak_rays, _player.emitter.last_frame_rays + flood.last_frame_rays + _player.sweep.last_frame_rays + _beam.last_frame_rays)
+		peak_emitter_rays = maxi(peak_emitter_rays, _player.emitter.last_frame_rays + flood.last_frame_rays)
 		physics_ms.append((_last.stamp_usec - _first.stamp_usec) / USEC_PER_MS)
 		rays["pulse_rays"] += _player.emitter.last_frame_rays
 		rays["flood_rays"] += flood.last_frame_rays
@@ -184,6 +191,7 @@ func _measure(phase: String, full_load: bool, bench: bool) -> void:
 		row[key] = rays[key] / n
 	row.merge(peaks)
 	row["peak_rays"] = peak_rays
+	row["peak_emitter_rays"] = peak_emitter_rays
 	if bench:
 		row["fps"] = Engine.get_frames_per_second()
 		row["gpu_avg_ms"] = gpu_ms_sum / n

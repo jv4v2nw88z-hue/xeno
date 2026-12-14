@@ -219,7 +219,7 @@ func _record_hit(hit: Dictionary, origin: Vector3) -> void:
 		if node.has_method(PULSE_HIT_METHOD):
 			node.call(PULSE_HIT_METHOD, pos, origin)
 		return
-	_add_point(pos, PointCloud.PointType.WALL, dot_lifetime)
+	_add_point(pos, PointCloud.surface_type(collider), dot_lifetime)
 
 
 ## Once per tick per enemy: the enemy's hook, then identify it.

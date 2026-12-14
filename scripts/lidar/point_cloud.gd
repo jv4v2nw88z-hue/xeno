@@ -7,8 +7,12 @@ extends MultiMeshInstance3D
 ##   x = spawn time (seconds on this node's clock), y = lifetime (s), z = PointType, w = random 0..1
 ## Never loop over the buffer per frame in GDScript (CLAUDE.md rule 3).
 
-## GHOST: a last-seen marker (LastSeenGhosts), dim and hollow.
-enum PointType { WALL = 0, ENEMY = 1, PICKUP = 2, GHOST = 3 }
+## GHOST: a last-seen marker (LastSeenGhosts), dim and hollow. DOOR: a body in group "door"
+## (LockedExit), amber dashes, so an exit reads as a door and not as wall.
+enum PointType { WALL = 0, ENEMY = 1, PICKUP = 2, GHOST = 3, DOOR = 4 }
+
+## Bodies in this group are painted as DOOR points instead of WALL (LockedExit.GROUP).
+const DOOR_GROUP: StringName = &"door"
 
 const GROUP: StringName = &"point_cloud"
 const VIEW_FILE: String = "view"
@@ -23,7 +27,7 @@ const BOUNDS_HALF_EXTENT_M: float = 2000.0
 ## Drop expired live-count batches from the front of the queue once this many have piled up.
 const BATCH_COMPACT_THRESHOLD: int = 4096
 ## Shader colour uniforms named like their data/view.json keys, set through SensorPalette.
-const PALETTE_UNIFORMS: Array[String] = ["wall_color_near", "wall_color_far", "enemy_color", "pickup_color", "ghost_color"]
+const PALETTE_UNIFORMS: Array[String] = ["wall_color_near", "wall_color_far", "enemy_color", "pickup_color", "ghost_color", "door_color"]
 
 ## Buffer size. 0 = data/pulse.json point_buffer_size.
 @export var capacity_override: int = 0
@@ -184,7 +188,16 @@ static func make_material(use_points: bool, palette: String = "") -> ShaderMater
 	mat.set_shader_parameter(&"enemy_blink_min", Data.num(VIEW_FILE, "enemy_blink_min"))
 	mat.set_shader_parameter(&"enemy_size_mult", Data.num(VIEW_FILE, "enemy_point_size_mult"))
 	mat.set_shader_parameter(&"ghost_ring_inner", Data.num(VIEW_FILE, "ghost_ring_inner_frac"))
+	mat.set_shader_parameter(&"door_dash_frac", Data.num(VIEW_FILE, "door_dash_height_frac"))
 	return mat
+
+
+## The point type for a lidar hit on a non-enemy, non-pickup surface: DOOR for a body in group
+## "door", otherwise WALL. Every lidar writer (pulse, sweep, focus beam) asks this.
+static func surface_type(collider: Object) -> PointType:
+	if collider is Node and (collider as Node).is_in_group(DOOR_GROUP):
+		return PointType.DOOR
+	return PointType.WALL
 
 
 func _update_material() -> void:

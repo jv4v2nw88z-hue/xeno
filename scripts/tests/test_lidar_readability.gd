@@ -85,7 +85,7 @@ func run_checks() -> void:
 
 
 func _check_palette(palette: String, sim: Basis, label: String) -> void:
-	for pair: Array in [["enemy_color", "wall_color_near"], ["enemy_color", "wall_color_far"], ["enemy_color", "pickup_color"], ["pickup_color", "wall_color_far"]]:
+	for pair: Array in [["enemy_color", "wall_color_near"], ["enemy_color", "wall_color_far"], ["enemy_color", "pickup_color"], ["pickup_color", "wall_color_far"], ["door_color", "wall_color_near"], ["door_color", "wall_color_far"], ["door_color", "enemy_color"], ["door_color", "pickup_color"]]:
 		var gap: float = _gap(palette, sim, pair[0], pair[1])
 		check(gap >= MIN_DISTINCT, "%s under %s: %s vs %s differ by %.2f" % [palette, label, pair[0], pair[1], gap])
 
