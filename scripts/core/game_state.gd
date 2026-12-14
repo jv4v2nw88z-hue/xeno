@@ -12,7 +12,7 @@ enum RunState { NONE, RUNNING, ENDED }
 
 const RUN_FILE: String = "run"
 const HUB_SCENE: String = "res://scenes/hub/hub.tscn"
-const RUN_SCENE: String = "res://scenes/run/run_grey_box.tscn"
+const RUN_SCENE: String = "res://scenes/run/run_pump_halls_01.tscn"
 const DEFAULT_META_PATH: String = "user://meta.json"
 const DEFAULT_CHARACTER: String = "warden_7"
 const META_KEYS: PackedStringArray = ["runs", "data_banked", "best_time_s", "total_kills"]
@@ -86,8 +86,9 @@ func begin_run() -> void:
 	Events.run_started.emit()
 
 
-## Ends the run under way: banks its data, saves, and sends the summary.
-func end_run() -> void:
+## Ends the run under way: banks its data, saves, and sends the summary. cleared is true when the
+## player finished the floor (vertical slice: one floor), false when they died.
+func end_run(cleared: bool = false) -> void:
 	if run_state != RunState.RUNNING:
 		return
 	run_state = RunState.ENDED
@@ -105,6 +106,7 @@ func end_run() -> void:
 		"pulses": run_pulses,
 		"pickups": run_pickups,
 		"damage_taken": run_damage,
+		"cleared": cleared,
 	}
 	Events.run_ended.emit(last_summary)
 

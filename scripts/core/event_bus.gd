@@ -27,8 +27,8 @@ signal player_regen_started(total: float, rate: float)
 @warning_ignore("unused_signal")
 signal run_started()
 
-## The run ended (death). `summary`: run, time_s, kills, data, data_banked, pulses, pickups,
-## damage_taken.
+## The run ended (death, or the floor cleared). `summary`: run, time_s, kills, data, data_banked,
+## pulses, pickups, damage_taken, cleared (true when the floor was finished).
 @warning_ignore("unused_signal")
 signal run_ended(summary: Dictionary)
 

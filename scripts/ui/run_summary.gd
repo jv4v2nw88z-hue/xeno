@@ -11,6 +11,9 @@ const TITLE_SIZE: int = 44
 const BACKDROP: Color = Color(0.0, 0.0, 0.0, 0.82)
 const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
 const TITLE_COLOR: Color = Color(1.0, 0.35, 0.3, 1.0)
+const CLEARED_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
+const TITLE_DEAD: String = "SIGNAL LOST"
+const TITLE_CLEARED: String = "FLOOR CLEARED"
 
 var shown: bool = false
 
@@ -50,13 +53,14 @@ func body_text() -> String:
 
 
 static func summary_text(summary: Dictionary) -> String:
+	var cleared: bool = summary.get("cleared", false)
 	return "\n".join([
 		"RUN %d   TIME %s" % [summary["run"], GameState.format_time(summary["time_s"])],
 		"DRIFTERS KILLED %d" % summary["kills"],
 		"PULSES %d   PICKUPS %d   DAMAGE TAKEN %d" % [summary["pulses"], summary["pickups"], roundi(summary["damage_taken"])],
 		"",
 		"DATA SALVAGED +%d   (KEPT: %d BANKED)" % [summary["data"], summary["data_banked"]],
-		"BUILD LOST",
+		"EXIT REACHED (floors 2 and 3 are not built yet)" if cleared else "BUILD LOST",
 		"",
 		"R / Back: return to the hub",
 	])
@@ -64,6 +68,9 @@ static func summary_text(summary: Dictionary) -> String:
 
 func _on_run_ended(summary: Dictionary) -> void:
 	_body.text = summary_text(summary)
+	var cleared: bool = summary.get("cleared", false)
+	_title.text = TITLE_CLEARED if cleared else TITLE_DEAD
+	_title.add_theme_color_override(&"font_color", CLEARED_COLOR if cleared else TITLE_COLOR)
 	_show_in = Data.num(RUN_FILE, "summary_delay_s")
 
 
@@ -81,7 +88,7 @@ func _build() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(column)
 	_title = _make_label(TITLE_SIZE, TITLE_COLOR)
-	_title.text = "SIGNAL LOST"
+	_title.text = TITLE_DEAD
 	column.add_child(_title)
 	_body = _make_label(FONT_SIZE, TEXT_COLOR)
 	_body.name = "Summary"
