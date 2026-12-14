@@ -53,6 +53,9 @@ var _frame_expiry: float = 0.0
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	# Points are written in world space and never move. Interpolating the node (or, through it, the
+	# instances) would only smear a newly written point from the one it overwrote.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	capacity = capacity_override if capacity_override > 0 else Data.integer("pulse", "point_buffer_size")
 	points_mode = Data.text(VIEW_FILE, "point_mesh") == POINT_MESH_MODE
 	_mm = MultiMesh.new()

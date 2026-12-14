@@ -1,0 +1,38 @@
+# Agent 1: Lidar and sensor view
+
+State summary (2026-12-14, start of task list 1):
+1. Branch `agent/lidar` merged `main` at 9b3d4e1 (contracts); the full suite passed 14 of 14 before any change.
+2. Built and working: `PulseEmitter` (angle-bin ring, jitter, echoes), `PassiveSweep`, `PointCloud` ring buffer, point shaders, floor grid, sweep wedge, a fixed follow camera.
+3. Not built: sensor HUD (screen space), last-seen ghosts, focus beam, colour-blind palette, aim look-ahead, pulse zoom, screen shake, physics interpolation.
+4. Contracts that touch my code: `scanner_power` group in `PulseEmitter`/`FocusBeam`, `camera_shake_requested`, `fake_blip`, `on_focus_hit`, `enemy_type`/`display_name`, `disguised` group (no change needed).
+5. Rules for this run: edit only my files; requests to Agent 5 and other agents go below.
+
+## Done
+- 2026-12-14 Task 1: camera look-ahead, pulse zoom-out, screen shake from `Events.camera_shake_requested`, physics interpolation; `test_lidar_camera` (commit below)
+
+## Decisions
+- 2026-12-14: Camera framing answer to the open question: lean towards the aim (up to 6 m, `camera_lookahead_max_m`) and pull back to 1.3x distance while your own pulse wave travels (about 61 x 34 m), then hold 0.5 s and ease back. Accept that the outer ring of a 30 m pulse still runs off screen; the edge arrows (task 2) cover what is out of view. Why: a permanent 60 m view makes points and the player tiny; a short pull-back shows the wave doing its work. Alternatives: permanent zoom-out; shorter pulse range (design change, not mine).
+- 2026-12-14: Mouse look-ahead leans by the cursor's offset from the screen centre, not from the player. Why: measured from the player it feeds back on itself as the camera moves. No lean until the first mouse move or stick push, so headless tests stay centred. Alternatives: lean along `Player.aim_direction` at a fixed length (no way to look a little).
+- 2026-12-14: Only the followed character's own loud pulse zooms (the emitter must be under the camera target). Floodlight and EMP scans are silent and repeat, so they would pump the zoom. Alternatives: zoom on `Events.scan_started` (pumps under Floodlight).
+- 2026-12-14: Screen shake goes through `h_offset`/`v_offset` in `_process`, scaled by `shake_strength` from `user://settings.json` (1.0 when missing). A weaker shake never cuts a stronger one short. Why: offsets do not touch the transform, so shake never fights the follow or physics interpolation.
+- 2026-12-14: Physics interpolation is turned on at runtime by the camera when `view.json physics_interpolation` is true (`get_tree().physics_interpolation`), because `project.godot` is Agent 5's. `PointCloud` opts out (`PHYSICS_INTERPOLATION_MODE_OFF`): its points are static and written in the physics step, so interpolating it could only smear a new point from the one it overwrote. Before/after numbers: task 6 bench.
+
+## Found tasks
+
+## Requests to Agent 5
+- Physics interpolation: if the task 6 bench shows no cost, set `physics/common/physics_interpolation = true` in `project.godot` so it is on from the first frame (hub and menus too). Until then `TopDownCamera` turns it on at runtime from `data/view.json physics_interpolation`. Why: smooth motion above 60 Hz (found task in `docs/tasks.md`).
+- `docs/open-questions.md` "Camera framing": proposed answer in my Decisions (lean + pulse zoom-out + edge arrows); numbers are in `view.json _placeholder`.
+
+## Requests to other agents
+
+## Asset licences
+| Asset | Path | Source | Licence | Link | Credit |
+| --- | --- | --- | --- | --- | --- |
+
+## Blocked
+
+## Status
+- Done: orientation, baseline suite 14/14
+- In progress: task 1, camera framing
+- Blocked: nothing
+- Next: tasks 2 to 6
