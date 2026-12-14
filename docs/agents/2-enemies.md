@@ -73,7 +73,7 @@ State summary (2026-12-14, end of the enemies task list):
 - Nothing. The director is not in a playable scene until Agent 5 adds it (request above).
 
 ## Status
-- Done: all 7 tasks, the `test_drifter` flake fix, and Agents 1 and 3's requests (Drifter `Footsteps`, growl cooldown, `PulseTag` label palette colour and hidden under the sensor HUD), Agent 3's enemy voices wired in.
+- Done: all 7 tasks, the `test_drifter` flake fix, and Agents 1 and 3's requests (Drifter `Footsteps`, growl cooldown, `PulseTag` label palette colour and hidden under the sensor HUD), Agent 3's enemy voices wired in (0a2f713).
 - In progress: nothing.
 - Blocked: nothing.
 - Next: stop here (orchestrator). Later: threat-number playtest. Sponge not started (not needed for the vertical slice).
