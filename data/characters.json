@@ -31,5 +31,32 @@
     "dodge_cooldown_s": 1.0,
     "dodge_invulnerable": true,
     "dodge_noise_radius_m": 7.0
+  },
+  "ines_varga": {
+    "display_name": "INES VARGA",
+    "_placeholder": ["move_speed_mps", "acceleration_mps2", "deceleration_mps2", "turn_speed_deg_s", "max_health", "hurt_invulnerable_s", "ability_recharge_s", "beacon_lifetime_s", "beacon_pulse_interval_s", "beacon_range_m", "beacon_noise_radius_m", "footstep_stride_m", "dodge_speed_mps", "dodge_s", "dodge_cooldown_s", "dodge_invulnerable"],
+    "move_speed_mps": 5.2,
+    "acceleration_mps2": 34.0,
+    "deceleration_mps2": 44.0,
+    "turn_speed_deg_s": 900.0,
+    "aim_height_m": 1.0,
+    "aim_stick_deadzone": 0.25,
+    "starting_weapon": "nail_gun",
+    "max_health": 70,
+    "hurt_invulnerable_s": 0.5,
+    "scanner": "battery",
+    "ability": "survey_beacon",
+    "ability_recharge_s": 45.0,
+    "beacon_lifetime_s": 12.0,
+    "beacon_pulse_interval_s": 3.0,
+    "beacon_range_m": 15.0,
+    "beacon_noise_radius_m": 20.0,
+    "footstep_stride_m": 1.2,
+    "footstep_noise_radius_m": 0.0,
+    "dodge_speed_mps": 12.0,
+    "dodge_s": 0.2,
+    "dodge_cooldown_s": 0.8,
+    "dodge_invulnerable": true,
+    "dodge_noise_radius_m": 0.0
   }
 }

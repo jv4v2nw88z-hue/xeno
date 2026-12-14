@@ -16,5 +16,23 @@
     "reserve_start": 60,
     "reserve_max": 180,
     "reload_s": 1.8
+  },
+  "nail_gun": {
+    "display_name": "NAIL GUN",
+    "_placeholder": ["damage", "fire_interval_s", "range_m", "noise_radius_m", "impact_points", "impact_spread_m", "impact_dot_lifetime_s", "enemy_hit_dot_lifetime_s", "magazine_size", "reserve_start", "reserve_max", "reload_s"],
+    "damage": 14.0,
+    "fire_interval_s": 0.25,
+    "range_m": 30.0,
+    "noise_radius_m": 5.0,
+    "impact_points": 3,
+    "impact_spread_m": 0.1,
+    "impact_dot_lifetime_s": 3.0,
+    "enemy_hit_dot_lifetime_s": 1.0,
+    "tracer_time_s": 0.04,
+    "magazine_size": 16,
+    "reserve_start": 48,
+    "reserve_max": 128,
+    "reload_s": 2.2,
+    "sound": "nail_gun"
   }
 }

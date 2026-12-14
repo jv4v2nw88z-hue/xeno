@@ -4,6 +4,8 @@ extends Node
 ## "<character>.ability" (docs/04-characters.md):
 ##   overclock (WARDEN-7): the next overclock_pulses pulses cost no heat and cool down in only
 ##     overclock_pulse_cooldown_s. They must be used within overclock_window_s.
+##   survey_beacon (Ines Varga): drops a SurveyBeacon where she stands; it pulses on its own and
+##     draws enemies to it.
 ## The design says "once per room"; until rooms exist it recharges in ability_recharge_s
 ## (reset_recharge() is the hook for room changes).
 ## Child of the Player; the player calls setup() once its character is known.
@@ -13,6 +15,7 @@ signal ability_ended(kind: String)
 
 const DATA_FILE: String = "characters"
 const OVERCLOCK: String = "overclock"
+const SURVEY_BEACON: String = "survey_beacon"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 const AUDIO_FILE: String = "audio"
 const SFX_BUS: StringName = &"SFX"
@@ -30,6 +33,10 @@ var overclock_pulses: int = 0
 var overclock_cooldown_s: float = 0.0
 var overclock_window_s: float = 0.0
 var _window_left: float = 0.0
+
+## Survey beacons dropped so far, and the latest one (null once it is gone).
+var beacons_dropped: int = 0
+var last_beacon: SurveyBeacon
 
 var _player: Player
 var _audio: AudioStreamPlayer
@@ -69,6 +76,8 @@ func try_use() -> bool:
 	match kind:
 		OVERCLOCK:
 			used = _start_overclock()
+		SURVEY_BEACON:
+			used = _drop_beacon()
 	if not used:
 		return false
 	uses += 1
@@ -115,6 +124,17 @@ func _start_overclock() -> bool:
 	overclock_active = true
 	_window_left = overclock_window_s
 	_player.refresh_overcharge()
+	return true
+
+
+func _drop_beacon() -> bool:
+	var beacon := SurveyBeacon.new()
+	beacons_dropped += 1
+	beacon.name = "SurveyBeacon%d" % beacons_dropped
+	beacon.setup(_player.character_id)
+	get_tree().current_scene.add_child(beacon)
+	beacon.global_position = _player.global_position
+	last_beacon = beacon
 	return true
 
 

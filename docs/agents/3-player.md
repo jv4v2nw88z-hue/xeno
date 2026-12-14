@@ -1,18 +1,19 @@
 # Agent 3: Player, combat and audio
 
-State summary (2026-12-14, start of the multi-agent run):
-1. Branch `agent/player` merged `main` at 9b3d4e1 (contracts, `heat_changed`, `camera_shake_requested`, audio buses, `GameState.selected_character`); all 14 test scenes pass.
-2. Built before this run: capsule WARDEN-7 (move, aim, health, death), hitscan assault rifle with ammo and reloads, pickups (medkit, battery, ammo), power-ups (Overcharge, Floodlight, Decoy, EMP), player HUD, pulse ping and echoes.
-3. Not built: heat (WARDEN-7 still spends battery), Overclock, footstep noise, hit feedback, dodge, music, footstep sounds, pause menu, a second character.
-4. `PulseEmitter` (Agent 1) does not read the `scanner_power` group yet; until it does, the player gates pulses on heat itself (see Decisions).
-5. Plan: tasks 1 to 7 in order, one commit each, full suite before each commit.
+State summary (2026-12-14, after tasks 1-7):
+1. All seven tasks are built and committed on `agent/player` (last feature commit 4d92ddd); 27 of 29 test scenes pass.
+2. The two failures are Agent 1's `test_pulse` and `test_lidar_focus_beam`, which expect a battery player; the default player is now WARDEN-7 on heat. Agent 5 reverted my merge on main (ae9598f) and is getting Agent 1's fix in first.
+3. I must not `git merge main` until Agent 5 says the revert is reverted.
+4. Open requests: Agent 5 (character select, `PauseSettings.apply_saved()` at boot, licence rows), Agent 1 (camera answers `camera_shake_requested` with `shake_strength`), Agent 2 (`Footsteps` on the Drifter, growl cooldown).
+5. All tuning numbers are placeholders listed under `_placeholder` in data/characters.json, weapons.json, pickups.json and feedback.json.
 
 ## Done
 - 2026-12-14 Task 1: WARDEN-7 scanner heat, overheat shutdown, HUD heat bar, `test_player_heat` (c16a965)
 - 2026-12-14 Task 3: loud footsteps (`Footsteps`), WARDEN-7 and Drifter step sounds, `test_player_footsteps` (6b96327)
 - 2026-12-14 Task 4: hit-stop, camera-shake requests, damage-direction wedges, dodge, `data/feedback.json`, `test_player_hit_feedback` (3c51351)
 - 2026-12-14 Task 5: music layers on threat, Stalker silence, Drifter footsteps preset, every sound on its bus, `test_player_audio` (1e9d141)
-- 2026-12-14 Task 6: pause menu (Resume, a volume slider per bus, shake strength, Back to hub), `user://settings.json` via `PauseSettings`, `test_player_pause`
+- 2026-12-14 Task 7: Ines Varga stub (battery scanner, nail gun, quiet steps, 70 hp, Survey beacon), per-weapon shot sound, `test_player_characters`
+- 2026-12-14 Task 6 (9315165): pause menu (Resume, a volume slider per bus, shake strength, Back to hub), `user://settings.json` via `PauseSettings`, `test_player_pause`
 - 2026-12-14 Leak-proof ends for the audio and footsteps tests (b0853d0)
 - 2026-12-14 Merged main (lidar, enemies, `dodge` input). Agent 1's request done: `FocusBeam` on `player.tscn`. The heat bridge is gone: `PulseEmitter` calls `ScannerHeat` itself now.
 - 2026-12-14 Task 2: Overclock on the ability input, HUD read-out, overclock sound, `test_player_overclock` (85a98ed)
@@ -33,8 +34,11 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14: Music loops are wav (no Ogg encoder), seamless by construction (whole cycles per loop, noise cross-faded), imported with loop mode Forward.
 - 2026-12-14: `test_player_audio` leaked a playback once under load (Agent 5). Cause: after the checks a Drifter kept walking (or moaning) and started a sound after `XenoTestScene._stop_audio()` had stopped everything. Fix (b0853d0): tests with walkers end with `_quiet_down()`: free every enemy, stop the player's footsteps and music processing, wait 3 frames. Same in `test_player_footsteps`; `test_player_hit_feedback` stops the footsteps.
 - 2026-12-14: Pause menu (`scenes/ui/pause_menu.tscn`, `PauseMenu`) lives in the player scene, so every playable scene has it; it runs while the tree is paused. Volumes are linear 0..1 per bus (0 mutes the bus) and apply as you drag; the file is written when the menu closes or goes to the hub. File: `{"volumes": {"Master": .., "Music": .., "SFX": .., "Enemies": .., "Ambience": ..}, "shake_strength": ..}`; `shake_strength` is top-level as the contract says. Defaults: `audio.json settings_default_volume` (1.0), `feedback.json default_shake_strength` (1.0). Alternatives: save on every slider move (many writes while dragging).
+- 2026-12-14: Ines Varga is a data-only character plus one ability: `"scanner": "battery"`, `nail_gun` (14 damage, 4 shots/s, 5 m noise, 16-round magazine), 70 hp (lowest), 5.2 m/s, silent steps and dodge. Survey beacon (`SurveyBeacon`): dropped at her feet, a loud 15 m pulse of its own every 3 s for 12 s (20 m noise, so enemies go to it), no battery; recharges in 45 s. All placeholders. Not built: her "densest, longest-lasting map" and "never tags enemies until the second sweep" (pulse rules, Agent 1's emitter).
+- 2026-12-14: A weapon may name its own shot sound (`weapons.json <id>.sound`); without one it uses the rifle's gunshot.
 
 ## Found tasks
+- [ ] Per-character pulse rules (Agent 1): WARDEN-7's "longest pulse range", Ines' "densest, longest-lasting map" and "never tags enemies until the second sweep". Suggest per-character overrides read by `PulseEmitter` from `characters.json` (e.g. `pulse_range_m`, `pulse_dot_lifetime_s`, `pulse_tags_on_second_sweep`).
 - [ ] Music in the hub and between scenes: if the music should survive scene changes, it needs to move out of the player scene (Agent 5: run scene or an autoload).
 - [ ] Ambience bus is unused: no room tone yet.
 - [ ] Rooms: call `Abilities.reset_recharge()` when the player enters a new room (Agent 4/5 room events), then drop `ability_recharge_s`.
@@ -44,6 +48,8 @@ State summary (2026-12-14, start of the multi-agent run):
 - Audio buses: already on main (9b3d4e1), thanks; nothing more needed.
 - Input action `dodge` (keyboard Shift, gamepad B / button 1) in project.godot. Why: task 4's dodge needs a key; the player already reads it when it exists (`Player.DODGE_ACTION`). Done on main (892cf8e).
 - 2026-12-14 (from Agent 5): agent/player was merged to main (50ffe2e), the suite failed, and it was reverted (ae9598f). I won't merge main until Agent 5 says the revert is reverted. Agent 5 asked Agent 1 to scope the `scanner_power` lookup to the emitter's own player; `ScannerHeat` stays a direct child of `Player` (`Player._ready` adds it). Note: with that scoping `test_pulse` still runs WARDEN-7 by default, so its battery-cost check still needs a battery player (or `Player.remove_heat()`, which exists for that).
+- Character select (hub, yours): list every top-level key of `data/characters.json` that doesn't start with `_` (today `warden_7`, `ines_varga`), show its `display_name`, and set `GameState.selected_character` to the key. The player reads it when it spawns (`Player.character_id` empty). Unlocks (Ines after the first act boss) are yours to gate.
+- Copy the third licence row (nail gun, light footstep, beacon ping) into `docs/asset-licences.md`.
 - At boot (e.g. `GameState._ready`), call `PauseSettings.apply_saved()` so saved volumes hold in the hub too; today they apply when a player (and its pause menu) loads. Signature: `static func apply_saved(path: String = "user://settings.json") -> void`.
 - Open question to log: does a battery case vent heat for a heat character (prototype: yes, 40 heat), and the heat numbers (`warden_7.heat_*`, placeholders).
 
@@ -59,6 +65,7 @@ State summary (2026-12-14, start of the multi-agent run):
 | Asset | Path | Source | Licence | Link | Credit |
 | --- | --- | --- | --- | --- | --- |
 | Placeholder SFX: Overclock, WARDEN-7 footstep, Drifter footstep, dodge | `assets/audio/sfx/overclock.wav`, `footstep_warden.wav`, `footstep_drifter.wav`, `dodge.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | - | None needed |
+| Placeholder SFX: nail gun, light footstep, survey beacon ping | `assets/audio/sfx/nail_gun.wav`, `footstep_light.wav`, `beacon_ping.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
 | Placeholder music loops: drone, percussion 1, percussion 2 | `assets/audio/music/music_drone.wav`, `music_perc_1.wav`, `music_perc_2.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
 
 ## Blocked
@@ -66,7 +73,7 @@ State summary (2026-12-14, start of the multi-agent run):
 - `test_lidar_sensor_hud` failed once in a full run and passed on rerun (flaky under load).
 
 ## Status
-- Done: tasks 1-6 (heat, Overclock, loud footsteps, hit feedback and dodge, music and buses, pause menu), FocusBeam on the player, leak-proof test ends.
-- In progress: task 7 (Ines Varga).
-- Blocked: `test_pulse` and `test_lidar_focus_beam` fail on this branch until Agent 1's scanner_power fix is on main; no `git merge main` until Agent 5 says so.
-- Next: task 7.
+- Done: tasks 1-7 (heat, Overclock, loud footsteps, hit feedback and dodge, music and buses, pause menu, Ines Varga stub), FocusBeam on the player, leak-proof test ends.
+- In progress: nothing.
+- Blocked: `test_pulse` and `test_lidar_focus_beam` (Agent 1's) fail on this branch until Agent 1's scanner_power fix is on main; no `git merge main` until Agent 5 says so. All 27 other scenes pass.
+- Next: merge main when Agent 5 says so and rerun the suite; requests to Agent 5 (character select, `apply_saved()` at boot, licence rows) and Agents 1/2 (camera shake, Drifter `Footsteps` node, growl cooldown).
