@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Xeno"
 config/description="Top-down lidar roguelike horror shooter."
-run/main_scene="res://scenes/tests/test_grey_box.tscn"
+run/main_scene="res://scenes/tests/test_pulse.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 
 [autoload]

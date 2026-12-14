@@ -1,0 +1,271 @@
+class_name PulseEmitter
+extends Node3D
+## The lidar pulse (docs/03-lidar-system.md): an expanding ring of raycasts at several heights.
+##
+## The ring is split into angle bins; each bin has one slot per ray height. Every physics frame,
+## each open slot casts only the segment between the radius it last checked and the current wave
+## front, so the wave stops at the first thing it meets. That hit closes the slot, stores a point,
+## and queues a few jittered rays around it for density. Per-frame ray budgets cap the cost.
+##
+## Hits on nodes in the "enemy" group go to the enemy's on_pulse_hit(world_pos, origin). Everything
+## else becomes a PointCloud point: a pickup for nodes in the "pickup" group, otherwise a wall.
+## The pulse is loud: Events.pulse_emitted fires when it starts, with the noise radius.
+## Tuning: data/pulse.json.
+
+signal pulse_started(origin: Vector3)
+signal pulse_finished(points: int)
+
+const GROUP: StringName = &"pulse_emitter"
+const ENEMY_GROUP: StringName = &"enemy"
+const PICKUP_GROUP: StringName = &"pickup"
+const HIT_METHOD: StringName = &"on_pulse_hit"
+const DATA_FILE: String = "pulse"
+## Physics layers the pulse sees: 1 world, 3 enemies, 4 pickups. Not 2, the player.
+const RAY_MASK: int = (1 << 0) | (1 << 2) | (1 << 3)
+const CLOSED: float = -1.0
+## Rays never start below this height, so jitter cannot graze the floor.
+const MIN_RAY_HEIGHT_M: float = 0.05
+
+## Spend battery on each pulse. Off for stress tests and beacons.
+@export var uses_battery: bool = true
+## Fire even while cooling down. Stress tests and debug only.
+@export var ignore_cooldown: bool = false
+
+var range_m: float
+var wave_speed: float
+var cooldown_s: float
+var noise_radius: float
+var battery_cost: float
+var battery_max: float
+var battery_regen: float
+var dot_lifetime: float
+
+var battery_pct: float = 0.0
+var cooldown_left: float = 0.0
+var active: bool = false
+## Radius of the active pulse's wave front, in metres.
+var front_m: float = 0.0
+## Stats for the HUD and the stress test.
+var last_frame_rays: int = 0
+var last_frame_usec: int = 0
+var pulse_points: int = 0
+
+var _angle_bins: int
+var _heights: PackedFloat32Array
+var _height_jitter: float
+var _jitter_per_hit: int
+var _jitter_reach: float
+var _max_slot_rays: int
+var _max_jitter_rays: int
+var _overlap: float
+
+var _origin: Vector3 = Vector3.ZERO
+var _elapsed: float = 0.0
+var _bin_angles: PackedFloat32Array = PackedFloat32Array()
+var _bin_dirs: PackedVector3Array = PackedVector3Array()
+var _slot_bin: PackedInt32Array = PackedInt32Array()
+var _slot_height: PackedFloat32Array = PackedFloat32Array()
+var _slot_checked: PackedFloat32Array = PackedFloat32Array()
+var _open_slots: int = 0
+var _slot_cursor: int = 0
+## Pending jitter rays as (angle, height, distance) triplets.
+var _jitter_queue: PackedFloat32Array = PackedFloat32Array()
+var _jitter_head: int = 0
+var _query: PhysicsRayQueryParameters3D
+var _point_cloud: PointCloud
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	_load_tuning()
+	battery_pct = battery_max
+	_query = PhysicsRayQueryParameters3D.new()
+	_query.collision_mask = RAY_MASK
+	_query.collide_with_areas = false
+	_query.collide_with_bodies = true
+	_build_slots()
+
+
+func can_pulse() -> bool:
+	if not ignore_cooldown and cooldown_left > 0.0:
+		return false
+	return not uses_battery or battery_pct >= battery_cost
+
+
+## Starts a pulse from this node's position if cooldown and battery allow. Returns true if it fired.
+func try_pulse() -> bool:
+	if not can_pulse():
+		return false
+	_start_pulse()
+	return true
+
+
+func _physics_process(delta: float) -> void:
+	cooldown_left = maxf(cooldown_left - delta, 0.0)
+	if uses_battery and battery_regen > 0.0:
+		battery_pct = minf(battery_pct + battery_regen * delta, battery_max)
+	if not active:
+		last_frame_rays = 0
+		last_frame_usec = 0
+		return
+	var start_usec: int = Time.get_ticks_usec()
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	_elapsed += delta
+	front_m = minf(wave_speed * _elapsed, range_m)
+	last_frame_rays = _advance_slots(space) + _cast_jitter(space)
+	if _open_slots == 0 and _jitter_head >= _jitter_queue.size():
+		active = false
+		pulse_finished.emit(pulse_points)
+	last_frame_usec = Time.get_ticks_usec() - start_usec
+
+
+func _load_tuning() -> void:
+	range_m = Data.num(DATA_FILE, "range_m")
+	wave_speed = Data.num(DATA_FILE, "wave_speed_mps")
+	cooldown_s = Data.num(DATA_FILE, "cooldown_s")
+	noise_radius = Data.num(DATA_FILE, "noise_radius_m")
+	battery_cost = Data.num(DATA_FILE, "battery_per_pulse_pct")
+	battery_max = Data.num(DATA_FILE, "battery_max_pct")
+	battery_regen = Data.num(DATA_FILE, "prototype_battery_regen_pct_per_s")
+	dot_lifetime = Data.num(DATA_FILE, "wall_dot_lifetime_s")
+	_angle_bins = Data.integer(DATA_FILE, "angle_bins")
+	_heights = Data.floats(DATA_FILE, "ray_heights_m")
+	_height_jitter = Data.num(DATA_FILE, "height_jitter_m")
+	_jitter_per_hit = Data.integer(DATA_FILE, "jitter_rays_per_hit")
+	_jitter_reach = Data.num(DATA_FILE, "jitter_reach_m")
+	_max_slot_rays = Data.integer(DATA_FILE, "max_bin_rays_per_frame")
+	_max_jitter_rays = Data.integer(DATA_FILE, "max_jitter_rays_per_frame")
+	_overlap = Data.num(DATA_FILE, "segment_overlap_m")
+
+
+func _build_slots() -> void:
+	var slot_count: int = _angle_bins * _heights.size()
+	_bin_angles.resize(_angle_bins)
+	_bin_dirs.resize(_angle_bins)
+	_slot_bin.resize(slot_count)
+	_slot_height.resize(slot_count)
+	_slot_checked.resize(slot_count)
+	_slot_checked.fill(CLOSED)
+	var slot: int = 0
+	for bin: int in _angle_bins:
+		for height: float in _heights:
+			_slot_bin[slot] = bin
+			_slot_height[slot] = height
+			slot += 1
+
+
+func _start_pulse() -> void:
+	_origin = global_position
+	_elapsed = 0.0
+	front_m = 0.0
+	# Per-pulse setup over the angle bins (a few hundred), not over points.
+	# Each bin gets a fresh random angle, so repeated pulses fill in different spots.
+	var step: float = TAU / float(_angle_bins)
+	for bin: int in _angle_bins:
+		var angle: float = (float(bin) + randf()) * step
+		_bin_angles[bin] = angle
+		_bin_dirs[bin] = Vector3(cos(angle), 0.0, sin(angle))
+	_slot_checked.fill(0.0)
+	_open_slots = _slot_checked.size()
+	_slot_cursor = 0
+	_jitter_queue.clear()
+	_jitter_head = 0
+	pulse_points = 0
+	active = true
+	cooldown_left = cooldown_s
+	if uses_battery:
+		battery_pct = maxf(battery_pct - battery_cost, 0.0)
+	if _point_cloud == null:
+		_point_cloud = get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
+	pulse_started.emit(_origin)
+	Events.pulse_emitted.emit(_origin, noise_radius, self)
+
+
+## Casts the next segment of every open slot, round-robin, up to the per-frame budget.
+func _advance_slots(space: PhysicsDirectSpaceState3D) -> int:
+	var total: int = _slot_checked.size()
+	var cast: int = 0
+	var visited: int = 0
+	while visited < total and cast < _max_slot_rays:
+		var slot: int = _slot_cursor
+		_slot_cursor = (_slot_cursor + 1) % total
+		visited += 1
+		var checked: float = _slot_checked[slot]
+		if checked < 0.0 or checked >= front_m:
+			continue
+		cast += 1
+		var bin: int = _slot_bin[slot]
+		var dir: Vector3 = _bin_dirs[bin]
+		var base: Vector3 = _origin + Vector3(0.0, _slot_height[slot], 0.0)
+		var hit: Dictionary = _cast(space, base + dir * maxf(checked - _overlap, 0.0), base + dir * front_m)
+		if hit.is_empty():
+			if front_m >= range_m:
+				_close_slot(slot)
+			else:
+				_slot_checked[slot] = front_m
+			continue
+		_close_slot(slot)
+		_record_hit(hit)
+		var hit_pos: Vector3 = hit["position"]
+		_queue_jitter(_bin_angles[bin], _slot_height[slot], base.distance_to(hit_pos))
+	return cast
+
+
+func _close_slot(slot: int) -> void:
+	_slot_checked[slot] = CLOSED
+	_open_slots -= 1
+
+
+func _queue_jitter(angle: float, height: float, distance: float) -> void:
+	for _n: int in _jitter_per_hit:
+		_jitter_queue.append(angle)
+		_jitter_queue.append(height)
+		_jitter_queue.append(distance)
+
+
+## Casts queued jitter rays from the pulse origin, each at a random angle inside its bin and a
+## random height near its slot, reaching a little past the hit that spawned it.
+func _cast_jitter(space: PhysicsDirectSpaceState3D) -> int:
+	var half_bin: float = PI / float(_angle_bins)
+	var cast: int = 0
+	while _jitter_head < _jitter_queue.size() and cast < _max_jitter_rays:
+		var angle: float = _jitter_queue[_jitter_head] + randf_range(-half_bin, half_bin)
+		var height: float = maxf(_jitter_queue[_jitter_head + 1] + randf_range(-_height_jitter, _height_jitter), MIN_RAY_HEIGHT_M)
+		var reach: float = _jitter_queue[_jitter_head + 2] + _jitter_reach
+		_jitter_head += 3
+		cast += 1
+		var base: Vector3 = _origin + Vector3(0.0, height, 0.0)
+		var hit: Dictionary = _cast(space, base, base + Vector3(cos(angle), 0.0, sin(angle)) * reach)
+		if not hit.is_empty():
+			_record_hit(hit)
+	if _jitter_head >= _jitter_queue.size():
+		_jitter_queue.clear()
+		_jitter_head = 0
+	return cast
+
+
+func _cast(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:
+	_query.from = from
+	_query.to = to
+	return space.intersect_ray(_query)
+
+
+func _record_hit(hit: Dictionary) -> void:
+	pulse_points += 1
+	var pos: Vector3 = hit["position"]
+	var collider: Object = hit["collider"]
+	if collider is Node:
+		var node := collider as Node
+		if node.is_in_group(ENEMY_GROUP):
+			if node.has_method(HIT_METHOD):
+				node.call(HIT_METHOD, pos, _origin)
+			return
+		if node.is_in_group(PICKUP_GROUP):
+			_add_point(pos, PointCloud.PointType.PICKUP)
+			return
+	_add_point(pos, PointCloud.PointType.WALL)
+
+
+func _add_point(pos: Vector3, type: PointCloud.PointType) -> void:
+	if _point_cloud != null:
+		_point_cloud.add_point(pos, type, dot_lifetime)

@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## Capsule stand-in for WARDEN-7. Twin-stick: move with WASD or the left stick on the XZ plane,
 ## aim with the mouse (a ray onto the ground plane) or the right stick. The Pivot child turns to
 ## face the aim; the body itself never rotates, so movement stays screen-relative.
-## Tuning: data/characters.json, keyed by character_id.
+## "pulse" fires the PulseEmitter child. Tuning: data/characters.json, keyed by character_id.
 
 const GROUP: StringName = &"player"
 const DATA_FILE: String = "characters"
@@ -25,6 +25,7 @@ var _using_stick: bool = false
 var _gravity: float
 
 @onready var _pivot: Node3D = $Pivot
+@onready var emitter: PulseEmitter = $PulseEmitter
 
 
 func _ready() -> void:
@@ -46,6 +47,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	_move(delta)
 	_update_aim(delta)
+	if Input.is_action_just_pressed(&"pulse"):
+		emitter.try_pulse()
 
 
 func _move(delta: float) -> void:
