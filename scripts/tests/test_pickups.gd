@@ -2,7 +2,8 @@ extends XenoTestScene
 ## Test: health pickups (medkits). They lie in the dark: a pulse paints them in the pickup colour,
 ## the sweep never does. Walk over one to heal 30 hp over time (2.25 hp/s); at full health it stays
 ## for later, and standing on it when you get hurt takes it at once. Healing never goes past max
-## health, and a dead player can't collect.
+## health, and a dead player can't collect. The battery case refills pulse battery the same way.
+## A pulse shows each case whole, with its name.
 ## Play (F6): three medkits lie around you in room A, invisible. Press Space to pulse and they show
 ## in amber. You're at full health, so walking over one (D, 2 m east) does nothing. Press K to lose
 ## 40 health (test-only key, works in this scene) and walk over it again: a chime, a green flash,
@@ -69,6 +70,7 @@ func run_checks() -> void:
 	check(on_medkit >= Data.integer("pickups", "medkit.shell_points"),
 		"a pulse paints the whole medkit in the pickup colour, not just one side (%d points)" % on_medkit)
 	check(_near.shells_painted == 1, "once per pulse, however many rays hit it")
+	check(_near.is_label_shown(), "and shows its name (MEDKIT) for a few seconds")
 
 	# Full health: walking over it leaves it.
 	check(is_equal_approx(_player.health, max_health), "setup: the player is at full health")
@@ -102,6 +104,18 @@ func run_checks() -> void:
 	await wait_physics_frames(ceili(amount / rate * Engine.physics_ticks_per_second))
 	check(is_equal_approx(_player.health, max_health) and is_zero_approx(_player.regen_pending),
 		"healing stops at max_health and the rest is dropped")
+
+	# The battery case: refills the pulse battery, never past max, and only if it isn't full.
+	var battery := get_node("GreyBox01/Pickups/Battery") as Pickup
+	var emitter: PulseEmitter = _player.emitter
+	var battery_amount: float = Data.num("pickups", "battery.amount")
+	check(battery != null and battery.kind == Pickup.KIND_BATTERY, "the grey box's battery case is a battery pickup")
+	emitter.battery_pct = emitter.battery_max
+	check(not battery.try_collect(_player) and is_instance_valid(battery), "with a full battery it's left for later")
+	emitter.battery_pct = 20.0
+	check(battery.try_collect(_player) and is_equal_approx(emitter.battery_pct, 20.0 + battery_amount),
+		"it adds battery.amount %% (20 -> %.0f)" % emitter.battery_pct)
+	check(is_equal_approx(_collected[_collected.size() - 1]["amount"], battery_amount), "Events.pickup_collected reports it")
 
 	# Dead players collect nothing.
 	_player.take_damage(max_health, _player.global_position)

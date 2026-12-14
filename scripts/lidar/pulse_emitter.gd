@@ -106,6 +106,15 @@ func can_pulse() -> bool:
 	return not uses_battery or battery_pct >= battery_cost
 
 
+## Adds `pct` battery, never past battery_max. Returns how much it actually added (0 if full).
+func add_battery(pct: float) -> float:
+	if pct <= 0.0:
+		return 0.0
+	var before: float = battery_pct
+	battery_pct = minf(battery_pct + pct, battery_max)
+	return battery_pct - before
+
+
 ## Starts a pulse from this node's position if cooldown and battery allow. Returns true if it fired.
 func try_pulse() -> bool:
 	if not can_pulse():

@@ -154,6 +154,16 @@ def pickup_medkit():
     return normalize(hiss + tones * 0.6, 0.8)
 
 
+def pickup_battery():
+    # A cell clicking in and charging: a click, then a rising electrical whine.
+    t = t_axis(0.65)
+    click = lowpass(rng.standard_normal(len(t)), 7000.0) * env_ad(t, 0.0005, 0.008)
+    freq = 300.0 + 900.0 * np.clip(t / 0.5, 0.0, 1.0) ** 1.5
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    whine = (np.sin(phase) + 0.3 * np.sign(np.sin(3.0 * phase))) * np.clip((t - 0.03) / 0.05, 0.0, 1.0) * np.exp(-np.maximum(t - 0.5, 0.0) / 0.05)
+    return normalize(click + lowpass(whine, 4000.0) * 0.5, 0.8)
+
+
 def main():
     if not os.path.isfile("project.godot"):
         sys.exit("Run from the project root (where project.godot is).")
@@ -166,6 +176,7 @@ def main():
     write("drifter_attack", drifter_attack())
     write("player_hurt", player_hurt())
     write("pickup_medkit", pickup_medkit())
+    write("pickup_battery", pickup_battery())
 
 
 if __name__ == "__main__":

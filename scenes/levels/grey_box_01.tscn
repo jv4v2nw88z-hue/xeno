@@ -5,6 +5,7 @@
 [ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="3_grid"]
 [ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="4_env"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="5_medkit"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="6_battery"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_level"]
 geometry_parsed_geometry_type = 1
@@ -19,13 +20,6 @@ size = Vector3(60, 1, 40)
 [sub_resource type="PlaneMesh" id="Mesh_floor"]
 material = ExtResource("3_grid")
 size = Vector2(60, 40)
-
-[sub_resource type="BoxShape3D" id="Shape_battery"]
-size = Vector3(0.4, 0.6, 0.4)
-
-[sub_resource type="BoxMesh" id="Mesh_battery"]
-material = ExtResource("2_black")
-size = Vector3(0.4, 0.6, 0.4)
 
 [sub_resource type="BoxShape3D" id="Shape_1"]
 size = Vector3(12.4, 3, 0.4)
@@ -434,18 +428,8 @@ mesh = SubResource("Mesh_9")
 
 [node name="Pickups" type="Node3D" parent="."]
 
-[node name="Battery" type="StaticBody3D" parent="Pickups" groups=["pickup"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.3, 4.5)
-collision_layer = 8
-collision_mask = 0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Pickups/Battery"]
-shape = SubResource("Shape_battery")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Pickups/Battery"]
-layers = 2
-cast_shadow = 0
-mesh = SubResource("Mesh_battery")
+[node name="Battery" parent="Pickups" instance=ExtResource("6_battery")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, 4.5)
 
 [node name="MedkitA" parent="Pickups" instance=ExtResource("5_medkit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 4.5)

@@ -36,6 +36,8 @@
   "hurt_flash_color": "#ff1a1a",
   "hurt_flash_alpha": 0.35,
   "hurt_flash_s": 0.45,
+  "pickup_label_lifetime_s": 6.0,
+  "pickup_label_height_m": 1.0,
   "heal_flash_color": "#2fbf68",
   "heal_flash_alpha": 0.18,
   "heal_flash_s": 0.6,

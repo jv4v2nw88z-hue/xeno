@@ -144,6 +144,16 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
 
+## 2026-12-14: Battery pickup and pickup labels
+
+- **Decision:** the grey box's battery case is now a `Pickup` (`scenes/pickups/battery.tscn`, kind
+  "battery"): walking over it adds 35 % pulse battery (placeholder), never past max, and only if
+  the battery isn't full. `PulseEmitter.add_battery()`. Placed by the generator as before.
+- **Decision:** a pulse that touches a pickup shows its name above it for 6 s (amber, like enemy
+  tags), since every case looks alike in the dark.
+- **Kept for now:** the prototype's battery regeneration (1.5 %/s). With battery pickups it works
+  against scarcity: open question.
+
 ## 2026-12-14: Medkits heal over time (team request)
 
 - **Decision (from the team):** a medkit heals 30 hp at 2.25 hp/s (about 13 s), not all at once.

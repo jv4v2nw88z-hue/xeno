@@ -5,14 +5,18 @@ extends StaticBody3D
 ## (group "pickup", physics layer 4) and the passive sweep never does. The player collects it by
 ## walking over it. What it does comes from data/pickups.json, keyed by pickup_id:
 ##   kind "health": heals the player `amount` over time at `heal_rate_per_s` (Player.start_regen).
+##   kind "battery": adds `amount` % pulse battery (PulseEmitter.add_battery).
 ## A pickup that would do nothing (health already full) stays where it is, for later.
 ## Like enemies, a pulse that touches a pickup draws its whole shape (every face of its case, once
-## per pulse), not just the side the rays hit, so it reads as an object in the dark.
+## per pulse), not just the side the rays hit, so it reads as an object in the dark, and shows its
+## name for a few seconds (data/view.json pickup_label_*), since every case looks alike.
 
 const GROUP: StringName = &"pickup"
 const DATA_FILE: String = "pickups"
 const AUDIO_FILE: String = "audio"
 const KIND_HEALTH: String = "health"
+const KIND_BATTERY: String = "battery"
+const VIEW_FILE: String = "view"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 ## The collector area only looks for the player (physics layer 2).
 const PLAYER_LAYER_BIT: int = 1 << 1
@@ -34,6 +38,9 @@ var _shell_points: int
 var _shell_lifetime: float
 ## Set when a pulse has drawn the case; cleared when the next pulse starts.
 var _shelled: bool = false
+var _label: Label3D
+var _label_lifetime: float
+var _label_left: float = 0.0
 
 
 func _ready() -> void:
@@ -46,6 +53,7 @@ func _ready() -> void:
 	_shell_points = Data.integer(DATA_FILE, key + "shell_points")
 	_shell_lifetime = Data.num("pulse", "wall_dot_lifetime_s")
 	_build_collector(Data.num(DATA_FILE, key + "collect_radius_m"))
+	_build_label()
 	Events.pulse_emitted.connect(_on_pulse_emitted)
 
 
@@ -55,6 +63,20 @@ func on_pulse_hit(_world_pos: Vector3, _origin: Vector3) -> void:
 	if not _shelled:
 		_shelled = true
 		_paint_shell()
+		_label_left = _label_lifetime
+
+
+func is_label_shown() -> bool:
+	return _label.visible
+
+
+func _process(delta: float) -> void:
+	if _label_left <= 0.0:
+		_label.visible = false
+		return
+	_label_left = maxf(_label_left - delta, 0.0)
+	_label.visible = true
+	_label.modulate.a = _label_left / _label_lifetime
 
 
 func _on_pulse_emitted(_origin: Vector3, _noise_radius: float, _source: Node) -> void:
@@ -74,6 +96,8 @@ func try_collect(player: Player) -> bool:
 	match kind:
 		KIND_HEALTH:
 			used = player.start_regen(amount, Data.num(DATA_FILE, pickup_id + ".heal_rate_per_s"))
+		KIND_BATTERY:
+			used = player.emitter.add_battery(amount)
 		_:
 			push_error("Pickup %s: unknown kind '%s'" % [pickup_id, kind])
 			return false
@@ -113,6 +137,24 @@ func _paint_shell() -> void:
 		else:
 			local.z = half.z * side
 		cloud.add_point(xform * local, PointCloud.PointType.PICKUP, _shell_lifetime)
+
+
+func _build_label() -> void:
+	_label_lifetime = Data.num(VIEW_FILE, "pickup_label_lifetime_s")
+	_label = Label3D.new()
+	_label.name = "Label"
+	_label.text = display_name
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.fixed_size = true
+	_label.no_depth_test = true
+	_label.shaded = false
+	_label.font_size = Data.integer(VIEW_FILE, "tag_label_font_size")
+	_label.pixel_size = Data.num(VIEW_FILE, "tag_label_pixel_size")
+	_label.modulate = Data.color(VIEW_FILE, "pickup_color")
+	_label.outline_modulate = Color.BLACK
+	_label.position = Vector3(0.0, Data.num(VIEW_FILE, "pickup_label_height_m"), 0.0)
+	_label.visible = false
+	add_child(_label)
 
 
 func _build_collector(radius: float) -> void:

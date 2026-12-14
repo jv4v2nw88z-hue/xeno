@@ -50,7 +50,14 @@ func run_checks() -> void:
 	check(not emitter.active, "the wave finishes (%d frames, about %d expected)" % [frames, expected_frames])
 	check(frames >= expected_frames - 2, "the wave takes range / wave speed to expand")
 	check(emitter.pulse_points >= MIN_POINTS, "the pulse paints at least %d points (%d)" % [MIN_POINTS, emitter.pulse_points])
-	check(_cloud.total_written == emitter.pulse_points, "every hit becomes a point (no enemies in this scene)")
+	# Pickups the pulse touched add their whole case on top (Pickup._paint_shell).
+	var shell_points: int = 0
+	for node: Node in get_tree().get_nodes_in_group(Pickup.GROUP):
+		var pickup := node as Pickup
+		if pickup != null:
+			shell_points += pickup.shells_painted * Data.integer("pickups", pickup.pickup_id + ".shell_points")
+	check(_cloud.total_written == emitter.pulse_points + shell_points,
+		"every hit becomes a point, plus each touched pickup's case (%d + %d)" % [emitter.pulse_points, shell_points])
 
 	# One-off pass over the recorded points, to check occlusion. Tests only; never do this per frame.
 	var origin: Vector3 = _heard_origin

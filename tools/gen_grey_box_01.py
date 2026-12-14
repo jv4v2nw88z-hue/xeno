@@ -42,7 +42,11 @@ props = [
     ("BarrelB2", "cyl", (24.8, 0.5, -6.0), (0.4, 1.0)),
 ]
 # Pickup scenes placed in the level: (node name, ext_resource id, position on the floor).
-pickup_instances = [("MedkitA", "5_medkit", (-2.5, 0, 4.5)), ("MedkitB", "5_medkit", (24.5, 0, 6.5))]
+pickup_instances = [
+    ("Battery", "6_battery", (-10.5, 0, 4.5)),
+    ("MedkitA", "5_medkit", (-2.5, 0, 4.5)),
+    ("MedkitB", "5_medkit", (24.5, 0, 6.5)),
+]
 spawns = [("PlayerSpawn", (-8, 0, 0)), ("DrifterSpawnCorridor", (6, 0, 0)), ("DrifterSpawnFar", (23, 0, -6))]
 
 def f(v):
@@ -92,6 +96,7 @@ header = '''[gd_scene format=3]
 [ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="3_grid"]
 [ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="4_env"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="5_medkit"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="6_battery"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_level"]
 geometry_parsed_geometry_type = 1
@@ -106,13 +111,6 @@ size = Vector3(60, 1, 40)
 [sub_resource type="PlaneMesh" id="Mesh_floor"]
 material = ExtResource("3_grid")
 size = Vector2(60, 40)
-
-[sub_resource type="BoxShape3D" id="Shape_battery"]
-size = Vector3(0.4, 0.6, 0.4)
-
-[sub_resource type="BoxMesh" id="Mesh_battery"]
-material = ExtResource("2_black")
-size = Vector3(0.4, 0.6, 0.4)
 
 '''
 top = '''[node name="GreyBox01" type="Node3D"]
@@ -137,9 +135,6 @@ mesh = SubResource("Mesh_floor")
 
 '''
 tail = ['[node name="Pickups" type="Node3D" parent="."]\n',
-        '[node name="Battery" type="StaticBody3D" parent="Pickups" groups=["pickup"]]\ntransform = %s\ncollision_layer = 8\ncollision_mask = 0\n' % xform((-10.5, 0.3, 4.5)),
-        '[node name="CollisionShape3D" type="CollisionShape3D" parent="Pickups/Battery"]\nshape = SubResource("Shape_battery")\n',
-        '[node name="MeshInstance3D" type="MeshInstance3D" parent="Pickups/Battery"]\nlayers = 2\ncast_shadow = 0\nmesh = SubResource("Mesh_battery")\n',
         ]
 for n, res, p in pickup_instances:
     tail.append('[node name="%s" parent="Pickups" instance=ExtResource("%s")]\ntransform = %s\n' % (n, res, xform(p)))

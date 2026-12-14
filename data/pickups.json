@@ -9,5 +9,14 @@
     "heal_rate_per_s": 2.25,
     "collect_radius_m": 0.8,
     "sound": "pickup_medkit"
+  },
+  "battery": {
+    "display_name": "BATTERY",
+    "_placeholder": ["amount", "collect_radius_m", "shell_points"],
+    "shell_points": 60,
+    "kind": "battery",
+    "amount": 35,
+    "collect_radius_m": 0.8,
+    "sound": "pickup_battery"
   }
 }
