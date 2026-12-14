@@ -1,7 +1,8 @@
 extends XenoTestScene
 ## Test: the grey-box level. Walls block movement and rays, the doorway and corridor are open,
-## the navigation mesh links both rooms, and F1 reveals the geometry.
-## Play (F6): everything is black except the floor grid. Walk into walls with WASD; press F1 to see them.
+## the navigation mesh links both rooms, the camera never draws the unscanned geometry (so it can't
+## cut holes in the floor grid), and F1 reveals it.
+## Play (F6): only the floor grid shows, unbroken. Walk into walls with WASD; press F1 to see them.
 
 const SETTLE_FRAMES: int = 10
 const WALK_FRAMES: int = 240
@@ -15,6 +16,7 @@ const WORLD_MASK: int = 1
 
 @onready var _level: GreyBoxLevel = $GreyBox01
 @onready var _player: Player = $Player
+@onready var _camera: Camera3D = $Camera
 
 
 func setup() -> void:
@@ -46,7 +48,33 @@ func run_checks() -> void:
 	var z: float = _player.global_position.z
 	check(z > ROOM_A_NORTH_FACE_Z and z < ROOM_A_NORTH_FACE_Z + 1.0, "room A's north wall stops the player (z = %.2f)" % z)
 
+	# The grid leak: every black stand-in mesh must be on the unseen render layer, and only there.
+	var black: int = 0
+	var leaking: PackedStringArray = PackedStringArray()
+	for node: Node in _level.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if _uses_sensor_material(mesh_node):
+			black += 1
+			if mesh_node.layers != TopDownCamera.UNSEEN_LAYER_BIT:
+				leaking.append(str(_level.get_path_to(mesh_node)))
+	check(black > 0 and leaking.is_empty(),
+		"all %d black meshes are on the unseen render layer only (not: %s)" % [black, ", ".join(leaking)])
+	var grid := _level.get_node("NavigationRegion3D/Floor/Grid") as MeshInstance3D
+	check((grid.layers & TopDownCamera.UNSEEN_LAYER_BIT) == 0, "the floor grid stays on a seen layer")
+	check((_camera.cull_mask & TopDownCamera.UNSEEN_LAYER_BIT) == 0, "the game camera does not draw the unseen layer")
+
 	GameState.set_debug_reveal(true)
 	check(GreyBoxLevel.sensor_material.albedo_color != Color.BLACK, "F1 reveal turns the grey box grey")
+	check((_camera.cull_mask & TopDownCamera.UNSEEN_LAYER_BIT) != 0, "F1 reveal makes the camera draw the unseen layer")
 	GameState.set_debug_reveal(false)
 	check(GreyBoxLevel.sensor_material.albedo_color == Color.BLACK, "turning reveal off makes it black again")
+	check((_camera.cull_mask & TopDownCamera.UNSEEN_LAYER_BIT) == 0, "turning reveal off hides the unseen layer again")
+
+
+func _uses_sensor_material(mesh_node: MeshInstance3D) -> bool:
+	if mesh_node.mesh == null:
+		return false
+	for surface: int in mesh_node.mesh.get_surface_count():
+		if mesh_node.get_active_material(surface) == GreyBoxLevel.sensor_material:
+			return true
+	return false

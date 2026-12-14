@@ -127,13 +127,30 @@ Newest last. Each entry: date, decision, why, alternatives considered.
   point (the design says "around the player"); a continuous beam with dense points (that is the
   focus beam's job).
 
+## 2026-12-14: Unscanned geometry is never drawn
+
+- **Decision:** every black stand-in mesh (walls, props, the battery pickup, the Drifter's body) is
+  on render layer 2, named "unseen", and on no other layer. `TopDownCamera` leaves layer 2 out of its
+  cull mask; F1 adds it back. The level generator (`tools/gen_grey_box_01.py`) writes `layers = 2` on every mesh but the grid.
+- **Why:** black geometry was invisible against the black background but still opaque, so it cut
+  holes in the floor grid. Every room, crate and the walking Drifter showed as a black shape, which
+  broke pillar 1 ("You only see what you scan").
+- **Side effect:** walls no longer hide dots behind them from the camera. From this steep angle the
+  only dots that could be behind a wall are on faces the pulse can't reach anyway.
+- **Alternatives:** draw the grid on top of everything (grid lines would cross the player and the
+  dots); give the walls the grid shader (perspective would make the grid on wall tops misalign);
+  drop the grid (the design calls for it, and it shows movement in the dark).
+- **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
+  only. `test_grey_box` and `test_drifter` check it.
+
 ## 2026-12-14: Camera framing and the floor grid
 
 - **Decision:** pitch 65 degrees, 34 m back, 45 degree FOV: about 47 x 26 m on screen at 16:9. That
   shows most of a 30 m pulse sideways but not up and down. The camera follows in the physics step;
   physics interpolation is off for now (untested interaction with the per-instance MultiMesh writes).
 - **Decision:** a faint world-space green grid on the floor gives a sense of motion in the dark.
-  It stands in for the sensor HUD grid (vertical slice). It reveals no walls.
+  It stands in for the sensor HUD grid (vertical slice). It reveals no walls (see "Unscanned
+  geometry is never drawn" for how a first version did).
 
 ## 2026-12-14: Drifter navigation
 

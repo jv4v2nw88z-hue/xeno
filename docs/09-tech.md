@@ -65,7 +65,7 @@ any content exists.
 
 | Step | Where | How |
 | --- | --- | --- |
-| 1. Black geometry | `scenes/levels/grey_box_01.tscn`, `assets/materials/sensor_black.tres` | Unlit black material on every wall; black clear colour. Walls still write depth, so dots behind them are hidden. |
+| 1. Unseen geometry | `scenes/levels/grey_box_01.tscn`, `scripts/player/top_down_camera.gd` | Walls, props, pickups and enemy bodies sit on render layer 2 ("unseen"), which the game camera does not draw: only the grid, the dots and the player are on screen. F1 draws the layer in dim grey for debugging. |
 | 2. Pulse raycasts | `scripts/lidar/pulse_emitter.gd` | The ring is split into angle bins at several heights. Each frame every open bin casts only the segment between the last checked radius and the wave front; the first hit closes the bin, then a few jittered rays around it add density. Per-frame ray budgets come from `data/pulse.json`. |
 | 2b. Passive sweep | `scripts/lidar/passive_sweep.gd` | A rotating line around the player casts about two rays a frame against walls only, writing short-lived wall points into the same buffer. A radar wedge mesh on the floor shows the line. |
 | 3. Ring buffer | `scripts/lidar/point_cloud.gd` | One `MultiMesh` with `point_buffer_size` instances. A write cursor wraps around; only new points are written each frame. |

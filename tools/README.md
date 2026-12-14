@@ -1,3 +1,9 @@
 # tools/
 
 Helper scripts that are not part of the game: the headless test runner, the stress-test runner, Blender export scripts.
+
+| Script | What |
+| --- | --- |
+| `run_tests.ps1` | Runs every `scenes/tests/test_*.tscn` headless; exit code = failed scenes |
+| `run_stress_test.ps1` | Windowed 200,000-point stress test at 1080p; writes `docs/stress-test-latest.md` |
+| `gen_grey_box_01.py` | Regenerates `scenes/levels/grey_box_01.tscn` (`python tools/gen_grey_box_01.py scenes/levels/grey_box_01.tscn`) |

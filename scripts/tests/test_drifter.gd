@@ -34,6 +34,9 @@ func run_checks() -> void:
 	var far_start: Vector3 = _far.global_position
 	check(near_start.distance_to(origin) < noise, "setup: the corridor Drifter is inside the noise radius")
 	check(far_start.distance_to(origin) > noise, "setup: the far Drifter is outside the noise radius")
+	var body := _near.get_node("Body") as MeshInstance3D
+	check(body.layers == TopDownCamera.UNSEEN_LAYER_BIT,
+		"the Drifter's black body is on the unseen render layer (never drawn, so it can't blot out the grid)")
 
 	check(_player.emitter.try_pulse(), "the player pulses")
 	check(_near.heard_count == 1 and _near.state == Drifter.State.INVESTIGATING, "the near Drifter hears the pulse")

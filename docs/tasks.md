@@ -62,9 +62,8 @@ are found.
       export preset is made, or the game will not find its tuning data
 - [x] Passive sweep (6 m, free, walls only): `PassiveSweep` on the player, test scene
       `scenes/tests/test_passive_sweep.tscn`
-- [ ] **The floor grid shows the level layout.** The walls are black but opaque, so they cut holes
-      in the green grid and every wall's outline is visible without scanning (pillar 1). Fix: stop
-      the sensor-mode walls hiding the grid (don't draw them, or draw the grid over them)
+- [x] **The floor grid showed the level layout.** Black walls (and the black Drifter) cut holes in
+      the grid. Fixed: unseen geometry is on render layer 2, which the game camera doesn't draw
 - [ ] Pulse sound (sonar ping) and a placeholder Drifter sound, placed in 3D
 - [ ] Drifter "last seen" ghost after the tag fades
 - [ ] Fire: a placeholder hitscan rifle so the Drifter can be killed

@@ -14,6 +14,8 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 - **Scenes:** text only (`.tscn`, `.tres`). Never binary `.scn` or `.res`.
 - **Units:** 1 unit = 1 metre. Y is up. Screen up is world -Z.
 - **Physics layers:** 1 world, 2 player, 3 enemies, 4 pickups (named in `project.godot`).
+- **Render layers:** 1 seen, 2 unseen. Every black stand-in mesh (walls, props, pickups, enemy
+  bodies) goes on layer 2 **only**; the game camera never draws it, so it can't blot out the grid.
 - **Autoloads:** `Data` (tuning loader), `Events` (signal bus), `GameState` (run state).
 
 ## Hard rules

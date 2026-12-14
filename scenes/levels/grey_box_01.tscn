@@ -150,6 +150,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, -6)
 shape = SubResource("Shape_1")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomA_North"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_1")
 
@@ -160,6 +161,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, 6)
 shape = SubResource("Shape_1")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomA_South"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_1")
 
@@ -170,6 +172,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.5, 0)
 shape = SubResource("Shape_2")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomA_West"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_2")
 
@@ -180,6 +183,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3.75)
 shape = SubResource("Shape_3")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomA_EastUpper"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_3")
 
@@ -190,6 +194,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 3.75)
 shape = SubResource("Shape_3")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomA_EastLower"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_3")
 
@@ -200,6 +205,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.5, -1.5)
 shape = SubResource("Shape_4")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/Corridor_North"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_4")
 
@@ -210,6 +216,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.5, 1.5)
 shape = SubResource("Shape_4")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/Corridor_South"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_4")
 
@@ -220,6 +227,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1.5, -8)
 shape = SubResource("Shape_5")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomB_North"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_5")
 
@@ -230,6 +238,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1.5, 8)
 shape = SubResource("Shape_5")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomB_South"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_5")
 
@@ -240,6 +249,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 1.5, 0)
 shape = SubResource("Shape_6")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomB_East"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_6")
 
@@ -250,6 +260,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, -4.75)
 shape = SubResource("Shape_7")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomB_WestUpper"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_7")
 
@@ -260,6 +271,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, 4.75)
 shape = SubResource("Shape_7")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/RoomB_WestLower"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_7")
 
@@ -272,6 +284,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -4)
 shape = SubResource("Shape_8")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/CrateA1"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_8")
 
@@ -282,6 +295,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.5, -4.2)
 shape = SubResource("Shape_8")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/CrateA2"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_8")
 
@@ -292,6 +306,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 1.5, -4.1)
 shape = SubResource("Shape_8")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/CrateA3"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_8")
 
@@ -302,6 +317,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, -4)
 shape = SubResource("Shape_9")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/BarrelA1"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_9")
 
@@ -312,6 +328,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.5, -4.4)
 shape = SubResource("Shape_9")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/BarrelA2"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_9")
 
@@ -322,6 +339,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.5, 3)
 shape = SubResource("Shape_10")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/PillarA"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_10")
 
@@ -332,6 +350,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.5, -4)
 shape = SubResource("Shape_11")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/PillarB1"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_11")
 
@@ -342,6 +361,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.5, -4)
 shape = SubResource("Shape_11")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/PillarB2"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_11")
 
@@ -352,6 +372,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.5, 4)
 shape = SubResource("Shape_11")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/PillarB3"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_11")
 
@@ -362,6 +383,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.5, 4)
 shape = SubResource("Shape_11")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/PillarB4"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_11")
 
@@ -372,6 +394,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.75, 0)
 shape = SubResource("Shape_12")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/CrateStackB"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_12")
 
@@ -382,6 +405,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.5, 6)
 shape = SubResource("Shape_13")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/LowWallB"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_13")
 
@@ -392,6 +416,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.5, -6.5)
 shape = SubResource("Shape_9")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/BarrelB1"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_9")
 
@@ -402,6 +427,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 0.5, -6)
 shape = SubResource("Shape_9")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Props/BarrelB2"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_9")
 
@@ -416,6 +442,7 @@ collision_mask = 0
 shape = SubResource("Shape_battery")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Pickups/Battery"]
+layers = 2
 cast_shadow = 0
 mesh = SubResource("Mesh_battery")
 
