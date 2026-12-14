@@ -1,0 +1,233 @@
+class_name SensorHud
+extends CanvasLayer
+## The sensor HUD (docs/08-art-audio.md, reference screenshot 1), drawn in screen space over the
+## 3D view: range rings in metres around the player, a heading marker ("0° FRONT", screen up)
+## with ticks and the current aim bearing, and markers for tagged contacts. A contact on screen
+## gets corner brackets; one off screen gets an arrow on the screen edge with its distance.
+## Fake blips from the director (Events.fake_blip, via SensorContacts) draw exactly like real ones.
+##
+## The rings are world circles on the floor, projected, so they match the perspective of the
+## points. Everything is a few hundred projected vertices a frame, never a loop over points.
+## TopDownCamera adds this scene when data/view.json sensor_hud_enabled is on. When the player is
+## dead the sensors are off and nothing is drawn.
+## Look: data/view.json (sensor_*, hud_*). Colours come through SensorPalette.
+
+const GROUP: StringName = &"sensor_hud"
+const VIEW_FILE: String = "view"
+const HEADING_TEXT: String = "0° FRONT"
+const RING_LABEL: String = "%d m"
+const DISTANCE_LABEL: String = "%d m"
+const BEARING_LABEL: String = "%03d°"
+const FULL_TURN_DEG: float = 360.0
+## Contacts and arrows are drawn in this order of corners: top-left, top-right, bottom-right, bottom-left.
+const CORNERS: Array[Vector2] = [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]
+const TEXT_GAP_PX: float = 4.0
+
+## What was drawn last frame, for tests: one entry per contact,
+## {id, screen_pos, on_screen, distance, type, name, fake}.
+var markers: Array[Dictionary] = []
+## Screen radius (px, horizontal) of each range ring last frame, for tests.
+var ring_screen_radii: PackedFloat32Array = PackedFloat32Array()
+## Aim bearing shown last frame, in degrees clockwise from screen up.
+var aim_bearing_deg: float = 0.0
+
+var _overlay: Control
+var _font: Font
+var _font_size: int
+var _ring_step: float
+var _ring_count: int
+var _ring_segments: int
+var _ring_width: float
+var _ring_label_bearing: float
+var _heading_ring: int
+var _tick_deg: float
+var _tick_px: float
+var _major_tick_px: float
+var _caret_px: float
+var _edge_margin: float
+var _arrow_px: float
+var _bracket_px: float
+var _bracket_arm_px: float
+var _marker_height: float
+var _ring_color: Color
+var _text_color: Color
+var _enemy_color: Color
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	_overlay = $Overlay
+	_overlay.draw.connect(_draw_overlay)
+	_font = ThemeDB.fallback_font
+	_font_size = Data.integer(VIEW_FILE, "sensor_font_size")
+	_ring_step = Data.num(VIEW_FILE, "sensor_ring_step_m")
+	_ring_count = Data.integer(VIEW_FILE, "sensor_ring_count")
+	_ring_segments = Data.integer(VIEW_FILE, "sensor_ring_segments")
+	_ring_width = Data.num(VIEW_FILE, "sensor_ring_width_px")
+	_ring_label_bearing = Data.num(VIEW_FILE, "sensor_ring_label_bearing_deg")
+	_heading_ring = Data.integer(VIEW_FILE, "sensor_heading_ring")
+	_tick_deg = Data.num(VIEW_FILE, "sensor_heading_tick_deg")
+	_tick_px = Data.num(VIEW_FILE, "sensor_heading_tick_px")
+	_major_tick_px = Data.num(VIEW_FILE, "sensor_heading_major_tick_px")
+	_caret_px = Data.num(VIEW_FILE, "sensor_aim_caret_px")
+	_edge_margin = Data.num(VIEW_FILE, "sensor_edge_margin_px")
+	_arrow_px = Data.num(VIEW_FILE, "sensor_arrow_px")
+	_bracket_px = Data.num(VIEW_FILE, "sensor_bracket_px")
+	_bracket_arm_px = Data.num(VIEW_FILE, "sensor_bracket_arm_px")
+	_marker_height = Data.num(VIEW_FILE, "sensor_marker_height_m")
+	_ring_color = SensorPalette.color("hud_ring_color")
+	_text_color = SensorPalette.color("hud_text_color")
+	_enemy_color = SensorPalette.color("enemy_color")
+
+
+func _process(_delta: float) -> void:
+	_update_markers()
+	_overlay.queue_redraw()
+
+
+## World direction on the floor for a bearing in degrees clockwise from screen up (world -Z).
+static func bearing_dir(bearing_deg: float) -> Vector3:
+	var b: float = deg_to_rad(bearing_deg)
+	return Vector3(sin(b), 0.0, -cos(b))
+
+
+## Bearing in degrees (0..360, clockwise from screen up) of a direction on the floor.
+static func bearing_of(dir: Vector3) -> float:
+	return fposmod(rad_to_deg(atan2(dir.x, -dir.z)), FULL_TURN_DEG)
+
+
+## Where a point off screen is shown: on the inner rectangle `rect`, along the line from its
+## centre towards `screen_pos`.
+static func edge_point(rect: Rect2, screen_pos: Vector2) -> Vector2:
+	var centre: Vector2 = rect.get_center()
+	var d: Vector2 = screen_pos - centre
+	if d.is_zero_approx():
+		return centre
+	var half: Vector2 = rect.size * 0.5
+	var t: float = INF
+	if not is_zero_approx(d.x):
+		t = minf(t, half.x / absf(d.x))
+	if not is_zero_approx(d.y):
+		t = minf(t, half.y / absf(d.y))
+	return centre + d * t
+
+
+func _player() -> Node3D:
+	return get_tree().get_first_node_in_group(Player.GROUP) as Node3D
+
+
+func _sensors_on(player: Node3D) -> bool:
+	return player != null and not ("dead" in player and player.get("dead"))
+
+
+func _inner_rect() -> Rect2:
+	return _overlay.get_rect().grow(-_edge_margin)
+
+
+func _update_markers() -> void:
+	markers.clear()
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var player: Node3D = _player()
+	var tracker := get_tree().get_first_node_in_group(SensorContacts.GROUP) as SensorContacts
+	if camera == null or tracker == null or not _sensors_on(player):
+		return
+	var from: Vector3 = player.global_position
+	var inner: Rect2 = _inner_rect()
+	for contact: Dictionary in tracker.contacts():
+		var pos: Vector3 = contact["position"]
+		var world: Vector3 = pos + Vector3.UP * _marker_height
+		var screen: Vector2 = camera.unproject_position(world)
+		var on_screen: bool = not camera.is_position_behind(world) and inner.has_point(screen)
+		markers.append({"id": contact["id"], "screen_pos": screen if on_screen else edge_point(inner, screen),
+			"on_screen": on_screen, "distance": Vector2(pos.x - from.x, pos.z - from.z).length(),
+			"type": contact["type"], "name": contact["name"], "fake": contact["fake"],
+			"life": tracker.life_fraction(contact), "toward": screen})
+
+
+func _draw_overlay() -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var player: Node3D = _player()
+	if camera == null or not _sensors_on(player):
+		return
+	var centre: Vector3 = player.get_global_transform_interpolated().origin
+	_draw_rings(camera, centre)
+	_draw_heading(camera, centre, player)
+	_draw_markers()
+
+
+func _ground_screen(camera: Camera3D, centre: Vector3, bearing_deg: float, radius: float) -> Vector2:
+	return camera.unproject_position(centre + bearing_dir(bearing_deg) * radius)
+
+
+func _draw_rings(camera: Camera3D, centre: Vector3) -> void:
+	ring_screen_radii.resize(_ring_count)
+	var centre_px: Vector2 = camera.unproject_position(centre)
+	var step: float = FULL_TURN_DEG / float(_ring_segments)
+	for ring: int in _ring_count:
+		var radius: float = _ring_step * float(ring + 1)
+		var line := PackedVector2Array()
+		line.resize(_ring_segments + 1)
+		for i: int in _ring_segments + 1:
+			line[i] = _ground_screen(camera, centre, step * float(i), radius)
+		_overlay.draw_polyline(line, _ring_color, _ring_width, true)
+		ring_screen_radii[ring] = absf(_ground_screen(camera, centre, FULL_TURN_DEG * 0.25, radius).x - centre_px.x)
+		var label_at: Vector2 = _ground_screen(camera, centre, _ring_label_bearing, radius)
+		_overlay.draw_string(_font, label_at + Vector2(TEXT_GAP_PX, -TEXT_GAP_PX), RING_LABEL % roundi(radius),
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, _text_color)
+
+
+func _draw_heading(camera: Camera3D, centre: Vector3, player: Node3D) -> void:
+	var radius: float = _ring_step * float(clampi(_heading_ring, 1, maxi(_ring_count, 1)))
+	var centre_px: Vector2 = camera.unproject_position(centre)
+	var ticks: int = maxi(roundi(FULL_TURN_DEG / _tick_deg), 1)
+	for i: int in ticks:
+		var bearing: float = _tick_deg * float(i)
+		var at: Vector2 = _ground_screen(camera, centre, bearing, radius)
+		var out: Vector2 = (at - centre_px).normalized()
+		var length: float = _major_tick_px if i == 0 else _tick_px
+		_overlay.draw_line(at, at + out * length, _text_color if i == 0 else _ring_color, _ring_width, true)
+	var front: Vector2 = _ground_screen(camera, centre, 0.0, radius) + Vector2(0.0, -_major_tick_px - TEXT_GAP_PX)
+	_draw_centred(HEADING_TEXT, front, _text_color)
+	if not "aim_direction" in player:
+		return
+	var aim: Vector3 = player.get("aim_direction")
+	aim_bearing_deg = bearing_of(aim)
+	var tip: Vector2 = _ground_screen(camera, centre, aim_bearing_deg, radius)
+	var dir: Vector2 = (tip - centre_px).normalized()
+	_draw_arrow(tip, dir, _caret_px, _text_color)
+	_overlay.draw_string(_font, tip + dir * (_caret_px + TEXT_GAP_PX), BEARING_LABEL % roundi(aim_bearing_deg),
+		HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, _text_color)
+
+
+func _draw_markers() -> void:
+	var centre: Vector2 = _inner_rect().get_center()
+	for marker: Dictionary in markers:
+		var at: Vector2 = marker["screen_pos"]
+		var color: Color = _enemy_color
+		color.a = float(marker["life"])
+		if marker["on_screen"]:
+			_draw_brackets(at, color)
+		else:
+			var dir: Vector2 = (Vector2(marker["toward"]) - centre).normalized()
+			_draw_arrow(at, dir, _arrow_px, color)
+			var label_at: Vector2 = at - dir * (_arrow_px + _font_size)
+			_draw_centred(DISTANCE_LABEL % roundi(float(marker["distance"])), label_at, color)
+
+
+func _draw_brackets(at: Vector2, color: Color) -> void:
+	for corner: Vector2 in CORNERS:
+		var c: Vector2 = at + corner * _bracket_px
+		_overlay.draw_line(c, c - Vector2(corner.x, 0.0) * _bracket_arm_px, color, _ring_width, true)
+		_overlay.draw_line(c, c - Vector2(0.0, corner.y) * _bracket_arm_px, color, _ring_width, true)
+
+
+## A filled triangle with its tip at `tip`, pointing along `dir`.
+func _draw_arrow(tip: Vector2, dir: Vector2, size: float, color: Color) -> void:
+	var side: Vector2 = Vector2(-dir.y, dir.x) * size * 0.5
+	var back: Vector2 = tip - dir * size
+	_overlay.draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), color)
+
+
+func _draw_centred(text: String, at: Vector2, color: Color) -> void:
+	var size: Vector2 = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size)
+	_overlay.draw_string(_font, at - Vector2(size.x * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, color)

@@ -72,6 +72,10 @@ func _ready() -> void:
 	_material = make_material(points_mode)
 	material_override = _material
 	_find_track()
+	# What the sensor knows about enemies lives with the cloud, so every lidar scene has it.
+	var contacts := SensorContacts.new()
+	contacts.name = "SensorContacts"
+	add_child(contacts)
 
 
 func _process(delta: float) -> void:

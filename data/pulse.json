@@ -32,5 +32,9 @@
 
   "echo_sectors": 8,
   "echo_min_hits": 6,
-  "echo_delay_mult": 1.0
+  "echo_delay_mult": 1.0,
+
+  "fake_blip_shell_points": 120,
+  "fake_blip_radius_m": 0.4,
+  "fake_blip_height_m": 1.8
 }

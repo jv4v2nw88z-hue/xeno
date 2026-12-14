@@ -8,7 +8,8 @@ State summary (2026-12-14, start of task list 1):
 5. Rules for this run: edit only my files; requests to Agent 5 and other agents go below.
 
 ## Done
-- 2026-12-14 Task 1: camera look-ahead, pulse zoom-out, screen shake from `Events.camera_shake_requested`, physics interpolation; `test_lidar_camera` (commit below)
+- 2026-12-14 Task 1: camera look-ahead, pulse zoom-out, screen shake from `Events.camera_shake_requested`, physics interpolation; `test_lidar_camera` (33e8536)
+- 2026-12-14 Task 2: sensor HUD (`scripts/ui/sensor_hud.gd`, `scenes/ui/sensor_hud.tscn`): projected range rings with metre labels, "0° FRONT" heading ticks and aim bearing, brackets on tagged contacts, edge arrows with distance for off-screen ones, fake blips; contact tracker `SensorContacts`; `test_lidar_sensor_hud`
 
 ## Decisions
 - 2026-12-14: Camera framing answer to the open question: lean towards the aim (up to 6 m, `camera_lookahead_max_m`) and pull back to 1.3x distance while your own pulse wave travels (about 61 x 34 m), then hold 0.5 s and ease back. Accept that the outer ring of a 30 m pulse still runs off screen; the edge arrows (task 2) cover what is out of view. Why: a permanent 60 m view makes points and the player tiny; a short pull-back shows the wave doing its work. Alternatives: permanent zoom-out; shorter pulse range (design change, not mine).
@@ -16,6 +17,11 @@ State summary (2026-12-14, start of task list 1):
 - 2026-12-14: Only the followed character's own loud pulse zooms (the emitter must be under the camera target). Floodlight and EMP scans are silent and repeat, so they would pump the zoom. Alternatives: zoom on `Events.scan_started` (pumps under Floodlight).
 - 2026-12-14: Screen shake goes through `h_offset`/`v_offset` in `_process`, scaled by `shake_strength` from `user://settings.json` (1.0 when missing). A weaker shake never cuts a stronger one short. Why: offsets do not touch the transform, so shake never fights the follow or physics interpolation.
 - 2026-12-14: Physics interpolation is turned on at runtime by the camera when `view.json physics_interpolation` is true (`get_tree().physics_interpolation`), because `project.godot` is Agent 5's. `PointCloud` opts out (`PHYSICS_INTERPOLATION_MODE_OFF`): its points are static and written in the physics step, so interpolating it could only smear a new point from the one it overwrote. Before/after numbers: task 6 bench.
+
+- 2026-12-14: The sensor HUD is added by `TopDownCamera` (flag `view.json sensor_hud_enabled`), and the contact tracker `SensorContacts` by `PointCloud`. Why: every gameplay scene already has both, so no other agent's scene needs editing, and the HUD draws from that camera's point of view. Alternatives: a node in `player.tscn` (Agent 3's) or in each run scene (Agent 5's).
+- 2026-12-14: Range rings are world circles on the floor, projected each frame (3 rings x 96 segments), not screen circles. Why: they match the perspective of the points, so "10 m" on the ring is 10 m in the cloud. Cost is a few hundred `unproject_position` calls, not a loop over points.
+- 2026-12-14: Contacts come from `Events.enemy_tagged` (+ tag lifetime), not by polling each enemy's `PulseTag`. Fake blips (`Events.fake_blip`) are drawn the same way and paint a red body shell in the cloud, so the player cannot tell them apart. Enemy names and types come from `display_name`/`enemy_type` (contracts) with the `PulseTag` name as a fallback.
+- 2026-12-14: When the player is dead the sensor HUD draws nothing ("the suit's sensors die with you", as the sweep does).
 
 ## Found tasks
 

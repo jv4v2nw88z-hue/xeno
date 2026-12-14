@@ -20,6 +20,9 @@ extends Camera3D
 ## It never draws render layer 2, "unseen": the black stand-in geometry (walls, props, pickups,
 ## enemy bodies) that only exists to be scanned. Drawn black, it would still cut holes in the floor
 ## grid and give its shape away. The F1 debug reveal draws it again.
+##
+## It adds the sensor HUD (scenes/ui/sensor_hud.tscn) when view.json sensor_hud_enabled is on: the
+## rings, heading and edge arrows are drawn from this camera's point of view.
 
 enum LookSource { NONE, MOUSE, STICK }
 
@@ -34,6 +37,7 @@ const SHAKE_SETTING_KEY: String = "shake_strength"
 const DEFAULT_SHAKE_SETTING: float = 1.0
 ## The second shake axis runs at this ratio of the first, so the motion never repeats as a line.
 const SHAKE_AXIS_RATIO: float = 1.37
+const SENSOR_HUD_SCENE: PackedScene = preload("res://scenes/ui/sensor_hud.tscn")
 
 ## Node to follow. Empty: the first node in the "player" group.
 @export var target_path: NodePath
@@ -48,6 +52,7 @@ var shake_left: float = 0.0
 var shake_duration: float = 0.0
 var shake_strength: float = 0.0
 var look_source: LookSource = LookSource.NONE
+var sensor_hud: SensorHud
 
 var _target: Node3D
 var _offset: Vector3
@@ -99,6 +104,9 @@ func _ready() -> void:
 	_on_debug_reveal_changed(GameState.debug_reveal)
 	_find_target()
 	_snap_to_target()
+	if Data.flag(DATA_FILE, "sensor_hud_enabled"):
+		sensor_hud = SENSOR_HUD_SCENE.instantiate() as SensorHud
+		add_child(sensor_hud)
 
 
 func _unhandled_input(event: InputEvent) -> void:
