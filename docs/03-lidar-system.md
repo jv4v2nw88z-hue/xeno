@@ -9,7 +9,8 @@ enemy that hears it where you are standing. All other systems hang off that rule
    It paints walls within about 6 m at low density. An enemy it crosses is painted whole, once per
    pass: a red shell over its body that stays where it was painted, so a moving enemy leaves a trail
    of fading snapshots. It never tags them (no label, no outline that follows them: that takes a
-   pulse). The player can turn it off. *(Changed 2026-12-14 at the team's request: it used to never
+   pulse). It is silent, but an enemy it paints notices it and comes to where you stood; enemies
+   beyond its reach never do. The player can turn it off to sneak. *(Changed 2026-12-14 at the team's request: it used to never
    reveal enemies, then showed only the few points its rays hit. See decisions.md.)*
    Any scan that touches an enemy shows its whole body, back included, not just the side facing you.
 2. **Pulse (main scan button).** A ring wave expands from the player out to full range. Walls it

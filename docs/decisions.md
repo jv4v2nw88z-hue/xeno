@@ -144,6 +144,18 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
 
+## 2026-12-14: Drifters notice the sweep only when it reaches them (team request)
+
+- **Decision (from the team):** a Drifter the passive sweep paints (inside its 6 m reach, with
+  nothing in between) notices it, once per pass: it growls and walks to where the player stood.
+  Drifters the sweep doesn't reach never react. Not a noise event, so it can't spread to others.
+  `reacts_to_sweep` in `data/enemies.json` lets other enemy types opt out.
+- **Why:** the free sweep now has a cost up close, which gives the Tab toggle a real use (sneaking).
+- **Also decided by the team:** keep close-range sensing (3.5 m) and the strike flash. Both open
+  questions are closed.
+- **Alternatives:** the sweep as a short-radius noise (simpler, but it would alert Drifters behind
+  walls it never touched).
+
 ## 2026-12-14: Any scan shows the whole enemy (team request)
 
 - **Decision (from the team):** when a scan touches an enemy, draw its whole body, not just the few

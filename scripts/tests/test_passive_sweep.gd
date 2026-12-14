@@ -1,10 +1,10 @@
 extends XenoTestScene
 ## Test: the passive sweep. A slow rotating line paints nearby walls with short-lived dots, for free.
-## An enemy it crosses is painted whole, once per pass (no tag, no label); pickups stay dark; it
-## makes no noise; Tab turns it off and on.
+## An enemy it crosses is painted whole, once per pass (no tag, no label), and notices the sweep;
+## an enemy beyond its reach never does. Pickups stay dark; it makes no noise; Tab turns it off and on.
 ## Play (F6): stand still and watch room A's walls fill in around you, then walk around. A Drifter
-## stands 3 m away, frozen for this test: each pass paints its whole body in red. Press Space to
-## pulse and it gets a full tag.
+## stands 3 m away, frozen for this test: each pass paints its whole body in red (and would send it
+## your way). Press Space to pulse and it gets a full tag.
 ## The battery pickup in the corner stays dark. Tab turns the sweep off. F1 shows the grey box.
 
 const SETTLE_FRAMES: int = 2
@@ -29,6 +29,7 @@ var _pulses_heard: int = 0
 @onready var _level: GreyBoxLevel = $GreyBox01
 @onready var _player: Player = $Player
 @onready var _drifter: Drifter = $Drifter
+@onready var _far: Drifter = $DrifterFar
 @onready var _cloud: PointCloud = $PointCloud
 
 
@@ -101,6 +102,12 @@ func run_checks() -> void:
 	check(stray_enemy_points == 0, "every red point is on the Drifter's body (%d were not)" % stray_enemy_points)
 	check(_drifter.tag.hit_count == 0, "the sweep does not tag the Drifter (no outline or label; that takes a pulse)")
 	check(_pulses_heard == 0 and _drifter.heard_count == 0, "the sweep is silent: no noise event")
+	check(_drifter.sweep_alerts == 1 and _drifter.state == Drifter.State.INVESTIGATING,
+		"the Drifter it painted notices the sweep, once per pass")
+	check(Vector2(_drifter.target_position.x - origin.x, _drifter.target_position.z - origin.z).length() < TOLERANCE_M,
+		"and heads for where the player stood")
+	check(_far.global_position.distance_to(origin) > radius and _far.sweep_alerts == 0 and _far.state == Drifter.State.IDLE,
+		"a Drifter beyond the sweep's reach never notices it")
 	check(is_equal_approx(_player.emitter.battery_pct, battery_before), "the sweep costs no battery")
 
 	# The wedge follows the line and the player.

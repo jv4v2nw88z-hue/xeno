@@ -3,8 +3,10 @@ extends Node3D
 ## The passive sweep (docs/03-lidar-system.md): a slow rotating line around its owner that paints
 ## nearby walls at low density, for free. An enemy it crosses is painted whole, once per pass: a
 ## shell of red points over its body that stays where it was painted, so a moving enemy leaves a
-## fading trail of snapshots that shows where it is heading. It never shows pickups, never tags
-## (no label, no outline that follows the enemy: that takes a pulse) and makes no noise.
+## fading trail of snapshots that shows where it is heading. It never shows pickups and never tags
+## (no label, no outline that follows the enemy: that takes a pulse). It makes no noise, but an
+## enemy it paints notices it (on_sweep_hit, once per pass) and may come for you; enemies beyond
+## its reach never do.
 ## Tab (toggle_sweep) turns it on and off.
 ##
 ## The line turns at a constant rate. Each physics frame it casts one ray for every angle step it
@@ -20,6 +22,7 @@ const WEDGE_SHADER: Shader = preload("res://shaders/sweep_wedge.gdshader")
 ## Physics layers the sweep sees: 1 world, 3 enemies. Pickups (4) stay hidden.
 const RAY_MASK: int = (1 << 0) | (1 << 2)
 const ENEMY_GROUP: StringName = &"enemy"
+const SWEEP_HIT_METHOD: StringName = &"on_sweep_hit"
 ## Wedge mesh resolution: one triangle per this many degrees of trail.
 const WEDGE_STEP_DEG: float = 2.0
 
@@ -130,7 +133,11 @@ func _paint_hit(pos: Vector3, collider: Object) -> int:
 		var tag := (collider as Node).get_node_or_null(^"PulseTag") as PulseTag
 		if tag == null:
 			return 1
-		return 1 + tag.paint_shell_world(_point_cloud, enemy_shell_points, dot_lifetime, enemy_shell_cooldown)
+		var shell: int = tag.paint_shell_world(_point_cloud, enemy_shell_points, dot_lifetime, enemy_shell_cooldown)
+		# Once per pass, like the shell: the enemy notices the sweep that just painted it.
+		if shell > 0 and collider.has_method(SWEEP_HIT_METHOD):
+			collider.call(SWEEP_HIT_METHOD, global_position)
+		return 1 + shell
 	_point_cloud.add_point(pos, PointCloud.PointType.WALL, dot_lifetime)
 	return 1
 

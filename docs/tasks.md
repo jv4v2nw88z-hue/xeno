@@ -76,6 +76,7 @@ are found.
 - [x] The Drifter attacks: damage to the player when it reaches you, player health and death
       (`scenes/tests/test_drifter_attack.tscn`)
 - [x] Any scan that touches an enemy shows its whole body (team request)
+- [x] Drifters notice the sweep, but only when it reaches them (team request)
 - [ ] Health pickups (health only comes from searching; there is no regeneration)
 - [ ] Death ends the run properly (back to the hub, keep data, lose the build); for now R reloads
       the scene

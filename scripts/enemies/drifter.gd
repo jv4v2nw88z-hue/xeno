@@ -5,6 +5,9 @@ extends CharacterBody3D
 ## not to where the player is now. Pulse, then move. A pulse that touches it tags it red (PulseTag
 ## child). Shots hurt it and stagger it (it slows to a crawl for a moment); at zero health it
 ## bursts into red dots and is freed.
+## The passive sweep gives you away to a Drifter it paints (so only within the sweep's reach, with
+## nothing in between): it growls and walks to where you stood, as if it heard you. Drifters the
+## sweep doesn't reach never notice it. Turn the sweep off to sneak.
 ## Up close it senses the player without a sound (within sense_radius_m, with a clear line) and
 ## shuffles straight at them. In reach it winds up (a rising snarl, attack_windup_s), then strikes:
 ## if the player is still within attack_reach_m they take attack_damage, and either way its whole
@@ -51,6 +54,7 @@ var attack_recover: float
 var attack_damage: float
 var strike_shell_points: int
 var strike_shell_lifetime: float
+var reacts_to_sweep: bool
 
 var state: State = State.IDLE
 ## Where the last pulse it heard started.
@@ -69,6 +73,8 @@ var attacks_started: int = 0
 var attacks_landed: int = 0
 var attacks_missed: int = 0
 var attacks_interrupted: int = 0
+## Times the passive sweep gave the player away to it.
+var sweep_alerts: int = 0
 
 var _gravity: float
 ## Our own waypoint cursor into _path; it only moves forward (see _next_flat_waypoint).
@@ -110,6 +116,7 @@ func _ready() -> void:
 	attack_damage = Data.num(DATA_FILE, DATA_KEY + "attack_damage")
 	strike_shell_points = Data.integer(DATA_FILE, DATA_KEY + "strike_shell_points")
 	strike_shell_lifetime = Data.num(DATA_FILE, DATA_KEY + "strike_shell_lifetime_s")
+	reacts_to_sweep = Data.flag(DATA_FILE, DATA_KEY + "reacts_to_sweep")
 	_sight_query = PhysicsRayQueryParameters3D.new()
 	_sight_query.collision_mask = SIGHT_MASK
 	health = max_health
@@ -125,6 +132,14 @@ func _ready() -> void:
 func on_pulse_hit(world_pos: Vector3, origin: Vector3) -> void:
 	if tag.add_hit(world_pos, origin):
 		Events.enemy_tagged.emit(self, origin.distance_to(global_position))
+
+
+## Called by PassiveSweep once per pass that paints this body; `origin` is where the sweep is.
+func on_sweep_hit(origin: Vector3) -> void:
+	if not reacts_to_sweep:
+		return
+	_alert(origin)
+	sweep_alerts += 1
 
 
 ## Called by Gun for every shot that hits this body.
@@ -175,15 +190,21 @@ func _physics_process(delta: float) -> void:
 func _on_noise_made(origin: Vector3, noise_radius: float, _source: Node) -> void:
 	if dead or global_position.distance_to(origin) > noise_radius * hearing_mult:
 		return
-	# Already on the player: a noise doesn't pull it away.
-	if state == State.CHASING or state == State.WINDUP or state == State.RECOVERING:
-		return
-	heard_count += 1
+	if _alert(origin):
+		heard_count += 1
+
+
+## Something gave the player away at `origin`: growl and go there. Returns false if it is already
+## after the player (chasing or attacking), which a new clue doesn't change.
+func _alert(origin: Vector3) -> bool:
+	if dead or state == State.CHASING or state == State.WINDUP or state == State.RECOVERING:
+		return false
 	_say(_alert_pitch)
 	alerts_played += 1
 	target_position = origin
 	_agent.target_position = origin
 	state = State.INVESTIGATING
+	return true
 
 
 ## True if `target` is alive, within sense_radius_m on the ground plane and nothing solid is between
