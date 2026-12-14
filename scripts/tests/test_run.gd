@@ -2,10 +2,14 @@ extends XenoTestScene
 ## Test: death ends the run (docs/02-core-loop.md). The run scene puts everyone on their spawns and
 ## starts a run; kills earn salvaged data; dying ends the run, banks the data in the save file,
 ## shows the summary and R returns to the hub, where the totals show and a new run can start.
-## Uses its own save file (user://test_run_meta.json), never the real one, and doesn't change scene.
+## Uses its own save file (user://test_run_meta_<folder hash>.json), never the real one, and doesn't change scene.
 ## Play (F6): this is the run scene. Better: play the project (F5), which starts at the hub.
 
-const TEST_META_PATH: String = "user://test_run_meta.json"
+## Each checkout (main and every agent worktree) shares user://, and their test runs can overlap,
+## so the file name carries a hash of the project folder.
+const TEST_META_PATTERN: String = "user://test_run_meta_%d.json"
+
+var _meta_path: String = TEST_META_PATTERN % ProjectSettings.globalize_path("res://").hash()
 const SETTLE_FRAMES: int = 10
 const SPARE_FRAMES: int = 3
 const SPAWN_TOLERANCE_M: float = 0.1
@@ -19,9 +23,9 @@ var _summaries: Array[Dictionary] = []
 
 func setup() -> void:
 	GameState.scene_changes_enabled = false
-	GameState.meta_path = TEST_META_PATH
-	if FileAccess.file_exists(TEST_META_PATH):
-		DirAccess.remove_absolute(TEST_META_PATH)
+	GameState.meta_path = _meta_path
+	if FileAccess.file_exists(_meta_path):
+		DirAccess.remove_absolute(_meta_path)
 	GameState.load_meta()
 	_player.sweep.enabled = false
 
@@ -55,7 +59,7 @@ func run_checks() -> void:
 	check(hud.is_death_shown() and not hud.get_node("DeathMessage").text.contains("restart"),
 		"the HUD says SIGNAL LOST, without the scene-restart hint")
 	check(GameState.meta["runs"] == 1 and GameState.meta["data_banked"] == per_kill, "the data is banked")
-	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_META_PATH))
+	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(_meta_path))
 	check(saved is Dictionary and int(saved["data_banked"]) == per_kill and int(saved["runs"]) == 1,
 		"and saved to disk")
 	var clock: float = GameState.run_time_s
@@ -88,7 +92,7 @@ func run_checks() -> void:
 	hub.queue_free()
 
 	# Leave nothing behind.
-	DirAccess.remove_absolute(TEST_META_PATH)
+	DirAccess.remove_absolute(_meta_path)
 	GameState.meta_path = GameState.DEFAULT_META_PATH
 	GameState.scene_changes_enabled = true
 

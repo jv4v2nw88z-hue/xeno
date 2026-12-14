@@ -71,3 +71,35 @@ signal enemy_tagged(enemy: Node3D, distance: float)
 ## The F1 debug view that shows the grey box was turned on or off.
 @warning_ignore("unused_signal")
 signal debug_reveal_changed(enabled: bool)
+
+# --- Vertical slice contracts (docs/contracts.md). Declared ahead of their emitters so agents
+# --- can connect to them now.
+
+## The AI director's threat meter changed. `level` is 0..1 (Agent 2 emits; music, HUD listen).
+@warning_ignore("unused_signal")
+signal threat_changed(level: float)
+
+## The director started a surge (the peak: a Swarm and the loudest music).
+@warning_ignore("unused_signal")
+signal surge_started()
+
+## The surge ended and the forced quiet stretch began.
+@warning_ignore("unused_signal")
+signal surge_ended()
+
+## The director wants the HUD to show a blip that isn't there, at `position` (a horror tool).
+@warning_ignore("unused_signal")
+signal fake_blip(position: Vector3)
+
+## The scanner's heat changed (WARDEN-7). `value` is 0..1 of the overheat threshold.
+@warning_ignore("unused_signal")
+signal heat_changed(value: float)
+
+## A floor objective was done (`id` names it, e.g. "restore_power"). Locked exits listen.
+@warning_ignore("unused_signal")
+signal objective_completed(id: String)
+
+## Something wants the camera to shake: `strength` 0..1 (scaled by the player's shake setting in
+## the camera), for `duration_s`. Agent 3 emits (hits, explosions); Agent 1's camera listens.
+@warning_ignore("unused_signal")
+signal camera_shake_requested(strength: float, duration_s: float)

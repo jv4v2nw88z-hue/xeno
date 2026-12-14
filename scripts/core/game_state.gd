@@ -14,9 +14,14 @@ const RUN_FILE: String = "run"
 const HUB_SCENE: String = "res://scenes/hub/hub.tscn"
 const RUN_SCENE: String = "res://scenes/run/run_grey_box.tscn"
 const DEFAULT_META_PATH: String = "user://meta.json"
+const DEFAULT_CHARACTER: String = "warden_7"
 const META_KEYS: PackedStringArray = ["runs", "data_banked", "best_time_s", "total_kills"]
 
 var debug_reveal: bool = false
+
+## The character chosen in the hub: a top-level key of data/characters.json. The player reads it
+## when it spawns. The default is the first playable character.
+var selected_character: String = DEFAULT_CHARACTER
 
 var run_state: RunState = RunState.NONE
 var run_time_s: float = 0.0

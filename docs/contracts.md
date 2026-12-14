@@ -1,0 +1,229 @@
+# Contracts: what every agent can rely on
+
+Owned by Agent 5 (Integration). If you need a change here, write it under "Requests to Agent 5" in
+your log. Anything in this file is on `main`; merge `main` into your branch to get it.
+
+## Autoloads
+
+| Name | Script | What |
+| --- | --- | --- |
+| `Data` | `scripts/core/data_loader.gd` | Tuning from `data/*.json`. `Data.num(file, "a.b")`, `integer`, `flag`, `text`, `color`, `floats`, `section`, `has_value`, `reload()`. A missing key is a `push_error`, never a silent default. |
+| `Events` | `scripts/core/event_bus.gd` | Signal bus for anything that crosses systems (below). |
+| `GameState` | `scripts/core/game_state.gd` | Run state (`run_state`, `is_in_run()`, `start_run()`, `begin_run()`, `end_run()`, `return_to_hub()`), meta save (`meta`, `user://meta.json`), `debug_reveal`, `selected_character` (a key of `data/characters.json`, default `"warden_7"`). |
+
+## Events signals
+
+Existing (in the code before the vertical slice):
+
+| Signal | Arguments | Emitted by |
+| --- | --- | --- |
+| `pulse_emitted` | `origin: Vector3, noise_radius: float, source: Node` | `PulseEmitter` (loud pulses) |
+| `noise_made` | `origin: Vector3, radius: float, source: Node` | Gun, pulse, decoy; anything enemies can hear |
+| `scan_started` | `origin: Vector3, source: Node` | Any scan wave, loud or silent (Floodlight) |
+| `enemy_tagged` | `enemy: Node3D, distance: float` | A pulse touched an enemy |
+| `enemy_killed` | `enemy: Node3D, position: Vector3` | Enemy, just before it is freed |
+| `player_damaged` | `amount: float, health: float, source_position: Vector3` | `Player` |
+| `player_healed` | `amount: float, health: float` | `Player` |
+| `player_regen_started` | `total: float, rate: float` | `Player` (medkit) |
+| `player_died` | `position: Vector3` | `Player` |
+| `pickup_collected` | `pickup_id: String, amount: float, position: Vector3` | `Pickup` |
+| `power_up_started` | `kind: String, seconds: float` | `PowerUps` |
+| `power_up_ended` | `kind: String` | `PowerUps` |
+| `emp_fired` | `origin: Vector3, radius: float, killed: int` | `PowerUps` |
+| `decoy_landed` | `position: Vector3` | `Decoy` |
+| `run_started` | none | `GameState.begin_run()` |
+| `run_ended` | `summary: Dictionary` (run, time_s, kills, data, data_banked, pulses, pickups, damage_taken) | `GameState.end_run()` |
+| `debug_reveal_changed` | `enabled: bool` | `GameState` (F1) |
+
+Added for the vertical slice (declared now; the named agent emits them):
+
+| Signal | Arguments | Emitter | Listeners |
+| --- | --- | --- | --- |
+| `threat_changed` | `level: float` (0..1) | Agent 2, director | Agent 3 music, Agent 2 overlay |
+| `surge_started` | none | Agent 2, director | Agent 3 music |
+| `surge_ended` | none | Agent 2, director | Agent 3 music |
+| `fake_blip` | `position: Vector3` | Agent 2, director | Agent 1 sensor HUD |
+| `heat_changed` | `value: float` (0..1 of the overheat threshold) | Agent 3, scanner heat | Agent 3 player HUD, Agent 1 sensor HUD (optional) |
+| `objective_completed` | `id: String` (e.g. `"restore_power"`) | Agent 4, interact point | Agent 4 locked exit, Agent 2 director, Agent 5 run scene |
+| `camera_shake_requested` | `strength: float` (0..1), `duration_s: float` | Agent 3 (hits, EMP) | Agent 1 camera, scaled by the player's shake setting |
+
+Signals are past tense, declared with `@warning_ignore("unused_signal")`, emitted with `.emit()`.
+
+## Physics and render layers
+
+- Physics: **1 world, 2 player, 3 enemies, 4 pickups.** Every level collider is on layer 1.
+- Render: **1 seen, 2 unseen.** Every black stand-in mesh (walls, props, pickups, enemy bodies) is on
+  render layer 2 **only**. The game camera never draws layer 2, so nothing black can cover the point
+  grid. The grey-box test checks this rule; extend it for every new piece.
+
+## Groups
+
+| Group | Who joins | Used by |
+| --- | --- | --- |
+| `player` | `Player` | Everyone who needs the player (`Player.GROUP`) |
+| `enemy` | Every enemy | Pulse, sweep, gun, EMP, director |
+| `disguised` | A Mimic while it is disguised (it **leaves** `enemy` at the same time) | Agent 2. Lidar and gun then treat it as world: white points, no blip, no tag, no damage. Nobody else needs to change. |
+| `point_cloud` | `PointCloud` | Anything that writes points |
+| `pulse_emitter` | `PulseEmitter` | HUDs, power-ups |
+| `passive_sweep` | `PassiveSweep` | HUDs |
+| `gun` | `Gun` | HUDs |
+| `pickup` | `Pickup` | Pulse (amber points) |
+| `scanner_power` | Agent 3's scanner heat node on the player (one at most) | Agent 1's `PulseEmitter` and `FocusBeam` (below) |
+| `enemy_spawn` | `Marker3D` in rooms (Agent 4) | Agent 2's director |
+| `pickup_spawn` | `Marker3D` in rooms (Agent 4) | Agent 4 floor layout, later the generator |
+| `door_socket` | `Marker3D` in rooms (Agent 4) | The future room-stitching generator |
+
+Find shared nodes by group, never by a hard-coded path.
+
+## Hooks between systems (duck-typed; call only if `has_method`)
+
+On enemies (Agent 2 implements, the caller owns the call site):
+
+| Method | Called by | When |
+| --- | --- | --- |
+| `on_pulse_hit(world_pos: Vector3, origin: Vector3)` | `PulseEmitter` (Agent 1) | A pulse ray hit it |
+| `on_sweep_hit(origin: Vector3)` | `PassiveSweep` (Agent 1) | The sweep painted it |
+| `on_focus_hit(world_pos: Vector3, origin: Vector3)` | `FocusBeam` (Agent 1, new) | The focus beam is on it (each tick) |
+| `on_emp(origin: Vector3)` | `PowerUps` (Agent 3) | An EMP went off in range |
+| `take_damage(amount: float, hit_pos: Vector3, from: Vector3)` | `Gun` (Agent 3) | A shot hit it |
+
+Every enemy also exposes `enemy_type: StringName` (`&"drifter"`, `&"stalker"`, `&"mimic"`,
+`&"listener"`) and `display_name: String`. The focus beam shows them, and the music uses
+`enemy_type` to find a close Stalker.
+
+**Scanner power (WARDEN-7 heat).** Agent 3 owns heat; Agent 1 owns `PulseEmitter`. If a node in group
+`scanner_power` exists, `PulseEmitter` and `FocusBeam` use it as follows; with no such node they keep
+the battery rules they have now (other characters, tests).
+
+```gdscript
+func uses_battery() -> bool          # false for WARDEN-7: pulses cost heat, not battery
+func can_scan() -> bool              # false while overheated (scanner off)
+func on_pulse_fired() -> void        # adds heat, unless an Overclock charge is used
+func on_focus_tick(delta: float) -> void  # heat (or nothing) per second of focus beam
+```
+
+Overclock (three pulses in a row) uses the existing `PulseEmitter.set_overcharge(enabled, cooldown)`
+for the short cooldown; `on_pulse_fired()` spends the Overclock charge instead of adding heat.
+
+**Levels.** A floor scene's root script provides `get_spawn(marker_name: String) -> Vector3` and has a
+`Marker3D` named `PlayerSpawn` (like `GreyBoxLevel`). Agent 5's run scene loads the floor and places
+the player there. The interact point reads the `interact` input itself and emits
+`Events.objective_completed(id)`.
+
+## Input actions
+
+`move_left/right/up/down`, `aim_left/right/up/down` (right stick), `fire` (LMB), `pulse` (Space),
+`focus_beam` (RMB), `ability` (Q), `interact` (E), `reload` (R), `decoy` (G), `pause` (Esc),
+`toggle_sweep` (Tab), `restart` (R in test scenes), `debug_reveal` (F1), **`debug_overlay` (F3, new,
+Agent 2)**. Only Agent 5 edits the input map.
+
+## Audio buses
+
+`default_bus_layout.tres`: **Master**, and under it **Music**, **SFX**, **Enemies**, **Ambience**. Set
+`bus` on every `AudioStreamPlayer`/`AudioStreamPlayer3D`: enemy voices and steps on `Enemies`, music on
+`Music`, room tone on `Ambience`, everything else on `SFX`. The pause menu's sliders set these buses.
+
+## Data files
+
+The **shape** (file names, top-level sections) belongs to Agent 5. Inside its own sections an agent
+sets values and adds keys freely. New numbers that are guesses go in a `_placeholder` list in that
+file. To avoid merge conflicts, new top-level sections and files are split by owner:
+
+| File | Owner | Notes |
+| --- | --- | --- |
+| `data/pulse.json` | Agent 1 | Focus beam numbers go in a new `"focus_beam"` object here |
+| `data/view.json` | Agent 1 | Existing HUD keys used by `player_hud.gd` stay; Agent 3 adds no new keys here |
+| `data/enemies.json` | Agent 2 | One section per enemy, plus `"director"` |
+| `data/characters.json` | Agent 3 | One section per character (`warden_7`, `ines_varga`); heat, Overclock, footsteps, dodge |
+| `data/weapons.json`, `data/pickups.json`, `data/audio.json` | Agent 3 | |
+| `data/feedback.json` | Agent 3 (new file) | Hit-stop, shake strengths, damage-direction indicator |
+| `data/levels.json` | Agent 4 (new file) | Objective and interact numbers, floor list |
+| `data/run.json`, `data/mods.json` | Agent 5 | |
+
+Every number lives in data and is read through `Data`. Constants that are not tuning are named
+`const` at the top of the script.
+
+## Tests
+
+- Every system has a test scene in `scenes/tests/` whose root script `extends XenoTestScene`,
+  overrides `setup()` and `run_checks()` (may `await`), and calls `check(condition, message)`.
+- Run the whole suite before every commit: `.\tools\run_tests.ps1` (exit code = failed scenes; any
+  `ERROR:`, `WARNING:` or `SCRIPT ERROR` fails a scene). One scene: `-Only test_name`.
+- Name prefixes per owner, so new files never collide:
+
+| Agent | Prefix |
+| --- | --- |
+| 1 Lidar | `test_lidar_` |
+| 2 Enemies | `test_enemy_` |
+| 3 Player | `test_player_` |
+| 4 Levels | `test_level_` |
+| 5 Integration | `test_core_`, `test_run` |
+
+Existing tests keep their names; their owners are the owners of the system they test.
+
+## Folder ownership
+
+Anyone may read anything. Edit only what you own.
+
+| Agent | Owns |
+| --- | --- |
+| 1 Lidar and sensor view | `scripts/lidar/`, `shaders/`, `scripts/ui/sensor_*.gd`, `scenes/ui/sensor_*.tscn`, `scripts/player/top_down_camera.gd`, `data/pulse.json`, `data/view.json`, `test_lidar_*`, `docs/agents/1-lidar.md` |
+| 2 Enemies and director | `scripts/enemies/`, `scripts/director/`, `scenes/enemies/`, `data/enemies.json`, `test_enemy_*`, `docs/agents/2-enemies.md` |
+| 3 Player, combat, audio | `scripts/player/` (not the camera), `scenes/player/`, `scripts/pickups/`, `scenes/pickups/`, `scripts/audio/`, `assets/audio/`, `scripts/ui/player_hud.gd`, `scripts/ui/pause_*.gd`, `scenes/ui/pause_*.tscn`, `tools/gen_sfx.py`, `data/characters.json`, `data/weapons.json`, `data/pickups.json`, `data/audio.json`, `data/feedback.json`, `test_player_*`, `docs/agents/3-player.md` |
+| 4 Levels and assets | `scenes/levels/`, `scripts/levels/`, `assets/models/`, `assets/textures/`, `assets/materials/`, `tools/gen_*.py` (not `gen_sfx.py`), `tools/blender/`, `data/levels.json`, `test_level_*`, `docs/agents/4-levels.md` |
+| 5 Integration | `project.godot`, `default_bus_layout.tres`, `scripts/core/`, `CLAUDE.md`, `docs/` (except the other agents' logs), `tools/run_tests.ps1`, `tools/run_stress_test.ps1`, `scenes/run/`, `scenes/hub/`, `scripts/ui/hub_screen.gd`, `scripts/ui/run_summary.gd`, `scripts/ui/debug_hud.gd`, `scripts/tests/xeno_test_scene.gd`, the shape of every `data/*.json` |
+
+Ownership rulings (when two agents need the same file):
+
+- **Screen shake:** the camera is Agent 1's. Agent 3 emits `camera_shake_requested`; Agent 1 makes the
+  camera shake. The strength setting is saved by Agent 3's pause menu in `user://settings.json` under
+  `"shake_strength"`; the camera reads it from there.
+- **WARDEN-7 heat:** Agent 3's node, Agent 1's emitter, joined by the `scanner_power` interface above.
+- **FocusBeam on `player.tscn`:** Agent 1 builds the node; Agent 3 adds it to `player.tscn`.
+- **Mimic disguise:** done entirely in Agent 2's code through the `disguised` group.
+
+## Agent logs
+
+Each agent keeps `docs/agents/<n>-<name>.md` (`1-lidar`, `2-enemies`, `3-player`, `4-levels`,
+`5-integration`) in this shape:
+
+```markdown
+# Agent <n>: <name>
+
+<5-line state summary, rewritten at the start of each task>
+
+## Done
+- <date> <what> (<commit>)
+
+## Decisions
+- <date>: <decision>. Why: <why>. Alternatives: <what else>.
+
+## Found tasks
+- [ ] <task>
+
+## Requests to Agent 5
+- <what, exact signature, why>   (Agent 5 adds "done in <commit>")
+
+## Requests to other agents
+- Agent <n>: <what, why>
+
+## Asset licences
+| Asset | Path | Source | Licence | Link | Credit |
+
+## Blocked
+- <what, waiting on whom>
+
+## Status
+- Done: ...
+- In progress: ...
+- Blocked: ...
+- Next: ...
+```
+
+Agent 5 reads the logs straight from the sibling worktrees (`..\xeno-*\docs\agents\*.md`) and copies
+decisions, found tasks, open questions and licences into the shared docs.
+
+## Branches
+
+Agents commit to `agent/<name>` in their worktree and run `git merge main` at the start of each task.
+Only Agent 5 merges agent branches into `main` (`--no-ff`, full suite after each). Nobody pushes.
