@@ -9,6 +9,8 @@ extends RefCounted
 
 const WORLD_LAYER_BIT: int = 1
 const PICKUP_GROUP: StringName = &"pickup"
+## Navigation maps update on a worker thread a few physics frames after a bake.
+const NAV_WAIT_MAX_FRAMES: int = 120
 const SENSOR_MATERIAL: StandardMaterial3D = preload("res://assets/materials/sensor_black.tres")
 
 
@@ -84,3 +86,15 @@ static func collider_bounds(body: Node3D, local: bool = false) -> AABB:
 static func _is_pickup(node: Node) -> bool:
 	# Instanced but not yet in the tree, a Pickup has not joined its group: check its class too.
 	return node.is_in_group(PICKUP_GROUP) or node is Pickup
+
+
+## Waits until the navigation map of `node`'s world has a walkable surface within `snap_m` of
+## `point` (a spawn you know is on the floor). Maps rebuild on a worker thread a few physics frames
+## after a bake, so tests wait for this before asking for paths. False if it never comes.
+static func wait_for_navigation(node: Node3D, point: Vector3, snap_m: float) -> bool:
+	var map: RID = node.get_world_3d().navigation_map
+	for _i: int in NAV_WAIT_MAX_FRAMES:
+		if NavigationServer3D.map_get_closest_point(map, point).distance_to(point) <= snap_m:
+			return true
+		await node.get_tree().physics_frame
+	return false
