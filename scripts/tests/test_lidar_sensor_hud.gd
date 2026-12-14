@@ -100,6 +100,18 @@ func run_checks() -> void:
 		check(absf(float(far["distance"]) - FAR_BLIP_OFFSET.length()) < TOLERANCE_M, "the arrow carries the distance")
 	check(not near.is_empty(), "a fake blip on screen gets brackets like a real contact")
 
+	# The director's own horror tool (Agent 2) reaches the HUD through Events.fake_blip.
+	var tools := HorrorTools.new()
+	tools.name = "HorrorTools"
+	add_child(tools)
+	var spot: Vector3 = tools.fake_blip()
+	await wait_physics_frames(UPDATE_FRAMES)
+	var shown: bool = false
+	for m: Dictionary in hud.markers:
+		if m["fake"] and tracker.contacts().any(func(c: Dictionary) -> bool: return c["id"] == m["id"] and Vector3(c["position"]).distance_to(spot) < TOLERANCE_M):
+			shown = true
+	check(tools.fake_blips == 1 and shown, "the director's fake blip (HorrorTools.fake_blip) shows on the sensor HUD")
+
 	# Everything fades with the tag lifetime.
 	await wait_physics_frames(ceili(Data.num("pulse", "enemy_tag_lifetime_s") * Engine.physics_ticks_per_second) + UPDATE_FRAMES)
 	check(tracker.contact_count() == 0, "contacts fade after enemy_tag_lifetime_s")
