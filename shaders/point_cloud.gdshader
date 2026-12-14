@@ -1,0 +1,26 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+
+// Lidar points as round, camera-facing quads. Mesh: a 1 x 1 QuadMesh, scaled here.
+#include "res://shaders/point_common.gdshaderinc"
+
+uniform float point_size = 0.08;
+
+varying vec3 v_color;
+
+void vertex() {
+	float life = point_life(INSTANCE_CUSTOM);
+	VERTEX *= point_size * point_scale(life, INSTANCE_CUSTOM);
+	// Billboard: keep the instance's world position, take rotation from the camera.
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	v_color = point_color(life, INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
+}
+
+void fragment() {
+	vec2 d = UV - vec2(0.5);
+	if (dot(d, d) > 0.25) {
+		discard;
+	}
+	ALBEDO = v_color;
+}

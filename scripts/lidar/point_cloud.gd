@@ -10,6 +10,10 @@ extends MultiMeshInstance3D
 enum PointType { WALL = 0, ENEMY = 1, PICKUP = 2 }
 
 const GROUP: StringName = &"point_cloud"
+const VIEW_FILE: String = "view"
+const QUAD_SHADER: Shader = preload("res://shaders/point_cloud.gdshader")
+const POINTS_SHADER: Shader = preload("res://shaders/point_cloud_points.gdshader")
+const POINT_MESH_MODE: String = "point"
 ## 12 floats for the Transform3D + 4 for custom data. No per-instance colour.
 const FLOATS_PER_INSTANCE: int = 16
 const CUSTOM_OFFSET: int = 12
@@ -28,10 +32,13 @@ const BATCH_COMPACT_THRESHOLD: int = 4096
 
 var capacity: int = 0
 var total_written: int = 0
+## True: hardware points (PointMesh). False: billboard quads. From data/view.json "point_mesh".
+var points_mode: bool = false
 var history_positions: PackedVector3Array = PackedVector3Array()
 var history_types: PackedInt32Array = PackedInt32Array()
 
 var _mm: MultiMesh
+var _material: ShaderMaterial
 var _cursor: int = 0
 var _clock: float = 0.0
 var _track: Node3D
@@ -47,18 +54,20 @@ var _frame_expiry: float = 0.0
 func _ready() -> void:
 	add_to_group(GROUP)
 	capacity = capacity_override if capacity_override > 0 else Data.integer("pulse", "point_buffer_size")
+	points_mode = Data.text(VIEW_FILE, "point_mesh") == POINT_MESH_MODE
 	_mm = MultiMesh.new()
 	_mm.transform_format = MultiMesh.TRANSFORM_3D
 	_mm.use_colors = false
 	_mm.use_custom_data = true
-	_mm.mesh = _make_mesh()
+	_mm.mesh = make_mesh(points_mode)
 	_mm.custom_aabb = _bounds()
 	_mm.instance_count = capacity
 	_clear_buffer()
 	multimesh = _mm
 	custom_aabb = _bounds()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	material_override = _make_material()
+	_material = make_material(points_mode)
+	material_override = _material
 	_find_track()
 
 
@@ -96,23 +105,73 @@ func live_count() -> int:
 	return mini(_live + _frame_count, capacity)
 
 
-func _make_mesh() -> Mesh:
+## Switches between billboard quads and hardware points without touching the buffer.
+func set_points_mode(enabled: bool) -> void:
+	points_mode = enabled
+	_mm.mesh = make_mesh(enabled)
+	_material = make_material(enabled)
+	material_override = _material
+
+
+## Writes a whole buffer of points at once (stress tests and level loads, never per frame).
+## Replaces everything in the buffer.
+func fill_bulk(positions: PackedVector3Array, type: PointType, lifetime: float) -> void:
+	var count: int = mini(positions.size(), capacity)
+	var data := PackedFloat32Array()
+	data.resize(capacity * FLOATS_PER_INSTANCE)
+	data.fill(0.0)
+	# One-off setup loop. Layout per instance: 3x4 row-major transform, then custom data.
+	for i: int in count:
+		var p: Vector3 = positions[i]
+		var o: int = i * FLOATS_PER_INSTANCE
+		data[o] = 1.0
+		data[o + 3] = p.x
+		data[o + 5] = 1.0
+		data[o + 7] = p.y
+		data[o + 10] = 1.0
+		data[o + 11] = p.z
+		data[o + CUSTOM_OFFSET] = _clock
+		data[o + CUSTOM_OFFSET + 1] = lifetime
+		data[o + CUSTOM_OFFSET + 2] = float(type)
+		data[o + CUSTOM_OFFSET + 3] = randf()
+	_mm.buffer = data
+	_cursor = count % capacity
+	total_written += count
+	_frame_count += count
+	_frame_expiry = maxf(_frame_expiry, _clock + lifetime)
+
+
+static func make_mesh(use_points: bool) -> Mesh:
+	if use_points:
+		return PointMesh.new()
 	var quad := QuadMesh.new()
-	var size: float = Data.num("view", "point_size_m")
-	quad.size = Vector2(size, size)
+	quad.size = Vector2.ONE
 	return quad
 
 
-func _make_material() -> Material:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.albedo_color = Data.color("view", "wall_color_near")
+## A point material with every look value from data/view.json.
+static func make_material(use_points: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = POINTS_SHADER if use_points else QUAD_SHADER
+	if use_points:
+		mat.set_shader_parameter(&"point_size_px", Data.num(VIEW_FILE, "point_size_px"))
+	else:
+		mat.set_shader_parameter(&"point_size", Data.num(VIEW_FILE, "point_size_m"))
+	mat.set_shader_parameter(&"min_size_factor", Data.num(VIEW_FILE, "point_min_size_factor"))
+	mat.set_shader_parameter(&"size_variation", Data.num(VIEW_FILE, "point_size_variation"))
+	mat.set_shader_parameter(&"fade_power", Data.num(VIEW_FILE, "point_fade_power"))
+	mat.set_shader_parameter(&"far_distance", Data.num(VIEW_FILE, "wall_color_far_distance_m"))
+	mat.set_shader_parameter(&"wall_color_near", Data.color(VIEW_FILE, "wall_color_near"))
+	mat.set_shader_parameter(&"wall_color_far", Data.color(VIEW_FILE, "wall_color_far"))
+	mat.set_shader_parameter(&"enemy_color", Data.color(VIEW_FILE, "enemy_color"))
+	mat.set_shader_parameter(&"pickup_color", Data.color(VIEW_FILE, "pickup_color"))
 	return mat
 
 
 func _update_material() -> void:
-	pass
+	_material.set_shader_parameter(&"now", _clock)
+	if _track != null:
+		_material.set_shader_parameter(&"player_pos", _track.global_position)
 
 
 func _clear_buffer() -> void:
