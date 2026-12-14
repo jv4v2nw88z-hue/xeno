@@ -6,7 +6,7 @@ extends CanvasLayer
 ## "signal lost" message on death with the restart key. Child of the Player scene; reads the
 ## player it belongs to and listens to Events.player_damaged / player_died.
 ## A heat scanner (WARDEN-7) adds a heat bar above the hull read-out, and "OVERHEAT n" while the
-## scanner is shut down.
+## scanner is shut down. The character's ability shows above that ("OVERCLOCK READY [Q]").
 ## Look: data/view.json (hurt_flash_*, heal_flash_*, health_bar_*); new read-outs in
 ## data/feedback.json (heat_*, overheat_*).
 
@@ -52,6 +52,7 @@ var _bar_low_fraction: float
 var _heat_back: ColorRect
 var _heat_fill: ColorRect
 var _heat_label: Label
+var _ability: Label
 var _heat_color: Color
 var _heat_hot_color: Color
 var _heat_hot_fraction: float
@@ -97,6 +98,7 @@ func _process(delta: float) -> void:
 	_ammo.text = ammo_text()
 	_power.text = power_text()
 	_update_heat()
+	_ability.text = _player.abilities.status_text()
 
 
 func health_text() -> String:
@@ -254,6 +256,14 @@ func _build() -> void:
 	_heat_label.offset_top = _heat_label.offset_bottom - FONT_SIZE * 2.0
 	_heat_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	add_child(_heat_label)
+	_ability = _make_label(FONT_SIZE)
+	_ability.name = "AbilityLabel"
+	_ability.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_ability.offset_left = MARGIN.x
+	_ability.offset_bottom = _heat_label.offset_top
+	_ability.offset_top = _ability.offset_bottom - FONT_SIZE * 2.0
+	_ability.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	add_child(_ability)
 
 	_ammo = _make_label(FONT_SIZE)
 	_ammo.name = "AmmoLabel"

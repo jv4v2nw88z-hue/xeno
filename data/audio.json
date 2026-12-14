@@ -25,5 +25,8 @@
   "reload_volume_db": -6.0,
   "dry_fire_volume_db": -8.0,
   "decoy_ping_volume_db": -2.0,
-  "decoy_ping_max_distance_m": 30.0
+  "decoy_ping_max_distance_m": 30.0,
+
+  "ability_overclock_sound": "overclock",
+  "ability_overclock_volume_db": -4.0
 }

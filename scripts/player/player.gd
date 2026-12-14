@@ -10,7 +10,8 @@ extends CharacterBody3D
 ## run, death ends the run (GameState, RunSummary); outside one, "restart" (R / Back) reloads the
 ## scene. No natural regeneration: health comes from pickups, instantly (heal()) or over time
 ## (start_regen(): a medkit's 30 hp at 2.25 hp/s).
-## "reload" (R / X) reloads the gun; "decoy" (G / Y) throws a carried decoy (PowerUps).
+## "reload" (R / X) reloads the gun; "decoy" (G / Y) throws a carried decoy (PowerUps);
+## "ability" (Q / LB) uses the character's ability (Abilities: WARDEN-7's Overclock).
 ## Scanner: a "heat" character (WARDEN-7) gets a ScannerHeat child (`heat`); pulses build heat and
 ## an overheat shuts the scanner off. A "battery" character uses the emitter's battery.
 ## Tuning: data/characters.json, keyed by character_id (GameState.selected_character by default).
@@ -56,6 +57,7 @@ var _restart_on_death: bool = false
 @onready var sweep: PassiveSweep = $PassiveSweep
 @onready var gun: Gun = $Pivot/Weapon
 @onready var power_ups: PowerUps = $PowerUps
+@onready var abilities: Abilities = $Abilities
 ## The scanner's heat, or null for a battery character.
 var heat: ScannerHeat
 var ears: AudioListener3D
@@ -81,6 +83,7 @@ func _ready() -> void:
 		heat.name = "ScannerHeat"
 		add_child(heat)
 		heat.setup(character_id, emitter)
+	abilities.setup(self)
 	_add_ears()
 	_hurt_audio = AudioStreamPlayer.new()
 	_hurt_audio.name = "HurtSound"
@@ -114,6 +117,8 @@ func _physics_process(delta: float) -> void:
 		gun.reload()
 	if Input.is_action_just_pressed(&"decoy"):
 		power_ups.throw_decoy()
+	if Input.is_action_just_pressed(&"ability"):
+		abilities.try_use()
 	if Input.is_action_just_pressed(&"toggle_sweep"):
 		sweep.enabled = not sweep.enabled
 
@@ -125,6 +130,20 @@ func try_pulse() -> bool:
 	if heat != null and not heat.can_scan():
 		return false
 	return emitter.try_pulse()
+
+
+## Sets the emitter's fast, free pulsing from what is running now: Overclock (Abilities) and the
+## Overcharge power-up (PowerUps). The shorter cooldown wins; with neither, pulses are normal.
+func refresh_overcharge() -> void:
+	var cooldown: float = INF
+	if abilities.overclock_active:
+		cooldown = abilities.overclock_cooldown_s
+	if power_ups.is_active(PowerUps.KIND_OVERCHARGE):
+		cooldown = minf(cooldown, Data.num(PowerUps.DATA_FILE, "overcharge.cooldown_s"))
+	if is_inf(cooldown):
+		emitter.set_overcharge(false)
+	else:
+		emitter.set_overcharge(true, cooldown)
 
 
 ## Takes a hit from something at `source_position`. Returns false if it did nothing (dead, or

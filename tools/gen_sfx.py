@@ -1,6 +1,10 @@
 # Generates the prototype's placeholder sound effects into assets/audio/sfx/.
-# Usage (from the project root): python tools/gen_sfx.py
-# Needs numpy. Output is deterministic (fixed seed), mono, 16-bit, 44.1 kHz.
+# Usage (from the project root): python tools/gen_sfx.py [name ...]
+#   No names: writes every sound. Names: writes only those (vertical-slice sounds only; the first
+#   seventeen share one noise generator, so they are only written all together, in order).
+# Needs numpy. Output is deterministic (fixed seeds), mono, 16-bit, 44.1 kHz.
+# Music loops go to assets/audio/music/ and loop seamlessly (their length is a whole number of
+# beats and every partial completes whole cycles).
 #
 # These are original, synthesized sounds made for this project (no samples, no third-party
 # material), logged in docs/asset-licences.md. Replace them with real sound design in the
@@ -14,7 +18,13 @@ import numpy as np
 
 RATE = 44100
 OUT_DIR = os.path.join("assets", "audio", "sfx")
+MUSIC_DIR = os.path.join("assets", "audio", "music")
 rng = np.random.default_rng(7)
+
+
+def own_rng(name):
+    """A noise generator of the sound's own, so it doesn't depend on what was written before it."""
+    return np.random.default_rng(sum(ord(c) * (i + 1) for i, c in enumerate(name)))
 
 
 def t_axis(seconds):
@@ -58,10 +68,10 @@ def fade_out(x, seconds=0.02):
     return x
 
 
-def write(name, x):
-    os.makedirs(OUT_DIR, exist_ok=True)
-    path = os.path.join(OUT_DIR, name + ".wav")
-    data = (np.clip(fade_out(x), -1.0, 1.0) * 32767.0).astype("<i2")
+def write(name, x, out_dir=OUT_DIR, fade=True):
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, name + ".wav")
+    data = (np.clip(fade_out(x) if fade else x, -1.0, 1.0) * 32767.0).astype("<i2")
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
@@ -242,9 +252,38 @@ def decoy_ping():
     return normalize(tone * np.clip(t / 0.003, 0.0, 1.0), 0.7)
 
 
+# --- Vertical slice (Agent 3). Each uses own_rng(name), so they can be written one at a time. ---
+
+
+def overclock():
+    # WARDEN-7 overclocking: a relay clack, then a fast rising whine that locks into a hard buzz.
+    r = own_rng("overclock")
+    t = t_axis(1.0)
+    clack = lowpass(r.standard_normal(len(t)), 4000.0) * np.exp(-t / 0.01)
+    freq = 180.0 + 1400.0 * np.clip(t / 0.45, 0.0, 1.0) ** 2
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    whine = (np.sin(phase) + 0.5 * np.sign(np.sin(2.0 * phase))) * np.clip((t - 0.02) / 0.05, 0.0, 1.0)
+    whine *= np.exp(-np.maximum(t - 0.7, 0.0) / 0.08)
+    return normalize(clack + lowpass(whine, 6000.0) * 0.6, 0.8)
+
+
+NEW_SOUNDS = {
+    "overclock": (overclock, OUT_DIR, True),
+}
+
+
 def main():
     if not os.path.isfile("project.godot"):
         sys.exit("Run from the project root (where project.godot is).")
+    names = sys.argv[1:]
+    if names:
+        unknown = [n for n in names if n not in NEW_SOUNDS]
+        if unknown:
+            sys.exit("Unknown or legacy sound(s): %s. Run with no names to write everything." % ", ".join(unknown))
+        for name in names:
+            fn, out_dir, fade = NEW_SOUNDS[name]
+            write(name, fn(), out_dir, fade)
+        return
     write("pulse_ping", pulse_ping())
     write("pulse_echo", pulse_echo())
     write("gunshot", gunshot())
@@ -263,6 +302,8 @@ def main():
     write("pickup_decoy", pickup_decoy())
     write("pickup_emp", pickup_emp())
     write("decoy_ping", decoy_ping())
+    for name, (fn, out_dir, fade) in NEW_SOUNDS.items():
+        write(name, fn(), out_dir, fade)
 
 
 if __name__ == "__main__":

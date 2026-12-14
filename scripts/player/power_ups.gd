@@ -66,7 +66,7 @@ func start_timed(kind: String) -> float:
 	if fresh:
 		match kind:
 			KIND_OVERCHARGE:
-				_player.emitter.set_overcharge(true, Data.num(DATA_FILE, "overcharge.cooldown_s"))
+				_player.refresh_overcharge()
 			KIND_FLOODLIGHT:
 				_flood_next = 0.0
 	Events.power_up_started.emit(kind, seconds)
@@ -148,5 +148,5 @@ func _physics_process(delta: float) -> void:
 func _end(kind: String) -> void:
 	timers.erase(kind)
 	if kind == KIND_OVERCHARGE:
-		_player.emitter.set_overcharge(false)
+		_player.refresh_overcharge()
 	Events.power_up_ended.emit(kind)

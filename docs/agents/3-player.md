@@ -8,6 +8,7 @@ State summary (2026-12-14, start of the multi-agent run):
 5. Plan: tasks 1 to 7 in order, one commit each, full suite before each commit.
 
 ## Done
+- 2026-12-14 Task 1: WARDEN-7 scanner heat, overheat shutdown, HUD heat bar, `test_player_heat` (c16a965)
 
 ## Decisions
 - 2026-12-14: WARDEN-7 heat is a `ScannerHeat` node the player adds when its character has `"scanner": "heat"` (data/characters.json); battery characters get none. Heat 0..100, +30 a pulse, +12 per second of focus beam, cools 12/s after 1 s without heat; at 100 the scanner is off for 5 s (design) while the heat bleeds to 0, so it comes back cold. Why: the 5 s is the only design number; the rest are placeholders sized so four quick pulses overheat. Alternatives: heat stays at max and cools normally after the shutdown (could chain overheats).
@@ -15,8 +16,11 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14: A battery case on a heat character vents 40 heat (`pickups.json battery.heat_vent`) instead of adding battery; with a cold scanner it stays on the floor. Why: WARDEN-7 has no battery to fill and the cases shouldn't be litter. Alternatives: battery cases do nothing for WARDEN-7. (Open question for Agent 5.)
 - 2026-12-14: An overcharged emitter (Overcharge power-up) adds no heat, matching "pulses cost no battery". Alternatives: heat as usual.
 - 2026-12-14: `Player.character_id` defaults to empty and then reads `GameState.selected_character`, so the hub's choice picks the character. Tests that need another set it before the player enters the tree.
+- 2026-12-14: Overclock (`Abilities`, the "ability" input): 3 free pulses that cool down in 0.5 s, to be used within 6 s; recharges in 60 s (`warden_7.ability_recharge_s`, standing in for "once per room"; `Abilities.reset_recharge()` is the room hook). Refused while overheated, without spending the charge. It drives the emitter through the existing `set_overcharge()`; `Player.refresh_overcharge()` combines it with the Overcharge power-up so one ending never cancels the other. Alternatives: charges never lapse (window); a separate fast-cooldown path in the emitter (Agent 1's file).
+- 2026-12-14: `tools/gen_sfx.py` takes sound names and writes only those; every new sound has its own seeded noise generator. Why: rerunning the whole script rewrote the 17 old wavs with different bytes (Agent 5 stashed them). The old sounds still write only all together.
 
 ## Found tasks
+- [ ] Rooms: call `Abilities.reset_recharge()` when the player enters a new room (Agent 4/5 room events), then drop `ability_recharge_s`.
 
 ## Requests to Agent 5
 - Open question to log: does a battery case vent heat for a heat character (prototype: yes, 40 heat), and the heat numbers (`warden_7.heat_*`, placeholders).
