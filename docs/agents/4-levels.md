@@ -11,7 +11,9 @@ State summary (2026-12-14, start of task 1):
 - 2026-12-14 Task 1: modular kit, 12 pieces in `scenes/levels/kit/` from `tools/gen_kit.py` (helpers in `tools/gen_common.py`); `LevelRules` layer checks; `test_level_kit`; `test_grey_box` now checks the layer rule on every scene under `scenes/levels/`. (5effac0)
 - 2026-12-14 Task 2: six rooms (small, medium, large, corridor, junction, safe) in `scenes/levels/rooms/` from `tools/gen_rooms.py`; `RoomModule` (sockets, spawns, sealing, own bake); `test_level_rooms`. (49f1c66)
 - 2026-12-14 Task 3 (c39c1da): Pump halls floor 1, `scenes/levels/pump_halls_01.tscn` from `tools/gen_pump_halls_01.py`: 11 rooms, 10 doorways, generator objective (`InteractPoint`, hold E 2 s), `LockedExit` that sinks when `Events.objective_completed("restore_power")` fires, safe room with `ExitZone` behind it, 10 pickups on markers (5 ammo, 3 medkits, 1 battery, 1 Overcharge). Root script `FloorLevel` (extends `GreyBoxLevel`). `data/levels.json` (new). `test_level_pump_halls`.
-- 2026-12-14 Task 4: how a room-stitching generator would use the rooms (section below). Not built.
+- 2026-12-14 Task 4 (aaf9286): how a room-stitching generator would use the rooms (section below). Not built.
+- 2026-12-14 Task 5: Blender pipeline in `tools/blender/` (`xeno_export.py`, `build_pump_hall_props.py`), Godot import script `scripts/levels/unseen_import.gd` with `LevelRules.apply_layer_rules` (checked in `test_level_kit`). Blender is not on this PC and no Blender MCP is connected, so the generator and water tank were not modelled; the scripts are ready for a person to run (steps below). Python parts checked without Blender (syntax, axis conversion, name rules).
+- 2026-12-14 Task 6: CC0 shortlist and import steps (section below). Nothing downloaded or imported, per the orchestrator.
 
 ## Decisions
 - 2026-12-14: Kit grid is 2 m. Walls are 0.4 m thick and 3 m high, centred on grid lines; +Z of a long piece is the room side. Why: rooms of whole cells line up when placed edge to edge. Alternatives: walls inside the cell (rooms would need a 0.4 m gap between them).
@@ -77,10 +79,70 @@ outward direction = the marker's -Z), `get_enemy_spawns()`, `get_pickup_spawns()
 **Missing before it can be built:** more room kinds per act (6 now), room weights and budgets in
 `data/levels.json`, whether a second door size exists, and the open question itself.
 
+## Blender pipeline (task 5): steps for docs/11-asset-pipeline.md
+
+Not run yet: Blender isn't installed here. Needs Blender 4.x on PATH.
+
+1. **Units.** Scene > Units: Metric, Unit Scale 1.0. Model Z-up; 1 unit = 1 m. Props have their origin
+   at the bottom centre, on the floor (Z = 0). Forward (Godot -Z) is Blender +Y.
+2. **One collection per exported file**, named like the file: `prop_generator` -> `prop_generator.glb`.
+3. **Names:** `snake_case`. Drawn meshes have no suffix. Colliders carry a Godot import suffix:
+   `-convcolonly` (convex, collider only; use one simple hull per part, like the kit pieces),
+   `-colonly` (trimesh, collider only), `-col` on a drawn mesh adds a trimesh collider to it (level
+   chunks only), `-navmesh`, `-noimp`. Level art must have at least one collider.
+4. **Block-out from the kit (optional):** `blender --background --python tools/blender/build_pump_hall_props.py -- --out assets/models/pump_halls/pump_hall_props.blend`
+   builds `prop_generator` and `prop_water_tank` from the same sizes as `tools/gen_kit.py` (one
+   joined mesh plus one `-convcolonly` hull per kit part, plain grey/blue materials). Model over it.
+5. **Export:** `blender --background <file>.blend --python tools/blender/xeno_export.py -- --collection prop_generator --out assets/models/pump_halls/prop_generator.glb`
+   (`--max-tris 10000` for characters, `--no-collision` for non-level art). It checks units, names
+   and suffixes, that a collider exists, the triangle budget (2,000 for props) and the origin; applies
+   rotation and scale; exports GLB, +Y up, modifiers applied, no cameras or lights. Any failed check
+   writes nothing and exits 1.
+6. **Import in Godot:** select the `.glb` > Import dock > Import Script =
+   `res://scripts/levels/unseen_import.gd` > Reimport. Every mesh goes to render layer 2 only and every
+   collider to physics layer 1, mask 0 (`LevelRules.apply_layer_rules`). Commit the `.glb` (Git LFS)
+   with its `.import` file; log the licence (none needed for our own models).
+7. **Use it:** for the lit layer, the `.glb` mesh can replace the black meshes of a kit piece while the
+   kit piece's box colliders stay (their silhouette is tuned for the pulse). For whole level chunks
+   (`lvl_*.glb`), the imported colliders are the level; check the dots with a pulse, as
+   `test_level_kit` does.
+
+## Lit-moment art prep (task 6): CC0 shortlist
+
+Nothing is on this PC and agents may not download, so no pieces were imported. Licences read from
+the publishers' pages on 2026-12-14; check them again on download.
+
+| Pack | Licence | Formats | Why | Link |
+| --- | --- | --- | --- | --- |
+| **Pick: Kenney Factory Kit** (2026, 140+ models) | CC0 | Kenney kits ship GLB/FBX/OBJ | Industrial factory theme, Kenney's clean low-poly look, one consistent grid; closest to screenshot 2's machines, crates and barrels. Contents seen only in the release posts: check pipes and tanks before relying on them. | https://kenney.nl/assets (search "Factory Kit") |
+| Quaternius Modular Sci-Fi MegaKit (Standard, free part) | CC0 | FBX, OBJ, glTF | 270+ grid-based walls, floors, doors, columns, props; a lot of kit for free. More sci-fi than industrial; the free tier is only part of it. | https://quaternius.com/packs/modularscifimegakit.html |
+| Quaternius Ultimate Modular Sci-Fi Pack | CC0 | FBX | Older modular interiors and props; FBX only (convert in Blender). | https://quaternius.com/packs/ultimatemodularscifi.html |
+| ambientCG or Poly Haven metal / diamond-plate textures | CC0 | PNG PBR | The diamond-plate floor none of the packs promise. | https://ambientcg.com, https://polyhaven.com |
+
+**Our kit vs what to look for (matches and gaps, to confirm on download):**
+- crate, barrel: very likely in a factory kit (match).
+- generator: factory machines should stand in (likely match); otherwise the Blender block-out above.
+- pipe run, railing: look for pipe and fence pieces; if missing, model from the block-out (gap risk).
+- water tank (blue, Pump halls): no pack promises one (gap: model it from `build_pump_hall_props.py`,
+  blue material).
+- floor tile with diamond plate: gap in every pack: a CC0 diamond-plate texture on our 2 m tile.
+- wall, wall with doorway, corner, pillar: MegaKit has these, sci-fi styled; Factory Kit probably
+  not (gap risk). Pick one wall style for all four.
+- ramp: MegaKit has platforming pieces (likely match).
+
+**Import test for a person (5 to 10 pieces):** download the Factory Kit zip from kenney.nl into a new
+empty folder outside the repo; check `License.txt` says CC0; copy crate, barrel, one machine, one pipe,
+one fence (and a tank if there is one) `.glb` files to `assets/models/kenney_factory/`; open Godot;
+set Import Script `res://scripts/levels/unseen_import.gd` on each and reimport; check the size
+against the 2 m grid (scale in the import settings only if Kenney's unit is not 1 m); add a row per
+file to the licence table below; commit with the `.import` files. Note the matches and gaps here.
+
 ## Found tasks
 - [ ] Agent 5's `RunScene` names two Drifter spawns (`DrifterSpawnCorridor`, `DrifterSpawnFar`) that floor 1 doesn't have; floor 1 should place enemies from `FloorLevel.get_markers(&"enemy_spawn")` (Requests to Agent 5).
 - [ ] Floors 2 and 3 of the Pump halls (roadmap): same kit and rooms, new layouts; a second objective type (keycard, log) needs a new `objectives` entry and maybe a pickup-like key.
 - [ ] The kit's ramp is in no room yet: the pulse measures ray heights from the emitter and assumes flat floors (docs/decisions.md), so raised floors need a lidar check first.
+- [ ] Blender: run `build_pump_hall_props.py` and `xeno_export.py` once Blender is installed (or a Blender MCP is connected), model the generator and water tank over the block-out, and import them with `unseen_import.gd`. The scripts have not run in Blender yet.
+- [ ] Lit layer: import the 5 to 10 test pieces from the pick above and record matches and gaps.
 - [ ] `tools/__pycache__/` appears after running the generators (`python -B` avoids it); `.gitignore` should list it.
 
 ## Requests to Agent 5
@@ -89,6 +151,8 @@ outward direction = the marker's -Z), `get_enemy_spawns()`, `get_pickup_spawns()
 - `docs/contracts.md` groups to add: `safe_room` (the safe room's `SafeZone` Area3D, mask player; the director should leave it alone), `door` (`LockedExit`; for Agent 1's amber accent), `exit_zone` (`ExitZone`), `interact_point` (`InteractPoint`), `objective_spot` (Marker3D where a floor's objective machine stands). And: navigation maps update a few physics frames after a floor loads (Godot 4.8 async map sync), so paths asked for on the first frames come back empty.
 - `.gitignore`: add `__pycache__/` (the Python generators make `tools/__pycache__/`).
 - `docs/tasks.md`: tick kit, rooms, Pump halls floor 1; add the found tasks above.
+- `docs/11-asset-pipeline.md`: fold in "Blender pipeline (task 5)" below (steps 1 to 7), and the scripts `tools/blender/xeno_export.py`, `tools/blender/build_pump_hall_props.py`, `scripts/levels/unseen_import.gd`.
+- `docs/asset-licences.md`: no third-party asset was added (nothing downloaded). The CC0 shortlist is under "Lit-moment art prep (task 6)".
 
 ## Requests to other agents
 - Agent 1: paint pulse points on bodies in group `door` (the `LockedExit`) in the pickup amber, as docs/08-art-audio.md says doors use the accent colour. It is an `AnimatableBody3D` on physics layer 1.
@@ -99,6 +163,7 @@ outward direction = the marker's -Z), `get_enemy_spawns()`, `get_pickup_spawns()
 | --- | --- | --- | --- | --- | --- |
 
 ## Blocked
+- Blender modelling (task 5) and the CC0 import test (task 6) need a person: Blender isn't installed, no Blender MCP is connected, and agents may not download. Steps are above.
 
 ## Status
 - Done: orientation, merge of main, baseline test run (14 of 14).

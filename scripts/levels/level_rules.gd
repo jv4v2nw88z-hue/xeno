@@ -83,6 +83,27 @@ static func collider_bounds(body: Node3D, local: bool = false) -> AABB:
 	return bounds
 
 
+## Puts every mesh under root on the unseen render layer only and every level collider on physics
+## layer 1 (mask 0). For level art imported from Blender (scripts/levels/unseen_import.gd).
+## Returns how many nodes it changed.
+static func apply_layer_rules(root: Node) -> int:
+	var changed: int = 0
+	var meshes: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
+	if root is MeshInstance3D:
+		meshes.append(root)
+	for node: Node in meshes:
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.layers != TopDownCamera.UNSEEN_LAYER_BIT:
+			mesh_node.layers = TopDownCamera.UNSEEN_LAYER_BIT
+			changed += 1
+	for body: CollisionObject3D in level_bodies(root):
+		if body.collision_layer != WORLD_LAYER_BIT or body.collision_mask != 0:
+			body.collision_layer = WORLD_LAYER_BIT
+			body.collision_mask = 0
+			changed += 1
+	return changed
+
+
 static func _is_pickup(node: Node) -> bool:
 	# Instanced but not yet in the tree, a Pickup has not joined its group: check its class too.
 	return node.is_in_group(PICKUP_GROUP) or node is Pickup

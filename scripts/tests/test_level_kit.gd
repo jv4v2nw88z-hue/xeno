@@ -18,6 +18,8 @@ const MIN_POINTS_PER_PIECE: int = 5
 const POINT_MARGIN_M: float = 0.1
 ## The floor tile lies under the pulse's lowest ray, which is the point of a floor.
 const NOT_PAINTED: PackedStringArray = ["floor_tile"]
+## Any physics layer other than world, as an imported body might have.
+const IMPORT_STRAY_LAYER: int = 1 << 3
 
 var _pieces: Array[StaticBody3D] = []
 
@@ -62,6 +64,8 @@ func run_checks() -> void:
 	check(layer_bad.is_empty(), "every piece: colliders on physics layer 1, black meshes on render layer 2 only (not: %s)" % ", ".join(layer_bad))
 	check(footprint_bad.is_empty(), "every piece fits the grid footprint it declares (not: %s)" % ", ".join(footprint_bad))
 
+	_check_import_rules()
+
 	check(_player.emitter.try_pulse(), "a pulse fires from the middle of the ring")
 	await wait_physics_frames(WAVE_FRAMES)
 	var unpainted := PackedStringArray()
@@ -94,3 +98,22 @@ func _points_on(piece: StaticBody3D) -> int:
 		if bounds.has_point(p):
 			hits += 1
 	return hits
+
+
+## The rule the Blender import script applies (LevelRules.apply_layer_rules), on a tree shaped like
+## an imported glTF: a drawn mesh on the default layer and a -colonly static body on a stray layer.
+func _check_import_rules() -> void:
+	var root := Node3D.new()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = BoxMesh.new()
+	root.add_child(mesh)
+	var body := StaticBody3D.new()
+	body.collision_layer = IMPORT_STRAY_LAYER
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	body.add_child(shape)
+	root.add_child(body)
+	var changed: int = LevelRules.apply_layer_rules(root)
+	check(changed == 2 and mesh.layers == TopDownCamera.UNSEEN_LAYER_BIT and LevelRules.collider_violations(root).is_empty(),
+		"the import rule moves imported meshes to the unseen layer and colliders to layer 1")
+	root.free()
