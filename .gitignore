@@ -1,0 +1,39 @@
+# Godot 4 editor cache, imported-asset cache and shader cache
+.godot/
+
+# Godot 4 .NET (C#) build output, in case we move a hot path to C#
+.mono/
+/mono_crash.*.json
+*.csproj.old
+
+# Export output
+/build/
+/export/
+/exports/
+*.pck
+*.exe
+*.x86_64
+*.apk
+*.aab
+
+# Godot-generated translation binaries
+*.translation
+
+# Editor and OS clutter
+.vscode/
+.idea/
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Blender backup files
+*.blend1
+*.blend2
+
+# Local Claude Code settings (per developer)
+.claude/settings.local.json
+
+# Note: *.import and *.uid files next to assets and scripts ARE committed.
+# Godot 4 keeps import settings and stable resource IDs in them.
