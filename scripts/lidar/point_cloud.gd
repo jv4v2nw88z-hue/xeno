@@ -22,9 +22,14 @@ const BATCH_COMPACT_THRESHOLD: int = 4096
 @export var capacity_override: int = 0
 ## Walls are coloured by distance from this node. Empty: the first node in the "player" group.
 @export var track_path: NodePath
+## Also keep every written point in CPU arrays (history_positions, history_types). Tests only:
+## headless runs use a dummy renderer that cannot read MultiMesh instances back.
+@export var record_history: bool = false
 
 var capacity: int = 0
 var total_written: int = 0
+var history_positions: PackedVector3Array = PackedVector3Array()
+var history_types: PackedInt32Array = PackedInt32Array()
 
 var _mm: MultiMesh
 var _cursor: int = 0
@@ -79,6 +84,9 @@ func add_point(pos: Vector3, type: PointType, lifetime: float) -> void:
 	if _cursor >= capacity:
 		_cursor = 0
 	total_written += 1
+	if record_history:
+		history_positions.append(pos)
+		history_types.append(type)
 	_frame_count += 1
 	_frame_expiry = maxf(_frame_expiry, _clock + lifetime)
 
@@ -86,16 +94,6 @@ func add_point(pos: Vector3, type: PointType, lifetime: float) -> void:
 ## Approximate number of points still visible (not yet expired, not yet overwritten).
 func live_count() -> int:
 	return mini(_live + _frame_count, capacity)
-
-
-## Reads one point back (tests and tools only: this is slow).
-func get_point_position(index: int) -> Vector3:
-	return _mm.get_instance_transform(index).origin
-
-
-## Reads one point's type back (tests and tools only).
-func get_point_type(index: int) -> PointType:
-	return roundi(_mm.get_instance_custom_data(index).b) as PointType
 
 
 func _make_mesh() -> Mesh:

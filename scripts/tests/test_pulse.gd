@@ -23,6 +23,7 @@ var _heard_radius: float = 0.0
 
 func setup() -> void:
 	_player.global_position = _level.get_spawn("PlayerSpawn")
+	_cloud.record_history = true
 
 
 func run_checks() -> void:
@@ -49,7 +50,7 @@ func run_checks() -> void:
 	check(emitter.pulse_points >= MIN_POINTS, "the pulse paints at least %d points (%d)" % [MIN_POINTS, emitter.pulse_points])
 	check(_cloud.total_written == emitter.pulse_points, "every hit becomes a point (no enemies in this scene)")
 
-	# One-off read-back of every point, to check occlusion. Tests only; never do this per frame.
+	# One-off pass over the recorded points, to check occlusion. Tests only; never do this per frame.
 	var origin: Vector3 = _heard_origin
 	var max_dist: float = Data.num("pulse", "range_m") + Data.num("pulse", "jitter_reach_m") + TOLERANCE_M
 	var too_far: int = 0
@@ -57,7 +58,7 @@ func run_checks() -> void:
 	var too_close: int = 0
 	var pickups: int = 0
 	for i: int in _cloud.total_written:
-		var p: Vector3 = _cloud.get_point_position(i)
+		var p: Vector3 = _cloud.history_positions[i]
 		var flat: float = Vector2(p.x - origin.x, p.z - origin.z).length()
 		if flat > max_dist:
 			too_far += 1
@@ -67,7 +68,7 @@ func run_checks() -> void:
 			behind_walls += 1
 		if p.x > CORRIDOR_START_X and p.x < CORRIDOR_END_X and absf(p.z) > CORRIDOR_INNER_FACE_Z + TOLERANCE_M:
 			behind_walls += 1
-		if _cloud.get_point_type(i) == PointCloud.PointType.PICKUP:
+		if _cloud.history_types[i] == PointCloud.PointType.PICKUP:
 			pickups += 1
 	check(too_far == 0, "no point lies beyond the pulse range (%d did)" % too_far)
 	check(behind_walls == 0, "walls block the wave: no points behind them (%d were)" % behind_walls)
