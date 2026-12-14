@@ -12,6 +12,9 @@ const MIN_APPROACH_M: float = 3.0
 const STILL_TOLERANCE_M: float = 0.1
 ## Fixed seed for the pulse's random bin angles and jitter, so the hit count repeats run to run.
 const PULSE_SEED: int = 1234
+const DRIFTER_STEPS: String = "drifter"
+## The second clue in the growl cooldown check, this far from the first.
+const CLUE_STEP_M: float = 1.0
 
 var _tagged: Array[Node3D] = []
 
@@ -78,12 +81,17 @@ func run_checks() -> void:
 	check(_near.tag.pulse_shells == 1, "the pulse draws its whole body once, not just the side it hit")
 	check(_tagged.has(_near), "Events.enemy_tagged fires for it")
 	check(_far.tag.hit_count == 0, "the far Drifter, out of sight, is not tagged")
+	await _check_label()
 
 	# The player stays put; the Drifter walks to the pulse origin.
 	await wait_physics_frames(WALK_FRAMES)
 	var approach: float = near_start.distance_to(origin) - _near.global_position.distance_to(origin)
 	check(approach > MIN_APPROACH_M, "the near Drifter walks towards the pulse origin (%.1f m closer)" % approach)
 	check(_far.global_position.distance_to(far_start) < STILL_TOLERANCE_M, "the far Drifter stays put")
+	var steps := _near.get_node_or_null("Footsteps") as Footsteps
+	check(steps != null and steps.preset == DRIFTER_STEPS, "the Drifter carries Footsteps (preset %s)" % DRIFTER_STEPS)
+	check(steps != null and steps.steps > 0 and steps.noises == 0,
+		"its steps sound as it walks (%d), but make no noise for other enemies" % (steps.steps if steps else 0))
 	check(not _near.tag.is_tagged(), "the tag fades after enemy_tag_lifetime_s")
 
 	# Pulse, then move: a new pulse from somewhere else redirects it to the new origin, not the player.
@@ -96,6 +104,37 @@ func run_checks() -> void:
 	await wait_physics_frames(2)
 	check(_near.target_position.distance_to(second_origin) < STILL_TOLERANCE_M,
 		"the Drifter targets where the pulse started, not where the player went")
+
+	# Growl cooldown: clues in quick succession (the player's footsteps) redirect it every time, but
+	# only the first one growls.
+	_near.growl_left = 0.0
+	var growls: int = _near.alerts_played
+	var silent: int = _near.alerts_silent
+	var clue: Vector3 = second_origin + Vector3(0.0, 0.0, CLUE_STEP_M)
+	check(_near.alert_to(second_origin) and _near.alert_to(clue), "two clues in a row both alert it")
+	check(_near.alerts_played == growls + 1 and _near.alerts_silent == silent + 1,
+		"it growls once, not for every clue, within growl_cooldown_s")
+	check(_near.target_position.distance_to(clue) < STILL_TOLERANCE_M, "the silent alert still sends it to the newest clue")
+	await wait_physics_frames(ceili(_near.growl_cooldown * Engine.physics_ticks_per_second) + 1)
+	# By now it has seen the player and is chasing (busy); this is about the growl, so free it first.
+	_near.state = Drifter.State.IDLE
+	check(_near.alert_to(second_origin) and _near.alerts_played == growls + 2, "after the cooldown it growls again")
+
+
+## The tag's world label: hidden while the sensor HUD (which this scene has, through its camera)
+## marks the contact, shown in the palette's enemy colour without the HUD.
+func _check_label() -> void:
+	var hud := get_tree().get_first_node_in_group(SensorHud.GROUP)
+	check(hud != null, "setup: the sensor HUD is up")
+	await get_tree().process_frame
+	check(not _near.tag.is_label_shown(), "the tag's world label stays hidden under the sensor HUD's marker")
+	hud.remove_from_group(SensorHud.GROUP)
+	await get_tree().process_frame
+	var want: Color = SensorPalette.color(PulseTag.ENEMY_COLOR_KEY)
+	var got: Color = _near.tag.label_color()
+	check(_near.tag.is_label_shown() and Color(got, 1.0).is_equal_approx(Color(want, 1.0)),
+		"without the HUD the label shows, in the active palette's enemy colour")
+	hud.add_to_group(SensorHud.GROUP)
 
 
 func _on_enemy_tagged(enemy: Node3D, _distance: float) -> void:

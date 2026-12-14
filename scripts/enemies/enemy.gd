@@ -56,6 +56,9 @@ var attack_damage: float
 var strike_shell_points: int
 var strike_shell_lifetime: float
 var reacts_to_sweep: bool
+## After a growl, further alerts within this many seconds still send it to the new clue but stay
+## silent (the player's footsteps alert it about three times a second).
+var growl_cooldown: float
 
 var state: State = State.IDLE
 ## Where it is heading: the last noise it heard, or the player while it chases.
@@ -69,6 +72,10 @@ var stagger_left: float = 0.0
 ## Sound counters, for tests and debugging.
 var moans_played: int = 0
 var alerts_played: int = 0
+## Alerts that came while the growl was cooling down: it went to the clue without a sound.
+var alerts_silent: int = 0
+## Seconds until it can growl again.
+var growl_left: float = 0.0
 ## Attack counters, for tests and debugging.
 var attacks_started: int = 0
 var attacks_landed: int = 0
@@ -183,6 +190,7 @@ func _physics_process(delta: float) -> void:
 	if stagger_left > 0.0:
 		stagger_left = maxf(stagger_left - delta, 0.0)
 		desired *= stagger_speed_mult
+	growl_left = maxf(growl_left - delta, 0.0)
 	if voice.tick(delta):
 		moans_played += 1
 	velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
@@ -256,6 +264,7 @@ func _load_tuning() -> void:
 	turn_speed_rad = deg_to_rad(_num("turn_speed_deg_s"))
 	arrive_distance = _num("arrive_distance_m")
 	hearing_mult = _num("hearing_radius_mult")
+	growl_cooldown = _num("growl_cooldown_s")
 	hears_noise = _flag("hears_noise")
 	hears_decoys = _flag("hears_decoys")
 	max_health = _num("max_health")
@@ -312,11 +321,20 @@ func _hears(source: Node) -> bool:
 func _alert(origin: Vector3) -> bool:
 	if dead or _is_busy():
 		return false
-	voice.alert()
-	alerts_played += 1
+	_growl()
 	_go_to(origin)
 	state = State.INVESTIGATING
 	return true
+
+
+## The alert growl, unless one played within growl_cooldown_s.
+func _growl() -> void:
+	if growl_left > 0.0:
+		alerts_silent += 1
+		return
+	voice.alert()
+	alerts_played += 1
+	growl_left = growl_cooldown
 
 
 ## Sets where it is heading and asks for a path there.

@@ -11,12 +11,12 @@ extends Enemy
 ##   where you stood at lunge_speed_mps for up to lunge_max_s and strikes the moment you are in
 ##   reach (no wind-up: the freeze was the wind-up). Side-step to dodge. If you got away, it goes to
 ##   where the scan came from.
-## Sound: the Drifter's placeholder sounds, pitched up (voice.base_pitch).
+## Sound: its own placeholder voice (assets/audio/sfx/stalker_*.wav, tools/gen_sfx.py).
 ## Tuning: data/enemies.json "stalker".
 
-const MOAN: AudioStream = preload("res://assets/audio/sfx/drifter_moan.wav")
-const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/drifter_death.wav")
-const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/drifter_attack.wav")
+const MOAN: AudioStream = preload("res://assets/audio/sfx/stalker_moan.wav")
+const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/stalker_death.wav")
+const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/stalker_attack.wav")
 const DEATH_CRY_NAME: String = "StalkerDeathCry"
 const VOICE_PREFIX: String = "stalker.voice."
 

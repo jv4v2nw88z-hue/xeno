@@ -10,12 +10,12 @@ extends Enemy
 ##   pulse started; a newer pulse re-aims the charge.
 ## - It attacks only what it runs into: if the player is within attack_range_m during the charge or
 ##   where it stops, it winds up and strikes. Otherwise it stops at the origin and waits.
-## Shape: low and wide. Sound: the Drifter's placeholder sounds, pitched down (voice.base_pitch).
+## Shape: low and wide. Sound: its own placeholder voice (assets/audio/sfx/listener_*.wav).
 ## Tuning: data/enemies.json "listener".
 
-const MOAN: AudioStream = preload("res://assets/audio/sfx/drifter_moan.wav")
-const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/drifter_death.wav")
-const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/drifter_attack.wav")
+const MOAN: AudioStream = preload("res://assets/audio/sfx/listener_moan.wav")
+const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/listener_death.wav")
+const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/listener_attack.wav")
 const DEATH_CRY_NAME: String = "ListenerDeathCry"
 const VOICE_PREFIX: String = "listener.voice."
 
@@ -60,8 +60,7 @@ func _is_busy() -> bool:
 func _alert(origin: Vector3) -> bool:
 	if dead or _is_busy():
 		return false
-	voice.alert()
-	alerts_played += 1
+	_growl()
 	_go_to(origin)
 	state = State.CHARGING
 	charges += 1
