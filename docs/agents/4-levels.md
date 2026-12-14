@@ -15,6 +15,7 @@ State summary (2026-12-14, after tasks 1 to 6 and the merge of main at a26c1a0):
 - 2026-12-14 Task 5: Blender pipeline in `tools/blender/` (`xeno_export.py`, `build_pump_hall_props.py`), Godot import script `scripts/levels/unseen_import.gd` with `LevelRules.apply_layer_rules` (checked in `test_level_kit`). Blender is not on this PC and no Blender MCP is connected, so the generator and water tank were not modelled; the scripts are ready for a person to run (steps below). Python parts checked without Blender (syntax, axis conversion, name rules).
 - 2026-12-14 Task 5 and 6 commit: 585f413.
 - 2026-12-14 Merged main (a26c1a0); `FloorLevel` now emits `Events.floor_completed(floor_id)` instead of its own signal; `test_level_pump_halls` listens on `Events`.
+- 2026-12-14 Merged main (9b1f019). Fixed a flaky `test_level_kit` ("not: corner", seen once by Agent 2): pieces now stand on pulse bin centres, and a new check asserts each is wider than one bin. 20 of 20 runs pass; suite 38 of 38.
 - 2026-12-14 Task 6: CC0 shortlist and import steps (section below). Nothing downloaded or imported, per the orchestrator.
 
 ## Decisions
@@ -32,6 +33,7 @@ State summary (2026-12-14, after tasks 1 to 6 and the merge of main at a26c1a0):
 - 2026-12-14: The interact prompt (amber `Label3D`) shows only while the player stands in the interact radius, so it can't reveal the generator from across the map.
 - 2026-12-14: The locked exit and the interact point are outside the floor's navigation bake (under `Objectives`), the generator machine is inside it. Enemies path through the closed doorway and stop at the door; no rebake when it opens.
 - 2026-12-14: Pickups are placed in the floor scene as children of room `PickupSpawns` markers (instanced under the room instance), not spawned by code. A generator would do the same at run time.
+- 2026-12-14: `test_level_kit` places each piece on a pulse angle-bin centre (`data/pulse.json angle_bins`, the emitter's (cos a, 0, sin a) convention) instead of at even 30 degree steps. Why: each bin casts one slot ray at a random angle inside the 2 degree bin, and jitter rays only follow a slot hit; the 0.6 m corner at 11 m (about 3.1 degrees) could straddle a bin edge and draw no hit (rare, about 2 %). On a bin centre, any piece wider than one bin (0.38 m at 11 m, now checked) always takes that bin's slot rays. Alternatives: seeding the RNG (hides the edge case instead of removing it), a lower point threshold (weaker test).
 - 2026-12-14: `test_grey_box` instances every `.tscn` under `scenes/levels/` and checks both layer rules with `LevelRules`, so any new piece, room or floor is covered without editing the test. Pickups (group `pickup`, Agent 3) keep physics layer 4.
 
 ## How a generator would use the rooms (task 4, not built)
@@ -168,7 +170,7 @@ file to the licence table below; commit with the `.import` files. Note the match
 - Blender modelling (task 5) and the CC0 import test (task 6) need a person: Blender isn't installed, no Blender MCP is connected, and agents may not download. Steps are above.
 
 ## Status
-- Done: tasks 1 to 6 (kit, rooms, Pump halls floor 1, generator notes, Blender scripts, CC0 shortlist); main merged; `Events.floor_completed` in use. 28 of 28 test scenes pass.
+- Done: tasks 1 to 6; floor 1 runs from the hub on main (9b1f019, merged here); `test_level_kit` flake fixed (bin-centred pieces, 20 of 20 runs); suite 38 of 38.
 - In progress: nothing.
 - Blocked: Blender modelling and the 5 to 10 piece CC0 import test need a person (no Blender, no downloads); steps in this log.
-- Next: Agent 5 wires floor 1 into the run scene and folds the Blender steps into docs/11; then Pump halls floors 2 and 3 from the same rooms.
+- Next: Pump halls floors 2 and 3 from the same rooms, when the orchestrator says so.
