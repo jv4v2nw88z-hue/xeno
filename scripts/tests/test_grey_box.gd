@@ -2,6 +2,8 @@ extends XenoTestScene
 ## Test: the grey-box level. Walls block movement and rays, the doorway and corridor are open,
 ## the navigation mesh links both rooms, the camera never draws the unscanned geometry (so it can't
 ## cut holes in the floor grid), and F1 reveals it.
+## The layer rule is also checked for every other scene under scenes/levels/ (kit pieces, rooms,
+## floors): black meshes on render layer 2 only, level colliders on physics layer 1 only.
 ## Play (F6): only the floor grid shows, unbroken. Walk into walls with WASD; press F1 to see them.
 
 const SETTLE_FRAMES: int = 10
@@ -13,6 +15,8 @@ const ROOM_B_EAST_FACE_X: float = 25.8
 const ROOM_A_NORTH_FACE_Z: float = -5.8
 const TOLERANCE_M: float = 0.05
 const WORLD_MASK: int = 1
+const LEVELS_DIR: String = "res://scenes/levels/"
+const SCENE_EXT: String = ".tscn"
 
 @onready var _level: GreyBoxLevel = $GreyBox01
 @onready var _player: Player = $Player
@@ -59,6 +63,15 @@ func run_checks() -> void:
 				leaking.append(str(_level.get_path_to(mesh_node)))
 	check(black > 0 and leaking.is_empty(),
 		"all %d black meshes are on the unseen render layer only (not: %s)" % [black, ", ".join(leaking)])
+	var scenes: PackedStringArray = _level_scenes(LEVELS_DIR)
+	var broken := PackedStringArray()
+	for scene_path: String in scenes:
+		var root: Node = (load(scene_path) as PackedScene).instantiate()
+		if not LevelRules.unseen_violations(root).is_empty() or not LevelRules.collider_violations(root).is_empty():
+			broken.append(scene_path.trim_prefix(LEVELS_DIR))
+		root.free()
+	check(scenes.size() > 1 and broken.is_empty(),
+		"all %d level scenes keep black meshes unseen and colliders on layer 1 (not: %s)" % [scenes.size(), ", ".join(broken)])
 	var grid := _level.get_node("NavigationRegion3D/Floor/Grid") as MeshInstance3D
 	check((grid.layers & TopDownCamera.UNSEEN_LAYER_BIT) == 0, "the floor grid stays on a seen layer")
 	check((_camera.cull_mask & TopDownCamera.UNSEEN_LAYER_BIT) == 0, "the game camera does not draw the unseen layer")
@@ -78,3 +91,14 @@ func _uses_sensor_material(mesh_node: MeshInstance3D) -> bool:
 		if mesh_node.get_active_material(surface) == GreyBoxLevel.sensor_material:
 			return true
 	return false
+
+
+## Every .tscn under dir, in subfolders too.
+func _level_scenes(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for file: String in DirAccess.get_files_at(dir):
+		if file.ends_with(SCENE_EXT):
+			out.append(dir + file)
+	for sub: String in DirAccess.get_directories_at(dir):
+		out.append_array(_level_scenes(dir + sub + "/"))
+	return out

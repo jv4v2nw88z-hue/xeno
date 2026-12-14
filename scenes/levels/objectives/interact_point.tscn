@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/interact_point.gd" id="1_interact_point"]
+
+[node name="InteractPoint" type="Area3D"]
+script = ExtResource("1_interact_point")

@@ -1,0 +1,96 @@
+extends XenoTestScene
+## Test: the modular level kit (scenes/levels/kit/, made by tools/gen_kit.py). Every piece is a
+## StaticBody3D on physics layer 1 with black meshes on render layer 2 only, fits the grid
+## footprint it declares, and one pulse from the middle paints every piece that stands up.
+## Play (F6): the pieces stand in a ring around the player. Space pulses; F1 shows the meshes.
+
+const KIT_DIR: String = "res://scenes/levels/kit/"
+const SCENE_EXT: String = ".tscn"
+const RING_RADIUS_M: float = 11.0
+const SETTLE_FRAMES: int = 10
+const WAVE_FRAMES: int = 150
+const CELL_M: float = 2.0
+## Pieces on a grid line (footprint 0 across it) may be up to this thick.
+const LINE_PIECE_MAX_M: float = 1.0
+## Slack for jambs and pipes that stand a little proud of their cell.
+const FOOTPRINT_SLACK_M: float = 0.05
+const MIN_POINTS_PER_PIECE: int = 5
+const POINT_MARGIN_M: float = 0.1
+## The floor tile lies under the pulse's lowest ray, which is the point of a floor.
+const NOT_PAINTED: PackedStringArray = ["floor_tile"]
+
+var _pieces: Array[StaticBody3D] = []
+
+@onready var _player: Player = $Player
+@onready var _cloud: PointCloud = $PointCloud
+
+
+func setup() -> void:
+	var files: PackedStringArray = DirAccess.get_files_at(KIT_DIR)
+	var scenes: PackedStringArray = PackedStringArray()
+	for file: String in files:
+		if file.ends_with(SCENE_EXT):
+			scenes.append(file)
+	for i: int in scenes.size():
+		var piece := (load(KIT_DIR + scenes[i]) as PackedScene).instantiate() as StaticBody3D
+		var angle: float = TAU * i / scenes.size()
+		piece.position = Vector3(sin(angle), 0.0, cos(angle)) * RING_RADIUS_M
+		# Turn each piece so its +Z (the room side) faces the player in the middle.
+		piece.rotation.y = angle + PI
+		add_child(piece)
+		_pieces.append(piece)
+	_cloud.record_history = true
+	_player.sweep.enabled = false
+
+
+func run_checks() -> void:
+	await wait_physics_frames(SETTLE_FRAMES)
+	check(_pieces.size() >= 12, "the kit has at least the 12 listed pieces (%d)" % _pieces.size())
+
+	var layer_bad := PackedStringArray()
+	var footprint_bad := PackedStringArray()
+	for piece: StaticBody3D in _pieces:
+		var piece_name: String = piece.get_meta(&"kit_piece", "")
+		if piece_name.is_empty() or not piece.has_meta(&"footprint_cells"):
+			footprint_bad.append("%s (no metadata)" % piece.name)
+			continue
+		if not LevelRules.collider_violations(piece).is_empty() or LevelRules.black_meshes(piece).is_empty() \
+				or not LevelRules.unseen_violations(piece).is_empty():
+			layer_bad.append(piece_name)
+		if not _fits_footprint(piece, piece.get_meta(&"footprint_cells") as Vector2i):
+			footprint_bad.append(piece_name)
+	check(layer_bad.is_empty(), "every piece: colliders on physics layer 1, black meshes on render layer 2 only (not: %s)" % ", ".join(layer_bad))
+	check(footprint_bad.is_empty(), "every piece fits the grid footprint it declares (not: %s)" % ", ".join(footprint_bad))
+
+	check(_player.emitter.try_pulse(), "a pulse fires from the middle of the ring")
+	await wait_physics_frames(WAVE_FRAMES)
+	var unpainted := PackedStringArray()
+	var counts := PackedStringArray()
+	for piece: StaticBody3D in _pieces:
+		var piece_name: String = piece.get_meta(&"kit_piece", "")
+		if NOT_PAINTED.has(piece_name):
+			continue
+		var hits: int = _points_on(piece)
+		counts.append("%s %d" % [piece_name, hits])
+		if hits < MIN_POINTS_PER_PIECE:
+			unpainted.append(piece_name)
+	print("  points per piece: ", ", ".join(counts))
+	check(unpainted.is_empty(), "the pulse paints every standing piece (not: %s)" % ", ".join(unpainted))
+
+
+## The piece's colliders, measured in its own frame, stay inside its footprint (cells x, z).
+func _fits_footprint(piece: StaticBody3D, cells: Vector2i) -> bool:
+	var local: AABB = LevelRules.collider_bounds(piece, true)
+	var limit := Vector2(
+		cells.x * CELL_M if cells.x > 0 else LINE_PIECE_MAX_M,
+		cells.y * CELL_M if cells.y > 0 else LINE_PIECE_MAX_M)
+	return local.size.x <= limit.x + FOOTPRINT_SLACK_M and local.size.z <= limit.y + FOOTPRINT_SLACK_M
+
+
+func _points_on(piece: StaticBody3D) -> int:
+	var bounds: AABB = LevelRules.collider_bounds(piece).grow(POINT_MARGIN_M)
+	var hits: int = 0
+	for p: Vector3 in _cloud.history_positions:
+		if bounds.has_point(p):
+			hits += 1
+	return hits
