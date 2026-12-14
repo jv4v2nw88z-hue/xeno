@@ -29,5 +29,10 @@ date and reason.
 - [ ] **Passive sweep feel.** Prototype values: one turn every 2.5 s, 240 rays a turn, dots last
       3 s, radar wedge visible. Faster or slower? Denser? Should the line itself be visible, or only
       its dots?
+- [ ] **Sweep shows enemies.** Now that the free sweep blips enemies within 6 m, is the pulse still
+      worth its noise up close? Options if not: blips only for moving enemies, a shorter enemy
+      range, or blips that need two passes.
+- [ ] **Weapon numbers.** Damage, fire rate, range and noise radius for the rifle (all placeholders),
+      and how much ammo a floor gives.
 - [ ] **Camera framing.** The prototype camera shows about 47 x 26 m; a 30 m pulse is 60 m across.
       Zoom out, let the camera look ahead of aim, or accept that the pulse runs off screen?

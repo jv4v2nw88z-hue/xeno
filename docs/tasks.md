@@ -66,8 +66,15 @@ are found.
       the grid. Fixed: unseen geometry is on render layer 2, which the game camera doesn't draw
 - [ ] Pulse sound (sonar ping) and a placeholder Drifter sound, placed in 3D
 - [ ] Drifter "last seen" ghost after the tag fades
-- [ ] Fire: a placeholder hitscan rifle so the Drifter can be killed
-- [ ] Inputs `fire`, `focus_beam`, `ability`, `interact` and `pause` are mapped but do nothing yet
+- [x] Fire: a placeholder hitscan rifle so the Drifter can be killed (`scenes/tests/test_gun.tscn`)
+- [x] Passive sweep shows enemies as red blips; Tab turns it off and on (team request)
+- [ ] Ammo and reloads (weapon-specific, scarce); a `reload` input
+- [ ] The Drifter attacks: damage to the player when it reaches you, player health and death
+- [ ] Inputs `focus_beam`, `ability`, `interact` and `pause` are mapped but do nothing yet
+- [ ] **Flaky engine warning.** Once in 8 headless runs of `test_passive_sweep`, Godot 4.8's Jolt
+      printed "job system exceeded the maximum number of jobs. This should not happen. Please
+      report this." It is inside the engine, not our code, and did not repeat in 6 reruns. If it
+      comes back, check for a Jolt job-limit setting or report it upstream
 - [ ] Camera smoothing above 60 Hz: the camera follows in the physics step; try physics
       interpolation once the stress test shows it doesn't cost the point cloud anything
 - [ ] Battery pickups (the prototype regenerates battery instead; see `decisions.md`)

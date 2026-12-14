@@ -36,10 +36,12 @@ run yet** (no Godot on the machine they were written on). Start with "First run"
 | Move | WASD | Left stick |
 | Aim | Mouse | Right stick |
 | Pulse | Space | RB |
+| Fire (hold) | Left mouse button | RT |
+| Passive sweep on/off | Tab | D-pad up |
 | Show the grey box (debug) | F1 | — |
-| Fire, focus beam, ability, interact, pause | LMB, RMB, Q, E, Esc | RT, LT, LB, A, Start |
+| Focus beam, ability, interact, pause | RMB, Q, E, Esc | LT, LB, A, Start |
 
-Fire, focus beam, ability, interact and pause are mapped but not built yet.
+Focus beam, ability, interact and pause are mapped but not built yet.
 
 ## Test scenes
 
@@ -48,7 +50,8 @@ Fire, focus beam, ability, interact and pause are mapped but not built yet.
 | `scenes/tests/test_player.tscn` | Move and aim on a dark floor with a faint grid. The camera follows. |
 | `scenes/tests/test_grey_box.tscn` | Two rooms and a corridor you can't see: only the unbroken floor grid shows. Walk into walls; F1 shows them. |
 | `scenes/tests/test_pulse.tscn` | Space sends a pulse: a ring that paints walls with dots that fade over 30 s. The battery pickup shows amber. HUD top left. |
-| `scenes/tests/test_passive_sweep.tscn` | Stand still: a green radar line circles you and paints the walls within 6 m with faint dots that fade in 3 s. The Drifter 3 m away and the battery pickup stay dark until you pulse (Space). |
+| `scenes/tests/test_passive_sweep.tscn` | Stand still: a green radar line circles you and paints the walls within 6 m with faint dots that fade in 3 s. Each pass leaves red blips on the Drifter 3 m away; the battery pickup stays dark. Tab turns the sweep off and on. |
+| `scenes/tests/test_gun.tscn` | A Drifter stands 4 m east in the dark; the sweep shows it as red blips. Hold the left mouse button on it: each hit flashes red and slows it, the noise draws it to you, six hits burst it into red dots. Shoot a wall to see impact dots. |
 | `scenes/tests/test_point_cloud.tscn` | Rings of points every second: green walls, red enemies, amber pickups, dimming and shrinking with age. P swaps quads and hardware points. |
 | `scenes/tests/test_drifter.tscn` | Pulse once: the Drifter in the corridor flashes red with a distance label, then shuffles to where you pulsed. Move away after pulsing; it goes to the old spot. |
 | `scenes/tests/test_stress.tscn` | 200,000 points, four measured phases, then it quits. Run it through `tools/run_stress_test.ps1`. |

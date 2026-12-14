@@ -6,6 +6,15 @@ extends Node
 @warning_ignore("unused_signal")
 signal pulse_emitted(origin: Vector3, noise_radius: float, source: Node)
 
+## Something made a sound at `origin` that carries `radius` metres: a pulse, a gunshot. Enemies
+## that hear it go to `origin` (docs/05-enemies-director.md).
+@warning_ignore("unused_signal")
+signal noise_made(origin: Vector3, radius: float, source: Node)
+
+## An enemy's health reached zero. It is freed right after this.
+@warning_ignore("unused_signal")
+signal enemy_killed(enemy: Node3D, position: Vector3)
+
 ## A pulse touched an enemy. `distance` is from the pulse origin, in metres.
 @warning_ignore("unused_signal")
 signal enemy_tagged(enemy: Node3D, distance: float)

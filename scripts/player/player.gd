@@ -3,7 +3,9 @@ extends CharacterBody3D
 ## Capsule stand-in for WARDEN-7. Twin-stick: move with WASD or the left stick on the XZ plane,
 ## aim with the mouse (a ray onto the ground plane) or the right stick. The Pivot child turns to
 ## face the aim; the body itself never rotates, so movement stays screen-relative.
-## "pulse" fires the PulseEmitter child. Tuning: data/characters.json, keyed by character_id.
+## "pulse" fires the PulseEmitter child, holding "fire" shoots the Gun (Pivot/Weapon, the
+## character's starting weapon), "toggle_sweep" turns the PassiveSweep child on and off.
+## Tuning: data/characters.json, keyed by character_id.
 
 const GROUP: StringName = &"player"
 const DATA_FILE: String = "characters"
@@ -27,6 +29,7 @@ var _gravity: float
 @onready var _pivot: Node3D = $Pivot
 @onready var emitter: PulseEmitter = $PulseEmitter
 @onready var sweep: PassiveSweep = $PassiveSweep
+@onready var gun: Gun = $Pivot/Weapon
 
 
 func _ready() -> void:
@@ -37,6 +40,7 @@ func _ready() -> void:
 	turn_speed_rad = deg_to_rad(Data.num(DATA_FILE, character_id + ".turn_speed_deg_s"))
 	aim_height = Data.num(DATA_FILE, character_id + ".aim_height_m")
 	aim_stick_deadzone = Data.num(DATA_FILE, character_id + ".aim_stick_deadzone")
+	gun.load_weapon(Data.text(DATA_FILE, character_id + ".starting_weapon"))
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -50,6 +54,10 @@ func _physics_process(delta: float) -> void:
 	_update_aim(delta)
 	if Input.is_action_just_pressed(&"pulse"):
 		emitter.try_pulse()
+	if Input.is_action_pressed(&"fire"):
+		gun.try_fire()
+	if Input.is_action_just_pressed(&"toggle_sweep"):
+		sweep.enabled = not sweep.enabled
 
 
 func _move(delta: float) -> void:

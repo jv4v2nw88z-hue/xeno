@@ -1,13 +1,15 @@
 extends XenoTestScene
-## Test: the passive sweep. A slow rotating line paints nearby walls with short-lived dots, for free,
-## and never shows enemies or pickups or makes noise.
-## Play (F6): just stand still and watch room A's walls fill in around you, then walk around.
-## A Drifter stands 3 m away: the sweep never shows it (press Space to pulse and it lights up red).
-## The battery pickup in the corner stays dark too. F1 shows the grey box.
+## Test: the passive sweep. A slow rotating line paints nearby walls with short-lived dots, for free.
+## Enemies it crosses get red blips (no tag, no label); pickups stay dark; it makes no noise; Tab
+## turns it off and on.
+## Play (F6): stand still and watch room A's walls fill in around you, then walk around. A Drifter
+## stands 3 m away: each pass leaves a red blip on it. Press Space to pulse and it gets a full tag.
+## The battery pickup in the corner stays dark. Tab turns the sweep off. F1 shows the grey box.
 
 const SETTLE_FRAMES: int = 2
 const EXTRA_FRAMES: int = 2
 const DISABLED_FRAMES: int = 30
+const TAP_FRAMES: int = 2
 const TOLERANCE_M: float = 0.1
 const ANGLE_TOLERANCE: float = 0.05
 ## Room A's west wall face and the corridor's inner wall faces (see scenes/levels/grey_box_01.tscn).
@@ -55,24 +57,30 @@ func run_checks() -> void:
 
 	# One-off pass over the recorded points. Tests only; never do this per frame.
 	var too_far: int = 0
-	var not_walls: int = 0
-	var on_drifter: int = 0
+	var pickups: int = 0
+	var enemy_points: int = 0
+	var stray_enemy_points: int = 0
 	var on_west_wall: int = 0
 	var drifter_flat := Vector2(_drifter.global_position.x, _drifter.global_position.z)
 	for i: int in _cloud.total_written:
 		var p: Vector3 = _cloud.history_positions[i]
 		if Vector2(p.x - origin.x, p.z - origin.z).length() > radius + TOLERANCE_M:
 			too_far += 1
-		if _cloud.history_types[i] != PointCloud.PointType.WALL:
-			not_walls += 1
-		if Vector2(p.x, p.z).distance_to(drifter_flat) < DRIFTER_CLEARANCE_M:
-			on_drifter += 1
+		var type: PointCloud.PointType = _cloud.history_types[i]
+		if type == PointCloud.PointType.PICKUP:
+			pickups += 1
+		elif type == PointCloud.PointType.ENEMY:
+			enemy_points += 1
+			if Vector2(p.x, p.z).distance_to(drifter_flat) > DRIFTER_CLEARANCE_M:
+				stray_enemy_points += 1
 		if p.x < ROOM_A_WEST_FACE_X + TOLERANCE_M:
 			on_west_wall += 1
 	check(too_far == 0, "no sweep point lies beyond passive_sweep_radius_m (%d did)" % too_far)
 	check(on_west_wall > 0, "room A's west wall, 3.8 m away, gets dots (%d)" % on_west_wall)
-	check(not_walls == 0, "the sweep never paints pickups: walls only (%d were not walls)" % not_walls)
-	check(on_drifter == 0 and _drifter.tag.hit_count == 0, "the sweep never reveals the Drifter")
+	check(pickups == 0, "the sweep never paints pickups (%d did)" % pickups)
+	check(enemy_points > 0, "the sweep paints red blips on the Drifter (%d)" % enemy_points)
+	check(stray_enemy_points == 0, "every red blip is on the Drifter's body (%d were not)" % stray_enemy_points)
+	check(_drifter.tag.hit_count == 0, "the sweep does not tag the Drifter (no outline or label; that takes a pulse)")
 	check(_pulses_heard == 0 and _drifter.heard_count == 0, "the sweep is silent: no noise event")
 	check(is_equal_approx(_player.emitter.battery_pct, battery_before), "the sweep costs no battery")
 
@@ -103,12 +111,26 @@ func run_checks() -> void:
 	check(off_origin == 0, "after moving, every new dot is within range of the new spot (%d were not)" % off_origin)
 	check(corridor_points > 0, "the sweep paints the corridor walls around the new spot (%d)" % corridor_points)
 
+	# Tab toggles it. A press made from here is seen by the player on the next physics frame.
+	await _tap(&"toggle_sweep")
+	check(not sweep.enabled, "toggle_sweep (Tab) turns the sweep off")
+	await _tap(&"toggle_sweep")
+	check(sweep.enabled, "pressing it again turns the sweep back on")
+
 	# Off means off.
 	sweep.enabled = false
 	var written_before: int = _cloud.total_written
 	await wait_physics_frames(DISABLED_FRAMES)
 	check(_cloud.total_written == written_before, "a disabled sweep writes nothing")
 	check(not wedge.visible, "a disabled sweep hides its wedge")
+
+
+## Press and release an action, leaving time for the player to see the press exactly once.
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await wait_physics_frames(TAP_FRAMES)
+	Input.action_release(action)
+	await wait_physics_frames(TAP_FRAMES)
 
 
 func _on_pulse_emitted(_origin: Vector3, _noise_radius: float, _source: Node) -> void:

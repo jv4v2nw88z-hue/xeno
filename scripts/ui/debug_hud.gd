@@ -46,7 +46,10 @@ func build_text() -> String:
 			state = "COOLDOWN %.1f s" % emitter.cooldown_left
 		lines.append("PULSE %s   BATTERY %d%%" % [state, roundi(emitter.battery_pct)])
 		lines.append("RAYS %d / frame   pulse script %.2f ms" % [emitter.last_frame_rays, emitter.last_frame_usec / USEC_PER_MS])
-	lines.append("SPACE pulse   WASD move   mouse aim   F1 show grey box")
+	var sweep := get_tree().get_first_node_in_group(PassiveSweep.GROUP) as PassiveSweep
+	if sweep != null:
+		lines.append("SWEEP %s" % ("ON" if sweep.enabled else "OFF"))
+	lines.append("SPACE pulse   LMB fire   TAB sweep on/off   WASD move   mouse aim   F1 show grey box")
 	return "\n".join(lines)
 
 

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/lidar/pulse_emitter.gd" id="2_pulse"]
 [ext_resource type="Script" path="res://scripts/lidar/passive_sweep.gd" id="3_sweep"]
+[ext_resource type="Script" path="res://scripts/player/gun.gd" id="4_gun"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.45
@@ -56,6 +57,10 @@ mesh = SubResource("BoxMesh_gun")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.1, -2.95)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_aim")
+
+[node name="Weapon" type="Node3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.1, 0)
+script = ExtResource("4_gun")
 
 [node name="PulseEmitter" type="Node3D" parent="."]
 script = ExtResource("2_pulse")

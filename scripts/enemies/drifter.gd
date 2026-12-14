@@ -1,8 +1,10 @@
 class_name Drifter
 extends CharacterBody3D
-## Drifter (docs/05-enemies-director.md): slow and shambling. When a pulse goes off inside its
-## hearing range (the pulse's noise radius), it walks to where that pulse started, not to where the
-## player is now. Pulse, then move. A pulse that touches it tags it red (PulseTag child).
+## Drifter (docs/05-enemies-director.md): slow and shambling. When a noise goes off inside its
+## hearing range (a pulse or a gunshot, Events.noise_made), it walks to where the noise started,
+## not to where the player is now. Pulse, then move. A pulse that touches it tags it red (PulseTag
+## child). Shots hurt it and stagger it (it slows to a crawl for a moment); at zero health it
+## bursts into red dots and is freed.
 ## Tuning: data/enemies.json "drifter".
 
 enum State { IDLE, INVESTIGATING }
@@ -19,12 +21,21 @@ var acceleration: float
 var turn_speed_rad: float
 var arrive_distance: float
 var hearing_mult: float
+var max_health: float
+var stagger_s: float
+var stagger_speed_mult: float
+var death_burst_points: int
+var death_burst_lifetime: float
 
 var state: State = State.IDLE
 ## Where the last pulse it heard started.
 var target_position: Vector3 = Vector3.ZERO
-## Pulses heard so far (tests and debug).
+## Noises heard so far (tests and debug).
 var heard_count: int = 0
+var health: float = 0.0
+var dead: bool = false
+## Seconds of stagger left; it moves at stagger_speed_mult while this is above zero.
+var stagger_left: float = 0.0
 
 var _gravity: float
 ## Our own waypoint cursor into _path; it only moves forward (see _next_flat_waypoint).
@@ -42,11 +53,17 @@ func _ready() -> void:
 	turn_speed_rad = deg_to_rad(Data.num(DATA_FILE, DATA_KEY + "turn_speed_deg_s"))
 	arrive_distance = Data.num(DATA_FILE, DATA_KEY + "arrive_distance_m")
 	hearing_mult = Data.num(DATA_FILE, DATA_KEY + "hearing_radius_mult")
+	max_health = Data.num(DATA_FILE, DATA_KEY + "max_health")
+	stagger_s = Data.num(DATA_FILE, DATA_KEY + "stagger_s")
+	stagger_speed_mult = Data.num(DATA_FILE, DATA_KEY + "stagger_speed_mult")
+	death_burst_points = Data.integer(DATA_FILE, DATA_KEY + "death_burst_points")
+	death_burst_lifetime = Data.num(DATA_FILE, DATA_KEY + "death_burst_lifetime_s")
+	health = max_health
 	tag.display_name = Data.text(DATA_FILE, DATA_KEY + "display_name")
 	_agent.target_desired_distance = arrive_distance
 	_agent.path_desired_distance = arrive_distance * WAYPOINT_FRACTION
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
-	Events.pulse_emitted.connect(_on_pulse_emitted)
+	Events.noise_made.connect(_on_noise_made)
 
 
 ## Called by PulseEmitter for every ray that hits this body.
@@ -55,10 +72,26 @@ func on_pulse_hit(world_pos: Vector3, origin: Vector3) -> void:
 		Events.enemy_tagged.emit(self, origin.distance_to(global_position))
 
 
+## Called by Gun for every shot that hits this body.
+func take_damage(amount: float, _hit_pos: Vector3, _from: Vector3) -> void:
+	if dead:
+		return
+	health -= amount
+	stagger_left = stagger_s
+	# Flinch now, not after the acceleration catches up.
+	velocity.x *= stagger_speed_mult
+	velocity.z *= stagger_speed_mult
+	if health <= 0.0:
+		_die()
+
+
 func _physics_process(delta: float) -> void:
 	var desired := Vector3.ZERO
 	if state == State.INVESTIGATING:
 		desired = _investigate_velocity()
+	if stagger_left > 0.0:
+		stagger_left = maxf(stagger_left - delta, 0.0)
+		desired *= stagger_speed_mult
 	velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
 	if is_on_floor():
@@ -69,8 +102,8 @@ func _physics_process(delta: float) -> void:
 	_face_movement(delta)
 
 
-func _on_pulse_emitted(origin: Vector3, noise_radius: float, _source: Node) -> void:
-	if global_position.distance_to(origin) > noise_radius * hearing_mult:
+func _on_noise_made(origin: Vector3, noise_radius: float, _source: Node) -> void:
+	if dead or global_position.distance_to(origin) > noise_radius * hearing_mult:
 		return
 	heard_count += 1
 	target_position = origin
@@ -123,3 +156,25 @@ func _face_movement(delta: float) -> void:
 		return
 	var yaw: float = atan2(-velocity.x, -velocity.z)
 	rotation.y = rotate_toward(rotation.y, yaw, turn_speed_rad * delta)
+
+
+func _die() -> void:
+	dead = true
+	state = State.IDLE
+	var pos: Vector3 = global_position
+	_burst(pos)
+	Events.enemy_killed.emit(self, pos)
+	queue_free()
+
+
+## A one-off spray of red dots over the body's outline, so a kill in the dark reads clearly.
+func _burst(pos: Vector3) -> void:
+	var cloud := get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
+	if cloud == null:
+		return
+	var radius: float = tag.outline_radius_m
+	var height: float = tag.outline_height_m
+	for _n: int in death_burst_points:
+		var angle: float = randf() * TAU
+		var r: float = radius * sqrt(randf())
+		cloud.add_point(pos + Vector3(cos(angle) * r, randf() * height, sin(angle) * r), PointCloud.PointType.ENEMY, death_burst_lifetime)

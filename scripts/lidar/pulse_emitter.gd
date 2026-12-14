@@ -9,7 +9,8 @@ extends Node3D
 ##
 ## Hits on nodes in the "enemy" group go to the enemy's on_pulse_hit(world_pos, origin). Everything
 ## else becomes a PointCloud point: a pickup for nodes in the "pickup" group, otherwise a wall.
-## The pulse is loud: Events.pulse_emitted fires when it starts, with the noise radius.
+## The pulse is loud: Events.pulse_emitted and Events.noise_made fire when it starts, with the noise
+## radius.
 ## Tuning: data/pulse.json.
 
 signal pulse_started(origin: Vector3)
@@ -179,6 +180,7 @@ func _start_pulse() -> void:
 		_point_cloud = get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
 	pulse_started.emit(_origin)
 	Events.pulse_emitted.emit(_origin, noise_radius, self)
+	Events.noise_made.emit(_origin, noise_radius, self)
 
 
 ## Casts the next segment of every open slot, round-robin, up to the per-frame budget.

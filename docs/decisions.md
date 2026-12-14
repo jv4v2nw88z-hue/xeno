@@ -45,7 +45,8 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Decision:** `aim` is four actions (`aim_left/right/up/down`) on the right stick, because an input
   action cannot hold a mouse position. Mouse aim is a ray from the camera onto the ground plane; the
   last device moved wins. Bindings: move WASD / left stick; fire LMB / RT; pulse Space / RB;
-  focus beam RMB / LT; ability Q / LB; interact E / A; pause Esc / Start. Added `debug_reveal` (F1).
+  focus beam RMB / LT; ability Q / LB; interact E / A; pause Esc / Start. Added `debug_reveal` (F1)
+  and, later, `toggle_sweep` (Tab / D-pad up).
   Letter keys use physical keycodes, so WASD works on any keyboard layout.
 - **Alternatives:** pulse on RMB (but focus beam is a hold, which suits a trigger/mouse button better).
 
@@ -142,6 +143,37 @@ Newest last. Each entry: date, decision, why, alternatives considered.
   drop the grid (the design calls for it, and it shows movement in the dark).
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
+
+## 2026-12-14: The passive sweep shows enemies, and can be turned off (team request)
+
+- **Decision (from the team, not Claude):** the sweep's rays now see enemies. A hit leaves a red
+  point in the shared cloud with the sweep's 3 s lifetime. The points stay where they were painted,
+  so a walking Drifter leaves a fading trail of blips that shows its heading. No tag: no outline
+  that follows it and no distance label, which still take a pulse. Pickups stay hidden.
+- **Decision:** `toggle_sweep` (Tab, D-pad up) turns the sweep off and on; the HUD shows its state.
+- **Design doc updated** (`03-lidar-system.md`). This changes the trade at the heart of the game:
+  the sweep is now a free, silent, short-range enemy detector, so the pulse matters less up close.
+  Worth watching in playtests (open question).
+
+## 2026-12-14: Gun, enemy damage and noise
+
+- **Decision:** a hitscan `Gun` (`scripts/player/gun.gd`) on the aim pivot, 1.1 m up, firing level
+  along the aim. Hold `fire` for automatic fire. Stats per weapon in `data/weapons.json`; the
+  character's `starting_weapon` picks one (WARDEN-7: `assault_rifle`, per 04-characters.md). All
+  numbers are placeholders: 10 damage, 10 shots/s, 40 m range, 15 m noise.
+- **Decision:** bullets hit the world and enemies only. A wall hit splashes 5 wall dots that last
+  2 s, so shooting in the dark shows a little of what you hit; an enemy hit flashes a red dot. A
+  40 ms tracer shows the line. No muzzle-flash light yet (that is the light-mask system).
+- **Decision:** a new `Events.noise_made(origin, radius, source)` for anything enemies can hear.
+  The pulse emits it (as well as `pulse_emitted`) and so does every shot; the Drifter listens to it
+  instead of `pulse_emitted`. Shooting a Drifter therefore also calls it, and any Drifter within
+  15 m, to where you fired from.
+- **Decision:** the Drifter has health (60, so 6 hits). A hit staggers it for 0.4 s at 20 % speed.
+  At zero it bursts into 60 red dots, emits `Events.enemy_killed` and is freed.
+- **Not built:** ammo and reloads (the design says ammo is scarce and weapon-specific); the Drifter
+  does not attack yet, so there is nothing to fear. Both are tasks.
+- **Gotcha:** the player scene already had a mesh named `Gun` under `Pivot`. Two siblings with the
+  same name in a `.tscn` leaked a node at exit; the gun node is `Pivot/Weapon`.
 
 ## 2026-12-14: Camera framing and the floor grid
 

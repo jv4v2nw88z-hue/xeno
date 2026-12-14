@@ -1,8 +1,10 @@
 class_name PassiveSweep
 extends Node3D
 ## The passive sweep (docs/03-lidar-system.md): a slow rotating line around its owner that paints
-## nearby walls at low density, for free. It never reveals enemies or pickups (its rays only see the
-## world layer) and it makes no noise.
+## nearby walls at low density, for free. Enemies it crosses get red blips that stay where they were
+## painted, so a moving enemy leaves a fading trail that shows where it is heading. It never shows
+## pickups, never tags (no outline or label: that takes a pulse) and makes no noise.
+## Tab (toggle_sweep) turns it on and off.
 ##
 ## The line turns at a constant rate. Each physics frame it casts one ray for every angle step it
 ## passed, at a random height, from wherever the owner stands now; hits become short-lived wall
@@ -14,8 +16,9 @@ const GROUP: StringName = &"passive_sweep"
 const DATA_FILE: String = "pulse"
 const VIEW_FILE: String = "view"
 const WEDGE_SHADER: Shader = preload("res://shaders/sweep_wedge.gdshader")
-## Physics layer the sweep sees: 1 world only. Enemies (3) and pickups (4) stay hidden.
-const RAY_MASK: int = 1 << 0
+## Physics layers the sweep sees: 1 world, 3 enemies. Pickups (4) stay hidden.
+const RAY_MASK: int = (1 << 0) | (1 << 2)
+const ENEMY_GROUP: StringName = &"enemy"
 ## Wedge mesh resolution: one triangle per this many degrees of trail.
 const WEDGE_STEP_DEG: float = 2.0
 
@@ -106,13 +109,19 @@ func _cast_rays_up_to(target: float) -> int:
 		_query.to = base + Vector3(cos(a), 0.0, sin(a)) * radius_m
 		var hit: Dictionary = space.intersect_ray(_query)
 		if not hit.is_empty() and _point_cloud != null:
-			_point_cloud.add_point(hit["position"], PointCloud.PointType.WALL, dot_lifetime)
+			_point_cloud.add_point(hit["position"], _point_type(hit["collider"]), dot_lifetime)
 			points_written += 1
 	# Over budget (a long frame): drop the rest of the arc rather than fall behind.
 	if _next_ray_angle < target:
 		_next_ray_angle = target
 	rays_cast += cast
 	return cast
+
+
+func _point_type(collider: Object) -> PointCloud.PointType:
+	if collider is Node and (collider as Node).is_in_group(ENEMY_GROUP):
+		return PointCloud.PointType.ENEMY
+	return PointCloud.PointType.WALL
 
 
 func _update_wedge() -> void:

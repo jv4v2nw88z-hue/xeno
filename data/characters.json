@@ -9,6 +9,7 @@
     "turn_speed_deg_s": 900.0,
     "aim_height_m": 1.0,
     "aim_stick_deadzone": 0.25,
+    "starting_weapon": "assault_rifle",
     "max_health": 100
   }
 }

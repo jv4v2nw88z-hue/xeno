@@ -6,7 +6,10 @@ enemy that hears it where you are standing. All other systems hang off that rule
 ## Three ways to scan
 
 1. **Passive sweep (free).** A slow rotating line around the player, like the radar in screenshot 1.
-   It paints walls within about 6 m at low density. It never reveals enemies.
+   It paints walls within about 6 m at low density. Enemies it crosses get faint red blips that stay
+   where they were painted, so a moving enemy leaves a short trail; it never tags them (no outline,
+   no distance readout: that takes a pulse). The player can turn it off. *(Changed 2026-12-14 at
+   the team's request: it used to never reveal enemies. See decisions.md.)*
 2. **Pulse (main scan button).** A ring wave expands from the player out to full range. Walls it
    touches get painted with lasting dots. Enemies it touches are tagged: a red outline and a blip with
    a distance readout, then a fading "last seen" ghost.

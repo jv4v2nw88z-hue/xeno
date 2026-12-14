@@ -28,5 +28,8 @@
   "sweep_trail_deg": 40.0,
   "sweep_trail_power": 2.0,
   "sweep_trail_brightness": 0.08,
-  "sweep_floor_height_m": 0.03
+  "sweep_floor_height_m": 0.03,
+
+  "tracer_color": "#ffd27a",
+  "tracer_width_m": 0.03
 }

@@ -66,7 +66,7 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 | `docs/open-questions.md` | Undecided design questions |
 | `docs/playtest-log.md` | Playtest notes |
 | `docs/asset-licences.md` | Every third-party asset and its licence |
-| `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `mods`, `view` |
+| `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `mods`, `view` |
 | `scripts/core/` | Autoloads: `data_loader.gd`, `event_bus.gd`, `game_state.gd` |
 | `scripts/lidar/` | Pulse emitter, point cloud ring buffer |
 | `shaders/` | Point-cloud shaders |
