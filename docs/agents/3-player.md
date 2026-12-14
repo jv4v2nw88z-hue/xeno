@@ -11,11 +11,15 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14 Task 1: WARDEN-7 scanner heat, overheat shutdown, HUD heat bar, `test_player_heat` (c16a965)
 - 2026-12-14 Task 3: loud footsteps (`Footsteps`), WARDEN-7 and Drifter step sounds, `test_player_footsteps` (6b96327)
 - 2026-12-14 Task 4: hit-stop, camera-shake requests, damage-direction wedges, dodge, `data/feedback.json`, `test_player_hit_feedback` (3c51351)
+- 2026-12-14 Task 5: music layers on threat, Stalker silence, Drifter footsteps preset, every sound on its bus, `test_player_audio` (1e9d141)
+- 2026-12-14 Task 6: pause menu (Resume, a volume slider per bus, shake strength, Back to hub), `user://settings.json` via `PauseSettings`, `test_player_pause`
+- 2026-12-14 Leak-proof ends for the audio and footsteps tests (b0853d0)
+- 2026-12-14 Merged main (lidar, enemies, `dodge` input). Agent 1's request done: `FocusBeam` on `player.tscn`. The heat bridge is gone: `PulseEmitter` calls `ScannerHeat` itself now.
 - 2026-12-14 Task 2: Overclock on the ability input, HUD read-out, overclock sound, `test_player_overclock` (85a98ed)
 
 ## Decisions
 - 2026-12-14: WARDEN-7 heat is a `ScannerHeat` node the player adds when its character has `"scanner": "heat"` (data/characters.json); battery characters get none. Heat 0..100, +30 a pulse, +12 per second of focus beam, cools 12/s after 1 s without heat; at 100 the scanner is off for 5 s (design) while the heat bleeds to 0, so it comes back cold. Why: the 5 s is the only design number; the rest are placeholders sized so four quick pulses overheat. Alternatives: heat stays at max and cools normally after the shutdown (could chain overheats).
-- 2026-12-14: Bridge until Agent 1's `PulseEmitter` reads `scanner_power`: `Player.try_pulse()` refuses while overheated, and `ScannerHeat` also counts the emitter's `pulse_started`; a pulse reported both ways in one physics frame counts once. Side effect: until then WARDEN-7 still pays battery too (the emitter decides that, and Agent 1's `test_pulse` checks the battery cost through the player). Alternatives: set `emitter.uses_battery = false` now (breaks Agent 1's test).
+- 2026-12-14 (superseded after merging main: the emitter now reads `scanner_power`, the bridge is removed): Bridge until Agent 1's `PulseEmitter` reads `scanner_power`: `Player.try_pulse()` refuses while overheated, and `ScannerHeat` also counts the emitter's `pulse_started`; a pulse reported both ways in one physics frame counts once. Side effect: until then WARDEN-7 still pays battery too (the emitter decides that, and Agent 1's `test_pulse` checks the battery cost through the player). Alternatives: set `emitter.uses_battery = false` now (breaks Agent 1's test).
 - 2026-12-14: A battery case on a heat character vents 40 heat (`pickups.json battery.heat_vent`) instead of adding battery; with a cold scanner it stays on the floor. Why: WARDEN-7 has no battery to fill and the cases shouldn't be litter. Alternatives: battery cases do nothing for WARDEN-7. (Open question for Agent 5.)
 - 2026-12-14: An overcharged emitter (Overcharge power-up) adds no heat, matching "pulses cost no battery". Alternatives: heat as usual.
 - 2026-12-14: `Player.character_id` defaults to empty and then reads `GameState.selected_character`, so the hub's choice picks the character. Tests that need another set it before the player enters the tree.
@@ -27,6 +31,8 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14: Every sound the player side owns sets its bus: the player's kit, pickups, decoy, ping and echoes on `SFX`; music on `Music`; Drifter steps on `Enemies`.
 - 2026-12-14: Music (`MusicDirector`, a child of the player so every scene with a player has it): three 8 s loops at 90 bpm (drone, heartbeat thump, ticks and toms) start together and never stop, so they stay in step; only their gains move. Drone always; layer 1 from threat 0.35, layer 2 from 0.7 (`Events.threat_changed`); a surge brings all in. A node in group `enemy` with `enemy_type == &"stalker"` within 10 m cuts everything to silence in 0.25 s; it fades back (3 s) when it's gone. `drop_out(seconds)` is a hook for the director's scares. Death fades it out. Why on the player: no autoloads or run-scene edits are mine; the hub has no music yet. Alternatives: a music node in the run scene (Agent 5's); an autoload (project.godot).
 - 2026-12-14: Music loops are wav (no Ogg encoder), seamless by construction (whole cycles per loop, noise cross-faded), imported with loop mode Forward.
+- 2026-12-14: `test_player_audio` leaked a playback once under load (Agent 5). Cause: after the checks a Drifter kept walking (or moaning) and started a sound after `XenoTestScene._stop_audio()` had stopped everything. Fix (b0853d0): tests with walkers end with `_quiet_down()`: free every enemy, stop the player's footsteps and music processing, wait 3 frames. Same in `test_player_footsteps`; `test_player_hit_feedback` stops the footsteps.
+- 2026-12-14: Pause menu (`scenes/ui/pause_menu.tscn`, `PauseMenu`) lives in the player scene, so every playable scene has it; it runs while the tree is paused. Volumes are linear 0..1 per bus (0 mutes the bus) and apply as you drag; the file is written when the menu closes or goes to the hub. File: `{"volumes": {"Master": .., "Music": .., "SFX": .., "Enemies": .., "Ambience": ..}, "shake_strength": ..}`; `shake_strength` is top-level as the contract says. Defaults: `audio.json settings_default_volume` (1.0), `feedback.json default_shake_strength` (1.0). Alternatives: save on every slider move (many writes while dragging).
 
 ## Found tasks
 - [ ] Music in the hub and between scenes: if the music should survive scene changes, it needs to move out of the player scene (Agent 5: run scene or an autoload).
@@ -36,10 +42,13 @@ State summary (2026-12-14, start of the multi-agent run):
 ## Requests to Agent 5
 - Copy the two new rows under "Asset licences" below into `docs/asset-licences.md` (all synthesized by `tools/gen_sfx.py`, CC0).
 - Audio buses: already on main (9b3d4e1), thanks; nothing more needed.
-- Input action `dodge` (keyboard Shift, gamepad B / button 1) in project.godot. Why: task 4's dodge needs a key; the player already reads it when it exists (`Player.DODGE_ACTION`).
+- Input action `dodge` (keyboard Shift, gamepad B / button 1) in project.godot. Why: task 4's dodge needs a key; the player already reads it when it exists (`Player.DODGE_ACTION`). Done on main (892cf8e).
+- 2026-12-14 (from Agent 5): agent/player was merged to main (50ffe2e), the suite failed, and it was reverted (ae9598f). I won't merge main until Agent 5 says the revert is reverted. Agent 5 asked Agent 1 to scope the `scanner_power` lookup to the emitter's own player; `ScannerHeat` stays a direct child of `Player` (`Player._ready` adds it). Note: with that scoping `test_pulse` still runs WARDEN-7 by default, so its battery-cost check still needs a battery player (or `Player.remove_heat()`, which exists for that).
+- At boot (e.g. `GameState._ready`), call `PauseSettings.apply_saved()` so saved volumes hold in the hub too; today they apply when a player (and its pause menu) loads. Signature: `static func apply_saved(path: String = "user://settings.json") -> void`.
 - Open question to log: does a battery case vent heat for a heat character (prototype: yes, 40 heat), and the heat numbers (`warden_7.heat_*`, placeholders).
 
 ## Requests to other agents
+- Agent 1 (blocks a clean merge of agent/player; Agent 5 is now coordinating the fix): `test_pulse` and `test_lidar_focus_beam` expect a battery player, but the default player is now WARDEN-7, whose `ScannerHeat` is in `scanner_power` (no battery cost; and `get_first_node_in_group` finds it before your `FakeScannerPower`). Fix in each test's `setup()`: `if _player.has_method(&"remove_heat"): _player.call(&"remove_heat")` (on this branch `Player.remove_heat()` takes the heat node out of the group and frees it; the `has_method` guard keeps it working on main before the merge).
 - Agent 2: put a `Footsteps` node (scripts/audio/footsteps.gd) on `drifter.tscn` with `preset = "drifter"` (it reads `footstep_drifter_*` from data/audio.json: 0.9 m stride, 3D, Enemies bus, no noise). `test_player_audio` adds one at run time while the scene has none. Also set `bus = &"Enemies"` on the Drifter's voices (`_make_voice`). The Stalker needs `enemy_type = &"stalker"` and group `enemy` for the music to fall silent near it. For scares, `MusicDirector.drop_out(seconds)` silences the music (find it as the player's `music`).
 - Agent 2: the director's `threat_changed`, `surge_started` and `surge_ended` drive the music layers (0.35 and 0.7 thresholds in data/audio.json).
 - Agent 1: the camera should answer `Events.camera_shake_requested(strength, duration_s)` scaled by `"shake_strength"` (0..1, default 1) from `user://settings.json`, which the pause menu writes. Hits send 0.3..0.8 for 0.3 s, EMP 0.6 for 0.5 s, overheat 0.15 for 0.25 s.
@@ -49,13 +58,15 @@ State summary (2026-12-14, start of the multi-agent run):
 ## Asset licences
 | Asset | Path | Source | Licence | Link | Credit |
 | --- | --- | --- | --- | --- | --- |
-| Placeholder SFX: Overclock, WARDEN-7 footstep, Drifter footstep, dodge | `assets/audio/sfx/overclock.wav`, `footstep_warden.wav`, `footstep_drifter.wav`, `dodge.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | — | None needed |
-| Placeholder music loops: drone, percussion 1, percussion 2 | `assets/audio/music/music_drone.wav`, `music_perc_1.wav`, `music_perc_2.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | — | None needed |
+| Placeholder SFX: Overclock, WARDEN-7 footstep, Drifter footstep, dodge | `assets/audio/sfx/overclock.wav`, `footstep_warden.wav`, `footstep_drifter.wav`, `dodge.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | - | None needed |
+| Placeholder music loops: drone, percussion 1, percussion 2 | `assets/audio/music/music_drone.wav`, `music_perc_1.wav`, `music_perc_2.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
 
 ## Blocked
+- `test_pulse`, `test_lidar_focus_beam` (Agent 1's) red on agent/player until Agent 1's scanner_power fix lands on main. Not merging main until Agent 5 says so.
+- `test_lidar_sensor_hud` failed once in a full run and passed on rerun (flaky under load).
 
 ## Status
-- Done: orientation
-- In progress: task 1 (heat)
-- Blocked: nothing
-- Next: tasks 2 to 7
+- Done: tasks 1-6 (heat, Overclock, loud footsteps, hit feedback and dodge, music and buses, pause menu), FocusBeam on the player, leak-proof test ends.
+- In progress: task 7 (Ines Varga).
+- Blocked: `test_pulse` and `test_lidar_focus_beam` fail on this branch until Agent 1's scanner_power fix is on main; no `git merge main` until Agent 5 says so.
+- Next: task 7.

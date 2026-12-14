@@ -10,6 +10,7 @@ const SETTLE_FRAMES: int = 20
 const WALK_FRAMES: int = 120
 const SPARE_STEPS: int = 1
 const TELEPORT_M: float = 10.0
+const QUIET_FRAMES: int = 3
 
 var _noises: Array[Dictionary] = []
 
@@ -72,3 +73,15 @@ func run_checks() -> void:
 	_player.global_position += Vector3(stride * 0.75, 0.0, 0.0)
 	await wait_physics_frames(SETTLE_FRAMES)
 	check(steps.steps == before, "a dead player takes no steps")
+	await _quiet_down()
+
+
+## Nothing may start a sound once the checks are done: XenoTestScene stops every player before
+## quitting, and a step or moan that starts after that leaks its playback (seen under load). Free
+## the enemies and silence the footsteps first.
+func _quiet_down() -> void:
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemy"):
+		enemy.queue_free()
+	_player.footsteps.set_physics_process(false)
+	_player.music.set_process(false)
+	await wait_physics_frames(QUIET_FRAMES)

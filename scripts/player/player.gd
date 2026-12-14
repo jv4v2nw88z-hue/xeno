@@ -82,6 +82,7 @@ var _restart_on_death: bool = false
 @onready var footsteps: Footsteps = $Footsteps
 @onready var hit_feedback: HitFeedback = $HitFeedback
 @onready var music: MusicDirector = $Music
+@onready var pause_menu: PauseMenu = $PauseMenu
 ## The scanner's heat, or null for a battery character.
 var heat: ScannerHeat
 var ears: AudioListener3D
@@ -165,13 +166,20 @@ func _physics_process(delta: float) -> void:
 		sweep.enabled = not sweep.enabled
 
 
-## Fires the pulse if the scanner allows it (not overheated). Returns true if it fired.
-## Bridge: PulseEmitter will ask the scanner_power node itself (docs/contracts.md); until then the
-## player checks it here.
+## Fires the pulse if cooldown and scanner allow it. The emitter asks the scanner_power node
+## (`heat`) itself (docs/contracts.md). Returns true if it fired.
 func try_pulse() -> bool:
-	if heat != null and not heat.can_scan():
-		return false
 	return emitter.try_pulse()
+
+
+## Takes the heat scanner away, so the pulse and the focus beam go back to battery rules. For tests
+## written against a battery player; a battery character never has one.
+func remove_heat() -> void:
+	if heat == null:
+		return
+	heat.remove_from_group(ScannerHeat.GROUP)
+	heat.queue_free()
+	heat = null
 
 
 ## Dashes along `direction` (default: the move input, or the aim when standing still). Returns

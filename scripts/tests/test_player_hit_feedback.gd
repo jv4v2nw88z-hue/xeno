@@ -97,3 +97,4 @@ func run_checks() -> void:
 	check(_player.try_dodge(Vector3.LEFT), "and dodges again after dodge_cooldown_s (%.1f s)" % _player.dodge_cooldown_s)
 	# Come to rest, so no footstep starts while the test shuts its sounds down.
 	await wait_physics_frames(ceili(_player.dodge_s * tick) + SETTLE_FRAMES * 3)
+	_player.footsteps.set_physics_process(false)

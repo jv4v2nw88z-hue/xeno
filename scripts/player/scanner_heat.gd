@@ -10,8 +10,8 @@ extends Node
 ## uses_battery() / can_scan() and report on_pulse_fired() / on_focus_tick(delta).
 ## Free pulses: an Overclock charge (start_free_pulses) is spent instead of heat; while the emitter
 ## is overcharged (the Overcharge power-up) a pulse costs nothing either.
-## Bridge until the emitter calls on_pulse_fired() itself: the heat also listens to the emitter's
-## pulse_started. A pulse reported both ways in the same physics frame counts once.
+## The emitter reports each pulse once; a second report in the same physics frame is ignored, so a
+## pulse can never cost twice.
 ## Emits Events.heat_changed(0..1 of heat_max) whenever the heat changes.
 ## Tuning: data/characters.json, the character's heat_* and overheat_* keys.
 
@@ -51,7 +51,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 
 
-## Reads the character's heat numbers and listens to `emitter` (the bridge, see the class doc).
+## Reads the character's heat numbers. `emitter` is the pulse emitter it powers (for Overcharge).
 func setup(character_id: String, emitter: PulseEmitter) -> void:
 	var key: String = character_id + "."
 	heat_max = Data.num(DATA_FILE, key + "heat_max")
@@ -61,8 +61,6 @@ func setup(character_id: String, emitter: PulseEmitter) -> void:
 	cool_delay_s = Data.num(DATA_FILE, key + "heat_cool_delay_s")
 	overheat_shutdown_s = Data.num(DATA_FILE, key + "overheat_shutdown_s")
 	_emitter = emitter
-	if _emitter != null:
-		_emitter.pulse_started.connect(_on_emitter_pulse_started)
 	_report()
 
 
@@ -161,10 +159,6 @@ func _overheat() -> void:
 	free_pulses = 0
 	overheats += 1
 	overheated.emit()
-
-
-func _on_emitter_pulse_started(_origin: Vector3) -> void:
-	on_pulse_fired()
 
 
 func _report() -> void:

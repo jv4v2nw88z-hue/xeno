@@ -56,5 +56,7 @@
   "music_fade_out_s": 2.0,
   "music_cut_s": 0.25,
   "music_stalker_radius_m": 10.0,
-  "music_stalker_check_s": 0.25
+  "music_stalker_check_s": 0.25,
+
+  "settings_default_volume": 1.0
 }

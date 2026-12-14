@@ -21,6 +21,7 @@ const DRIFTER_WALK_FRAMES: int = 180
 const SANDBOX_STALKER_KEY: Key = KEY_S
 const SANDBOX_NOISE_KEY: Key = KEY_N
 const SLIDER_STEP: float = 0.01
+const QUIET_FRAMES: int = 3
 const SLIDER_WIDTH_PX: float = 240.0
 const SLIDER_MARGIN_PX: float = 16.0
 const STALKER_SOURCE: String = "extends Node3D\nvar enemy_type: StringName = &\"stalker\"\n"
@@ -140,6 +141,7 @@ func run_checks() -> void:
 	_player.take_damage(_player.max_health, _player.global_position)
 	await wait_physics_frames(fade_out)
 	check(music.audible_layers() == 0, "the music fades out when the player dies")
+	await _quiet_down()
 
 
 func _set_stalker(present: bool) -> void:
@@ -156,3 +158,14 @@ func _set_stalker(present: bool) -> void:
 	elif not present and _stalker != null:
 		_stalker.queue_free()
 		_stalker = null
+
+
+## Nothing may start a sound once the checks are done: XenoTestScene stops every player before
+## quitting, and a step or moan that starts after that leaks its playback (seen under load). Free
+## the enemies and silence the footsteps first.
+func _quiet_down() -> void:
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemy"):
+		enemy.queue_free()
+	_player.footsteps.set_physics_process(false)
+	_player.music.set_process(false)
+	await wait_physics_frames(QUIET_FRAMES)
