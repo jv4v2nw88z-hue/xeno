@@ -2,7 +2,7 @@ extends XenoTestScene
 ## Test: health pickups (medkits). They lie in the dark: a pulse paints them in the pickup colour,
 ## the sweep never does. Walk over one to heal 30 hp over time (2.25 hp/s); at full health it stays
 ## for later, and standing on it when you get hurt takes it at once. Healing never goes past max
-## health, and a dead player can't collect. The battery case refills pulse battery the same way.
+## health, and a dead player can't collect. The battery case vents WARDEN-7's scanner heat the same way.
 ## A pulse shows each case whole, with its name.
 ## Play (F6): three medkits lie around you in room A, invisible. Press Space to pulse and they show
 ## in amber. You're at full health, so walking over one (D, 2 m east) does nothing. Press K to lose
@@ -17,6 +17,8 @@ const PICKUP_TOLERANCE_M: float = 0.6
 const FIRST_HIT: float = 50.0
 const SANDBOX_HIT: float = 40.0
 const SANDBOX_HURT_KEY: Key = KEY_K
+## How warm the scanner is before the battery case is taken.
+const WARM_FRACTION: float = 0.6
 
 var _collected: Array[Dictionary] = []
 var _healed: Array[float] = []
@@ -105,17 +107,20 @@ func run_checks() -> void:
 	check(is_equal_approx(_player.health, max_health) and is_zero_approx(_player.regen_pending),
 		"healing stops at max_health and the rest is dropped")
 
-	# The battery case: refills the pulse battery, never past max, and only if it isn't full.
+	# The battery case on WARDEN-7 (a heat scanner): vents heat, and only if the scanner is warm.
+	# The battery path (a battery character) is checked in test_player_characters.
 	var battery := get_node("GreyBox01/Pickups/Battery") as Pickup
-	var emitter: PulseEmitter = _player.emitter
-	var battery_amount: float = Data.num("pickups", "battery.amount")
+	var heat: ScannerHeat = _player.heat
+	var vent: float = Data.num("pickups", "battery.heat_vent")
 	check(battery != null and battery.kind == Pickup.KIND_BATTERY, "the grey box's battery case is a battery pickup")
-	emitter.battery_pct = emitter.battery_max
-	check(not battery.try_collect(_player) and is_instance_valid(battery), "with a full battery it's left for later")
-	emitter.battery_pct = 20.0
-	check(battery.try_collect(_player) and is_equal_approx(emitter.battery_pct, 20.0 + battery_amount),
-		"it adds battery.amount %% (20 -> %.0f)" % emitter.battery_pct)
-	check(is_equal_approx(_collected[_collected.size() - 1]["amount"], battery_amount), "Events.pickup_collected reports it")
+	check(heat != null, "WARDEN-7 has a heat scanner")
+	heat.heat = 0.0
+	check(not battery.try_collect(_player) and is_instance_valid(battery), "with a cold scanner it's left for later")
+	heat.heat = heat.heat_max * WARM_FRACTION
+	var warm: float = heat.heat
+	check(battery.try_collect(_player) and is_equal_approx(heat.heat, maxf(warm - vent, 0.0)),
+		"it vents battery.heat_vent heat (%.0f -> %.0f)" % [warm, heat.heat])
+	check(is_equal_approx(_collected[_collected.size() - 1]["amount"], minf(vent, warm)), "Events.pickup_collected reports it")
 
 	# Dead players collect nothing.
 	_player.take_damage(max_health, _player.global_position)
