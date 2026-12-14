@@ -13,11 +13,18 @@ const ENEMY_SPAWNS: Dictionary[String, String] = {
 }
 
 
+const SPAWN_METHOD: StringName = &"get_spawn"
+
+
 func _ready() -> void:
-	var level := get_node(LEVEL_NODE) as GreyBoxLevel
-	($Player as Node3D).global_position = level.get_spawn(PLAYER_SPAWN)
+	# Any floor works if its root has get_spawn(marker_name) -> Vector3 (docs/contracts.md).
+	var level := get_node(LEVEL_NODE)
+	if not level.has_method(SPAWN_METHOD):
+		push_error("RunScene: the level '%s' has no %s(marker_name)" % [level.name, SPAWN_METHOD])
+		return
+	($Player as Node3D).global_position = level.call(SPAWN_METHOD, PLAYER_SPAWN)
 	for enemy_name: String in ENEMY_SPAWNS:
 		var enemy := get_node_or_null(enemy_name) as Node3D
 		if enemy != null:
-			enemy.global_position = level.get_spawn(ENEMY_SPAWNS[enemy_name])
+			enemy.global_position = level.call(SPAWN_METHOD, ENEMY_SPAWNS[enemy_name])
 	GameState.begin_run()

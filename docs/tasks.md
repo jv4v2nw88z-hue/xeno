@@ -58,7 +58,7 @@ are found.
 
 ## Found along the way
 
-- [ ] Add `data/*.json` to the export filter ("Filters to export non-resource files") when the first
+- [x] Add `data/*.json` to the export filter ("Filters to export non-resource files") when the first
       export preset is made, or the game will not find its tuning data
 - [x] Passive sweep (6 m, free, walls only): `PassiveSweep` on the player, test scene
       `scenes/tests/test_passive_sweep.tscn`
@@ -95,3 +95,50 @@ are found.
 - [ ] Camera smoothing above 60 Hz: the camera follows in the physics step; try physics
       interpolation once the stress test shows it doesn't cost the point cloud anything
 - [ ] Battery pickups (the prototype regenerates battery instead; see `decisions.md`)
+
+# Vertical slice (phase 2): five-agent run
+
+Gate: a new player clears a floor in 15 minutes without help. Agent logs: `docs/agents/`.
+Contracts: `docs/contracts.md`.
+
+## Agent 1: Lidar and sensor view
+- [ ] Camera framing: aim look-ahead, zoom-out while a pulse travels, physics interpolation
+- [ ] Sensor HUD: range rings, heading marker, off-screen arrows
+- [ ] Last-seen ghosts
+- [ ] Focus beam
+- [ ] Colour-blind palette and blink rhythms
+- [ ] Ray-cost profile (three Drifters, two Decoys, Floodlight)
+
+## Agent 2: Enemies and director
+- [x] Enemy base class refactor (Drifter behaviour unchanged)
+- [ ] Stalker
+- [ ] Mimic
+- [ ] Listener
+- [ ] AI director (threat meter, spawns, surge, quiet stretch)
+- [ ] Horror tools: fake blip, distant sound
+- [ ] F3 debug overlay
+
+## Agent 3: Player, combat and audio
+- [ ] WARDEN-7 heat
+- [ ] Overclock
+- [ ] Loud footsteps
+- [ ] Hit feedback: damage direction, hit-stop, shake, dodge
+- [ ] Audio: footsteps, threat-driven music drone
+- [ ] Pause menu and settings
+- [ ] Ines Varga stub
+
+## Agent 4: Levels and assets
+- [ ] Modular kit on a 2 m grid
+- [ ] Room scenes with sockets, spawns, navigation
+- [ ] Pump halls floor 1 (objective, safe room, locked exit, pickups)
+- [ ] Generator notes
+- [ ] Blender export pipeline
+- [ ] CC0 lit-moment art test
+
+## Agent 5: Integration
+- [x] `docs/contracts.md`, slice signals, F3 action, audio buses
+- [x] Windows export preset with `data/*.json`; hub character select
+- [ ] Build the `.exe` (needs Godot 4.8 export templates installed)
+- [ ] Run scene loads floor 1 with the director, new enemies, WARDEN-7 and the sensor HUD; 30 s headless run test
+- [ ] Stress test and floor-1 surge performance after big merges
+- [ ] `docs/playtest-plan.md`
