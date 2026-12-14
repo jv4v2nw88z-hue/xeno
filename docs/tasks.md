@@ -58,7 +58,7 @@ are found.
 
 ## Found along the way
 
-- [ ] Add `data/*.json` to the export filter ("Filters to export non-resource files") when the first
+- [x] Add `data/*.json` to the export filter ("Filters to export non-resource files") when the first
       export preset is made, or the game will not find its tuning data
 - [x] Passive sweep (6 m, free, walls only): `PassiveSweep` on the player, test scene
       `scenes/tests/test_passive_sweep.tscn`

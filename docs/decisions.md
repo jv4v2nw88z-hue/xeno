@@ -388,3 +388,29 @@ Newest last. Each entry: date, decision, why, alternatives considered.
   smaller `point_size_m`; lower `max_bin_rays_per_frame` / `max_jitter_rays_per_frame`; fewer
   `angle_bins`; then move the pulse ray loop to C# and, last, the point writes to a compute shader.
   Record each attempt here with its numbers.
+
+## 2026-12-14: Five-agent run, contracts and ownership (Agent 5)
+
+- **Decision:** the vertical slice is built by five agents in parallel worktrees. docs/contracts.md
+  fixes the shared interfaces up front: new Events signals (	hreat_changed, surge_started,
+  surge_ended, ake_blip, heat_changed, objective_completed, camera_shake_requested),
+  input action debug_overlay (F3), audio buses Master/Music/SFX/Enemies/Ambience, and rulings where
+  two agents touch one thing: screen shake is a signal the camera answers; WARDEN-7 heat joins the
+  PulseEmitter through a scanner_power group interface; a disguised Mimic leaves group enemy
+  and joins disguised; new tuning goes in per-owner sections or files (data/feedback.json,
+  data/levels.json).
+- **Why:** each agent may only edit its own folders, so every cross-folder touch needs an agreed
+  interface before work starts, or agents block on each other.
+- **Alternatives:** let agents edit shared files and resolve conflicts at merge time (slower, riskier).
+- **Side effect to check:** a disguised Mimic can't be shot until it moves.
+
+## 2026-12-14: Windows export preset and hub character select (Agent 5)
+
+- **Decision:** export_presets.cfg has a "Windows Desktop" preset exporting to uilds/windows/Xeno.exe
+  (git-ignored), with data/*.json in the non-resource include filter and the test scenes and scripts
+  excluded. A test --export-pack contains all nine data files. The hub's left/right picks
+  GameState.selected_character from every entry in data/characters.json (Data.entries).
+- **Why:** the game reads its tuning from JSON at runtime; without the filter an export would start
+  with no data. The character list comes from data so a new character needs no hub change.
+- **Not done:** the .exe itself. Godot's export templates for 4.8 are not installed on this PC, and
+  downloading them needs the owner's go-ahead.
