@@ -12,9 +12,9 @@ State summary (2026-12-14, end of the enemies task list):
 - 2026-12-14 Task 2: Stalker (`scripts/enemies/stalker.gd`, `scenes/enemies/stalker.tscn`, tall thin capsule 0.25 x 2.4 m): fast, hunts, freezes on any scan, lunges if you stay close; `test_enemy_stalker`. (f8b2e7b)
 - 2026-12-14 Task 3: Mimic (`scripts/enemies/mimic.gd`, `scenes/enemies/mimic.tscn`, a 0.9 x 1.6 m block) and `PulseTag` disguised mode; `test_enemy_mimic`. (e52f230)
 - 2026-12-14 Task 4: Listener (`scripts/enemies/listener.gd`, `scenes/enemies/listener.tscn`, low and wide 0.55 x 1.2 m): blind, hears only `pulse_emitted` and decoy pings, charges the origin; `test_enemy_listener`. (054c46e)
-- 2026-12-14 Task 5: AI director (`scripts/director/director.gd`) and the Swarm (`scripts/enemies/swarm.gd`, `scenes/enemies/swarm.tscn`, 0.2 x 0.6 m); `test_enemy_director`.
-- 2026-12-14 Task 6: Horror tools (`scripts/director/horror_tools.gd`): fake blip (`Events.fake_blip`) on walkable floor near the player, distant sound behind the player; `test_enemy_horror`.
-- 2026-12-14 Task 7: F3 debug overlay (`scripts/director/debug_overlay.gd`): threat meter, phase, next spawn, alive count; each enemy's name, state, health and target with a line to it; `test_enemy_debug_overlay`.
+- 2026-12-14 Task 5: AI director (`scripts/director/director.gd`) and the Swarm (`scripts/enemies/swarm.gd`, `scenes/enemies/swarm.tscn`, 0.2 x 0.6 m); `test_enemy_director`. (016cea8)
+- 2026-12-14 Task 6: Horror tools (`scripts/director/horror_tools.gd`): fake blip (`Events.fake_blip`) on walkable floor near the player, distant sound behind the player; `test_enemy_horror`. (016cea8)
+- 2026-12-14 Task 7: F3 debug overlay (`scripts/director/debug_overlay.gd`): threat meter, phase, next spawn, alive count; each enemy's name, state, health and target with a line to it; `test_enemy_debug_overlay`. (016cea8)
 
 ## Decisions
 - 2026-12-14: One `Enemy.State` enum shared by every enemy type (IDLE, INVESTIGATING, CHASING, WINDUP, RECOVERING, FROZEN, LUNGING, DISGUISED, CHARGING). Why: the director and the F3 overlay read any enemy the same way, and `Drifter.State.X` still resolves for the old tests. Alternatives: one enum per type (overlay would need per-type code).
