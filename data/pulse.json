@@ -26,5 +26,9 @@
   "passive_sweep_period_s": 2.5,
   "passive_sweep_rays_per_rev": 240,
   "passive_sweep_dot_lifetime_s": 3.0,
-  "passive_sweep_max_rays_per_frame": 16
+  "passive_sweep_max_rays_per_frame": 16,
+
+  "echo_sectors": 8,
+  "echo_min_hits": 6,
+  "echo_delay_mult": 1.0
 }

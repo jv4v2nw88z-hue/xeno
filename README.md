@@ -48,6 +48,7 @@ Focus beam, ability, interact and pause are mapped but not built yet.
 | Scene | What to look at |
 | --- | --- |
 | `scenes/tests/test_player.tscn` | Move and aim on a dark floor with a faint grid. The camera follows. |
+| `scenes/tests/test_audio.tscn` | Use headphones. Pulse (Space): a ping, then echoes from each wall, nearest first, placed where the wall is. A Drifter in the corridor moans every few seconds off to your right, growls when it hears you and cries out when you shoot it dead. |
 | `scenes/tests/test_grey_box.tscn` | Two rooms and a corridor you can't see: only the unbroken floor grid shows. Walk into walls; F1 shows them. |
 | `scenes/tests/test_pulse.tscn` | Space sends a pulse: a ring that paints walls with dots that fade over 30 s. The battery pickup shows amber. HUD top left. |
 | `scenes/tests/test_passive_sweep.tscn` | Stand still: a green radar line circles you and paints the walls within 6 m with faint dots that fade in 3 s. Each pass leaves red blips on the Drifter 3 m away; the battery pickup stays dark. Tab turns the sweep off and on. |

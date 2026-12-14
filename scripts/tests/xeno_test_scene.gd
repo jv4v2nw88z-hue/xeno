@@ -8,6 +8,9 @@ extends Node3D
 ## Subclasses override run_checks() (it may await frames) and setup() instead of _ready().
 
 const HEADLESS_DISPLAY: String = "headless"
+## Rounds of (real-time wait, frame) that let the audio server release stopped playbacks.
+const AUDIO_DRAIN_ROUNDS: int = 3
+const AUDIO_DRAIN_MS: int = 40
 
 var _checks: int = 0
 var _failures: PackedStringArray = PackedStringArray()
@@ -51,4 +54,19 @@ func _run_headless() -> void:
 	print("TEST ", scene_file_path)
 	await run_checks()
 	print("RESULT %s: %d checks, %d failed" % [scene_file_path, _checks, _failures.size()])
+	await _stop_audio()
 	get_tree().quit(_failures.size())
+
+
+## Quitting while a sound plays leaks its playback (Godot 4.8 prints it as an error at exit). With
+## --fixed-fps the game runs faster than real time but the audio thread mixes in real time, so a
+## sound can still be "playing" long after its game-time length. Stop every player, then give the
+## audio thread real time (and the main loop a frame) to hand the playbacks back.
+func _stop_audio() -> void:
+	var players: Array[Node] = get_tree().root.find_children("*", "AudioStreamPlayer", true, false)
+	players.append_array(get_tree().root.find_children("*", "AudioStreamPlayer3D", true, false))
+	for player: Node in players:
+		player.call(&"stop")
+	for i: int in AUDIO_DRAIN_ROUNDS:
+		OS.delay_msec(AUDIO_DRAIN_MS)
+		await get_tree().process_frame

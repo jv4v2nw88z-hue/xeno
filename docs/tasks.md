@@ -64,7 +64,11 @@ are found.
       `scenes/tests/test_passive_sweep.tscn`
 - [x] **The floor grid showed the level layout.** Black walls (and the black Drifter) cut holes in
       the grid. Fixed: unseen geometry is on render layer 2, which the game camera doesn't draw
-- [ ] Pulse sound (sonar ping) and a placeholder Drifter sound, placed in 3D
+- [x] Pulse sound (sonar ping) and a placeholder Drifter sound, placed in 3D (`scenes/tests/test_audio.tscn`)
+- [ ] Listen to the placeholder sounds on real speakers and headphones and tune `data/audio.json`
+      (the automatic test can only check that they play, not how they sound)
+- [ ] Audio buses (SFX, enemies, music) and a volume setting
+- [ ] Footsteps for the player and the Drifter; music drone (docs/08-art-audio.md)
 - [ ] Drifter "last seen" ghost after the tag fades
 - [x] Fire: a placeholder hitscan rifle so the Drifter can be killed (`scenes/tests/test_gun.tscn`)
 - [x] Passive sweep shows enemies as red blips; Tab turns it off and on (team request)

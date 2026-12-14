@@ -10,6 +10,7 @@ extends CharacterBody3D
 const GROUP: StringName = &"player"
 const DATA_FILE: String = "characters"
 const MIN_AIM_DISTANCE_M: float = 0.1
+const AUDIO_FILE: String = "audio"
 
 @export var character_id: String = "warden_7"
 
@@ -30,6 +31,7 @@ var _gravity: float
 @onready var emitter: PulseEmitter = $PulseEmitter
 @onready var sweep: PassiveSweep = $PassiveSweep
 @onready var gun: Gun = $Pivot/Weapon
+var ears: AudioListener3D
 
 
 func _ready() -> void:
@@ -41,6 +43,7 @@ func _ready() -> void:
 	aim_height = Data.num(DATA_FILE, character_id + ".aim_height_m")
 	aim_stick_deadzone = Data.num(DATA_FILE, character_id + ".aim_stick_deadzone")
 	gun.load_weapon(Data.text(DATA_FILE, character_id + ".starting_weapon"))
+	_add_ears()
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -97,3 +100,13 @@ func _mouse_ground_point() -> Variant:
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	var plane := Plane(Vector3.UP, global_position.y + aim_height)
 	return plane.intersects_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+
+
+## 3D sound is heard from the player, not from the camera 30 m above. The listener never turns
+## (the body doesn't), so left and right on screen are left and right in the ears.
+func _add_ears() -> void:
+	ears = AudioListener3D.new()
+	ears.name = "Ears"
+	ears.position = Vector3(0.0, Data.num(AUDIO_FILE, "listener_height_m"), 0.0)
+	add_child(ears)
+	ears.make_current()

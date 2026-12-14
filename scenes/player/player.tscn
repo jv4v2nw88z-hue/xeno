@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/lidar/pulse_emitter.gd" id="2_pulse"]
 [ext_resource type="Script" path="res://scripts/lidar/passive_sweep.gd" id="3_sweep"]
 [ext_resource type="Script" path="res://scripts/player/gun.gd" id="4_gun"]
+[ext_resource type="Script" path="res://scripts/audio/pulse_audio.gd" id="5_pulse_audio"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.45
@@ -64,6 +65,9 @@ script = ExtResource("4_gun")
 
 [node name="PulseEmitter" type="Node3D" parent="."]
 script = ExtResource("2_pulse")
+
+[node name="PulseAudio" type="Node" parent="PulseEmitter"]
+script = ExtResource("5_pulse_audio")
 
 [node name="PassiveSweep" type="Node3D" parent="."]
 script = ExtResource("3_sweep")

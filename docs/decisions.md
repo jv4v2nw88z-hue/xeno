@@ -144,6 +144,28 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
 
+## 2026-12-14: Placeholder audio
+
+- **Decision:** five placeholder sounds synthesized by `tools/gen_sfx.py` (numpy, fixed seed): pulse
+  ping, pulse echo, gunshot, Drifter moan, Drifter death. Our own work, so CC0 and no download.
+  Real sound design replaces them later under the same file names.
+- **Decision:** 3D sound is heard from the player: an `AudioListener3D` ("Ears") 1.5 m above the
+  player, not the camera 30 m up, so distance falloff and left/right match what the player stands
+  next to. It doesn't turn with the aim, so screen left is always ear left.
+- **Decision:** the ping and the gunshot are the player's own kit, so they are not positional.
+  Echoes are: the pulse ring is split into 8 sectors, and the first time a sector collects 6 wall
+  hits, `PulseEmitter.pulse_echo(position, delay)` fires with the mean of those hits and the time
+  the wave took to reach them; `PulseAudio` plays the echo there after that delay. Near walls answer
+  first, open directions not at all. The delay uses the (slow, visual) wave speed, not real sound.
+- **Decision:** the Drifter moans every 4-9 s (random, so a group isn't in unison), growls a little
+  higher when it hears a noise, and its death cry gets its own player so it outlives the body.
+- **Gotcha (tests):** with `--fixed-fps` the game runs faster than real time but the audio thread
+  mixes in real time, so quitting right after the checks left sounds "playing" and Godot reported
+  leaked playbacks at exit. `XenoTestScene` now stops every player and waits a few real
+  milliseconds before quitting.
+- **Alternatives:** `AudioStreamGenerator` at run time (no files, but more CPU and harder to swap
+  for real sounds); downloading CC0 packs (needs the team's OK to fetch and vet).
+
 ## 2026-12-14: The passive sweep shows enemies, and can be turned off (team request)
 
 - **Decision (from the team, not Claude):** the sweep's rays now see enemies. A hit leaves a red

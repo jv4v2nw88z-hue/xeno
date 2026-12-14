@@ -19,6 +19,8 @@ const DAMAGE_METHOD: StringName = &"take_damage"
 const RAY_MASK: int = (1 << 0) | (1 << 2)
 ## Shots are ready once the cooldown is under this, so a 0.1 s interval is exactly 6 frames at 60 Hz.
 const COOLDOWN_EPSILON_S: float = 0.0001
+const AUDIO_FILE: String = "audio"
+const SHOT_SOUND: AudioStream = preload("res://assets/audio/sfx/gunshot.wav")
 
 ## Key into data/weapons.json.
 @export var weapon_id: String = "assault_rifle"
@@ -42,6 +44,7 @@ var _tracer_width: float
 var _tracer: MeshInstance3D
 var _query: PhysicsRayQueryParameters3D
 var _point_cloud: PointCloud
+var _shot_audio: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -52,6 +55,13 @@ func _ready() -> void:
 	_query.collide_with_areas = false
 	_query.collide_with_bodies = true
 	_build_tracer()
+	# The player's own gun: not positional, like the ping.
+	_shot_audio = AudioStreamPlayer.new()
+	_shot_audio.name = "ShotSound"
+	_shot_audio.stream = SHOT_SOUND
+	_shot_audio.volume_db = Data.num(AUDIO_FILE, "gunshot_volume_db")
+	_shot_audio.max_polyphony = Data.integer(AUDIO_FILE, "gunshot_voices")
+	add_child(_shot_audio)
 
 
 func load_weapon(id: String) -> void:
@@ -112,6 +122,7 @@ func _fire() -> void:
 		else:
 			_splash(to, hit["normal"])
 	_show_tracer(from, to)
+	_shot_audio.play()
 	Events.noise_made.emit(from, noise_radius, self)
 	shot_fired.emit(from, to, hit_enemy)
 

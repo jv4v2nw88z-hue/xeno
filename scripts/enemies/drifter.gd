@@ -5,7 +5,9 @@ extends CharacterBody3D
 ## not to where the player is now. Pulse, then move. A pulse that touches it tags it red (PulseTag
 ## child). Shots hurt it and stagger it (it slows to a crawl for a moment); at zero health it
 ## bursts into red dots and is freed.
-## Tuning: data/enemies.json "drifter".
+## Sound (placeholder, 3D, heard from the player): a moan every few seconds, a higher growl when it
+## hears a noise, a death cry that outlives the body. Often heard before it is seen.
+## Tuning: data/enemies.json "drifter"; sound in data/audio.json (drifter_*).
 
 enum State { IDLE, INVESTIGATING }
 
@@ -15,6 +17,11 @@ const DATA_KEY: String = "drifter."
 ## Treat a path waypoint as reached at this fraction of the arrive distance.
 const WAYPOINT_FRACTION: float = 0.5
 const MIN_STEER_M: float = 0.05
+const AUDIO_FILE: String = "audio"
+const MOAN: AudioStream = preload("res://assets/audio/sfx/drifter_moan.wav")
+const DEATH_CRY: AudioStream = preload("res://assets/audio/sfx/drifter_death.wav")
+## Height of the voice above the Drifter's feet.
+const VOICE_HEIGHT_M: float = 1.5
 
 var move_speed: float
 var acceleration: float
@@ -36,11 +43,20 @@ var health: float = 0.0
 var dead: bool = false
 ## Seconds of stagger left; it moves at stagger_speed_mult while this is above zero.
 var stagger_left: float = 0.0
+## Sound counters, for tests and debugging.
+var moans_played: int = 0
+var alerts_played: int = 0
 
 var _gravity: float
 ## Our own waypoint cursor into _path; it only moves forward (see _next_flat_waypoint).
 var _path: PackedVector3Array = PackedVector3Array()
 var _waypoint: int = 0
+var _voice: AudioStreamPlayer3D
+var _moan_left: float = 0.0
+var _moan_min: float
+var _moan_max: float
+var _alert_pitch: float
+var _pitch_variation: float
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var tag: PulseTag = $PulseTag
@@ -59,6 +75,7 @@ func _ready() -> void:
 	death_burst_points = Data.integer(DATA_FILE, DATA_KEY + "death_burst_points")
 	death_burst_lifetime = Data.num(DATA_FILE, DATA_KEY + "death_burst_lifetime_s")
 	health = max_health
+	_build_voice()
 	tag.display_name = Data.text(DATA_FILE, DATA_KEY + "display_name")
 	_agent.target_desired_distance = arrive_distance
 	_agent.path_desired_distance = arrive_distance * WAYPOINT_FRACTION
@@ -92,6 +109,10 @@ func _physics_process(delta: float) -> void:
 	if stagger_left > 0.0:
 		stagger_left = maxf(stagger_left - delta, 0.0)
 		desired *= stagger_speed_mult
+	_moan_left -= delta
+	if _moan_left <= 0.0:
+		_say(1.0)
+		moans_played += 1
 	velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
 	if is_on_floor():
@@ -106,6 +127,8 @@ func _on_noise_made(origin: Vector3, noise_radius: float, _source: Node) -> void
 	if dead or global_position.distance_to(origin) > noise_radius * hearing_mult:
 		return
 	heard_count += 1
+	_say(_alert_pitch)
+	alerts_played += 1
 	target_position = origin
 	_agent.target_position = origin
 	state = State.INVESTIGATING
@@ -163,6 +186,7 @@ func _die() -> void:
 	state = State.IDLE
 	var pos: Vector3 = global_position
 	_burst(pos)
+	_death_cry(pos)
 	Events.enemy_killed.emit(self, pos)
 	queue_free()
 
@@ -178,3 +202,42 @@ func _burst(pos: Vector3) -> void:
 		var angle: float = randf() * TAU
 		var r: float = radius * sqrt(randf())
 		cloud.add_point(pos + Vector3(cos(angle) * r, randf() * height, sin(angle) * r), PointCloud.PointType.ENEMY, death_burst_lifetime)
+
+
+func _build_voice() -> void:
+	_moan_min = Data.num(AUDIO_FILE, "drifter_moan_interval_min_s")
+	_moan_max = Data.num(AUDIO_FILE, "drifter_moan_interval_max_s")
+	_alert_pitch = Data.num(AUDIO_FILE, "drifter_alert_pitch")
+	_pitch_variation = Data.num(AUDIO_FILE, "drifter_pitch_variation")
+	_voice = _make_voice(MOAN, Data.num(AUDIO_FILE, "drifter_voice_volume_db"))
+	_voice.name = "Voice"
+	_voice.position = Vector3(0.0, VOICE_HEIGHT_M, 0.0)
+	add_child(_voice)
+	# Start each Drifter at a different point in its cycle, so a group doesn't moan in unison.
+	_moan_left = randf_range(0.0, _moan_max)
+
+
+## Plays the voice (restarting it) at `pitch`, with a little random variation, and resets the moan timer.
+func _say(pitch: float) -> void:
+	_voice.pitch_scale = pitch * (1.0 + randf_range(-_pitch_variation, _pitch_variation))
+	_voice.play()
+	_moan_left = randf_range(_moan_min, _moan_max)
+
+
+## The body is freed this frame, so the cry gets its own player in the level that frees itself.
+func _death_cry(pos: Vector3) -> void:
+	var cry := _make_voice(DEATH_CRY, Data.num(AUDIO_FILE, "drifter_death_volume_db"))
+	cry.name = "DrifterDeathCry"
+	get_parent().add_child(cry)
+	cry.global_position = pos + Vector3(0.0, VOICE_HEIGHT_M, 0.0)
+	cry.finished.connect(cry.queue_free)
+	cry.play()
+
+
+func _make_voice(stream: AudioStream, volume_db: float) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.volume_db = volume_db
+	player.unit_size = Data.num(AUDIO_FILE, "drifter_unit_size_m")
+	player.max_distance = Data.num(AUDIO_FILE, "drifter_max_distance_m")
+	return player

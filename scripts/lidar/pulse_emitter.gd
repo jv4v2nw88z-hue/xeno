@@ -11,10 +11,18 @@ extends Node3D
 ## else becomes a PointCloud point: a pickup for nodes in the "pickup" group, otherwise a wall.
 ## The pulse is loud: Events.pulse_emitted and Events.noise_made fire when it starts, with the noise
 ## radius.
+##
+## Echoes (docs/08-art-audio.md: "its echo returns later from far walls"): the ring is split into a
+## few sectors. The first time a sector collects echo_min_hits wall hits, pulse_echo fires with the
+## centre of those hits and a delay equal to the time the wave took to get there (times
+## echo_delay_mult), so the echo arrives after the round trip. Near walls answer fast, far walls
+## late, open directions not at all. PulseAudio plays them.
 ## Tuning: data/pulse.json.
 
 signal pulse_started(origin: Vector3)
 signal pulse_finished(points: int)
+## A wall `position` will echo back to the origin in `delay` seconds.
+signal pulse_echo(position: Vector3, delay: float)
 
 const GROUP: StringName = &"pulse_emitter"
 const ENEMY_GROUP: StringName = &"enemy"
@@ -59,6 +67,11 @@ var _jitter_reach: float
 var _max_slot_rays: int
 var _max_jitter_rays: int
 var _overlap: float
+var _echo_sectors: int
+var _echo_min_hits: int
+var _echo_delay_mult: float
+var _sector_hits: PackedInt32Array = PackedInt32Array()
+var _sector_sum: PackedVector3Array = PackedVector3Array()
 
 var _origin: Vector3 = Vector3.ZERO
 var _elapsed: float = 0.0
@@ -137,6 +150,9 @@ func _load_tuning() -> void:
 	_max_slot_rays = Data.integer(DATA_FILE, "max_bin_rays_per_frame")
 	_max_jitter_rays = Data.integer(DATA_FILE, "max_jitter_rays_per_frame")
 	_overlap = Data.num(DATA_FILE, "segment_overlap_m")
+	_echo_sectors = Data.integer(DATA_FILE, "echo_sectors")
+	_echo_min_hits = Data.integer(DATA_FILE, "echo_min_hits")
+	_echo_delay_mult = Data.num(DATA_FILE, "echo_delay_mult")
 
 
 func _build_slots() -> void:
@@ -172,6 +188,10 @@ func _start_pulse() -> void:
 	_jitter_queue.clear()
 	_jitter_head = 0
 	pulse_points = 0
+	_sector_hits.resize(_echo_sectors)
+	_sector_hits.fill(0)
+	_sector_sum.resize(_echo_sectors)
+	_sector_sum.fill(Vector3.ZERO)
 	active = true
 	cooldown_left = cooldown_s
 	if uses_battery:
@@ -266,6 +286,23 @@ func _record_hit(hit: Dictionary) -> void:
 			_add_point(pos, PointCloud.PointType.PICKUP)
 			return
 	_add_point(pos, PointCloud.PointType.WALL)
+	_collect_echo(pos)
+
+
+## Counts a wall hit towards its sector's echo; fires pulse_echo once per sector per pulse.
+func _collect_echo(pos: Vector3) -> void:
+	if _echo_sectors <= 0:
+		return
+	var angle: float = fposmod(atan2(pos.z - _origin.z, pos.x - _origin.x), TAU)
+	var sector: int = mini(int(angle / TAU * _echo_sectors), _echo_sectors - 1)
+	var hits: int = _sector_hits[sector]
+	if hits >= _echo_min_hits:
+		return
+	hits += 1
+	_sector_hits[sector] = hits
+	_sector_sum[sector] += pos
+	if hits == _echo_min_hits:
+		pulse_echo.emit(_sector_sum[sector] / float(hits), _elapsed * _echo_delay_mult)
 
 
 func _add_point(pos: Vector3, type: PointCloud.PointType) -> void:

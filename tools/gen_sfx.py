@@ -1,0 +1,134 @@
+# Generates the prototype's placeholder sound effects into assets/audio/sfx/.
+# Usage (from the project root): python tools/gen_sfx.py
+# Needs numpy. Output is deterministic (fixed seed), mono, 16-bit, 44.1 kHz.
+#
+# These are original, synthesized sounds made for this project (no samples, no third-party
+# material), logged in docs/asset-licences.md. Replace them with real sound design in the
+# vertical slice; keep the file names and the game picks the new ones up.
+
+import os
+import sys
+import wave
+
+import numpy as np
+
+RATE = 44100
+OUT_DIR = os.path.join("assets", "audio", "sfx")
+rng = np.random.default_rng(7)
+
+
+def t_axis(seconds):
+    return np.arange(int(seconds * RATE)) / RATE
+
+
+def env_ad(t, attack, decay_tau):
+    """Linear attack, exponential decay."""
+    a = np.clip(t / max(attack, 1e-6), 0.0, 1.0)
+    return a * np.exp(-np.maximum(t - attack, 0.0) / decay_tau)
+
+
+def lowpass(x, cutoff_hz):
+    """One-pole low-pass, run twice for a gentler 12 dB/oct slope."""
+    alpha = 1.0 - np.exp(-2.0 * np.pi * cutoff_hz / RATE)
+    for _ in range(2):
+        y = np.empty_like(x)
+        acc = 0.0
+        for i, v in enumerate(x):
+            acc += alpha * (v - acc)
+            y[i] = acc
+        x = y
+    return x
+
+
+def glide_sine(t, f0, f1, tau):
+    """Sine whose frequency slides from f0 towards f1 with time constant tau."""
+    freq = f1 + (f0 - f1) * np.exp(-t / tau)
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    return np.sin(phase)
+
+
+def normalize(x, peak=0.9):
+    m = np.max(np.abs(x))
+    return x if m == 0 else x * (peak / m)
+
+
+def fade_out(x, seconds=0.02):
+    n = min(len(x), int(seconds * RATE))
+    x[-n:] *= np.linspace(1.0, 0.0, n)
+    return x
+
+
+def write(name, x):
+    os.makedirs(OUT_DIR, exist_ok=True)
+    path = os.path.join(OUT_DIR, name + ".wav")
+    data = (np.clip(fade_out(x), -1.0, 1.0) * 32767.0).astype("<i2")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(data.tobytes())
+    print("wrote", path, "%.2f s" % (len(x) / RATE))
+
+
+def pulse_ping():
+    # A clean sonar ping: bright onset gliding down a little, a soft fifth above, long tail.
+    t = t_axis(1.4)
+    tone = glide_sine(t, 1480.0, 1180.0, 0.08) + 0.35 * glide_sine(t, 2220.0, 1770.0, 0.08)
+    click = rng.standard_normal(len(t)) * np.exp(-t / 0.004) * 0.6
+    return normalize(tone * env_ad(t, 0.003, 0.32) + click)
+
+
+def pulse_echo():
+    # The ping as it comes back off a wall: darker, softer onset, smeared by a few reflections.
+    t = t_axis(1.6)
+    dry = glide_sine(t, 1300.0, 1100.0, 0.1) * env_ad(t, 0.02, 0.28)
+    wet = np.zeros_like(dry)
+    for delay, gain in [(0.0, 1.0), (0.031, 0.55), (0.067, 0.35), (0.113, 0.22), (0.171, 0.12)]:
+        n = int(delay * RATE)
+        wet[n:] += dry[: len(dry) - n] * gain
+    return normalize(lowpass(wet, 2600.0), 0.8)
+
+
+def gunshot():
+    # A short crack (filtered noise) over a low thump.
+    t = t_axis(0.45)
+    crack = lowpass(rng.standard_normal(len(t)), 5000.0) * env_ad(t, 0.001, 0.035)
+    body = lowpass(rng.standard_normal(len(t)), 900.0) * env_ad(t, 0.002, 0.09) * 1.6
+    thump = glide_sine(t, 140.0, 55.0, 0.05) * env_ad(t, 0.002, 0.08) * 0.9
+    return normalize(crack + body + thump)
+
+
+def drifter_moan():
+    # A low, wavering groan with breath: buzz through a formant-ish low-pass, slow swell.
+    t = t_axis(1.9)
+    vibrato = 1.0 + 0.04 * np.sin(2.0 * np.pi * 4.3 * t) + 0.02 * np.sin(2.0 * np.pi * 0.7 * t)
+    freq = (96.0 - 14.0 * t / t[-1]) * vibrato
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    buzz = sum(np.sin(k * phase) / k for k in range(1, 14))
+    breath = lowpass(rng.standard_normal(len(t)), 1400.0) * 0.35
+    swell = np.sin(np.pi * np.clip(t / t[-1], 0.0, 1.0)) ** 1.5
+    return normalize(lowpass(buzz + breath, 1100.0) * swell, 0.8)
+
+
+def drifter_death():
+    # A strangled screech falling away into a rattle.
+    t = t_axis(1.0)
+    screech = glide_sine(t, 720.0, 160.0, 0.25)
+    screech = np.sign(screech) * np.abs(screech) ** 0.4  # harsh, squared-off
+    rattle = lowpass(rng.standard_normal(len(t)), 2200.0) * (0.5 + 0.5 * np.sign(np.sin(2.0 * np.pi * 23.0 * t)))
+    mix = lowpass(screech * 0.8 + rattle * 0.5, 3200.0) * env_ad(t, 0.01, 0.28)
+    return normalize(mix, 0.85)
+
+
+def main():
+    if not os.path.isfile("project.godot"):
+        sys.exit("Run from the project root (where project.godot is).")
+    write("pulse_ping", pulse_ping())
+    write("pulse_echo", pulse_echo())
+    write("gunshot", gunshot())
+    write("drifter_moan", drifter_moan())
+    write("drifter_death", drifter_death())
+
+
+if __name__ == "__main__":
+    main()
