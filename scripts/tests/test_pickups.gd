@@ -1,12 +1,12 @@
 extends XenoTestScene
 ## Test: health pickups (medkits). They lie in the dark: a pulse paints them in the pickup colour,
-## the sweep never does. Walk over one to heal; at full health it stays for later, and standing on
-## it when you get hurt takes it at once. Healing never goes past max health, and a dead player
-## can't collect.
+## the sweep never does. Walk over one to heal 30 hp over time (2.25 hp/s); at full health it stays
+## for later, and standing on it when you get hurt takes it at once. Healing never goes past max
+## health, and a dead player can't collect.
 ## Play (F6): three medkits lie around you in room A, invisible. Press Space to pulse and they show
 ## in amber. You're at full health, so walking over one (D, 2 m east) does nothing. Press K to lose
 ## 40 health (test-only key, works in this scene) and walk over it again: a chime, a green flash,
-## the hull bar goes up.
+## and the hull bar climbs for about 13 s (the HUD shows the healing still to come as "+N").
 
 const SETTLE_FRAMES: int = 10
 const MAX_WAVE_FRAMES: int = 240
@@ -19,6 +19,7 @@ const SANDBOX_HURT_KEY: Key = KEY_K
 
 var _collected: Array[Dictionary] = []
 var _healed: Array[float] = []
+var _regens: Array[float] = []
 
 @onready var _player: Player = $Player
 @onready var _cloud: PointCloud = $PointCloud
@@ -44,6 +45,7 @@ func run_checks() -> void:
 	await wait_physics_frames(SETTLE_FRAMES)
 	Events.pickup_collected.connect(_on_pickup_collected)
 	Events.player_healed.connect(_on_player_healed)
+	Events.player_regen_started.connect(_on_player_regen_started)
 	var hud := _player.get_node("Hud") as PlayerHud
 	var amount: float = Data.num("pickups", "medkit.amount")
 	var max_health: float = _player.max_health
@@ -74,26 +76,32 @@ func run_checks() -> void:
 	check(is_instance_valid(_near) and not _near.collected and _collected.is_empty(),
 		"at full health, walking over a medkit leaves it for later")
 
-	# Hurt while standing on it: taken at once.
+	# Hurt while standing on it: taken at once, and it heals over time.
+	var rate: float = Data.num("pickups", "medkit.heal_rate_per_s")
+	var hurt: float = max_health - FIRST_HIT
 	_player.take_damage(FIRST_HIT, _player.global_position)
 	await wait_physics_frames(2)
-	check(_collected.size() == 1 and _collected[0]["id"] == "medkit", "hurt while standing on it, the medkit is taken (Events.pickup_collected)")
-	check(is_equal_approx(_player.health, max_health - FIRST_HIT + amount),
-		"it heals medkit.amount (%.0f -> %.0f)" % [max_health - FIRST_HIT, _player.health])
-	check(_healed.size() == 1 and is_equal_approx(_healed[0], amount), "Events.player_healed reports the amount")
+	check(_collected.size() == 1 and _collected[0]["id"] == "medkit" and is_equal_approx(_collected[0]["amount"], amount),
+		"hurt while standing on it, the medkit is taken (Events.pickup_collected, %.0f hp)" % amount)
+	check(_regens.size() == 1 and is_equal_approx(_regens[0], rate), "it starts healing at heal_rate_per_s (Events.player_regen_started)")
+	check(_player.health < hurt + 1.0, "the health doesn't all arrive at once (%.2f)" % _player.health)
 	check(not is_instance_valid(_near), "the used medkit is gone")
 	check(hud.flash_kind() == "heal", "the screen flashes green")
-	check(hud.health_text() == "HULL %d / %d" % [max_health - FIRST_HIT + amount, max_health], "the HUD shows the new health")
+	check(hud.health_text().ends_with("+%d" % ceili(_player.regen_pending)), "the HUD shows the healing still to come (%s)" % hud.health_text())
 	check(find_child("PickupSound", false, false) != null, "it chimes")
+	var before: float = _player.health
+	await wait_physics_frames(Engine.physics_ticks_per_second)
+	check(absf(_player.health - before - rate) < 0.05, "one second later it has healed heal_rate_per_s (%.2f hp)" % (_player.health - before))
+	await wait_physics_frames(ceili(amount / rate * Engine.physics_ticks_per_second))
+	check(is_equal_approx(_player.health, hurt + amount) and is_zero_approx(_player.regen_pending),
+		"after amount / rate seconds it has healed exactly medkit.amount (%.0f -> %.2f)" % [hurt, _player.health])
 
-	# Never past max: the next medkit only tops up.
-	var missing: float = max_health - _player.health
-	await wait_physics_frames(ceili(_player.hurt_invulnerable_s * Engine.physics_ticks_per_second) + 1)
+	# Never past max: healing stops at max_health and the rest is lost.
 	await _walk_right_to(_next.global_position.x)
-	check(not is_instance_valid(_next) and is_equal_approx(_player.health, max_health),
-		"a medkit never heals past max_health")
-	check(_collected.size() == 2 and is_equal_approx(_collected[1]["amount"], missing),
-		"it reports what it actually healed (%.0f, not %.0f)" % [_collected[1]["amount"] if _collected.size() > 1 else -1.0, amount])
+	check(not is_instance_valid(_next), "the second medkit is taken (the player is still hurt)")
+	await wait_physics_frames(ceili(amount / rate * Engine.physics_ticks_per_second))
+	check(is_equal_approx(_player.health, max_health) and is_zero_approx(_player.regen_pending),
+		"healing stops at max_health and the rest is dropped")
 
 	# Dead players collect nothing.
 	_player.take_damage(max_health, _player.global_position)
@@ -119,3 +127,7 @@ func _on_pickup_collected(pickup_id: String, amount: float, position: Vector3) -
 
 func _on_player_healed(amount: float, _health: float) -> void:
 	_healed.append(amount)
+
+
+func _on_player_regen_started(_total: float, rate: float) -> void:
+	_regens.append(rate)

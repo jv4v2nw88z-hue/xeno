@@ -7,7 +7,8 @@ extends CharacterBody3D
 ## character's starting weapon), "toggle_sweep" turns the PassiveSweep child on and off.
 ## Health: take_damage() from enemies, a short invulnerability after each hit, a hurt sound and
 ## Events.player_damaged. At zero: Events.player_died, the lidar goes dark, controls stop, and
-## "restart" (R / Back) reloads the scene. No regeneration: health comes from pickups (heal()).
+## "restart" (R / Back) reloads the scene. No natural regeneration: health comes from pickups,
+## instantly (heal()) or over time (start_regen(): a medkit's 30 hp at 2.25 hp/s).
 ## Tuning: data/characters.json, keyed by character_id.
 
 const GROUP: StringName = &"player"
@@ -34,6 +35,9 @@ var health: float = 0.0
 var dead: bool = false
 ## Seconds left in which further hits do nothing.
 var invulnerable_left: float = 0.0
+## Healing still to come from start_regen(), and how fast it arrives.
+var regen_pending: float = 0.0
+var regen_rate: float = 0.0
 
 var _using_stick: bool = false
 var _gravity: float
@@ -74,6 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	invulnerable_left = maxf(invulnerable_left - delta, 0.0)
+	_tick_regen(delta)
 	if dead:
 		_fall(delta)
 		if Input.is_action_just_pressed(&"restart"):
@@ -114,6 +119,31 @@ func heal(amount: float) -> float:
 	if healed > 0.0:
 		Events.player_healed.emit(healed, health)
 	return healed
+
+
+## Heals `total` over time at `rate` per second, on top of any healing still to come. Stops at
+## max health (what's left is lost); hits don't interrupt it. Returns the amount accepted: 0 if dead
+## or already at full health, so a medkit can tell whether it was used.
+func start_regen(total: float, rate: float) -> float:
+	if dead or total <= 0.0 or rate <= 0.0 or health >= max_health:
+		return 0.0
+	regen_pending += total
+	regen_rate = rate
+	Events.player_regen_started.emit(total, rate)
+	return total
+
+
+func _tick_regen(delta: float) -> void:
+	if regen_pending <= 0.0:
+		return
+	if dead or health >= max_health:
+		regen_pending = 0.0
+		return
+	var step: float = minf(minf(regen_rate * delta, regen_pending), max_health - health)
+	health += step
+	regen_pending -= step
+	if health >= max_health:
+		regen_pending = 0.0
 
 
 func health_fraction() -> float:

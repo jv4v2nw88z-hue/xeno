@@ -4,7 +4,7 @@ extends StaticBody3D
 ## comes from searching). It is dark like everything else: the pulse paints it in the pickup colour
 ## (group "pickup", physics layer 4) and the passive sweep never does. The player collects it by
 ## walking over it. What it does comes from data/pickups.json, keyed by pickup_id:
-##   kind "health": heals the player by `amount`, up to their max.
+##   kind "health": heals the player `amount` over time at `heal_rate_per_s` (Player.start_regen).
 ## A pickup that would do nothing (health already full) stays where it is, for later.
 ## Like enemies, a pulse that touches a pickup draws its whole shape (every face of its case, once
 ## per pulse), not just the side the rays hit, so it reads as an object in the dark.
@@ -73,7 +73,7 @@ func try_collect(player: Player) -> bool:
 	var used: float = 0.0
 	match kind:
 		KIND_HEALTH:
-			used = player.heal(amount)
+			used = player.start_regen(amount, Data.num(DATA_FILE, pickup_id + ".heal_rate_per_s"))
 		_:
 			push_error("Pickup %s: unknown kind '%s'" % [pickup_id, kind])
 			return false

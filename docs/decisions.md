@@ -144,6 +144,16 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
 
+## 2026-12-14: Medkits heal over time (team request)
+
+- **Decision (from the team):** a medkit heals 30 hp at 2.25 hp/s (about 13 s), not all at once.
+  `Player.start_regen(total, rate)`; `Events.player_regen_started`. The HUD shows the healing still
+  to come ("HULL 50 / 100  +30").
+- **Rules chosen:** healing stops at max health and the rest is lost; a hit doesn't cancel it; a
+  second medkit adds its 30 to what's still to come (same rate); a medkit is only used if hurt.
+- **Alternatives:** a second medkit resetting rather than stacking; keeping the leftover for later
+  hits (a hidden health store, harder to read).
+
 ## 2026-12-14: Health pickups (medkits)
 
 - **Decision:** a general `Pickup` (`scripts/pickups/pickup.gd`): a `StaticBody3D` on physics

@@ -53,6 +53,7 @@ func _ready() -> void:
 	_build()
 	Events.player_damaged.connect(_on_player_damaged)
 	Events.player_healed.connect(_on_player_healed)
+	Events.player_regen_started.connect(_on_player_regen_started)
 	Events.player_died.connect(_on_player_died)
 
 
@@ -68,7 +69,10 @@ func _process(delta: float) -> void:
 
 
 func health_text() -> String:
-	return "HULL %d / %d" % [ceili(_player.health), roundi(_player.max_health)]
+	var text: String = "HULL %d / %d" % [floori(_player.health), roundi(_player.max_health)]
+	if _player.regen_pending > 0.0:
+		text += "  +%d" % ceili(minf(_player.regen_pending, _player.max_health - _player.health))
+	return text
 
 
 func is_death_shown() -> bool:
@@ -80,6 +84,10 @@ func _on_player_damaged(_amount: float, _health: float, _source: Vector3) -> voi
 
 
 func _on_player_healed(_amount: float, _health: float) -> void:
+	_start_flash(_heal_color, _heal_alpha, _heal_s)
+
+
+func _on_player_regen_started(_total: float, _rate: float) -> void:
 	_start_flash(_heal_color, _heal_alpha, _heal_s)
 
 
