@@ -46,6 +46,7 @@ Added for the vertical slice (declared now; the named agent emits them):
 | `heat_changed` | `value: float` (0..1 of the overheat threshold) | Agent 3, scanner heat | Agent 3 player HUD, Agent 1 sensor HUD (optional) |
 | `objective_completed` | `id: String` (e.g. `"restore_power"`) | Agent 4, interact point | Agent 4 locked exit, Agent 2 director, Agent 5 run scene |
 | `camera_shake_requested` | `strength: float` (0..1), `duration_s: float` | Agent 3 (hits, EMP) | Agent 1 camera, scaled by the player's shake setting |
+| `floor_completed` | `floor_id: String` | Agent 4, `FloorLevel` (player reached the `ExitZone` after the objective) | Agent 5 run scene |
 
 Signals are past tense, declared with `@warning_ignore("unused_signal")`, emitted with `.emit()`.
 
@@ -72,6 +73,11 @@ Signals are past tense, declared with `@warning_ignore("unused_signal")`, emitte
 | `enemy_spawn` | `Marker3D` in rooms (Agent 4) | Agent 2's director |
 | `pickup_spawn` | `Marker3D` in rooms (Agent 4) | Agent 4 floor layout, later the generator |
 | `door_socket` | `Marker3D` in rooms (Agent 4) | The future room-stitching generator |
+| `safe_room` | The safe room's `SafeZone` `Area3D` (mask: player) (Agent 4) | Agent 2 director leaves it alone |
+| `door` | `LockedExit` (Agent 4) | Agent 1 (amber accent) |
+| `exit_zone` | `ExitZone` (Agent 4) | Floor completion |
+| `interact_point` | `InteractPoint` (Agent 4) | Objectives |
+| `objective_spot` | `Marker3D` where a floor's objective machine stands (Agent 4) | Floor layout |
 
 Find shared nodes by group, never by a hard-coded path.
 
@@ -91,8 +97,10 @@ Every enemy also exposes `enemy_type: StringName` (`&"drifter"`, `&"stalker"`, `
 `&"listener"`) and `display_name: String`. The focus beam shows them, and the music uses
 `enemy_type` to find a close Stalker.
 
-**Scanner power (WARDEN-7 heat).** Agent 3 owns heat; Agent 1 owns `PulseEmitter`. If a node in group
-`scanner_power` exists, `PulseEmitter` and `FocusBeam` use it as follows; with no such node they keep
+**Scanner power (WARDEN-7 heat).** Agent 3 owns heat; Agent 1 owns `PulseEmitter`. **Scanner power is per player:**
+the emitter and beam use the `scanner_power` node that is a child of their own parent (the player), never a
+tree-wide lookup (ruling 2026-12-14, after a merge where the player's heat node took over every test). If such a node
+exists, `PulseEmitter` and `FocusBeam` use it as follows; with no such node they keep
 the battery rules they have now (other characters, tests).
 
 ```gdscript
@@ -108,7 +116,7 @@ for the short cooldown; `on_pulse_fired()` spends the Overclock charge instead o
 **Levels.** A floor scene's root script provides `get_spawn(marker_name: String) -> Vector3` and has a
 `Marker3D` named `PlayerSpawn` (like `GreyBoxLevel`). Agent 5's run scene loads the floor and places
 the player there. The interact point reads the `interact` input itself and emits
-`Events.objective_completed(id)`.
+`Events.objective_completed(id)`. Navigation maps sync a few physics frames after a floor loads (Godot 4.8), so path requests in the first frames come back empty; wait for `NavigationServer3D.map_changed` or a few frames.
 
 ## Input actions
 

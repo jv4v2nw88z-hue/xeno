@@ -38,3 +38,6 @@ desktop.ini
 
 # Note: *.import and *.uid files next to assets and scripts ARE committed.
 # Godot 4 keeps import settings and stable resource IDs in them.
+
+# Python bytecode from the generators in tools/
+__pycache__/

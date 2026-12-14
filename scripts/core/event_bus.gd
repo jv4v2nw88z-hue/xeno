@@ -103,3 +103,8 @@ signal objective_completed(id: String)
 ## the camera), for `duration_s`. Agent 3 emits (hits, explosions); Agent 1's camera listens.
 @warning_ignore("unused_signal")
 signal camera_shake_requested(strength: float, duration_s: float)
+
+## The player reached a floor's exit after its objective: the floor is done (Agent 4's FloorLevel
+## emits; the run scene ends the floor).
+@warning_ignore("unused_signal")
+signal floor_completed(floor_id: String)

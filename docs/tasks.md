@@ -102,21 +102,24 @@ Gate: a new player clears a floor in 15 minutes without help. Agent logs: `docs/
 Contracts: `docs/contracts.md`.
 
 ## Agent 1: Lidar and sensor view
-- [ ] Camera framing: aim look-ahead, zoom-out while a pulse travels, physics interpolation
-- [ ] Sensor HUD: range rings, heading marker, off-screen arrows
-- [ ] Last-seen ghosts
-- [ ] Focus beam
-- [ ] Colour-blind palette and blink rhythms
+- [x] Camera framing: aim look-ahead, zoom-out while a pulse travels, physics interpolation
+- [x] Sensor HUD: range rings, heading marker, off-screen arrows
+- [x] Last-seen ghosts
+- [x] Focus beam
+- [x] Colour-blind palette and blink rhythms
 - [ ] Ray-cost profile (three Drifters, two Decoys, Floodlight)
 
 ## Agent 2: Enemies and director
 - [x] Enemy base class refactor (Drifter behaviour unchanged)
-- [ ] Stalker
-- [ ] Mimic
-- [ ] Listener
-- [ ] AI director (threat meter, spawns, surge, quiet stretch)
-- [ ] Horror tools: fake blip, distant sound
-- [ ] F3 debug overlay
+- [x] Stalker
+- [x] Mimic
+- [x] Listener
+- [x] AI director (threat meter, spawns, surge, quiet stretch)
+- [x] Horror tools: fake blip, distant sound
+- [x] F3 debug overlay
+- [x] Swarm enemy for the surge
+- [ ] Make `test_drifter` deterministic under load (it once got 0 pulse hits while four suites ran)
+- [ ] Own sounds for Stalker, Mimic, Listener, Swarm (they reuse pitched Drifter sounds; Agent 3)
 
 ## Agent 3: Player, combat and audio
 - [ ] WARDEN-7 heat
@@ -128,10 +131,11 @@ Contracts: `docs/contracts.md`.
 - [ ] Ines Varga stub
 
 ## Agent 4: Levels and assets
-- [ ] Modular kit on a 2 m grid
-- [ ] Room scenes with sockets, spawns, navigation
-- [ ] Pump halls floor 1 (objective, safe room, locked exit, pickups)
+- [x] Modular kit on a 2 m grid
+- [x] Room scenes with sockets, spawns, navigation
+- [x] Pump halls floor 1 (objective, safe room, locked exit, pickups)
 - [ ] Generator notes
+- [ ] Floors 2 and 3 of the Pump halls (roadmap)
 - [ ] Blender export pipeline
 - [ ] CC0 lit-moment art test
 

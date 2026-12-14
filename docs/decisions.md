@@ -429,3 +429,56 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - Hearing flags per enemy in data/enemies.json: hears_noise and hears_decoys (a Decoy can still
   draw the Listener, which ignores gunshots). Enemy voices play on the Enemies bus; newer enemies keep
   voice numbers under <type>.voice in data/enemies.json.
+
+## 2026-12-14: Camera framing, sensor HUD, ghosts, focus beam (Agent 1)
+
+Full reasoning in `docs/agents/1-lidar.md`.
+- **Camera framing:** lean toward the aim (up to 6 m, measured from the cursor's offset from screen centre)
+  and pull back to 1.3x while your own pulse travels (about 61 x 34 m), hold 0.5 s, ease back. The outer
+  ring of a 30 m pulse still runs off screen; edge arrows cover it. Only the followed player's own loud
+  pulse zooms (Floodlight/EMP would pump it). Proposed answer to the open question; numbers are placeholders.
+- **Shake** uses `h_offset`/`v_offset`, scaled by `shake_strength` in `user://settings.json` (1.0 if
+  missing); a weaker shake never cuts a stronger one short.
+- **Physics interpolation** is switched on at runtime by the camera (`view.json physics_interpolation`);
+  `PointCloud` opts out. Turning it on in `project.godot` waits on the ray-cost bench.
+- **Sensor HUD** is added by `TopDownCamera` and contacts by `PointCloud`, so no other scene needs
+  editing. Range rings are projected world circles. Contacts come from `Events.enemy_tagged`; fake blips
+  draw identically (and leave ghosts). Nothing draws while the player is dead.
+- **Ghosts** use their own small MultiMesh (16 x 64 points) so a new tag or kill clears them at once;
+  lifetime 8 s, placeholder.
+- **Focus beam** placeholders (`pulse.json focus_beam`): 14° cone, 20 m, 48 rays a frame, 10 % battery a
+  second, silent. It paints enemy hits itself and calls `on_focus_hit` once per tick per enemy; it reads
+  its own input, so adding it to `player.tscn` is the only wiring.
+
+## 2026-12-14: Stalker, Mimic, Listener, Swarm and the AI director (Agent 2)
+
+Full reasoning and every number in `docs/agents/2-enemies.md` and `data/enemies.json` (placeholders
+listed under `_placeholder`).
+- **Stalker:** freezes when scanned, with a 2 s re-freeze cooldown so the beam can't pin it; the lunge has
+  no wind-up and commits to a direction (a side-step dodges it). It hunts toward the player every 6 s.
+- **Mimic:** a 0.9 x 1.6 x 0.9 m block that reads as a crate; reveals when the player is within 2.5 m with a
+  clear line or when hurt, re-disguises after 8 s idle; ignores noises while disguised. `PulseTag` has a
+  `disguised` mode (white points, no outline or label, no `enemy_tagged`).
+- **Listener:** blind; hears pulses and Decoy pings (not gunshots) at 1.5x the pulse's noise radius;
+  strikes only what it runs into, then waits for the next pulse.
+- **Threat** = pressure (time on floor, missing health) + heat (noise, damage, objectives; cools), clamped
+  0..1. Surge at 0.85, held 20 s, then 30 s of quiet. Early noise is answered by Drifters; Stalkers from
+  60 s, up to 3; the Swarm (8 small enemies) arrives in the surge. Spawns only at markers at least 10 m away
+  and out of sight; if none is hidden the spawn is skipped. Max 14 alive.
+- **Horror tools** only in the build-up: fake blips from threat 0.5, distant sounds from 0.3 behind the aim.
+- The `Director` creates its `HorrorTools` and the F3 `EnemyDebugOverlay` itself; a floor needs one node.
+
+## 2026-12-14: Modular kit, rooms and Pump halls floor 1 (Agent 4)
+
+Full reasoning in `docs/agents/4-levels.md`.
+- **Kit:** 2 m grid; walls 0.4 m thick, 3 m high, on grid lines; a doorway is 4 m with a 2 m opening and a
+  lintel above the highest pulse ray. Thin parts sit on the pulse's ray heights (0.3, 0.9, 1.5 m) or they
+  get no points. Box and cylinder colliders only (no trimesh).
+- **Rooms** are `RoomModule` scenes; every socket ships open and a floor lists `sealed_sockets`. A floor
+  bakes one navigation region over all rooms (separate bakes leave gaps at doorways). Navigation maps sync
+  a few physics frames after a bake.
+- **Floor 1:** Intake -> corridor -> Junction (Pump hall west, Storage east) -> Generator hall (objective)
+  -> Valve room -> locked exit -> Safe room; Locker west of the Intake. Restoring power is a 2 s hold of E and
+  makes a 30 m noise. The interact prompt shows only within its radius. Pickups are placed at room markers in
+  the scene. `FloorLevel` extends `GreyBoxLevel`.
+- `test_grey_box` checks the layer rules on every `.tscn` under `scenes/levels/`.

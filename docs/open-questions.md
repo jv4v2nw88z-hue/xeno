@@ -49,3 +49,17 @@ date and reason.
       magazine be kept (prototype) or thrown away?
 - [ ] **Camera framing.** The prototype camera shows about 47 x 26 m; a 30 m pulse is 60 m across.
       Zoom out, let the camera look ahead of aim, or accept that the pulse runs off screen?
+
+## Found during the vertical slice (five-agent run)
+
+- [ ] **Camera framing** (above): Agent 1 proposes lean toward aim + short pull-back while a pulse travels +
+      edge arrows, accepting that a 30 m pulse's outer ring runs off screen. Confirm in a playtest.
+- [ ] **WARDEN-7 heat numbers** (`warden_7.heat_*`, placeholders), and whether a battery case vents heat for a
+      heat character (prototype: yes, 40 heat).
+- [ ] **Stalker and the passive sweep.** The sweep freezes a Stalker within 6 m, which then always lunges.
+      Should the sweep freeze it at all, or only pulses and the focus beam?
+- [ ] **Director spawns.** The director never spawns Mimics or Listeners; levels place them. Should it?
+- [ ] **Disguised Mimic.** It can't be shot and is immune to the EMP until it moves (it is not in group
+      `enemy`). Fits "trust the map", or unfair?
+- [ ] **Raised floors.** The kit has a ramp, but the pulse assumes flat floors; raised floors need a lidar check.
+- [ ] **Objective risk.** Restoring power is a 2 s hold that makes a 30 m noise (placeholders).

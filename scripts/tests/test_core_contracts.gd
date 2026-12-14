@@ -5,7 +5,7 @@ extends XenoTestScene
 
 const SLICE_SIGNALS: PackedStringArray = [
 	"threat_changed", "surge_started", "surge_ended", "fake_blip", "heat_changed",
-	"objective_completed", "camera_shake_requested",
+	"objective_completed", "camera_shake_requested", "floor_completed",
 ]
 const CORE_SIGNALS: PackedStringArray = [
 	"pulse_emitted", "noise_made", "scan_started", "enemy_tagged", "enemy_killed",
