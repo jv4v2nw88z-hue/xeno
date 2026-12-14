@@ -12,7 +12,14 @@ config_version=5
 
 config/name="Xeno"
 config/description="Top-down lidar roguelike horror shooter."
+run/main_scene="res://scenes/tests/test_player.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
+
+[autoload]
+
+Data="*res://scripts/core/data_loader.gd"
+Events="*res://scripts/core/event_bus.gd"
+GameState="*res://scripts/core/game_state.gd"
 
 [display]
 

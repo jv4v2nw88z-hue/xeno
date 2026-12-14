@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lit"]
+resource_name = "player_lit"
+shading_mode = 0
+albedo_color = Color(1, 0.54, 0.12, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aim"]
+resource_name = "player_aim"
+shading_mode = 0
+albedo_color = Color(0.45, 0.22, 0.05, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+material = SubResource("StandardMaterial3D_lit")
+radius = 0.45
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_gun"]
+material = SubResource("StandardMaterial3D_lit")
+size = Vector3(0.15, 0.15, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aim"]
+material = SubResource("StandardMaterial3D_aim")
+size = Vector3(0.03, 0.03, 4)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Gun" type="MeshInstance3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.1, -0.55)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gun")
+
+[node name="AimLine" type="MeshInstance3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.1, -2.95)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aim")

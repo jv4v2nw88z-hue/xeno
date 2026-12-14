@@ -1,0 +1,29 @@
+shader_type spatial;
+render_mode unshaded, shadows_disabled, fog_disabled;
+
+// Faint world-space green grid for the floor of the sensor view (docs/08-art-audio.md).
+// Gives a sense of motion in the dark without revealing any walls.
+
+uniform vec4 line_color : source_color = vec4(0.02, 0.10, 0.04, 1.0);
+uniform vec4 major_line_color : source_color = vec4(0.04, 0.20, 0.08, 1.0);
+uniform float cell_size_m = 1.0;
+uniform float major_every = 5.0;
+uniform float line_width_px = 1.0;
+
+varying vec3 world_pos;
+
+float grid_line(vec2 coord) {
+	vec2 g = abs(fract(coord - 0.5) - 0.5) / fwidth(coord);
+	return 1.0 - clamp(min(g.x, g.y) / line_width_px, 0.0, 1.0);
+}
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 coord = world_pos.xz / cell_size_m;
+	float minor = grid_line(coord);
+	float major = grid_line(coord / major_every);
+	ALBEDO = max(line_color.rgb * minor, major_line_color.rgb * major);
+}

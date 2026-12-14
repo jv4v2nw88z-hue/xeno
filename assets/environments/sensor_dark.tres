@@ -1,0 +1,9 @@
+[gd_resource type="Environment" format=3]
+
+[resource]
+resource_name = "sensor_dark"
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 1
+reflected_light_source = 1
+tonemap_mode = 0
