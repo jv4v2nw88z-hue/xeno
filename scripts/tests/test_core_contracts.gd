@@ -5,7 +5,7 @@ extends XenoTestScene
 
 const SLICE_SIGNALS: PackedStringArray = [
 	"threat_changed", "surge_started", "surge_ended", "fake_blip", "heat_changed",
-	"objective_completed", "camera_shake_requested",
+	"objective_completed", "camera_shake_requested", "floor_completed",
 ]
 const CORE_SIGNALS: PackedStringArray = [
 	"pulse_emitted", "noise_made", "scan_started", "enemy_tagged", "enemy_killed",
@@ -13,7 +13,7 @@ const CORE_SIGNALS: PackedStringArray = [
 ]
 const INPUT_ACTIONS: PackedStringArray = [
 	"move_left", "move_right", "move_up", "move_down", "fire", "pulse", "focus_beam", "ability",
-	"interact", "pause", "reload", "decoy", "debug_reveal", "toggle_sweep", "debug_overlay",
+	"interact", "pause", "reload", "decoy", "debug_reveal", "toggle_sweep", "debug_overlay", "dodge",
 ]
 const AUDIO_BUSES: PackedStringArray = ["Master", "Music", "SFX", "Enemies", "Ambience"]
 

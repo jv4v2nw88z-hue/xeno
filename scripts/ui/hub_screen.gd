@@ -4,12 +4,16 @@ extends Control
 ## between runs (runs, best time, Drifters killed, salvaged data) and the key to start a new run.
 ## The base rooms, perks and story that salvaged data buys are not built yet.
 ## "interact" (E / A) or Enter starts a run (GameState.start_run); "pause" (Esc) quits.
+## Left / right (A / D, stick, arrows) picks the character: every entry in data/characters.json.
 
 const TITLE_SIZE: int = 64
 const FONT_SIZE: int = 24
 const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
+const CHARACTERS_FILE: String = "characters"
+const NAME_KEY: String = "display_name"
 
 var _stats: Label
+var _character: Label
 
 
 func _ready() -> void:
@@ -28,7 +32,10 @@ func _ready() -> void:
 	_stats = _make_label(stats_text(), FONT_SIZE)
 	_stats.name = "Stats"
 	column.add_child(_stats)
-	column.add_child(_make_label("\nE / A / Enter: start a run      Esc: quit", FONT_SIZE))
+	_character = _make_label(character_text(), FONT_SIZE)
+	_character.name = "Character"
+	column.add_child(_character)
+	column.add_child(_make_label("\n< / >: character      E / A / Enter: start a run      Esc: quit", FONT_SIZE))
 
 
 func stats_text() -> String:
@@ -42,11 +49,39 @@ func stats_text() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
+	if event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left"):
+		get_viewport().set_input_as_handled()
+		select_character(-1)
+	elif event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right"):
+		get_viewport().set_input_as_handled()
+		select_character(1)
+	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
 		GameState.start_run()
 	elif event.is_action_pressed(&"pause"):
 		get_tree().quit()
+
+
+## Moves the character choice step entries along data/characters.json, wrapping round, and
+## stores it in GameState.selected_character. Returns the new choice.
+func select_character(step: int) -> String:
+	var ids: PackedStringArray = Data.entries(CHARACTERS_FILE)
+	if ids.is_empty():
+		push_error("HubScreen: data/characters.json has no characters")
+		return GameState.selected_character
+	var index: int = maxi(ids.find(GameState.selected_character), 0)
+	GameState.selected_character = ids[posmod(index + step, ids.size())]
+	if _character != null:
+		_character.text = character_text()
+	return GameState.selected_character
+
+
+func character_text() -> String:
+	var id: String = GameState.selected_character
+	var shown: String = id
+	if Data.has_value(CHARACTERS_FILE, id + "." + NAME_KEY):
+		shown = Data.text(CHARACTERS_FILE, id + "." + NAME_KEY)
+	return "\nCHARACTER  < %s >" % shown
 
 
 func _make_label(text: String, font_size: int) -> Label:

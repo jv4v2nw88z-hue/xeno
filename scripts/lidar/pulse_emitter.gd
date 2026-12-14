@@ -17,6 +17,10 @@ extends Node3D
 ## centre of those hits and a delay equal to the time the wave took to get there (times
 ## echo_delay_mult), so the echo arrives after the round trip. Near walls answer fast, far walls
 ## late, open directions not at all. PulseAudio plays them.
+## Scanner power (WARDEN-7 heat, docs/contracts.md): an emitter that uses battery (the player's)
+## defers to a node in group "scanner_power" if one exists: no pulse while can_scan() is false, no
+## battery cost while uses_battery() is false, and on_pulse_fired() on every pulse. With no such
+## node (other characters, tests) the battery rules stay as they are.
 ## Tuning: data/pulse.json.
 
 signal pulse_started(origin: Vector3)
@@ -28,6 +32,7 @@ const GROUP: StringName = &"pulse_emitter"
 const ENEMY_GROUP: StringName = &"enemy"
 const PICKUP_GROUP: StringName = &"pickup"
 const HIT_METHOD: StringName = &"on_pulse_hit"
+const SCANNER_POWER_GROUP: StringName = &"scanner_power"
 const DATA_FILE: String = "pulse"
 ## Physics layers the pulse sees: 1 world, 3 enemies, 4 pickups. Not 2, the player.
 const RAY_MASK: int = (1 << 0) | (1 << 2) | (1 << 3)
@@ -108,7 +113,25 @@ func _ready() -> void:
 func can_pulse() -> bool:
 	if not ignore_cooldown and cooldown_left > 0.0:
 		return false
+	var power: Node = scanner_power()
+	if power != null:
+		if power.has_method(&"can_scan") and not power.call(&"can_scan"):
+			return false
+		if not _power_uses_battery(power):
+			return true
 	return not uses_battery or overcharged or battery_pct >= battery_cost
+
+
+## The scanner heat node (WARDEN-7) this emitter defers to, or null. Only an emitter that uses
+## battery (the player's) has one; the Floodlight, decoys and stress tests never do.
+func scanner_power() -> Node:
+	if not uses_battery or not is_inside_tree():
+		return null
+	return get_tree().get_first_node_in_group(SCANNER_POWER_GROUP)
+
+
+static func _power_uses_battery(power: Node) -> bool:
+	return not power.has_method(&"uses_battery") or power.call(&"uses_battery")
 
 
 ## Starts or ends Overcharge. Starting it cuts any cooldown under way down to `cooldown`.
@@ -216,7 +239,10 @@ func _start_pulse() -> void:
 	_sector_sum.fill(Vector3.ZERO)
 	active = true
 	cooldown_left = overcharge_cooldown_s if overcharged else cooldown_s
-	if uses_battery and not overcharged:
+	var power: Node = scanner_power()
+	if power != null and power.has_method(&"on_pulse_fired"):
+		power.call(&"on_pulse_fired")
+	if uses_battery and not overcharged and (power == null or _power_uses_battery(power)):
 		battery_pct = maxf(battery_pct - battery_cost, 0.0)
 	if _point_cloud == null:
 		_point_cloud = get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud

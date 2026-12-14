@@ -388,3 +388,97 @@ Newest last. Each entry: date, decision, why, alternatives considered.
   smaller `point_size_m`; lower `max_bin_rays_per_frame` / `max_jitter_rays_per_frame`; fewer
   `angle_bins`; then move the pulse ray loop to C# and, last, the point writes to a compute shader.
   Record each attempt here with its numbers.
+
+## 2026-12-14: Five-agent run, contracts and ownership (Agent 5)
+
+- **Decision:** the vertical slice is built by five agents in parallel worktrees. docs/contracts.md
+  fixes the shared interfaces up front: new Events signals (	hreat_changed, surge_started,
+  surge_ended, ake_blip, heat_changed, objective_completed, camera_shake_requested),
+  input action debug_overlay (F3), audio buses Master/Music/SFX/Enemies/Ambience, and rulings where
+  two agents touch one thing: screen shake is a signal the camera answers; WARDEN-7 heat joins the
+  PulseEmitter through a scanner_power group interface; a disguised Mimic leaves group enemy
+  and joins disguised; new tuning goes in per-owner sections or files (data/feedback.json,
+  data/levels.json).
+- **Why:** each agent may only edit its own folders, so every cross-folder touch needs an agreed
+  interface before work starts, or agents block on each other.
+- **Alternatives:** let agents edit shared files and resolve conflicts at merge time (slower, riskier).
+- **Side effect to check:** a disguised Mimic can't be shot until it moves.
+
+## 2026-12-14: Windows export preset and hub character select (Agent 5)
+
+- **Decision:** export_presets.cfg has a "Windows Desktop" preset exporting to uilds/windows/Xeno.exe
+  (git-ignored), with data/*.json in the non-resource include filter and the test scenes and scripts
+  excluded. A test --export-pack contains all nine data files. The hub's left/right picks
+  GameState.selected_character from every entry in data/characters.json (Data.entries).
+- **Why:** the game reads its tuning from JSON at runtime; without the filter an export would start
+  with no data. The character list comes from data so a new character needs no hub change.
+- **Not done:** the .exe itself. Godot's export templates for 4.8 are not installed on this PC, and
+  downloading them needs the owner's go-ahead.
+
+## 2026-12-14: Enemy base class (Agent 2)
+
+- **Decision:** every enemy extends Enemy (scripts/enemies/enemy.gd), with EnemyNavigator and
+  EnemyVoice components. Melee (wind-up, strike, recover), hearing, senses and navigation live in
+  the base; a type overrides _think, _on_scanned, _is_busy, _arrived, _after_attack,
+  _speed, _build_voice. One shared Enemy.State enum (IDLE, INVESTIGATING, CHASING, WINDUP,
+  RECOVERING, FROZEN, LUNGING, DISGUISED, CHARGING). drifter.gd went from 424 to 28 lines with
+  behaviour unchanged.
+- **Why:** every planned enemy walks and hits the same way; only the triggers differ. One enum lets
+  the director and the F3 overlay read any enemy alike.
+- **Alternatives:** one enum per type; separate component nodes per concern (more wiring, no gain yet).
+- Hearing flags per enemy in data/enemies.json: hears_noise and hears_decoys (a Decoy can still
+  draw the Listener, which ignores gunshots). Enemy voices play on the Enemies bus; newer enemies keep
+  voice numbers under <type>.voice in data/enemies.json.
+
+## 2026-12-14: Camera framing, sensor HUD, ghosts, focus beam (Agent 1)
+
+Full reasoning in `docs/agents/1-lidar.md`.
+- **Camera framing:** lean toward the aim (up to 6 m, measured from the cursor's offset from screen centre)
+  and pull back to 1.3x while your own pulse travels (about 61 x 34 m), hold 0.5 s, ease back. The outer
+  ring of a 30 m pulse still runs off screen; edge arrows cover it. Only the followed player's own loud
+  pulse zooms (Floodlight/EMP would pump it). Proposed answer to the open question; numbers are placeholders.
+- **Shake** uses `h_offset`/`v_offset`, scaled by `shake_strength` in `user://settings.json` (1.0 if
+  missing); a weaker shake never cuts a stronger one short.
+- **Physics interpolation** is switched on at runtime by the camera (`view.json physics_interpolation`);
+  `PointCloud` opts out. Turning it on in `project.godot` waits on the ray-cost bench.
+- **Sensor HUD** is added by `TopDownCamera` and contacts by `PointCloud`, so no other scene needs
+  editing. Range rings are projected world circles. Contacts come from `Events.enemy_tagged`; fake blips
+  draw identically (and leave ghosts). Nothing draws while the player is dead.
+- **Ghosts** use their own small MultiMesh (16 x 64 points) so a new tag or kill clears them at once;
+  lifetime 8 s, placeholder.
+- **Focus beam** placeholders (`pulse.json focus_beam`): 14° cone, 20 m, 48 rays a frame, 10 % battery a
+  second, silent. It paints enemy hits itself and calls `on_focus_hit` once per tick per enemy; it reads
+  its own input, so adding it to `player.tscn` is the only wiring.
+
+## 2026-12-14: Stalker, Mimic, Listener, Swarm and the AI director (Agent 2)
+
+Full reasoning and every number in `docs/agents/2-enemies.md` and `data/enemies.json` (placeholders
+listed under `_placeholder`).
+- **Stalker:** freezes when scanned, with a 2 s re-freeze cooldown so the beam can't pin it; the lunge has
+  no wind-up and commits to a direction (a side-step dodges it). It hunts toward the player every 6 s.
+- **Mimic:** a 0.9 x 1.6 x 0.9 m block that reads as a crate; reveals when the player is within 2.5 m with a
+  clear line or when hurt, re-disguises after 8 s idle; ignores noises while disguised. `PulseTag` has a
+  `disguised` mode (white points, no outline or label, no `enemy_tagged`).
+- **Listener:** blind; hears pulses and Decoy pings (not gunshots) at 1.5x the pulse's noise radius;
+  strikes only what it runs into, then waits for the next pulse.
+- **Threat** = pressure (time on floor, missing health) + heat (noise, damage, objectives; cools), clamped
+  0..1. Surge at 0.85, held 20 s, then 30 s of quiet. Early noise is answered by Drifters; Stalkers from
+  60 s, up to 3; the Swarm (8 small enemies) arrives in the surge. Spawns only at markers at least 10 m away
+  and out of sight; if none is hidden the spawn is skipped. Max 14 alive.
+- **Horror tools** only in the build-up: fake blips from threat 0.5, distant sounds from 0.3 behind the aim.
+- The `Director` creates its `HorrorTools` and the F3 `EnemyDebugOverlay` itself; a floor needs one node.
+
+## 2026-12-14: Modular kit, rooms and Pump halls floor 1 (Agent 4)
+
+Full reasoning in `docs/agents/4-levels.md`.
+- **Kit:** 2 m grid; walls 0.4 m thick, 3 m high, on grid lines; a doorway is 4 m with a 2 m opening and a
+  lintel above the highest pulse ray. Thin parts sit on the pulse's ray heights (0.3, 0.9, 1.5 m) or they
+  get no points. Box and cylinder colliders only (no trimesh).
+- **Rooms** are `RoomModule` scenes; every socket ships open and a floor lists `sealed_sockets`. A floor
+  bakes one navigation region over all rooms (separate bakes leave gaps at doorways). Navigation maps sync
+  a few physics frames after a bake.
+- **Floor 1:** Intake -> corridor -> Junction (Pump hall west, Storage east) -> Generator hall (objective)
+  -> Valve room -> locked exit -> Safe room; Locker west of the Intake. Restoring power is a 2 s hold of E and
+  makes a 30 m noise. The interact prompt shows only within its radius. Pickups are placed at room markers in
+  the scene. `FloorLevel` extends `GreyBoxLevel`.
+- `test_grey_box` checks the layer rules on every `.tscn` under `scenes/levels/`.

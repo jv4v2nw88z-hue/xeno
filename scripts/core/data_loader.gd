@@ -7,6 +7,7 @@ extends Node
 ## A missing file or key is reported with push_error, never silently defaulted.
 
 const DATA_DIR: String = "res://data/"
+const PRIVATE_KEY_PREFIX: String = "_"
 
 var _cache: Dictionary = {}
 
@@ -14,6 +15,17 @@ var _cache: Dictionary = {}
 ## Forget every loaded file so the next read picks up edits on disk.
 func reload() -> void:
 	_cache.clear()
+
+
+## The top-level keys of data/<file>.json, without the "_doc"/"_placeholder" style keys that start
+## with "_". For files with one section per entry, such as characters.
+func entries(file: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for key: Variant in _load_file(file).keys():
+		var name := String(key)
+		if not name.begins_with(PRIVATE_KEY_PREFIX):
+			out.append(name)
+	return out
 
 
 func has_value(file: String, path: String) -> bool:
