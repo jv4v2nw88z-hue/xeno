@@ -107,7 +107,11 @@ Contracts: `docs/contracts.md`.
 - [x] Last-seen ghosts
 - [x] Focus beam
 - [x] Colour-blind palette and blink rhythms
-- [ ] Ray-cost profile (three Drifters, two Decoys, Floodlight)
+- [x] Ray-cost profile (three Drifters, two Decoys, Floodlight); peaks cut from about 6 ms to 2 ms (interleaved slots, ray budget)
+- [x] Amber door points (group `door`)
+- [x] Thin targets: stratified ray heights (Stalker at 20 m: 73% -> 100%)
+- [ ] Palette as a player setting (pause menu)
+- [ ] Per-character pulse rules (Ines Varga)
 
 ## Agent 2: Enemies and director
 - [x] Enemy base class refactor (Drifter behaviour unchanged)
@@ -118,31 +122,43 @@ Contracts: `docs/contracts.md`.
 - [x] Horror tools: fake blip, distant sound
 - [x] F3 debug overlay
 - [x] Swarm enemy for the surge
-- [ ] Make `test_drifter` deterministic under load (it once got 0 pulse hits while four suites ran)
-- [ ] Own sounds for Stalker, Mimic, Listener, Swarm (they reuse pitched Drifter sounds; Agent 3)
+- [x] Make `test_drifter` deterministic (Drifter on a pulse bin centre); one outline per pulse fixed
+- [x] Drifter footsteps, growl cooldown, PulseTag label in the palette colour (hidden under the sensor HUD)
+- [x] Own sounds for Stalker, Mimic, Listener, Swarm, and the Mimic reveal
+- [ ] Sponge (roadmap)
 
 ## Agent 3: Player, combat and audio
-- [ ] WARDEN-7 heat
-- [ ] Overclock
-- [ ] Loud footsteps
-- [ ] Hit feedback: damage direction, hit-stop, shake, dodge
-- [ ] Audio: footsteps, threat-driven music drone
-- [ ] Pause menu and settings
-- [ ] Ines Varga stub
+- [x] WARDEN-7 heat
+- [x] Overclock
+- [x] Loud footsteps
+- [x] Hit feedback: damage direction, hit-stop, shake, dodge
+- [x] Audio: footsteps, threat-driven music drone, enemy voices
+- [x] Pause menu and settings
+- [x] Ines Varga stub
+- [ ] Ines Varga's full kit (roadmap)
+- [ ] Music kept across scene changes; room tone on the Ambience bus
 
 ## Agent 4: Levels and assets
 - [x] Modular kit on a 2 m grid
 - [x] Room scenes with sockets, spawns, navigation
 - [x] Pump halls floor 1 (objective, safe room, locked exit, pickups)
-- [ ] Generator notes
+- [x] Generator notes (`docs/agents/4-levels.md`)
 - [ ] Floors 2 and 3 of the Pump halls (roadmap)
-- [ ] Blender export pipeline
-- [ ] CC0 lit-moment art test
+- [x] Blender export pipeline scripts and import hook (not yet run in Blender: needs a person with Blender)
+- [ ] CC0 lit-moment art test (shortlist done, pick Kenney Factory Kit; download and import need a person)
+- [x] `test_level_kit` deterministic (pieces on pulse bin centres)
 
 ## Agent 5: Integration
 - [x] `docs/contracts.md`, slice signals, F3 action, audio buses
 - [x] Windows export preset with `data/*.json`; hub character select
 - [ ] Build the `.exe` (needs Godot 4.8 export templates installed)
-- [ ] Run scene loads floor 1 with the director, new enemies, WARDEN-7 and the sensor HUD; 30 s headless run test
-- [ ] Stress test and floor-1 surge performance after big merges
-- [ ] `docs/playtest-plan.md`
+- [x] Run scene loads floor 1 with the director, new enemies, WARDEN-7 and the sensor HUD; 30 s headless run test
+- [x] Stress test and floor-1 surge performance after big merges (`docs/bench-floor-surge-latest.md`)
+- [x] `docs/playtest-plan.md`
+- [ ] Run the playtest sessions (phase 1 gate first)
+
+## Found during the slice (cross-agent)
+- [ ] Floor grid colours (`assets/materials/sensor_grid.tres`, Agent 4) don't follow the colour-blind palette (Agent 1)
+- [ ] Room-entered hook: call `Abilities.reset_recharge()` on entering a new room, then drop `ability_recharge_s` (Agents 3 and 4)
+- [ ] Music survives scene changes and plays in the hub: move `MusicDirector` out of the player scene (Agents 3 and 5)
+- [ ] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4)

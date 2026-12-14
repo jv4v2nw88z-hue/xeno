@@ -485,6 +485,32 @@ Full reasoning in `docs/agents/4-levels.md`.
 
 ## 2026-12-14: Vertical slice performance baseline (Agent 5)
 
-- **Decision:** the slice ships with no performance work beyond Agent 1's per-player fixes; the baseline below is the reference for later changes.
-- **Why:** on the dev PC (RTX 3070 Ti, 1080p, vsync off) the stress test runs 245 fps with 200,000 live points, and floor 1 during a forced surge runs 241 fps average, 1% low 188, worst frame 8.6 ms, physics 2.3 ms, 63 draw calls, 35,100 live points and 14 enemies. That is far above the 60 fps target (`docs/09-tech.md`). The lidar ray peaks (3-6 ms at wave starts, Agent 1) are the first thing to watch on slower PCs.
-- **Alternatives:** spread wave starts over frames now (Agent 1 proposal step 1); deferred until a slower PC shows a problem.
+- **Decision:** the slice ships with Agent 1's ray budget (interleaved slots, capped jitter, shared helper budget) and no other performance work; the numbers below are the reference for later changes.
+- **Why:** on the dev PC (RTX 3070 Ti, 1080p, vsync off) the stress test runs 245 fps with 200,000 live points, and floor 1 during a forced surge runs 245 fps average, 1% low 226, worst frame 5.9 ms, physics 1.65 ms, 59 draw calls, 35,274 live points and 14 enemies (before the ray budget: 241 / 188 / 8.6 ms / 2.3 ms). That is far above the 60 fps target (`docs/09-tech.md`). Lidar query peaks are now about 2 ms (were 3-6 ms); they are the first thing to watch on slower PCs.
+- **Alternatives:** batched ray queries in C# or a compute shader (Agent 1 proposal steps 2 and 3); not needed at these numbers.
+
+## 2026-12-14: WARDEN-7 kit, hit feedback, audio, pause menu, Ines stub (Agent 3)
+
+Full entries with numbers in `docs/agents/3-player.md`. All numbers are placeholders.
+- **Heat:** a `ScannerHeat` node joins group `scanner_power` for `"scanner": "heat"` characters. Heat 0-100; a pulse adds 30 and the focus beam 12 a second; at 100 the scanner shuts down for 5 s. Overcharge adds no heat. *Alternative:* battery for everyone.
+- **Battery case on a heat character:** vents 40 heat; with a cold scanner it stays on the floor. *Alternative:* an empty pickup (open question).
+- **Overclock:** 3 free pulses within 6 s, recharging in 60 s (`Abilities.reset_recharge()` is the hook for "once per room").
+- **Footsteps:** a `Footsteps` node that steps per `stride_m` walked and may make noise. WARDEN-7's are loud.
+- **Dodge:** 12 m/s for 0.2 s, untouchable, 1 s cooldown; a 7 m noise for WARDEN-7.
+- **Hit feedback:** a 0.06 s hit-stop and `Events.camera_shake_requested` scaled by damage. Shake strength comes from `user://settings.json`.
+- **Music:** `MusicDirector` on the player runs three loops (90 bpm, 8 s each) in step; only their gains follow the threat. They cut out near a Stalker. The loops are wav, because there is no Ogg encoder.
+- **Buses:** every player-side sound sets its bus (`SFX`, `Music`, `Enemies`).
+- **Pause menu:** lives in the player scene and runs while paused. It holds per-bus linear volume and shake strength, saved to `user://settings.json` and applied at boot.
+- **Ines Varga:** data plus one ability (Survey beacon), a nail gun, battery scanner, 70 hp.
+- **Sound generation:** `tools/gen_sfx.py` writes only the sounds named, each with its own seed, so rerunning it doesn't rewrite old wavs.
+
+## 2026-12-14: Late lidar and enemy decisions (Agents 1 and 2)
+
+Agent 1 (`docs/agents/1-lidar.md`):
+- **Doors:** a door is its own point type, deep amber flat dashes, with a colour in every palette.
+- **Thin targets:** the three ray heights in a 2° bin each sample their own third of it, so a pulse covers 540 directions at the same ray count. *Alternative:* more rays.
+- **Ray budget:** each slot casts every third frame, interleaved, and jitter is capped at 150 rays a frame. Helper emitters (Floodlight, beacon) run after the player's pulse and share 400 rays. This cut the peaks from about 6 ms to 2 ms, at the cost of up to 33 ms later points. *Alternatives:* C# batched queries, or a compute shader (not needed).
+
+Agent 2 (`docs/agents/2-enemies.md`):
+- **Growl cooldown:** 2.5 s for every enemy type. An alert inside it redirects the enemy silently. *Why:* footsteps alerted a Drifter about 3 times a second.
+- **`PulseTag` labels:** use the palette's enemy colour, and hide while a sensor HUD is in the scene, because the HUD already names every contact.

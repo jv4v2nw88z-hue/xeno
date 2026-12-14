@@ -56,7 +56,8 @@ State summary (2026-12-14, start of the multi-agent run):
 
 ## Performance
 - 2026-12-14 Stress test on the slice build: PASS, 245 fps, 1% low 232, GPU 0.4-0.6 ms, 200k points (`docs/stress-test-latest.md`).
-- 2026-12-14 Floor 1 surge bench (`scenes/tests/bench_floor_surge.tscn`, 120 s, 1080p, vsync off, RTX 3070 Ti): 241 fps average, 1% low 188 (surge only), worst frame 8.6 ms, physics 2.3 ms (Godot monitor), 63 draw calls, up to 35,100 live points and 14 enemies, 3 surges (`docs/bench-floor-surge-latest.md`).
+- 2026-12-14 Floor 1 surge bench (`scenes/tests/bench_floor_surge.tscn`, 120 s, 1080p, vsync off, RTX 3070 Ti): 241 fps average, 1% low 188 (surge only), worst frame 8.6 ms, physics 2.3 ms (Godot monitor), 63 draw calls, up to 35,100 live points and 14 enemies, 3 surges.
+- 2026-12-14 After Agent 1's ray budget (d51eeac), same bench: 245 fps average, 1% low 226 (surge only), worst frame 5.5-5.9 ms, physics 1.65 ms, 59 draw calls, 35,274 live points, 14 enemies (`docs/bench-floor-surge-latest.md`). Stress test PASS, 245 fps, 1% low 241.
 
 ## Status
 - Done: tasks 1, 3, 5, 6; task 4 except the `.exe` (needs export templates, owner's OK)

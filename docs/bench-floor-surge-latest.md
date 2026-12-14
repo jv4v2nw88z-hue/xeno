@@ -7,5 +7,5 @@
 
 | Window | Frames | Avg fps | 1% low fps | Worst frame ms | Physics ms | Draw calls avg | Draw calls max | Live points max | Enemies max |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| whole run | 28965 | 241 | 193 | 8.6 | 2.28 | 63 | 67 | 35100 | 14 |
-| surge only | 13372 | 241 | 188 | 8.6 | 2.33 | 62 | 67 | 35091 | 14 |
+| whole run | 29342 | 245 | 226 | 5.9 | 1.65 | 59 | 64 | 35274 | 14 |
+| surge only | 13833 | 244 | 226 | 5.5 | 1.67 | 59 | 64 | 35274 | 14 |
