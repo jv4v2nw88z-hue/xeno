@@ -1,5 +1,6 @@
-# Generates the modular level kit: one text scene per piece in scenes/levels/kit/.
-# Usage (from the project root): python tools/gen_kit.py
+# Generates the modular level kit: one text scene per piece in scenes/levels/kit/, plus the
+# objective scenes (locked exit, exit zone, interact point) in scenes/levels/objectives/.
+# Usage (from the project root): python -B tools/gen_kit.py
 # Edit the pieces here and regenerate; never hand-edit the .tscn files.
 #
 # Rules every piece follows (docs/agents/4-levels.md, "Kit rules"):
@@ -15,7 +16,7 @@ import os
 import sys
 
 from gen_common import (IDENTITY, Scene, black_box, black_cylinder, black_prism, box_shape,
-                        convex_shape, cylinder_shape, mesh_props, rot_x, rot_y, rot_z, v2i, xform)
+                        convex_shape, cylinder_shape, mesh_props, rot_x, rot_y, rot_z, v2i, v3, xform)
 
 KIT_DIR = "scenes/levels/kit"
 KIT_RES = "res://" + KIT_DIR
@@ -160,10 +161,55 @@ def build_piece(name, footprint, parts):
     return s
 
 
+OBJECTIVE_DIR = "scenes/levels/objectives"
+OBJECTIVE_RES = "res://" + OBJECTIVE_DIR
+DOOR_SLAB_T = 0.2
+EXIT_ZONE_SIZE = (4.0, 3.0, 4.0)
+
+
+def build_locked_exit():
+    # Fills a doorway's clear opening up to the lintel. Sits on the socket, like the doorway.
+    s = Scene()
+    size = (DOOR_CLEAR_M, DOOR_HEAD_M, DOOR_SLAB_T)
+    s.node("LockedExit", "AnimatableBody3D", props=[
+        ("collision_mask", "0"),
+        ("script", s.ext("Script", "res://scripts/levels/locked_exit.gd")),
+    ])
+    center = xform((0, DOOR_HEAD_M / 2, 0))
+    s.node("Shape0", "CollisionShape3D", ".", [("transform", center), ("shape", box_shape(s, size))])
+    s.node("Mesh0", "MeshInstance3D", ".", mesh_props(black_box(s, size), center))
+    return s
+
+
+def build_exit_zone():
+    s = Scene()
+    s.node("ExitZone", "Area3D", props=[("script", s.ext("Script", "res://scripts/levels/exit_zone.gd"))])
+    s.node("CollisionShape3D", "CollisionShape3D", ".", [
+        ("transform", xform((0, EXIT_ZONE_SIZE[1] / 2, 0))),
+        ("shape", s.sub("BoxShape3D", [("size", v3(EXIT_ZONE_SIZE))]))])
+    return s
+
+
+def build_interact_point():
+    # Shape and prompt are built by the script from data/levels.json.
+    s = Scene()
+    s.node("InteractPoint", "Area3D", props=[("script", s.ext("Script", "res://scripts/levels/interact_point.gd"))])
+    return s
+
+
+OBJECTIVES = {"locked_exit": build_locked_exit, "exit_zone": build_exit_zone, "interact_point": build_interact_point}
+
+
+def objective_path(name):
+    return "%s/%s.tscn" % (OBJECTIVE_RES, name)
+
+
 def main():
     for name, (footprint, parts) in PIECES.items():
         build_piece(name, footprint, parts).write(os.path.join(KIT_DIR, "kit_%s.tscn" % name))
-    print("kit pieces", len(PIECES))
+    for name, build in OBJECTIVES.items():
+        build().write(os.path.join(OBJECTIVE_DIR, "%s.tscn" % name))
+    print("kit pieces", len(PIECES), "objective scenes", len(OBJECTIVES))
 
 
 if __name__ == "__main__":
