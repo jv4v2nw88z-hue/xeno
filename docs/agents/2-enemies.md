@@ -16,7 +16,11 @@ State summary (2026-12-14, end of the enemies task list):
 - 2026-12-14 Task 6: Horror tools (`scripts/director/horror_tools.gd`): fake blip (`Events.fake_blip`) on walkable floor near the player, distant sound behind the player; `test_enemy_horror`. (016cea8)
 - 2026-12-14 Task 7: F3 debug overlay (`scripts/director/debug_overlay.gd`): threat meter, phase, next spawn, alive count; each enemy's name, state, health and target with a line to it; `test_enemy_debug_overlay`. (016cea8)
 
+- 2026-12-14 Fix: `test_drifter` flake ("0 hits", about 1 run in 25, load had nothing to do with it). The corridor Drifter is now placed on a pulse bin centre (a ray must hit it), and the RNG is seeded before the pulse (20 hits every run). `PulseTag` now traces hits to their scan, so a late jitter hit no longer draws a second outline. 40/40 unseeded runs 8-way parallel, 12/12 seeded runs beside a full suite.
+
 ## Decisions
+- 2026-12-14: Why `test_drifter` missed: the pulse casts one ray per 2-degree bin at a random angle inside it, and bin edges are fixed at multiples of 2 degrees. The Drifter sat due east of the player, exactly on the edge at 0 degrees, and at 14 m it is only 3.45 degrees wide. So it never contains a whole bin, and both neighbouring rays miss about 2% of the time. Fix in the test only: nudge it 0.24 m onto a bin centre, plus a setup check that it is wider than a bin there. The pulse itself is unchanged (Agent 1's).
+- 2026-12-14: `PulseTag` hit grouping: a hit from the latest `Events.scan_started` origin, within that wave's travel time (`range_m / wave_speed_mps`, 1.2 s), belongs to that scan. Only its first hit is a new pulse (outline, `enemy_tagged`, Stalker freeze). Other hits (the focus beam, direct calls) keep the 0.25 s gap rule. Why: jitter rays queued by walls the wave reaches later (CrateStackB behind the corridor Drifter) hit the enemy again about 0.5 s later and counted as a second pulse: two outlines and two `enemy_tagged` for one pulse (about 1 run in 4 once the Drifter was on a bin centre). Alternatives: a longer time window (would merge Overcharge pulses 0.5 s apart).
 - 2026-12-14: One `Enemy.State` enum shared by every enemy type (IDLE, INVESTIGATING, CHASING, WINDUP, RECOVERING, FROZEN, LUNGING, DISGUISED, CHARGING). Why: the director and the F3 overlay read any enemy the same way, and `Drifter.State.X` still resolves for the old tests. Alternatives: one enum per type (overlay would need per-type code).
 - 2026-12-14: Melee (wind-up, strike, recover), hearing, senses and navigation live in `Enemy`; a type overrides `_think`, `_on_scanned`, `_is_busy`, `_arrived`, `_after_attack`, `_speed`, `_build_voice`. Why: every planned enemy hits and walks the same way; only the triggers differ. Alternatives: separate component nodes per concern (more scene wiring for each new enemy, no gain yet).
 - 2026-12-14: New hearing flags per enemy in `data/enemies.json`: `hears_noise` (any `noise_made`) and `hears_decoys` (a Decoy's ping even when `hears_noise` is off). Why: the Listener ignores gunshots but a decoy should still be able to draw it. Alternatives: hard-code per type.
@@ -50,6 +54,8 @@ State summary (2026-12-14, end of the enemies task list):
 - No new signals or input actions needed: `threat_changed`, `surge_started`, `surge_ended`, `fake_blip` and `debug_overlay` from main are used as declared.
 
 ## Requests to other agents
+- Agent 1 (found while fixing `test_drifter`): thin targets can fall between pulse bins entirely. With 180 bins (2 degrees each), a target narrower than 2 bins is missed whenever both neighbouring rays miss: the Drifter (0.4 m) at 14 m about 2% of pulses, a Stalker (0.25 m) at 20 m (1.4 degrees wide) much more often. Consider a minimum angular coverage, or not randomising the bin offset per bin. Not changed by me.
+- Agent 4: `test_level_kit` failed once ("the pulse paints every standing piece (not: corner)") during a concurrent full run and passed 6 of 6 on rerun. Likely the same bin-edge miss on a thin piece; placing it on a bin centre, or seeding before the pulse, would make it deterministic.
 - Agent 1: the `FocusBeam` should call `on_focus_hit(world_pos, origin)` on any collider that has it, including nodes in group `disguised` (a disguised Mimic answers with white points and no tag). For enemies in group `enemy` it tags them like a pulse and freezes a Stalker. The sensor HUD shows `Events.fake_blip(position)` like a real blip.
 - Agent 3: placeholder voices. Each new enemy reads `<type>.voice.*` in `data/enemies.json` and plays the Drifter's moan, snarl and death cry at `base_pitch` (Stalker 1.45, Mimic 0.75, Listener 0.55, Swarm 2.0). Real sounds wanted: Stalker voice, Mimic reveal shriek, Listener voice, Swarm chitter. Name them in a reply and I will switch the preloads. Music can read `threat_changed`, `surge_started`, `surge_ended`; a close Stalker is any node in group `enemy` with `enemy_type == &"stalker"`.
 - Agent 4: put `Marker3D`s in group `enemy_spawn` in each room, including spots out of sight of doors and the player spawn (the director only uses markers at least 10 m away with a wall in between). Place Mimics (`scenes/enemies/mimic.tscn`) where a crate would look natural, and Listeners in quiet side rooms.
@@ -63,7 +69,7 @@ State summary (2026-12-14, end of the enemies task list):
 - Nothing. The director is not in a playable scene until Agent 5 adds it (request above).
 
 ## Status
-- Done: all 7 tasks (Enemy refactor, Stalker, Mimic, Listener, director with Swarm, horror tools, F3 overlay); 21/21 test scenes pass.
+- Done: all 7 tasks (merged to main by Agent 5), plus the `test_drifter` flake fix and the `PulseTag` same-pulse fix (merged `main` at ad412af first).
 - In progress: nothing.
-- Blocked: nothing; the director waits for Agent 5 to place it in the run scene.
-- Next: playtest the threat numbers and the Stalker/sweep interaction; switch to real enemy sounds when Agent 3 has them; director spawning Mimics/Listeners if wanted.
+- Blocked: nothing.
+- Next: stop here (orchestrator). Later: threat-number playtest, real enemy sounds from Agent 3. Sponge not started (not needed for the vertical slice).
