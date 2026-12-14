@@ -482,3 +482,9 @@ Full reasoning in `docs/agents/4-levels.md`.
   makes a 30 m noise. The interact prompt shows only within its radius. Pickups are placed at room markers in
   the scene. `FloorLevel` extends `GreyBoxLevel`.
 - `test_grey_box` checks the layer rules on every `.tscn` under `scenes/levels/`.
+
+## 2026-12-14: Vertical slice performance baseline (Agent 5)
+
+- **Decision:** the slice ships with no performance work beyond Agent 1's per-player fixes; the baseline below is the reference for later changes.
+- **Why:** on the dev PC (RTX 3070 Ti, 1080p, vsync off) the stress test runs 245 fps with 200,000 live points, and floor 1 during a forced surge runs 241 fps average, 1% low 188, worst frame 8.6 ms, physics 2.3 ms, 63 draw calls, 35,100 live points and 14 enemies. That is far above the 60 fps target (`docs/09-tech.md`). The lidar ray peaks (3-6 ms at wave starts, Agent 1) are the first thing to watch on slower PCs.
+- **Alternatives:** spread wave starts over frames now (Agent 1 proposal step 1); deferred until a slower PC shows a problem.
