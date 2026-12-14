@@ -21,6 +21,7 @@ const DATA_FILE: String = "pickups"
 const AUDIO_FILE: String = "audio"
 const KIND_HEALTH: String = "health"
 const KIND_BATTERY: String = "battery"
+const SFX_BUS: StringName = &"SFX"
 const KIND_AMMO: String = "ammo"
 const KIND_OVERCHARGE: String = "overcharge"
 const KIND_FLOODLIGHT: String = "floodlight"
@@ -215,6 +216,7 @@ func _play_sound() -> void:
 	player.name = "PickupSound"
 	player.stream = _sound
 	player.volume_db = Data.num(AUDIO_FILE, "pickup_volume_db")
+	player.bus = SFX_BUS
 	get_parent().add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()

@@ -10,6 +10,7 @@ State summary (2026-12-14, start of the multi-agent run):
 ## Done
 - 2026-12-14 Task 1: WARDEN-7 scanner heat, overheat shutdown, HUD heat bar, `test_player_heat` (c16a965)
 - 2026-12-14 Task 3: loud footsteps (`Footsteps`), WARDEN-7 and Drifter step sounds, `test_player_footsteps` (6b96327)
+- 2026-12-14 Task 4: hit-stop, camera-shake requests, damage-direction wedges, dodge, `data/feedback.json`, `test_player_hit_feedback` (3c51351)
 - 2026-12-14 Task 2: Overclock on the ability input, HUD read-out, overclock sound, `test_player_overclock` (85a98ed)
 
 ## Decisions
@@ -23,15 +24,24 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14: Footsteps are a `Footsteps` node (scripts/audio/) that steps every `stride_m` the parent walks on the ground (so the rhythm follows speed; standing still is silent) and, if `noise_radius_m > 0`, emits `Events.noise_made` per step with the body as source. WARDEN-7: 1.5 m stride, 5 m noise (placeholders), so a Drifter hears him walk from just outside its 3.5 m sense range. The same node gives the Drifter its steps (no noise). Alternatives: a fixed step interval while moving (steps don't slow when you creep).
 - 2026-12-14: Hit feedback (`HitFeedback` on the player): every hit gives a 0.06 s hit-stop (`Engine.time_scale` 0.05, counted in real time) and `Events.camera_shake_requested` from 0.3 (no damage) to 0.8 (40+ damage) for 0.3 s; an EMP shakes 0.6, an overheat 0.15. The HUD draws a red wedge on a ring around the screen centre pointing at `source_position` (world x/z = screen x/y, since screen up is -Z), fading over 1 s. All in data/feedback.json, placeholders. Alternatives: hit-stop with a `SceneTreeTimer` that ignores time scale (same effect, harder to test).
 - 2026-12-14: Dodge: 12 m/s for 0.2 s along the move input (or the aim when standing), untouchable during it, 1 s cooldown after; WARDEN-7's dodge is a 7 m noise. It leaves the dash at walking speed. Placeholders in `warden_7.dodge_*`. There is no `dodge` input yet: `try_dodge()` works, the input is read only if `InputMap.has_action("dodge")`. Alternatives: dodge on "ability" (taken by Overclock).
+- 2026-12-14: Every sound the player side owns sets its bus: the player's kit, pickups, decoy, ping and echoes on `SFX`; music on `Music`; Drifter steps on `Enemies`.
+- 2026-12-14: Music (`MusicDirector`, a child of the player so every scene with a player has it): three 8 s loops at 90 bpm (drone, heartbeat thump, ticks and toms) start together and never stop, so they stay in step; only their gains move. Drone always; layer 1 from threat 0.35, layer 2 from 0.7 (`Events.threat_changed`); a surge brings all in. A node in group `enemy` with `enemy_type == &"stalker"` within 10 m cuts everything to silence in 0.25 s; it fades back (3 s) when it's gone. `drop_out(seconds)` is a hook for the director's scares. Death fades it out. Why on the player: no autoloads or run-scene edits are mine; the hub has no music yet. Alternatives: a music node in the run scene (Agent 5's); an autoload (project.godot).
+- 2026-12-14: Music loops are wav (no Ogg encoder), seamless by construction (whole cycles per loop, noise cross-faded), imported with loop mode Forward.
 
 ## Found tasks
+- [ ] Music in the hub and between scenes: if the music should survive scene changes, it needs to move out of the player scene (Agent 5: run scene or an autoload).
+- [ ] Ambience bus is unused: no room tone yet.
 - [ ] Rooms: call `Abilities.reset_recharge()` when the player enters a new room (Agent 4/5 room events), then drop `ability_recharge_s`.
 
 ## Requests to Agent 5
+- Copy the two new rows under "Asset licences" below into `docs/asset-licences.md` (all synthesized by `tools/gen_sfx.py`, CC0).
+- Audio buses: already on main (9b3d4e1), thanks; nothing more needed.
 - Input action `dodge` (keyboard Shift, gamepad B / button 1) in project.godot. Why: task 4's dodge needs a key; the player already reads it when it exists (`Player.DODGE_ACTION`).
 - Open question to log: does a battery case vent heat for a heat character (prototype: yes, 40 heat), and the heat numbers (`warden_7.heat_*`, placeholders).
 
 ## Requests to other agents
+- Agent 2: put a `Footsteps` node (scripts/audio/footsteps.gd) on `drifter.tscn` with `preset = "drifter"` (it reads `footstep_drifter_*` from data/audio.json: 0.9 m stride, 3D, Enemies bus, no noise). `test_player_audio` adds one at run time while the scene has none. Also set `bus = &"Enemies"` on the Drifter's voices (`_make_voice`). The Stalker needs `enemy_type = &"stalker"` and group `enemy` for the music to fall silent near it. For scares, `MusicDirector.drop_out(seconds)` silences the music (find it as the player's `music`).
+- Agent 2: the director's `threat_changed`, `surge_started` and `surge_ended` drive the music layers (0.35 and 0.7 thresholds in data/audio.json).
 - Agent 1: the camera should answer `Events.camera_shake_requested(strength, duration_s)` scaled by `"shake_strength"` (0..1, default 1) from `user://settings.json`, which the pause menu writes. Hits send 0.3..0.8 for 0.3 s, EMP 0.6 for 0.5 s, overheat 0.15 for 0.25 s.
 - Agent 2: WARDEN-7's steps now emit `noise_made` (5 m) about three times a second while walking. Each one an idle or investigating Drifter hears calls `_alert()`, which growls every time; you may want a growl cooldown, or no growl when the new noise is near the current target.
 - Agent 1: when `PulseEmitter` reads group `scanner_power`, consult it only for the player's main emitter (`uses_battery == true`). The Floodlight (`PowerUps/Floodlight`), the EMP flash and Ines' survey beacon are `PulseEmitter`s with `uses_battery = false`; they must not add heat or be stopped by an overheat. `ScannerHeat.on_pulse_fired()` is safe to call along with `pulse_started` in the same frame (counted once). Your `test_pulse` checks the battery cost through the player, who is WARDEN-7 (heat) by default: once the emitter honours `uses_battery() == false`, that check needs a battery character (`player.character_id = "ines_varga"` before it enters the tree) or a heat check.
@@ -39,6 +49,8 @@ State summary (2026-12-14, start of the multi-agent run):
 ## Asset licences
 | Asset | Path | Source | Licence | Link | Credit |
 | --- | --- | --- | --- | --- | --- |
+| Placeholder SFX: Overclock, WARDEN-7 footstep, Drifter footstep, dodge | `assets/audio/sfx/overclock.wav`, `footstep_warden.wav`, `footstep_drifter.wav`, `dodge.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | — | None needed |
+| Placeholder music loops: drone, percussion 1, percussion 2 | `assets/audio/music/music_drone.wav`, `music_perc_1.wav`, `music_perc_2.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | — | None needed |
 
 ## Blocked
 

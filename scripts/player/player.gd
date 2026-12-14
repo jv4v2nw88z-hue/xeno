@@ -28,6 +28,7 @@ const MIN_AIM_DISTANCE_M: float = 0.1
 const AUDIO_FILE: String = "audio"
 const HURT_SOUND: AudioStream = preload("res://assets/audio/sfx/player_hurt.wav")
 const SCANNER_HEAT: String = "heat"
+const SFX_BUS: StringName = &"SFX"
 const DODGE_ACTION: StringName = &"dodge"
 const DODGE_SOUND: AudioStream = preload("res://assets/audio/sfx/dodge.wav")
 
@@ -80,6 +81,7 @@ var _restart_on_death: bool = false
 @onready var abilities: Abilities = $Abilities
 @onready var footsteps: Footsteps = $Footsteps
 @onready var hit_feedback: HitFeedback = $HitFeedback
+@onready var music: MusicDirector = $Music
 ## The scanner's heat, or null for a battery character.
 var heat: ScannerHeat
 var ears: AudioListener3D
@@ -119,11 +121,13 @@ func _ready() -> void:
 	_hurt_audio.name = "HurtSound"
 	_hurt_audio.stream = HURT_SOUND
 	_hurt_audio.volume_db = Data.num(AUDIO_FILE, "player_hurt_volume_db")
+	_hurt_audio.bus = SFX_BUS
 	add_child(_hurt_audio)
 	_dodge_audio = AudioStreamPlayer.new()
 	_dodge_audio.name = "DodgeSound"
 	_dodge_audio.stream = DODGE_SOUND
 	_dodge_audio.volume_db = Data.num(AUDIO_FILE, "dodge_volume_db")
+	_dodge_audio.bus = SFX_BUS
 	add_child(_dodge_audio)
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 

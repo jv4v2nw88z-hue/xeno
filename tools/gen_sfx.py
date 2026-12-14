@@ -296,7 +296,93 @@ def dodge():
     return normalize(rush + whine, 0.7)
 
 
+# --- Music loops: LOOP_S long, a whole number of beats at MUSIC_BPM, so the layers stay in step. ---
+MUSIC_BPM = 90.0
+LOOP_S = 8.0  # 12 beats at 90 bpm
+TAIL_S = 1.0  # extra audio rendered past the loop and cross-faded into its start
+
+
+def seamless(x):
+    """Folds the tail past LOOP_S back over the start, so the end runs into the start unbroken."""
+    n = int(LOOP_S * RATE)
+    tail = x[n:]
+    out = x[:n].copy()
+    fade = np.linspace(0.0, 1.0, len(tail))
+    out[: len(tail)] = out[: len(tail)] * fade + tail * (1.0 - fade)
+    return out
+
+
+def beats():
+    """Start times (s) of every beat in the loop."""
+    beat = 60.0 / MUSIC_BPM
+    return [i * beat for i in range(int(round(LOOP_S / beat)))]
+
+
+def place(t, start, sound):
+    """`sound` (an array) laid into an array the length of `t` at `start` seconds, wrapping round."""
+    out = np.zeros(len(t))
+    i = int(start * RATE) % len(t)
+    n = min(len(sound), len(t))
+    end = i + n
+    if end <= len(t):
+        out[i:end] += sound[:n]
+    else:
+        first = len(t) - i
+        out[i:] += sound[:first]
+        out[: n - first] += sound[first:n]
+    return out
+
+
+def music_drone():
+    # The bed: low A with a slow-beating detuned twin, a fifth, and dark air. Every partial completes
+    # whole cycles in LOOP_S (multiples of 1/8 Hz), and the noise is cross-faded, so it loops.
+    r = own_rng("music_drone")
+    t = t_axis(LOOP_S + TAIL_S)
+    swell = 0.75 + 0.25 * np.sin(2.0 * np.pi * 0.25 * t)
+    tone = (np.sin(2.0 * np.pi * 55.0 * t) + 0.8 * np.sin(2.0 * np.pi * 55.25 * t)
+            + 0.45 * np.sin(2.0 * np.pi * 82.5 * t) + 0.25 * np.sin(2.0 * np.pi * 110.0 * t)
+            + 0.12 * np.sin(2.0 * np.pi * 220.125 * t))
+    air = lowpass(r.standard_normal(len(t)), 300.0) * 2.5
+    return normalize(seamless((tone + air) * swell), 0.7)
+
+
+def music_perc_1():
+    # Threat layer 1: a slow heartbeat thump (lub-dub) every other beat.
+    t = t_axis(LOOP_S)
+    hit_t = t_axis(0.5)
+    thump = glide_sine(hit_t, 90.0, 42.0, 0.05) * env_ad(hit_t, 0.003, 0.12)
+    out = np.zeros(len(t))
+    beat = 60.0 / MUSIC_BPM
+    for i, start in enumerate(beats()):
+        if i % 2 == 0:
+            out += place(t, start, thump)
+            out += place(t, start + beat * 0.33, thump * 0.6)
+    return normalize(lowpass(out, 700.0), 0.8)
+
+
+def music_perc_2():
+    # Threat layer 2: urgent metallic ticks on every eighth and a deep tom on the off-beats.
+    r = own_rng("music_perc_2")
+    t = t_axis(LOOP_S)
+    tick_t = t_axis(0.12)
+    tick = lowpass(r.standard_normal(len(tick_t)), 7000.0) * np.exp(-tick_t / 0.012)
+    tick += np.sin(2.0 * np.pi * 3100.0 * tick_t) * np.exp(-tick_t / 0.02) * 0.3
+    tom_t = t_axis(0.6)
+    tom = glide_sine(tom_t, 150.0, 70.0, 0.08) * env_ad(tom_t, 0.002, 0.18)
+    out = np.zeros(len(t))
+    beat = 60.0 / MUSIC_BPM
+    for i, start in enumerate(beats()):
+        out += place(t, start, tick * (0.9 if i % 2 == 0 else 0.6))
+        out += place(t, start + beat * 0.5, tick * 0.45)
+        if i % 2 == 1:
+            out += place(t, start, tom * 1.6)
+    return normalize(out, 0.8)
+
+
 NEW_SOUNDS = {
+    "music_drone": (music_drone, MUSIC_DIR, False),
+    "music_perc_1": (music_perc_1, MUSIC_DIR, False),
+    "music_perc_2": (music_perc_2, MUSIC_DIR, False),
     "dodge": (dodge, OUT_DIR, True),
     "footstep_warden": (footstep_warden, OUT_DIR, True),
     "footstep_drifter": (footstep_drifter, OUT_DIR, True),

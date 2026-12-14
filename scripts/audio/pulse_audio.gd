@@ -8,6 +8,7 @@ extends Node
 const DATA_FILE: String = "audio"
 const PING: AudioStream = preload("res://assets/audio/sfx/pulse_ping.wav")
 const ECHO: AudioStream = preload("res://assets/audio/sfx/pulse_echo.wav")
+const SFX_BUS: StringName = &"SFX"
 
 ## Counters for tests and debugging.
 var pings_played: int = 0
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_ping.name = "Ping"
 	_ping.stream = PING
 	_ping.volume_db = Data.num(DATA_FILE, "ping_volume_db")
+	_ping.bus = SFX_BUS
 	add_child(_ping)
 	var voices: int = Data.integer(DATA_FILE, "echo_voices")
 	for i: int in voices:
@@ -38,6 +40,7 @@ func _ready() -> void:
 		voice.unit_size = Data.num(DATA_FILE, "echo_unit_size_m")
 		voice.max_distance = Data.num(DATA_FILE, "echo_max_distance_m")
 		voice.top_level = true
+		voice.bus = SFX_BUS
 		add_child(voice)
 		_echo_pool.append(voice)
 	emitter.pulse_started.connect(_on_pulse_started)
