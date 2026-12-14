@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/test_enemy_horror.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/levels/grey_box_01.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/player/top_down_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/lidar/point_cloud.gd" id="5_cloud"]
+[ext_resource type="Script" path="res://scripts/director/director.gd" id="6_director"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="7_hud"]
+
+[node name="TestEnemyHorror" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="GreyBox01" parent="." instance=ExtResource("2_level")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 0)
+
+[node name="Director" type="Node3D" parent="."]
+script = ExtResource("6_director")
+spawning = false
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("4_camera")
+
+[node name="PointCloud" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("5_cloud")
+
+[node name="DebugHud" parent="." instance=ExtResource("7_hud")]
