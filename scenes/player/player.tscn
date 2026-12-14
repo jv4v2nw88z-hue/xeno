@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/audio/pulse_audio.gd" id="5_pulse_audio"]
 [ext_resource type="Script" path="res://scripts/ui/player_hud.gd" id="6_hud"]
 [ext_resource type="Script" path="res://scripts/player/abilities.gd" id="7_abilities"]
+[ext_resource type="Script" path="res://scripts/audio/footsteps.gd" id="8_footsteps"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.45
@@ -80,6 +81,9 @@ script = ExtResource("20_power_ups")
 
 [node name="Abilities" type="Node" parent="."]
 script = ExtResource("7_abilities")
+
+[node name="Footsteps" type="Node" parent="."]
+script = ExtResource("8_footsteps")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 script = ExtResource("6_hud")

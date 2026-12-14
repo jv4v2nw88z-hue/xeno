@@ -267,7 +267,29 @@ def overclock():
     return normalize(clack + lowpass(whine, 6000.0) * 0.6, 0.8)
 
 
+def footstep_warden():
+    # WARDEN-7's foot: a heavy metal clank on deck plate, a servo whirr and a short ring.
+    r = own_rng("footstep_warden")
+    t = t_axis(0.45)
+    impact = lowpass(r.standard_normal(len(t)), 2500.0) * env_ad(t, 0.001, 0.02)
+    thud = glide_sine(t, 120.0, 60.0, 0.03) * env_ad(t, 0.002, 0.06) * 1.4
+    ring = (np.sin(2.0 * np.pi * 610.0 * t) + 0.6 * np.sin(2.0 * np.pi * 1370.0 * t)) * env_ad(t, 0.002, 0.09) * 0.25
+    servo = np.sin(2.0 * np.pi * (300.0 + 200.0 * t) * t) * np.clip(t / 0.03, 0.0, 1.0) * np.exp(-t / 0.08) * 0.15
+    return normalize(impact + thud + ring + servo, 0.85)
+
+
+def footstep_drifter():
+    # A Drifter's shuffle: a soft, wet drag with no sharp onset.
+    r = own_rng("footstep_drifter")
+    t = t_axis(0.5)
+    drag = lowpass(r.standard_normal(len(t)), 900.0) * np.sin(np.pi * np.clip(t / 0.4, 0.0, 1.0)) ** 2
+    squelch = lowpass(r.standard_normal(len(t)), 400.0) * env_ad(t, 0.03, 0.06) * 1.5
+    return normalize(drag + squelch, 0.7)
+
+
 NEW_SOUNDS = {
+    "footstep_warden": (footstep_warden, OUT_DIR, True),
+    "footstep_drifter": (footstep_drifter, OUT_DIR, True),
     "overclock": (overclock, OUT_DIR, True),
 }
 

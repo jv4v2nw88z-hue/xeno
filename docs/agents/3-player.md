@@ -9,6 +9,7 @@ State summary (2026-12-14, start of the multi-agent run):
 
 ## Done
 - 2026-12-14 Task 1: WARDEN-7 scanner heat, overheat shutdown, HUD heat bar, `test_player_heat` (c16a965)
+- 2026-12-14 Task 2: Overclock on the ability input, HUD read-out, overclock sound, `test_player_overclock` (85a98ed)
 
 ## Decisions
 - 2026-12-14: WARDEN-7 heat is a `ScannerHeat` node the player adds when its character has `"scanner": "heat"` (data/characters.json); battery characters get none. Heat 0..100, +30 a pulse, +12 per second of focus beam, cools 12/s after 1 s without heat; at 100 the scanner is off for 5 s (design) while the heat bleeds to 0, so it comes back cold. Why: the 5 s is the only design number; the rest are placeholders sized so four quick pulses overheat. Alternatives: heat stays at max and cools normally after the shutdown (could chain overheats).
@@ -18,6 +19,7 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14: `Player.character_id` defaults to empty and then reads `GameState.selected_character`, so the hub's choice picks the character. Tests that need another set it before the player enters the tree.
 - 2026-12-14: Overclock (`Abilities`, the "ability" input): 3 free pulses that cool down in 0.5 s, to be used within 6 s; recharges in 60 s (`warden_7.ability_recharge_s`, standing in for "once per room"; `Abilities.reset_recharge()` is the room hook). Refused while overheated, without spending the charge. It drives the emitter through the existing `set_overcharge()`; `Player.refresh_overcharge()` combines it with the Overcharge power-up so one ending never cancels the other. Alternatives: charges never lapse (window); a separate fast-cooldown path in the emitter (Agent 1's file).
 - 2026-12-14: `tools/gen_sfx.py` takes sound names and writes only those; every new sound has its own seeded noise generator. Why: rerunning the whole script rewrote the 17 old wavs with different bytes (Agent 5 stashed them). The old sounds still write only all together.
+- 2026-12-14: Footsteps are a `Footsteps` node (scripts/audio/) that steps every `stride_m` the parent walks on the ground (so the rhythm follows speed; standing still is silent) and, if `noise_radius_m > 0`, emits `Events.noise_made` per step with the body as source. WARDEN-7: 1.5 m stride, 5 m noise (placeholders), so a Drifter hears him walk from just outside its 3.5 m sense range. The same node gives the Drifter its steps (no noise). Alternatives: a fixed step interval while moving (steps don't slow when you creep).
 
 ## Found tasks
 - [ ] Rooms: call `Abilities.reset_recharge()` when the player enters a new room (Agent 4/5 room events), then drop `ability_recharge_s`.
@@ -26,6 +28,7 @@ State summary (2026-12-14, start of the multi-agent run):
 - Open question to log: does a battery case vent heat for a heat character (prototype: yes, 40 heat), and the heat numbers (`warden_7.heat_*`, placeholders).
 
 ## Requests to other agents
+- Agent 2: WARDEN-7's steps now emit `noise_made` (5 m) about three times a second while walking. Each one an idle or investigating Drifter hears calls `_alert()`, which growls every time; you may want a growl cooldown, or no growl when the new noise is near the current target.
 - Agent 1: when `PulseEmitter` reads group `scanner_power`, consult it only for the player's main emitter (`uses_battery == true`). The Floodlight (`PowerUps/Floodlight`), the EMP flash and Ines' survey beacon are `PulseEmitter`s with `uses_battery = false`; they must not add heat or be stopped by an overheat. `ScannerHeat.on_pulse_fired()` is safe to call along with `pulse_started` in the same frame (counted once). Your `test_pulse` checks the battery cost through the player, who is WARDEN-7 (heat) by default: once the emitter honours `uses_battery() == false`, that check needs a battery character (`player.character_id = "ines_varga"` before it enters the tree) or a heat check.
 
 ## Asset licences

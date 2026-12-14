@@ -14,6 +14,8 @@ extends CharacterBody3D
 ## "ability" (Q / LB) uses the character's ability (Abilities: WARDEN-7's Overclock).
 ## Scanner: a "heat" character (WARDEN-7) gets a ScannerHeat child (`heat`); pulses build heat and
 ## an overheat shuts the scanner off. A "battery" character uses the emitter's battery.
+## Footsteps: a step every footstep_stride_m walked; a loud character's steps are a noise enemies
+## hear within footstep_noise_radius_m (WARDEN-7: "slow and loud").
 ## Tuning: data/characters.json, keyed by character_id (GameState.selected_character by default).
 
 const GROUP: StringName = &"player"
@@ -58,6 +60,7 @@ var _restart_on_death: bool = false
 @onready var gun: Gun = $Pivot/Weapon
 @onready var power_ups: PowerUps = $PowerUps
 @onready var abilities: Abilities = $Abilities
+@onready var footsteps: Footsteps = $Footsteps
 ## The scanner's heat, or null for a battery character.
 var heat: ScannerHeat
 var ears: AudioListener3D
@@ -84,6 +87,8 @@ func _ready() -> void:
 		add_child(heat)
 		heat.setup(character_id, emitter)
 	abilities.setup(self)
+	footsteps.configure(character_id, Data.num(DATA_FILE, character_id + ".footstep_stride_m"),
+		Data.num(DATA_FILE, character_id + ".footstep_noise_radius_m"))
 	_add_ears()
 	_hurt_audio = AudioStreamPlayer.new()
 	_hurt_audio.name = "HurtSound"

@@ -28,5 +28,11 @@
   "decoy_ping_max_distance_m": 30.0,
 
   "ability_overclock_sound": "overclock",
-  "ability_overclock_volume_db": -4.0
+  "ability_overclock_volume_db": -4.0,
+
+  "footstep_warden_7_sound": "footstep_warden",
+  "footstep_warden_7_volume_db": -12.0,
+  "footstep_warden_7_bus": "SFX",
+  "footstep_warden_7_positional": false,
+  "footstep_warden_7_pitch_variation": 0.06
 }
