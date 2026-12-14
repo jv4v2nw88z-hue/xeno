@@ -324,6 +324,169 @@ def beacon_ping():
     return normalize(out, 0.75)
 
 
+# --- Enemy voices (Agent 3, for Agent 2). Each enemy gets moan (idle), attack (wind-up snarl) and
+# death (cry); the Mimic also gets reveal (the shriek when its disguise breaks). Built at pitch 1.0:
+# set the enemy's voice.base_pitch to 1.0 when switching to these. ---
+
+
+def clicks(t, r, rate_hz, jitter, tau, cutoff):
+    """A train of short filtered-noise clicks at about rate_hz, each start jittered by +-jitter."""
+    out = np.zeros(len(t))
+    burst = lowpass(r.standard_normal(int(0.03 * RATE)), cutoff) * np.exp(-np.arange(int(0.03 * RATE)) / RATE / tau)
+    start = 0.0
+    while start < t[-1]:
+        n = int(start * RATE)
+        m = min(len(burst), len(t) - n)
+        out[n : n + m] += burst[:m] * (0.6 + 0.4 * r.random())
+        start += (1.0 / rate_hz) * (1.0 + jitter * (2.0 * r.random() - 1.0))
+    return out
+
+
+def stalker_moan():
+    # The Stalker barely makes a sound: slow wet breathing with a dry click-train in it.
+    r = own_rng("stalker_moan")
+    t = t_axis(2.2)
+    breath_env = np.sin(np.pi * np.clip(t / 1.0, 0.0, 1.0)) ** 2 + 0.7 * np.sin(np.pi * np.clip((t - 1.1) / 1.0, 0.0, 1.0)) ** 2
+    breath = lowpass(r.standard_normal(len(t)), 1800.0) * breath_env * 0.6
+    chatter = clicks(t, r, 14.0, 0.4, 0.003, 4500.0) * np.sin(np.pi * np.clip((t - 0.5) / 1.2, 0.0, 1.0)) * 0.8
+    return normalize(breath + chatter, 0.6)
+
+
+def stalker_attack():
+    # The lunge: the clicks speed into a rattle, then a short tearing hiss.
+    r = own_rng("stalker_attack")
+    t = t_axis(0.7)
+    rate = 20.0 + 140.0 * (t / t[-1]) ** 2
+    phase = 2.0 * np.pi * np.cumsum(rate) / RATE
+    rattle = lowpass(r.standard_normal(len(t)), 4000.0) * (0.5 + 0.5 * np.sign(np.sin(phase))) * np.clip(t / 0.45, 0.0, 1.0)
+    hiss = lowpass(r.standard_normal(len(t)), 7000.0) * np.clip((t - 0.45) / 0.05, 0.0, 1.0) * np.exp(-np.maximum(t - 0.5, 0.0) / 0.06)
+    return normalize(rattle * 0.8 + hiss, 0.85)
+
+
+def stalker_death():
+    # A hard, high clicking seizure that stutters out.
+    r = own_rng("stalker_death")
+    t = t_axis(1.1)
+    seizure = clicks(t, r, 45.0, 0.6, 0.004, 5000.0) * env_ad(t, 0.005, 0.35)
+    shriek = glide_sine(t, 1900.0, 700.0, 0.2) * env_ad(t, 0.005, 0.15) * 0.4
+    return normalize(seizure + shriek, 0.85)
+
+
+def mimic_moan():
+    # Disguised it is silent; awake it hums like a machine that isn't quite right: a detuned mains
+    # buzz that keeps slipping pitch.
+    r = own_rng("mimic_moan")
+    t = t_axis(2.0)
+    slip = 1.0 + 0.06 * np.sin(2.0 * np.pi * 0.9 * t) * np.sin(2.0 * np.pi * 3.7 * t)
+    phase_a = 2.0 * np.pi * np.cumsum(120.0 * slip) / RATE
+    phase_b = 2.0 * np.pi * np.cumsum(123.5 * slip) / RATE
+    buzz = sum((np.sin(k * phase_a) + np.sin(k * phase_b)) / k for k in range(1, 10))
+    grain = lowpass(r.standard_normal(len(t)), 2500.0) * 0.3
+    swell = np.sin(np.pi * np.clip(t / t[-1], 0.0, 1.0)) ** 1.2
+    return normalize(lowpass(buzz + grain, 1800.0) * swell, 0.75)
+
+
+def mimic_reveal():
+    # The disguise breaks: a sheet-metal crack, then a shriek that tears upward.
+    r = own_rng("mimic_reveal")
+    t = t_axis(0.9)
+    crack = lowpass(r.standard_normal(len(t)), 6000.0) * env_ad(t, 0.001, 0.025) * 1.5
+    freq = 300.0 + 1500.0 * (1.0 - np.exp(-t / 0.15))
+    phase = 2.0 * np.pi * np.cumsum(freq * (1.0 + 0.03 * np.sin(2.0 * np.pi * 37.0 * t))) / RATE
+    shriek = np.sign(np.sin(phase)) * np.abs(np.sin(phase)) ** 0.5
+    shriek = lowpass(shriek, 5000.0) * np.clip((t - 0.03) / 0.04, 0.0, 1.0) * np.exp(-np.maximum(t - 0.35, 0.0) / 0.15)
+    return normalize(crack + shriek * 0.8, 0.9)
+
+
+def mimic_attack():
+    # The wind-up: the machine hum rising and grinding.
+    r = own_rng("mimic_attack")
+    t = t_axis(0.75)
+    freq = 120.0 + 280.0 * (t / t[-1]) ** 2
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    buzz = sum(np.sin(k * phase) / k for k in range(1, 12))
+    grind = lowpass(r.standard_normal(len(t)), 3500.0) * (0.5 + 0.5 * np.sin(2.0 * np.pi * 27.0 * t)) * 0.6
+    swell = np.clip(t / 0.5, 0.0, 1.0) ** 1.5 * np.exp(-np.maximum(t - 0.62, 0.0) / 0.04)
+    return normalize(lowpass(buzz + grind, 3000.0) * swell, 0.9)
+
+
+def mimic_death():
+    # The hum winds down like a dying motor under a burst of static.
+    r = own_rng("mimic_death")
+    t = t_axis(1.2)
+    freq = 40.0 + 200.0 * np.exp(-t / 0.3)
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    buzz = sum(np.sin(k * phase) / k for k in range(1, 10)) * env_ad(t, 0.005, 0.45)
+    static = lowpass(r.standard_normal(len(t)), 5000.0) * env_ad(t, 0.002, 0.12)
+    return normalize(lowpass(buzz, 2000.0) + static * 0.7, 0.85)
+
+
+def listener_moan():
+    # Very low and wide: a slow resonant drone that swells like something drawing breath.
+    r = own_rng("listener_moan")
+    t = t_axis(2.6)
+    freq = 48.0 * (1.0 + 0.02 * np.sin(2.0 * np.pi * 0.5 * t))
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    drone = sum(np.sin(k * phase) / k ** 1.3 for k in range(1, 9))
+    air = lowpass(r.standard_normal(len(t)), 500.0) * 0.6
+    swell = np.sin(np.pi * np.clip(t / t[-1], 0.0, 1.0)) ** 2
+    return normalize(lowpass(drone + air, 700.0) * swell, 0.8)
+
+
+def listener_attack():
+    # The charge: a deep roar that builds fast, with a rumble you feel more than hear.
+    r = own_rng("listener_attack")
+    t = t_axis(0.8)
+    freq = 55.0 + 90.0 * (t / t[-1]) ** 1.5
+    phase = 2.0 * np.pi * np.cumsum(freq * (1.0 + 0.05 * np.sin(2.0 * np.pi * 19.0 * t))) / RATE
+    roar = sum(np.sin(k * phase) / k for k in range(1, 14))
+    rumble = lowpass(r.standard_normal(len(t)), 300.0) * 1.2
+    swell = np.clip(t / 0.4, 0.0, 1.0) ** 1.2 * np.exp(-np.maximum(t - 0.68, 0.0) / 0.05)
+    return normalize(lowpass(roar + rumble, 1500.0) * swell, 0.9)
+
+
+def listener_death():
+    # A long, low groan sliding down into nothing.
+    r = own_rng("listener_death")
+    t = t_axis(1.6)
+    freq = 30.0 + 90.0 * np.exp(-t / 0.5)
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    groan = sum(np.sin(k * phase) / k for k in range(1, 12))
+    rattle = lowpass(r.standard_normal(len(t)), 900.0) * (0.5 + 0.5 * np.sign(np.sin(2.0 * np.pi * 11.0 * t))) * 0.5
+    return normalize(lowpass(groan + rattle, 1200.0) * env_ad(t, 0.02, 0.5), 0.85)
+
+
+def swarm_moan():
+    # Small and many: a quick, high chitter.
+    r = own_rng("swarm_moan")
+    t = t_axis(0.8)
+    chitter = clicks(t, r, 30.0, 0.5, 0.002, 6000.0)
+    squeak = glide_sine(t, 2600.0, 2100.0, 0.1) * (0.5 + 0.5 * np.sign(np.sin(2.0 * np.pi * 9.0 * t))) * 0.15
+    swell = np.sin(np.pi * np.clip(t / t[-1], 0.0, 1.0))
+    return normalize((chitter + squeak) * swell, 0.6)
+
+
+def swarm_attack():
+    # A rising skitter that ends in a squeal.
+    r = own_rng("swarm_attack")
+    t = t_axis(0.45)
+    rate = 30.0 + 90.0 * t / t[-1]
+    phase = 2.0 * np.pi * np.cumsum(rate) / RATE
+    skitter = lowpass(r.standard_normal(len(t)), 6000.0) * (0.5 + 0.5 * np.sign(np.sin(phase)))
+    squeal = glide_sine(t, 1800.0, 3200.0, 0.15) * np.clip((t - 0.25) / 0.05, 0.0, 1.0) * 0.5
+    swell = np.clip(t / 0.3, 0.0, 1.0) * np.exp(-np.maximum(t - 0.38, 0.0) / 0.03)
+    return normalize((skitter * 0.7 + squeal) * swell, 0.8)
+
+
+def swarm_death():
+    # A short pop and squeak.
+    r = own_rng("swarm_death")
+    t = t_axis(0.35)
+    pop = lowpass(r.standard_normal(len(t)), 3000.0) * env_ad(t, 0.001, 0.015) * 1.5
+    squeak = glide_sine(t, 3000.0, 1200.0, 0.06) * env_ad(t, 0.003, 0.07) * 0.5
+    return normalize(pop + squeak, 0.75)
+
+
 # --- Music loops: LOOP_S long, a whole number of beats at MUSIC_BPM, so the layers stay in step. ---
 MUSIC_BPM = 90.0
 LOOP_S = 8.0  # 12 beats at 90 bpm
@@ -418,6 +581,19 @@ NEW_SOUNDS = {
     "footstep_warden": (footstep_warden, OUT_DIR, True),
     "footstep_drifter": (footstep_drifter, OUT_DIR, True),
     "overclock": (overclock, OUT_DIR, True),
+    "stalker_moan": (stalker_moan, OUT_DIR, True),
+    "stalker_attack": (stalker_attack, OUT_DIR, True),
+    "stalker_death": (stalker_death, OUT_DIR, True),
+    "mimic_moan": (mimic_moan, OUT_DIR, True),
+    "mimic_reveal": (mimic_reveal, OUT_DIR, True),
+    "mimic_attack": (mimic_attack, OUT_DIR, True),
+    "mimic_death": (mimic_death, OUT_DIR, True),
+    "listener_moan": (listener_moan, OUT_DIR, True),
+    "listener_attack": (listener_attack, OUT_DIR, True),
+    "listener_death": (listener_death, OUT_DIR, True),
+    "swarm_moan": (swarm_moan, OUT_DIR, True),
+    "swarm_attack": (swarm_attack, OUT_DIR, True),
+    "swarm_death": (swarm_death, OUT_DIR, True),
 }
 
 
