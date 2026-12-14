@@ -40,6 +40,8 @@ date and reason.
       stays for later), and whether healing left over at max health should be kept (prototype: lost).
 - [ ] **Weapon numbers.** Damage, fire rate, range and noise radius for the rifle (all placeholders),
       magazine size, starting and maximum reserve, reload time, and how much ammo a floor gives.
+- [ ] **Salvaged data.** Where it comes from (prototype: 5 per kill; the docs say "salvaged"), and
+      whether a run's data is kept in full on death or only partly.
 - [ ] **Arcade power-ups.** How rare (drop rates), and their numbers: Overcharge cooldown, Floodlight
       range, Decoy throw distance, ping noise and how many you can carry, EMP radius. Should the EMP
       also knock out your own scanner for a moment? Should a Decoy be thrown, or dropped?

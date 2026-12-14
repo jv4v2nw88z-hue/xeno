@@ -16,6 +16,8 @@ const DEATH_FONT_SIZE: int = 44
 const BAR_BACK_COLOR: Color = Color(0.0, 0.0, 0.0, 0.6)
 const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
 const DEATH_TEXT: String = "SIGNAL LOST\n\nR / Back to restart"
+## In a run the summary (RunSummary) follows, so no restart hint.
+const RUN_DEATH_TEXT: String = "SIGNAL LOST"
 
 var flash_left: float = 0.0
 
@@ -147,6 +149,7 @@ func _start_flash(color: Color, alpha: float, seconds: float) -> void:
 
 
 func _on_player_died(_position: Vector3) -> void:
+	_death.text = RUN_DEATH_TEXT if GameState.is_in_run() else DEATH_TEXT
 	_death.visible = true
 
 

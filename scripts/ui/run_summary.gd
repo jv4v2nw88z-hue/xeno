@@ -1,0 +1,97 @@
+class_name RunSummary
+extends CanvasLayer
+## End-of-run screen (docs/02-core-loop.md: die -> the run ends -> back to the hub, keep data,
+## lose the build). Shows summary_delay_s after Events.run_ended, over a dark backdrop: time,
+## kills, pulses, pickups, damage, data salvaged and banked. Then "restart" (R / Back) returns to
+## the hub (GameState.return_to_hub). Tuning: data/run.json.
+
+const RUN_FILE: String = "run"
+const FONT_SIZE: int = 26
+const TITLE_SIZE: int = 44
+const BACKDROP: Color = Color(0.0, 0.0, 0.0, 0.82)
+const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
+const TITLE_COLOR: Color = Color(1.0, 0.35, 0.3, 1.0)
+
+var shown: bool = false
+
+var _panel: ColorRect
+var _title: Label
+var _body: Label
+var _show_in: float = -1.0
+
+
+func _ready() -> void:
+	_build()
+	Events.run_ended.connect(_on_run_ended)
+
+
+func _process(delta: float) -> void:
+	if _show_in < 0.0:
+		return
+	_show_in -= delta
+	if _show_in <= 0.0:
+		_show_in = -1.0
+		shown = true
+		_panel.visible = true
+		# The summary replaces the player's HUD (its own SIGNAL LOST would show through).
+		var player := get_tree().get_first_node_in_group(Player.GROUP)
+		if player != null and player.has_node(^"Hud"):
+			(player.get_node(^"Hud") as CanvasLayer).visible = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if shown and event.is_action_pressed(&"restart"):
+		get_viewport().set_input_as_handled()
+		GameState.return_to_hub()
+
+
+func body_text() -> String:
+	return _body.text
+
+
+static func summary_text(summary: Dictionary) -> String:
+	return "\n".join([
+		"RUN %d   TIME %s" % [summary["run"], GameState.format_time(summary["time_s"])],
+		"DRIFTERS KILLED %d" % summary["kills"],
+		"PULSES %d   PICKUPS %d   DAMAGE TAKEN %d" % [summary["pulses"], summary["pickups"], roundi(summary["damage_taken"])],
+		"",
+		"DATA SALVAGED +%d   (KEPT: %d BANKED)" % [summary["data"], summary["data_banked"]],
+		"BUILD LOST",
+		"",
+		"R / Back: return to the hub",
+	])
+
+
+func _on_run_ended(summary: Dictionary) -> void:
+	_body.text = summary_text(summary)
+	_show_in = Data.num(RUN_FILE, "summary_delay_s")
+
+
+func _build() -> void:
+	_panel = ColorRect.new()
+	_panel.name = "Backdrop"
+	_panel.color = BACKDROP
+	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.visible = false
+	add_child(_panel)
+	var column := VBoxContainer.new()
+	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(column)
+	_title = _make_label(TITLE_SIZE, TITLE_COLOR)
+	_title.text = "SIGNAL LOST"
+	column.add_child(_title)
+	_body = _make_label(FONT_SIZE, TEXT_COLOR)
+	_body.name = "Summary"
+	column.add_child(_body)
+
+
+func _make_label(font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_color_override(&"font_color", color)
+	label.add_theme_font_size_override(&"font_size", font_size)
+	return label

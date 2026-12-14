@@ -23,6 +23,15 @@ signal player_damaged(amount: float, health: float, source_position: Vector3)
 @warning_ignore("unused_signal")
 signal player_regen_started(total: float, rate: float)
 
+## A run began (GameState.begin_run).
+@warning_ignore("unused_signal")
+signal run_started()
+
+## The run ended (death). `summary`: run, time_s, kills, data, data_banked, pulses, pickups,
+## damage_taken.
+@warning_ignore("unused_signal")
+signal run_ended(summary: Dictionary)
+
 ## Any scan wave started at `origin` (loud pulses and silent ones such as the Floodlight).
 @warning_ignore("unused_signal")
 signal scan_started(origin: Vector3, source: Node)

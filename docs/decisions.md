@@ -144,6 +144,26 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 - **Rule for later:** any new stand-in mesh for something the player must scan goes on layer 2
   only. `test_grey_box` and `test_drifter` check it.
 
+## 2026-12-14: Death ends the run
+
+- **Decision:** the smallest real run loop (docs/02-core-loop.md). The main scene is now a hub
+  screen (`scenes/hub/hub.tscn`): runs, best time, kills and salvaged data so far; E / A / Enter
+  starts a run. A run is a scene rooted in `RunScene` (`scenes/run/run_grey_box.tscn`: the grey box,
+  the player and two Drifters on the level's spawn markers). `GameState` tracks the run (clock,
+  kills, data, pulses, pickups, damage).
+- **Decision:** dying ends the run: the run clock stops, salvaged data is banked and saved
+  (`user://meta.json`: runs, data_banked, best_time_s, total_kills), and after 2 s a summary shows
+  (`RunSummary`) with "BUILD LOST"; R / Back returns to the hub. The next run starts from nothing
+  (fresh weapon, ammo, no power-ups), which is the lost build.
+- **Placeholder:** salvaged data is 5 per kill (`data/run.json`). The docs don't say where it comes
+  from; open question. Nothing spends it yet (the hub's rooms aren't built).
+- **Kept:** test scenes are not runs; there, R after death still restarts the scene. The choice is
+  made at the moment of death, so the summary's R can't also reload the scene.
+- **Also:** `Events.player_damaged` now reports the health actually lost (no overkill), so the
+  summary's damage total is right.
+- **Alternatives:** waiting for the real hub and floor generator (leaves death a dead end for now);
+  saving with Godot's ConfigFile instead of JSON (JSON matches data/ and is easy to read).
+
 ## 2026-12-14: Arcade power-ups (Overcharge, Floodlight, Decoy, EMP)
 
 - **Decision:** a `PowerUps` node on the player runs them; each is a pickup kind

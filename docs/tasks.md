@@ -81,7 +81,9 @@ are found.
 - [x] Make the grey box's battery pickup a `Pickup` (kind "battery": restores pulse battery)
 - [x] Other arcade pickups from docs/06-progression.md (Overcharge, Floodlight, Decoy, EMP) (`scenes/tests/test_power_ups.tscn`); one of each in grey box room B
 - [ ] Pickup drops: where medkits come from in a generated floor (drop rates are an open question)
-- [ ] Death ends the run properly (back to the hub, keep data, lose the build); for now R reloads
+- [x] Death ends the run properly (back to the hub, keep data, lose the build): hub screen is the main scene, run scene, run summary, meta progress saved to `user://meta.json` (`scenes/tests/test_run.tscn`)
+- [ ] The real hub: base rooms bought with salvaged data, perks, story logs (docs/06-progression.md)
+- [ ] Where salvaged data really comes from (placeholder: 5 per kill)
       the scene
 - [ ] Show which side a hit came from (`Events.player_damaged` already carries the position)
 - [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free

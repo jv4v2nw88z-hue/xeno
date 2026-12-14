@@ -6,9 +6,11 @@ extends CharacterBody3D
 ## "pulse" fires the PulseEmitter child, holding "fire" shoots the Gun (Pivot/Weapon, the
 ## character's starting weapon), "toggle_sweep" turns the PassiveSweep child on and off.
 ## Health: take_damage() from enemies, a short invulnerability after each hit, a hurt sound and
-## Events.player_damaged. At zero: Events.player_died, the lidar goes dark, controls stop, and
-## "reload" (R / X) reloads the gun; "decoy" (G / Y) throws a carried decoy (PowerUps). "restart" (R / Back, only once dead) reloads the scene. No natural regeneration: health comes from pickups,
-## instantly (heal()) or over time (start_regen(): a medkit's 30 hp at 2.25 hp/s).
+## Events.player_damaged. At zero: Events.player_died, the lidar goes dark and controls stop. In a
+## run, death ends the run (GameState, RunSummary); outside one, "restart" (R / Back) reloads the
+## scene. No natural regeneration: health comes from pickups, instantly (heal()) or over time
+## (start_regen(): a medkit's 30 hp at 2.25 hp/s).
+## "reload" (R / X) reloads the gun; "decoy" (G / Y) throws a carried decoy (PowerUps).
 ## Tuning: data/characters.json, keyed by character_id.
 
 const GROUP: StringName = &"player"
@@ -41,6 +43,9 @@ var regen_rate: float = 0.0
 
 var _using_stick: bool = false
 var _gravity: float
+
+## Whether "restart" reloads this scene after death (only outside a run).
+var _restart_on_death: bool = false
 
 @onready var _pivot: Node3D = $Pivot
 @onready var emitter: PulseEmitter = $PulseEmitter
@@ -82,7 +87,8 @@ func _physics_process(delta: float) -> void:
 	_tick_regen(delta)
 	if dead:
 		_fall(delta)
-		if Input.is_action_just_pressed(&"restart"):
+		# In a run, death ends the run and RunSummary takes the restart key back to the hub.
+		if Input.is_action_just_pressed(&"restart") and _restart_on_death:
 			get_tree().reload_current_scene()
 		return
 	_move(delta)
@@ -104,10 +110,12 @@ func _physics_process(delta: float) -> void:
 func take_damage(amount: float, source_position: Vector3) -> bool:
 	if dead or invulnerable_left > 0.0:
 		return false
-	health = maxf(health - amount, 0.0)
+	# Report the health actually lost, not overkill.
+	var lost: float = minf(amount, health)
+	health -= lost
 	invulnerable_left = hurt_invulnerable_s
 	_hurt_audio.play()
-	Events.player_damaged.emit(amount, health, source_position)
+	Events.player_damaged.emit(lost, health, source_position)
 	if health <= 0.0:
 		_die()
 	return true
@@ -157,6 +165,8 @@ func health_fraction() -> float:
 
 func _die() -> void:
 	dead = true
+	# Decided now: in a run the summary owns the restart key, even after it hands back to the hub.
+	_restart_on_death = not GameState.is_in_run()
 	velocity = Vector3.ZERO
 	# The suit's sensors die with you: the sweep stops and the world stays dark.
 	sweep.enabled = false

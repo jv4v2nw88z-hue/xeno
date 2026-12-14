@@ -1,0 +1,6 @@
+{
+  "_doc": "Run loop (docs/02-core-loop.md): die and the run ends; salvaged data is kept, the build is lost. Keys in _placeholder are prototype guesses: the design hasn't said where salvaged data comes from yet (open question).",
+  "_placeholder": ["data_per_kill", "summary_delay_s"],
+  "data_per_kill": 5,
+  "summary_delay_s": 2.0
+}
