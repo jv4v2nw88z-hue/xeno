@@ -2,6 +2,9 @@ extends XenoTestScene
 ## Test: the modular level kit (scenes/levels/kit/, made by tools/gen_kit.py). Every piece is a
 ## StaticBody3D on physics layer 1 with black meshes on render layer 2 only, fits the grid
 ## footprint it declares, and one pulse from the middle paints every piece that stands up.
+## The pulse casts one slot ray per angle bin at a random angle inside the bin (PulseEmitter), so
+## each piece stands on a bin centre and must be wider than one bin at the ring radius: then the
+## bin's slot ray hits it whatever angle it draws, and the paint check can't miss by chance.
 ## Play (F6): the pieces stand in a ring around the player. Space pulses; F1 shows the meshes.
 
 const KIT_DIR: String = "res://scenes/levels/kit/"
@@ -18,6 +21,8 @@ const MIN_POINTS_PER_PIECE: int = 5
 const POINT_MARGIN_M: float = 0.1
 ## The floor tile lies under the pulse's lowest ray, which is the point of a floor.
 const NOT_PAINTED: PackedStringArray = ["floor_tile"]
+const PULSE_FILE: String = "pulse"
+const HALF: float = 0.5
 ## Any physics layer other than world, as an imported body might have.
 const IMPORT_STRAY_LAYER: int = 1 << 3
 
@@ -33,12 +38,18 @@ func setup() -> void:
 	for file: String in files:
 		if file.ends_with(SCENE_EXT):
 			scenes.append(file)
+	var bins: int = Data.integer(PULSE_FILE, "angle_bins")
+	var center: Vector3 = _player.emitter.global_position
+	center.y = 0.0
 	for i: int in scenes.size():
 		var piece := (load(KIT_DIR + scenes[i]) as PackedScene).instantiate() as StaticBody3D
-		var angle: float = TAU * i / scenes.size()
-		piece.position = Vector3(sin(angle), 0.0, cos(angle)) * RING_RADIUS_M
+		# The centre of the bin nearest an even spread, in the pulse's convention: the direction of
+		# angle a is (cos a, 0, sin a).
+		var bin: int = roundi(float(i * bins) / scenes.size())
+		var angle: float = (bin + HALF) * TAU / bins
+		piece.position = center + Vector3(cos(angle), 0.0, sin(angle)) * RING_RADIUS_M
 		# Turn each piece so its +Z (the room side) faces the player in the middle.
-		piece.rotation.y = angle + PI
+		piece.rotation.y = atan2(-cos(angle), -sin(angle))
 		add_child(piece)
 		_pieces.append(piece)
 	_cloud.record_history = true
@@ -63,6 +74,14 @@ func run_checks() -> void:
 			footprint_bad.append(piece_name)
 	check(layer_bad.is_empty(), "every piece: colliders on physics layer 1, black meshes on render layer 2 only (not: %s)" % ", ".join(layer_bad))
 	check(footprint_bad.is_empty(), "every piece fits the grid footprint it declares (not: %s)" % ", ".join(footprint_bad))
+	var bin_width_m: float = 2.0 * RING_RADIUS_M * tan(PI / Data.integer(PULSE_FILE, "angle_bins"))
+	var too_thin := PackedStringArray()
+	for piece: StaticBody3D in _pieces:
+		var piece_name: String = piece.get_meta(&"kit_piece", "")
+		if not NOT_PAINTED.has(piece_name) and LevelRules.collider_bounds(piece, true).size.x < bin_width_m:
+			too_thin.append(piece_name)
+	check(too_thin.is_empty(), "every standing piece is wider than one pulse bin (%.2f m) at %.0f m, so a hit is certain (not: %s)"
+		% [bin_width_m, RING_RADIUS_M, ", ".join(too_thin)])
 
 	_check_import_rules()
 
