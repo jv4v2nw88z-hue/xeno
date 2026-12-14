@@ -24,6 +24,9 @@ const SLIDER_STEP: float = 0.01
 const QUIET_FRAMES: int = 3
 const SLIDER_WIDTH_PX: float = 240.0
 const SLIDER_MARGIN_PX: float = 16.0
+## Placeholder voices made for Agent 2's enemies (tools/gen_sfx.py).
+const ENEMY_SOUNDS: PackedStringArray = ["stalker_moan", "stalker_attack", "stalker_death", "mimic_moan", "mimic_reveal", "mimic_attack", "mimic_death", "listener_moan", "listener_attack", "listener_death", "swarm_moan", "swarm_attack", "swarm_death"]
+const ENEMY_SOUND_DIR: String = "res://assets/audio/sfx/%s.wav"
 const STALKER_SOURCE: String = "extends Node3D\nvar enemy_type: StringName = &\"stalker\"\n"
 
 var _stalker: Node3D
@@ -136,6 +139,14 @@ func run_checks() -> void:
 	Events.noise_made.emit(_drifter.global_position + DRIFTER_NOISE_OFFSET, DRIFTER_NOISE_RADIUS_M, self)
 	await wait_physics_frames(DRIFTER_WALK_FRAMES)
 	check(steps.steps > 0 and steps.noises == 0, "it takes steps when it walks (%d), and they are no noise to other enemies" % steps.steps)
+
+	# Enemy voices exist and load.
+	var loaded: int = 0
+	for sound_name: String in ENEMY_SOUNDS:
+		var stream := load(ENEMY_SOUND_DIR % sound_name) as AudioStreamWAV
+		if stream != null and stream.get_length() > 0.0:
+			loaded += 1
+	check(loaded == ENEMY_SOUNDS.size(), "every enemy voice loads (%d of %d)" % [loaded, ENEMY_SOUNDS.size()])
 
 	# Death fades everything out.
 	_player.take_damage(_player.max_health, _player.global_position)

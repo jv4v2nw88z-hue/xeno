@@ -77,6 +77,7 @@ func run_checks() -> void:
 	check(_shakes.size() == 3 and is_equal_approx(_shakes[-1].x, Data.num("feedback", "emp_shake_strength")), "an EMP shakes the camera")
 	_player.heat.add_heat(_player.heat.heat_max)
 	check(_shakes.size() == 4 and is_equal_approx(_shakes[-1].x, Data.num("feedback", "overheat_shake_strength")), "so does an overheat")
+	check(TopDownCamera.SETTINGS_PATH == PauseSettings.DEFAULT_PATH and TopDownCamera.SHAKE_SETTING_KEY == PauseSettings.SHAKE_KEY, "the camera scales shakes by the setting the pause menu saves (same file and key)")
 
 	# Dodge.
 	var start: Vector3 = _player.global_position

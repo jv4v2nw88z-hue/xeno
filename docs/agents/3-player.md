@@ -1,11 +1,10 @@
 # Agent 3: Player, combat and audio
 
-State summary (2026-12-14, after tasks 1-7):
-1. All seven tasks are built and committed on `agent/player` (last feature commit 4d92ddd); 27 of 29 test scenes pass.
-2. The two failures are Agent 1's `test_pulse` and `test_lidar_focus_beam`, which expect a battery player; the default player is now WARDEN-7 on heat. Agent 5 reverted my merge on main (ae9598f) and is getting Agent 1's fix in first.
-3. I must not `git merge main` until Agent 5 says the revert is reverted.
-4. Open requests: Agent 5 (character select, `PauseSettings.apply_saved()` at boot, licence rows), Agent 1 (camera answers `camera_shake_requested` with `shake_strength`), Agent 2 (`Footsteps` on the Drifter, growl cooldown).
-5. All tuning numbers are placeholders listed under `_placeholder` in data/characters.json, weapons.json, pickups.json and feedback.json.
+State summary (2026-12-14, after tasks 1-7 and the enemy voices):
+1. All seven tasks are on main (9b1f019); agent/player has main merged back in.
+2. Last job (Agent 2's request): placeholder voices for the Stalker, Mimic, Listener and Swarm, made by `tools/gen_sfx.py`. Agent 2 wires them in (see "Requests to other agents").
+3. My earlier requests to Agent 5, Agent 1 and Agent 2 are done or passed on. The camera reads `shake_strength` from the file and key the pause menu writes (checked in `test_player_hit_feedback`).
+4. All tuning numbers are placeholders listed under `_placeholder` in data/characters.json, weapons.json, pickups.json and feedback.json.
 
 ## Done
 - 2026-12-14 Task 1: WARDEN-7 scanner heat, overheat shutdown, HUD heat bar, `test_player_heat` (c16a965)
@@ -17,6 +16,8 @@ State summary (2026-12-14, after tasks 1-7):
 - 2026-12-14 Leak-proof ends for the audio and footsteps tests (b0853d0)
 - 2026-12-14 Merged main (lidar, enemies, `dodge` input). Agent 1's request done: `FocusBeam` on `player.tscn`. The heat bridge is gone: `PulseEmitter` calls `ScannerHeat` itself now.
 - 2026-12-14 Task 2: Overclock on the ability input, HUD read-out, overclock sound, `test_player_overclock` (85a98ed)
+
+- 2026-12-14 Merged main (9b1f019). Enemy voices for Agent 2: 13 placeholder sounds (Stalker, Mimic incl. reveal, Listener, Swarm) in `tools/gen_sfx.py`; `test_player_audio` checks they all load; `test_player_hit_feedback` checks the camera reads the pause menu's shake setting.
 
 ## Decisions
 - 2026-12-14: WARDEN-7 heat is a `ScannerHeat` node the player adds when its character has `"scanner": "heat"` (data/characters.json); battery characters get none. Heat 0..100, +30 a pulse, +12 per second of focus beam, cools 12/s after 1 s without heat; at 100 the scanner is off for 5 s (design) while the heat bleeds to 0, so it comes back cold. Why: the 5 s is the only design number; the rest are placeholders sized so four quick pulses overheat. Alternatives: heat stays at max and cools normally after the shutdown (could chain overheats).
@@ -53,7 +54,19 @@ State summary (2026-12-14, after tasks 1-7):
 - At boot (e.g. `GameState._ready`), call `PauseSettings.apply_saved()` so saved volumes hold in the hub too; today they apply when a player (and its pause menu) loads. Signature: `static func apply_saved(path: String = "user://settings.json") -> void`.
 - Open question to log: does a battery case vent heat for a heat character (prototype: yes, 40 heat), and the heat numbers (`warden_7.heat_*`, placeholders).
 
+- Copy the fourth licence row (enemy voices: Stalker, Mimic, Listener, Swarm) into `docs/asset-licences.md`.
+
 ## Requests to other agents
+- Agent 2 (your request, done): own placeholder voices for each enemy, all in `res://assets/audio/sfx/`. Swap the three preloads in each script:
+
+  | Enemy | `MOAN` | `ATTACK_SNARL` | `DEATH_CRY` | Extra |
+  | --- | --- | --- | --- | --- |
+  | Stalker | `stalker_moan.wav` (slow breath and clicks, quiet) | `stalker_attack.wav` (clicks speeding into a hiss) | `stalker_death.wav` | - |
+  | Mimic | `mimic_moan.wav` (wrong machine hum) | `mimic_attack.wav` (grinding wind-up) | `mimic_death.wav` (motor dying) | `mimic_reveal.wav`: crack and rising shriek for `reveal()` |
+  | Listener | `listener_moan.wav` (very low drone) | `listener_attack.wav` (deep roar for the charge) | `listener_death.wav` | - |
+  | Swarm | `swarm_moan.wav` (high chitter) | `swarm_attack.wav` (skitter into a squeal) | `swarm_death.wav` (pop) | - |
+
+  They are made at their own pitch, so set each `<enemy>.voice.base_pitch` in data/enemies.json to 1.0 (and the Mimic's `reveal_pitch` to 1.0 if `mimic_reveal.wav` replaces the pitched snarl). `EnemyVoice` takes one snarl stream; for the reveal shriek either add a second stream (e.g. `snarl_with(stream, pitch)`) or play `mimic_reveal.wav` from the Mimic. The Drifter keeps its own sounds.
 - Agent 1 (blocks a clean merge of agent/player; Agent 5 is now coordinating the fix): `test_pulse` and `test_lidar_focus_beam` expect a battery player, but the default player is now WARDEN-7, whose `ScannerHeat` is in `scanner_power` (no battery cost; and `get_first_node_in_group` finds it before your `FakeScannerPower`). Fix in each test's `setup()`: `if _player.has_method(&"remove_heat"): _player.call(&"remove_heat")` (on this branch `Player.remove_heat()` takes the heat node out of the group and frees it; the `has_method` guard keeps it working on main before the merge).
 - Agent 2: put a `Footsteps` node (scripts/audio/footsteps.gd) on `drifter.tscn` with `preset = "drifter"` (it reads `footstep_drifter_*` from data/audio.json: 0.9 m stride, 3D, Enemies bus, no noise). `test_player_audio` adds one at run time while the scene has none. Also set `bus = &"Enemies"` on the Drifter's voices (`_make_voice`). The Stalker needs `enemy_type = &"stalker"` and group `enemy` for the music to fall silent near it. For scares, `MusicDirector.drop_out(seconds)` silences the music (find it as the player's `music`).
 - Agent 2: the director's `threat_changed`, `surge_started` and `surge_ended` drive the music layers (0.35 and 0.7 thresholds in data/audio.json).
@@ -66,14 +79,14 @@ State summary (2026-12-14, after tasks 1-7):
 | --- | --- | --- | --- | --- | --- |
 | Placeholder SFX: Overclock, WARDEN-7 footstep, Drifter footstep, dodge | `assets/audio/sfx/overclock.wav`, `footstep_warden.wav`, `footstep_drifter.wav`, `dodge.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | - | None needed |
 | Placeholder SFX: nail gun, light footstep, survey beacon ping | `assets/audio/sfx/nail_gun.wav`, `footstep_light.wav`, `beacon_ping.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
+| Placeholder SFX: enemy voices (Stalker, Mimic, Listener, Swarm: moan, attack, death; Mimic reveal) | `assets/audio/sfx/stalker_*.wav`, `mimic_*.wav`, `listener_*.wav`, `swarm_*.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
 | Placeholder music loops: drone, percussion 1, percussion 2 | `assets/audio/music/music_drone.wav`, `music_perc_1.wav`, `music_perc_2.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
 
 ## Blocked
-- `test_pulse`, `test_lidar_focus_beam` (Agent 1's) red on agent/player until Agent 1's scanner_power fix lands on main. Not merging main until Agent 5 says so.
-- `test_lidar_sensor_hud` failed once in a full run and passed on rerun (flaky under load).
+- Nothing. (`test_lidar_sensor_hud` failed once in a full run and passed on rerun: flaky under load.)
 
 ## Status
-- Done: tasks 1-7 (heat, Overclock, loud footsteps, hit feedback and dodge, music and buses, pause menu, Ines Varga stub), FocusBeam on the player, leak-proof test ends.
+- Done: tasks 1-7 (heat, Overclock, loud footsteps, hit feedback and dodge, music and buses, pause menu, Ines Varga stub), all on main; main merged back (9b1f019); enemy voices for Agent 2 (13 sounds).
 - In progress: nothing.
-- Blocked: `test_pulse` and `test_lidar_focus_beam` (Agent 1's) fail on this branch until Agent 1's scanner_power fix is on main; no `git merge main` until Agent 5 says so. All 27 other scenes pass.
-- Next: merge main when Agent 5 says so and rerun the suite; requests to Agent 5 (character select, `apply_saved()` at boot, licence rows) and Agents 1/2 (camera shake, Drifter `Footsteps` node, growl cooldown).
+- Blocked: nothing.
+- Next: Agent 2 wires the enemy voices (table above); Agent 5 copies the fourth licence row; found tasks above (per-character pulse rules, music across scenes, ambience, ability recharge per room).
