@@ -13,7 +13,7 @@ are found.
 
 - [x] Install Godot (4.8 via winget) and record `godot --version` in `CLAUDE.md`
 - [x] `.\tools\run_tests.ps1`: all five test scenes pass headless, no errors or warnings
-- [ ] `.\tools\run_stress_test.ps1` on the RTX 3070 Ti; log the result in `decisions.md`
+- [x] `.\tools\run_stress_test.ps1` on the RTX 3070 Ti: PASS, about 0.6 ms GPU (see `decisions.md`)
 - [x] Commit the generated `.uid` files (no `.import` files yet: there are no imported assets)
 - [ ] Play `test_drifter.tscn` for 10 minutes and write the first `playtest-log.md` entry
 
@@ -47,7 +47,7 @@ are found.
 - [x] Point shader: fade and shrink by age, colour walls by distance, enemies red, pickups amber
 - [x] Debug HUD: FPS, frame time, live points, battery, cooldown
 - [x] Stress test scene: 200,000 points at 1080p, vsync off, results to a file
-- [ ] **Run the stress test on the RTX 3070 Ti and log the result in `decisions.md`** (see above)
+- [x] **Run the stress test on the RTX 3070 Ti and log the result in `decisions.md`** (PASS)
 
 ## 5. One Drifter that walks to the last pulse it heard
 

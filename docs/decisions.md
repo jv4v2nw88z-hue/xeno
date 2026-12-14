@@ -134,8 +134,23 @@ Newest last. Each entry: date, decision, why, alternatives considered.
 
 ## 2026-12-14: Stress test (week one, 200,000 points at 1080p)
 
-- **Result: not run yet** (no Godot on this machine). The pass bar: average 60 fps or more at
-  1920x1080, vsync off, with 200,000 live points, in both the static and the live-pulse phases.
+- **Result: PASS** (2026-12-14, Godot 4.8, RTX 3070 Ti, Vulkan Forward+, 1920x1080, vsync off).
+  Full table in `docs/stress-test-latest.md`.
+
+  | Phase | Avg fps | 1% low | GPU ms | Render CPU ms | Script ms | Rays/frame |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | static_quad | 245 | 243 | 0.58 | 0.09 | 0.00 | 0 |
+  | static_points | 245 | 243 | 0.38 | 0.09 | 0.00 | 0 |
+  | writes_quad (2,000 new points a frame) | 245 | 243 | 0.58 | 0.11 | 0.78 | 0 |
+  | pulses_quad | 245 | 242 | 0.50 | 0.09 | 0.26 | 153 |
+
+  The fps is the same in every phase, so it is a frame cap (display or driver), not the game. GPU
+  time is the real headroom: about 0.6 ms of a 16.7 ms (60 fps) frame. **Decision:** stay on Godot
+  and GDScript; keep round billboard quads (`point_mesh: "quad"`) as the default, since they cost
+  only about 0.2 ms more than hardware points. A screenshot of `test_drifter` after one pulse
+  confirmed the points actually draw (pale green walls, amber pickup).
+- The pass bar was: average 60 fps or more at 1920x1080, vsync off, with 200,000 live points, in
+  both the static and the live-pulse phases.
 - **What it measures**, per phase (`static_quad`, `static_points`, `writes_quad`, `pulses_quad`):
   average and 1% low fps, worst frame, GPU ms, render CPU ms, script ms, rays per frame.
 - **If it fails, try in this order** (each is a data change or already built): `point_mesh: "point"`;
