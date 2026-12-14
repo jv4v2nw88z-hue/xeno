@@ -287,7 +287,17 @@ def footstep_drifter():
     return normalize(drag + squelch, 0.7)
 
 
+def dodge():
+    # A servo-driven lunge: a short air rush with a falling motor whine under it.
+    r = own_rng("dodge")
+    t = t_axis(0.4)
+    rush = lowpass(r.standard_normal(len(t)), 2200.0) * np.sin(np.pi * np.clip(t / 0.3, 0.0, 1.0)) ** 1.5
+    whine = glide_sine(t, 900.0, 380.0, 0.12) * env_ad(t, 0.01, 0.12) * 0.4
+    return normalize(rush + whine, 0.7)
+
+
 NEW_SOUNDS = {
+    "dodge": (dodge, OUT_DIR, True),
     "footstep_warden": (footstep_warden, OUT_DIR, True),
     "footstep_drifter": (footstep_drifter, OUT_DIR, True),
     "overclock": (overclock, OUT_DIR, True),

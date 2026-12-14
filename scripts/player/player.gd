@@ -12,6 +12,10 @@ extends CharacterBody3D
 ## (start_regen(): a medkit's 30 hp at 2.25 hp/s).
 ## "reload" (R / X) reloads the gun; "decoy" (G / Y) throws a carried decoy (PowerUps);
 ## "ability" (Q / LB) uses the character's ability (Abilities: WARDEN-7's Overclock).
+## "dodge" dashes dodge_speed_mps for dodge_s along the move input (or the aim when standing),
+## untouchable if dodge_invulnerable, then waits dodge_cooldown_s. A loud character's dodge is a
+## noise (dodge_noise_radius_m). Until the input map has "dodge", only try_dodge() starts one.
+## Hits: HitFeedback (hit-stop, camera shake); the HUD shows where the hit came from.
 ## Scanner: a "heat" character (WARDEN-7) gets a ScannerHeat child (`heat`); pulses build heat and
 ## an overheat shuts the scanner off. A "battery" character uses the emitter's battery.
 ## Footsteps: a step every footstep_stride_m walked; a loud character's steps are a noise enemies
@@ -24,6 +28,8 @@ const MIN_AIM_DISTANCE_M: float = 0.1
 const AUDIO_FILE: String = "audio"
 const HURT_SOUND: AudioStream = preload("res://assets/audio/sfx/player_hurt.wav")
 const SCANNER_HEAT: String = "heat"
+const DODGE_ACTION: StringName = &"dodge"
+const DODGE_SOUND: AudioStream = preload("res://assets/audio/sfx/dodge.wav")
 
 ## Key into data/characters.json. Empty: the character picked in the hub (GameState).
 @export var character_id: String = ""
@@ -48,6 +54,18 @@ var invulnerable_left: float = 0.0
 var regen_pending: float = 0.0
 var regen_rate: float = 0.0
 
+var dodge_speed: float
+var dodge_s: float
+var dodge_cooldown_s: float
+var dodge_invulnerable: bool
+var dodge_noise_radius: float
+## Seconds left in the dodge under way, and until the next one is allowed.
+var dodge_left: float = 0.0
+var dodge_cooldown_left: float = 0.0
+var dodges: int = 0
+var _dodge_dir: Vector3 = Vector3.ZERO
+var _dodge_audio: AudioStreamPlayer
+
 var _using_stick: bool = false
 var _gravity: float
 
@@ -61,6 +79,7 @@ var _restart_on_death: bool = false
 @onready var power_ups: PowerUps = $PowerUps
 @onready var abilities: Abilities = $Abilities
 @onready var footsteps: Footsteps = $Footsteps
+@onready var hit_feedback: HitFeedback = $HitFeedback
 ## The scanner's heat, or null for a battery character.
 var heat: ScannerHeat
 var ears: AudioListener3D
@@ -79,6 +98,11 @@ func _ready() -> void:
 	aim_stick_deadzone = Data.num(DATA_FILE, character_id + ".aim_stick_deadzone")
 	max_health = Data.num(DATA_FILE, character_id + ".max_health")
 	hurt_invulnerable_s = Data.num(DATA_FILE, character_id + ".hurt_invulnerable_s")
+	dodge_speed = Data.num(DATA_FILE, character_id + ".dodge_speed_mps")
+	dodge_s = Data.num(DATA_FILE, character_id + ".dodge_s")
+	dodge_cooldown_s = Data.num(DATA_FILE, character_id + ".dodge_cooldown_s")
+	dodge_invulnerable = Data.flag(DATA_FILE, character_id + ".dodge_invulnerable")
+	dodge_noise_radius = Data.num(DATA_FILE, character_id + ".dodge_noise_radius_m")
 	health = max_health
 	gun.load_weapon(Data.text(DATA_FILE, character_id + ".starting_weapon"))
 	if Data.text(DATA_FILE, character_id + ".scanner") == SCANNER_HEAT:
@@ -86,6 +110,7 @@ func _ready() -> void:
 		heat.name = "ScannerHeat"
 		add_child(heat)
 		heat.setup(character_id, emitter)
+		hit_feedback.watch_heat(heat)
 	abilities.setup(self)
 	footsteps.configure(character_id, Data.num(DATA_FILE, character_id + ".footstep_stride_m"),
 		Data.num(DATA_FILE, character_id + ".footstep_noise_radius_m"))
@@ -95,6 +120,11 @@ func _ready() -> void:
 	_hurt_audio.stream = HURT_SOUND
 	_hurt_audio.volume_db = Data.num(AUDIO_FILE, "player_hurt_volume_db")
 	add_child(_hurt_audio)
+	_dodge_audio = AudioStreamPlayer.new()
+	_dodge_audio.name = "DodgeSound"
+	_dodge_audio.stream = DODGE_SOUND
+	_dodge_audio.volume_db = Data.num(AUDIO_FILE, "dodge_volume_db")
+	add_child(_dodge_audio)
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -105,6 +135,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	invulnerable_left = maxf(invulnerable_left - delta, 0.0)
+	dodge_cooldown_left = maxf(dodge_cooldown_left - delta, 0.0)
 	_tick_regen(delta)
 	if dead:
 		_fall(delta)
@@ -124,6 +155,8 @@ func _physics_process(delta: float) -> void:
 		power_ups.throw_decoy()
 	if Input.is_action_just_pressed(&"ability"):
 		abilities.try_use()
+	if InputMap.has_action(DODGE_ACTION) and Input.is_action_just_pressed(DODGE_ACTION):
+		try_dodge()
 	if Input.is_action_just_pressed(&"toggle_sweep"):
 		sweep.enabled = not sweep.enabled
 
@@ -135,6 +168,33 @@ func try_pulse() -> bool:
 	if heat != null and not heat.can_scan():
 		return false
 	return emitter.try_pulse()
+
+
+## Dashes along `direction` (default: the move input, or the aim when standing still). Returns
+## false if dead, already dodging or still cooling down.
+func try_dodge(direction: Vector3 = Vector3.ZERO) -> bool:
+	if dead or dodge_left > 0.0 or dodge_cooldown_left > 0.0:
+		return false
+	if direction == Vector3.ZERO:
+		var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+		direction = Vector3(input.x, 0.0, input.y) if input != Vector2.ZERO else aim_direction
+	direction.y = 0.0
+	if direction.length_squared() <= 0.0:
+		return false
+	_dodge_dir = direction.normalized()
+	dodge_left = dodge_s
+	dodge_cooldown_left = dodge_s + dodge_cooldown_s
+	dodges += 1
+	if dodge_invulnerable:
+		invulnerable_left = maxf(invulnerable_left, dodge_s)
+	_dodge_audio.play()
+	if dodge_noise_radius > 0.0:
+		Events.noise_made.emit(global_position, dodge_noise_radius, self)
+	return true
+
+
+func is_dodging() -> bool:
+	return dodge_left > 0.0
 
 
 ## Sets the emitter's fast, free pulsing from what is running now: Overclock (Abilities) and the
@@ -228,6 +288,17 @@ func _fall(delta: float) -> void:
 
 
 func _move(delta: float) -> void:
+	if dodge_left > 0.0:
+		dodge_left = maxf(dodge_left - delta, 0.0)
+		velocity.x = _dodge_dir.x * dodge_speed
+		velocity.z = _dodge_dir.z * dodge_speed
+		if dodge_left <= 0.0:
+			# Out of the dash at walking speed, not at dash speed.
+			velocity.x = _dodge_dir.x * move_speed
+			velocity.z = _dodge_dir.z * move_speed
+		velocity.y = 0.0 if is_on_floor() else velocity.y - _gravity * delta
+		move_and_slide()
+		return
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	var desired := Vector3(input.x, 0.0, input.y) * move_speed
 	var rate: float = acceleration if input != Vector2.ZERO else deceleration

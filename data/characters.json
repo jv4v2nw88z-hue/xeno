@@ -2,7 +2,7 @@
   "_doc": "Per-character tuning (docs/04-characters.md). One section per character; the hub's character select lists every key not starting with '_'. scanner: 'heat' (pulses build heat, ScannerHeat) or 'battery' (the shared battery in data/pulse.json). Keys listed in _placeholder are prototype guesses, not design.",
   "warden_7": {
     "display_name": "WARDEN-7",
-    "_placeholder": ["move_speed_mps", "acceleration_mps2", "deceleration_mps2", "turn_speed_deg_s", "max_health", "hurt_invulnerable_s", "heat_max", "heat_per_pulse", "heat_per_focus_s", "heat_cool_per_s", "heat_cool_delay_s", "ability_recharge_s", "overclock_pulse_cooldown_s", "overclock_window_s", "footstep_stride_m", "footstep_noise_radius_m"],
+    "_placeholder": ["move_speed_mps", "acceleration_mps2", "deceleration_mps2", "turn_speed_deg_s", "max_health", "hurt_invulnerable_s", "heat_max", "heat_per_pulse", "heat_per_focus_s", "heat_cool_per_s", "heat_cool_delay_s", "ability_recharge_s", "overclock_pulse_cooldown_s", "overclock_window_s", "footstep_stride_m", "footstep_noise_radius_m", "dodge_speed_mps", "dodge_s", "dodge_cooldown_s", "dodge_invulnerable", "dodge_noise_radius_m"],
     "move_speed_mps": 4.5,
     "acceleration_mps2": 30.0,
     "deceleration_mps2": 40.0,
@@ -25,6 +25,11 @@
     "overclock_pulse_cooldown_s": 0.5,
     "overclock_window_s": 6.0,
     "footstep_stride_m": 1.5,
-    "footstep_noise_radius_m": 5.0
+    "footstep_noise_radius_m": 5.0,
+    "dodge_speed_mps": 12.0,
+    "dodge_s": 0.2,
+    "dodge_cooldown_s": 1.0,
+    "dodge_invulnerable": true,
+    "dodge_noise_radius_m": 7.0
   }
 }

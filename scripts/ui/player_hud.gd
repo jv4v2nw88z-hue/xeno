@@ -7,6 +7,8 @@ extends CanvasLayer
 ## player it belongs to and listens to Events.player_damaged / player_died.
 ## A heat scanner (WARDEN-7) adds a heat bar above the hull read-out, and "OVERHEAT n" while the
 ## scanner is shut down. The character's ability shows above that ("OVERCLOCK READY [Q]").
+## Damage direction: each hit puts a red wedge on a ring around the screen centre, pointing where
+## the blow came from (Events.player_damaged source_position), fading over damage_indicator_s.
 ## Look: data/view.json (hurt_flash_*, heal_flash_*, health_bar_*); new read-outs in
 ## data/feedback.json (heat_*, overheat_*).
 
@@ -53,6 +55,7 @@ var _heat_back: ColorRect
 var _heat_fill: ColorRect
 var _heat_label: Label
 var _ability: Label
+var _arrows: DamageArrows
 var _heat_color: Color
 var _heat_hot_color: Color
 var _heat_hot_fraction: float
@@ -136,8 +139,15 @@ func is_death_shown() -> bool:
 	return _death.visible
 
 
-func _on_player_damaged(_amount: float, _health: float, _source: Vector3) -> void:
+func _on_player_damaged(_amount: float, _health: float, source: Vector3) -> void:
 	_start_flash(_hurt_color, _hurt_alpha, _hurt_s)
+	if _player != null:
+		_arrows.add(_player.global_position, source)
+
+
+## Directions (screen space, unit) of the damage indicators now showing, newest last (tests).
+func damage_directions() -> Array[Vector2]:
+	return _arrows.directions()
 
 
 func _on_player_healed(_amount: float, _health: float) -> void:
@@ -286,6 +296,12 @@ func _build() -> void:
 	_power.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_power)
 
+	_arrows = DamageArrows.new()
+	_arrows.name = "DamageArrows"
+	_arrows.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_arrows)
+
 	_death = _make_label(DEATH_FONT_SIZE)
 	_death.name = "DeathMessage"
 	_death.text = DEATH_TEXT
@@ -305,3 +321,60 @@ func _make_label(font_size: int) -> Label:
 	label.add_theme_constant_override(&"outline_size", 4)
 	label.add_theme_font_size_override(&"font_size", font_size)
 	return label
+
+
+## Red wedges on a ring around the screen centre, one per recent hit, pointing at its source.
+## The camera looks down -Z with +X to the right (docs: screen up is world -Z), so a world
+## direction (x, z) on the ground is the screen direction (x, y).
+class DamageArrows:
+	extends Control
+
+	const FEEDBACK_FILE: String = "feedback"
+	## A source closer than this to the player (on the ground) has no direction to show.
+	const MIN_DISTANCE_M: float = 0.05
+
+	var _lifetime: float
+	var _radius: float
+	var _length: float
+	var _width: float
+	var _color: Color
+	## Each entry: [direction: Vector2, seconds_left: float].
+	var _hits: Array[Array] = []
+
+	func _ready() -> void:
+		_lifetime = Data.num(FEEDBACK_FILE, "damage_indicator_s")
+		_radius = Data.num(FEEDBACK_FILE, "damage_indicator_radius_px")
+		_length = Data.num(FEEDBACK_FILE, "damage_indicator_length_px")
+		_width = Data.num(FEEDBACK_FILE, "damage_indicator_width_px")
+		_color = Color(Data.color(FEEDBACK_FILE, "damage_indicator_color"), Data.num(FEEDBACK_FILE, "damage_indicator_alpha"))
+
+	func add(player_position: Vector3, source: Vector3) -> void:
+		var flat := Vector2(source.x - player_position.x, source.z - player_position.z)
+		if flat.length() < MIN_DISTANCE_M:
+			return
+		_hits.append([flat.normalized(), _lifetime])
+		queue_redraw()
+
+	func directions() -> Array[Vector2]:
+		var out: Array[Vector2] = []
+		for hit: Array in _hits:
+			out.append(hit[0])
+		return out
+
+	func _process(delta: float) -> void:
+		if _hits.is_empty():
+			return
+		for hit: Array in _hits:
+			hit[1] = float(hit[1]) - delta
+		_hits = _hits.filter(func(hit: Array) -> bool: return float(hit[1]) > 0.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		var centre: Vector2 = size * 0.5
+		for hit: Array in _hits:
+			var dir: Vector2 = hit[0]
+			var side := Vector2(-dir.y, dir.x) * _width * 0.5
+			var base: Vector2 = centre + dir * _radius
+			var tip: Vector2 = centre + dir * (_radius + _length)
+			var alpha: float = clampf(float(hit[1]) / _lifetime, 0.0, 1.0) if _lifetime > 0.0 else 0.0
+			draw_colored_polygon(PackedVector2Array([base - side, tip, base + side]), Color(_color, _color.a * alpha))
