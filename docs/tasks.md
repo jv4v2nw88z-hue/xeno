@@ -112,6 +112,9 @@ Contracts: `docs/contracts.md`.
 
 ## Agent 1: Lidar and sensor view
 - [x] Camera framing: aim look-ahead, zoom-out while a pulse travels, physics interpolation
+- [x] Adaptive camera, like the "Defender" twin-stick template Brian linked (agent/camera, 2026-12-15): critically damped follow, lead towards where you walk on top of the aim lean, nudge towards tagged threats, zoom out for tagged threats, a boss and open rooms, zoom in in corridors, kick and tiny shake on every shot, shake on a kill nearby, 60 degree pitch; every number a placeholder in `data/view.json camera_*`; `camera_mode: "fixed"` (or `user://settings.json "camera_mode"`) brings back the first camera (`test_camera_adaptive`)
+- [ ] Playtest the adaptive camera's feel: smooth time, lead lengths, zoom range, pitch (60 vs 65), kick size (Agent 1)
+- [ ] A "Camera: adaptive / fixed" choice in the pause menu, saved as `user://settings.json "camera_mode"`; the camera already reads it (pause menu owner)
 - [x] Sensor HUD: range rings, heading marker, off-screen arrows
 - [x] Last-seen ghosts
 - [x] Focus beam

@@ -1,7 +1,17 @@
 class_name TopDownCamera
 extends Camera3D
-## Fixed steep top-down camera, like Dead Ops Arcade. It follows a target but never rotates,
-## so screen up is always world -Z. Tuning: data/view.json (camera_*).
+## Steep top-down camera, like Dead Ops Arcade. It follows a target but never rotates, so screen
+## up is always world -Z. Tuning: data/view.json (camera_*). Two modes (view.json camera_mode,
+## overridden by user://settings.json "camera_mode"):
+##   - "adaptive" (default): the twin-stick action camera Brian asked for (the "Defender" template's
+##     adaptive tracking camera). A critically damped follow (camera_smooth_time_s), a lead towards
+##     where you walk (camera_move_lead_*) on top of the aim lean, a nudge that keeps scanned
+##     (tagged) threats in frame (camera_threat_*), a zoom that pulls out for tagged threats, a boss
+##     and open rooms and pushes in in corridors (camera_threat_zoom_*, camera_boss_*,
+##     camera_space_*), and a kick and tiny shake on every shot (camera_fire_*) and kill
+##     (camera_kill_*). Untagged enemies never move the camera: you only see what you scan.
+##   - "fixed": the first camera, unchanged: camera_pitch_deg, exponential follow, aim lean and
+##     pulse zoom only.
 ##
 ## Framing (docs/open-questions.md "Camera framing": the view is about 47 x 26 m, a pulse 60 m):
 ##   - Aim look-ahead: the camera leans towards where you aim, up to camera_lookahead_max_m. With
@@ -26,6 +36,7 @@ extends Camera3D
 ## rings, heading and edge arrows are drawn from this camera's point of view.
 
 enum LookSource { NONE, MOUSE, STICK }
+enum Mode { ADAPTIVE, FIXED }
 
 const DATA_FILE: String = "view"
 ## Render layer for geometry the player can only know about by scanning (project.godot "unseen").
@@ -34,6 +45,15 @@ const UNSEEN_LAYER_BIT: int = 1 << (UNSEEN_RENDER_LAYER - 1)
 ## Player setting saved by the pause menu (docs/contracts.md, "Screen shake").
 const SETTINGS_PATH: String = "user://settings.json"
 const SHAKE_SETTING_KEY: String = "shake_strength"
+const MODE_SETTING_KEY: String = "camera_mode"
+const MODE_ADAPTIVE: String = "adaptive"
+const MODE_FIXED: String = "fixed"
+## Physics layer 1, "world": walls and props the space probe measures.
+const WORLD_LAYER_BIT: int = 1
+const ENEMY_GROUP: StringName = &"enemy"
+const BOSS_GROUP: StringName = &"boss"
+## Below this a firing kick counts as settled and is cleared to exactly zero.
+const KICK_EPSILON_M: float = 0.001
 ## With no saved setting, shake at full strength.
 const DEFAULT_SHAKE_SETTING: float = 1.0
 ## The second shake axis runs at this ratio of the first, so the motion never repeats as a line.
@@ -54,6 +74,22 @@ var shake_duration: float = 0.0
 var shake_strength: float = 0.0
 var look_source: LookSource = LookSource.NONE
 var sensor_hud: SensorHud
+var mode: Mode = Mode.ADAPTIVE
+## Pulse part of the zoom (1 = none, camera_pulse_zoom_mult = fully pulled back), both modes.
+var pulse_zoom: float = 1.0
+## Adaptive part of the zoom: room size, tagged threats and a boss (1 in fixed mode).
+var adaptive_zoom: float = 1.0
+## Adaptive mode: lead towards where the target walks, on the ground plane.
+var move_lead: Vector3 = Vector3.ZERO
+## Adaptive mode: nudge towards the tagged threats near the target, on the ground plane.
+var frame_offset: Vector3 = Vector3.ZERO
+## Adaptive mode: how many tagged threats are near, whether a boss is, and how open the space is
+## (mean free distance of the space probe in metres), from the last sense step.
+var threats_near: int = 0
+var boss_near: bool = false
+var space_m: float = 0.0
+## Screen-space recoil from the last shot (x = right, y = up), in metres; fades back to zero.
+var kick: Vector2 = Vector2.ZERO
 
 var _target: Node3D
 var _offset: Vector3
@@ -69,6 +105,51 @@ var _zoom_hold_left: float = 0.0
 var _shake_max_offset: float
 var _shake_frequency: float
 var _shake_clock: float = 0.0
+var _smooth_time: float
+var _follow_velocity: Vector3 = Vector3.ZERO
+var _move_lead_s: float
+var _move_lead_max: float
+var _move_lead_speed: float
+var _lean_max: float
+var _threat_radius: float
+var _threat_tagged_only: bool
+var _frame_weight: float
+var _frame_max: float
+var _frame_speed: float
+var _threat_zoom_each: float
+var _threat_zoom_max: float
+var _boss_radius: float
+var _boss_zoom: float
+var _space_enabled: bool
+var _space_probe_m: float
+var _space_rays: int
+var _space_height: float
+var _space_tight_m: float
+var _space_open_m: float
+var _space_tight_zoom: float
+var _space_open_zoom: float
+var _sense_s: float
+var _sense_left: float = 0.0
+var _zoom_min: float
+var _zoom_max: float
+var _zoom_total_max: float
+var _adaptive_out_speed: float
+var _adaptive_in_speed: float
+var _adaptive_zoom_goal: float = 1.0
+var _frame_goal: Vector3 = Vector3.ZERO
+var _fire_shake: float
+var _fire_shake_s: float
+var _fire_kick: float
+var _kick_return_speed: float
+var _kill_shake: float
+var _kill_shake_s: float
+var _kill_shake_radius: float
+var _shake_h: float = 0.0
+var _shake_v: float = 0.0
+var _last_target_pos: Vector3 = Vector3.ZERO
+var _has_last_target_pos: bool = false
+## The gun whose shots kick the camera (the target's "gun", when it has one).
+var _gun: Node
 ## The pulse emitter whose wave is pulling the camera back, while its wave travels.
 var _zooming_emitter: PulseEmitter
 ## Tests set a look input here instead of moving the mouse or stick.
@@ -77,9 +158,6 @@ var _has_look_override: bool = false
 
 
 func _ready() -> void:
-	var pitch: float = deg_to_rad(Data.num(DATA_FILE, "camera_pitch_deg"))
-	var distance: float = Data.num(DATA_FILE, "camera_distance_m")
-	_offset = Vector3(0.0, sin(pitch) * distance, cos(pitch) * distance)
 	fov = Data.num(DATA_FILE, "camera_fov_deg")
 	far = Data.num(DATA_FILE, "camera_far_m")
 	follow_speed = Data.num(DATA_FILE, "camera_follow_speed")
@@ -93,18 +171,19 @@ func _ready() -> void:
 	_zoom_hold_s = Data.num(DATA_FILE, "camera_pulse_zoom_hold_s")
 	_shake_max_offset = Data.num(DATA_FILE, "camera_shake_max_offset_m")
 	_shake_frequency = Data.num(DATA_FILE, "camera_shake_frequency_hz")
+	_read_adaptive_tuning()
 	if Data.flag(DATA_FILE, "physics_interpolation"):
 		get_tree().physics_interpolation = true
 	# Run after the player has moved this physics frame.
 	process_physics_priority = 100
-	basis = Basis.looking_at(-_offset, Vector3.UP)
 	current = true
 	Events.debug_reveal_changed.connect(_on_debug_reveal_changed)
 	Events.pulse_emitted.connect(_on_pulse_emitted)
 	Events.camera_shake_requested.connect(_on_camera_shake_requested)
+	Events.enemy_killed.connect(_on_enemy_killed)
 	_on_debug_reveal_changed(GameState.debug_reveal)
 	_find_target()
-	_snap_to_target()
+	set_mode(mode_from_setting(read_mode_setting(Data.text(DATA_FILE, "camera_mode"))))
 	if Data.flag(DATA_FILE, "sensor_hud_enabled"):
 		sensor_hud = SENSOR_HUD_SCENE.instantiate() as SensorHud
 		add_child(sensor_hud)
@@ -122,20 +201,101 @@ func _physics_process(delta: float) -> void:
 		_find_target()
 		_snap_to_target()
 		return
+	if _gun == null:
+		_watch_gun()
 	_update_look(delta)
 	_update_zoom(delta)
-	global_position = global_position.lerp(goal_position(), 1.0 - exp(-follow_speed * delta))
+	if mode == Mode.FIXED:
+		global_position = global_position.lerp(goal_position(), 1.0 - exp(-follow_speed * delta))
+		return
+	_update_move_lead(delta)
+	_sense_left -= delta
+	if _sense_left <= 0.0:
+		_sense_left = _sense_s
+		_sense()
+	frame_offset = frame_offset.lerp(_frame_goal, 1.0 - exp(-_frame_speed * delta))
+	var zoom_speed: float = _adaptive_out_speed if _adaptive_zoom_goal > adaptive_zoom else _adaptive_in_speed
+	adaptive_zoom = lerpf(adaptive_zoom, _adaptive_zoom_goal, 1.0 - exp(-zoom_speed * delta))
+	zoom = minf(adaptive_zoom * pulse_zoom, _zoom_total_max)
+	global_position = smooth_damp(global_position, goal_position(), delta)
 
 
 func _process(delta: float) -> void:
 	_update_shake(delta)
+	_update_kick(delta)
+	h_offset = _shake_h + kick.x
+	v_offset = _shake_v + kick.y
+
+
+## Switches between the adaptive and the fixed camera and snaps to the new framing.
+func set_mode(new_mode: Mode) -> void:
+	mode = new_mode
+	var pitch_key: String = "camera_pitch_deg" if mode == Mode.FIXED else "camera_adaptive_pitch_deg"
+	var distance_key: String = "camera_distance_m" if mode == Mode.FIXED else "camera_adaptive_distance_m"
+	var pitch: float = deg_to_rad(Data.num(DATA_FILE, pitch_key))
+	var distance: float = Data.num(DATA_FILE, distance_key)
+	_offset = Vector3(0.0, sin(pitch) * distance, cos(pitch) * distance)
+	basis = Basis.looking_at(-_offset, Vector3.UP)
+	move_lead = Vector3.ZERO
+	frame_offset = Vector3.ZERO
+	_frame_goal = Vector3.ZERO
+	adaptive_zoom = 1.0
+	_adaptive_zoom_goal = 1.0
+	zoom = pulse_zoom
+	_follow_velocity = Vector3.ZERO
+	_has_last_target_pos = false
+	_sense_left = 0.0
+	if mode == Mode.ADAPTIVE and _target != null:
+		_sense()
+		adaptive_zoom = _adaptive_zoom_goal
+		frame_offset = _frame_goal
+		zoom = minf(adaptive_zoom * pulse_zoom, _zoom_total_max)
+	_snap_to_target()
+
+
+## "adaptive" or "fixed" (anything else is adaptive).
+static func mode_from_setting(value: String) -> Mode:
+	return Mode.FIXED if value == MODE_FIXED else Mode.ADAPTIVE
+
+
+## The player's camera mode from user://settings.json "camera_mode", else `fallback`.
+static func read_mode_setting(fallback: String) -> String:
+	if not FileAccess.file_exists(SETTINGS_PATH):
+		return fallback
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
+	if parsed is Dictionary and (parsed as Dictionary).get(MODE_SETTING_KEY) is String:
+		return String((parsed as Dictionary)[MODE_SETTING_KEY])
+	return fallback
+
+
+## Critically damped follow (no overshoot, no jolt when the target starts or stops), reaching the
+## goal in about camera_smooth_time_s.
+func smooth_damp(current_pos: Vector3, goal: Vector3, delta: float) -> Vector3:
+	if _smooth_time <= 0.0:
+		_follow_velocity = Vector3.ZERO
+		return goal
+	var omega: float = 2.0 / _smooth_time
+	var x: float = omega * delta
+	var decay: float = 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+	var change: Vector3 = current_pos - goal
+	var temp: Vector3 = (_follow_velocity + change * omega) * delta
+	_follow_velocity = (_follow_velocity - temp * omega) * decay
+	return goal + (change + temp) * decay
+
+
+## The whole lean in adaptive mode (aim, walk and threat framing), capped at camera_lean_max_m so
+## the target never leaves the middle of the screen. In fixed mode, the aim lean alone.
+func total_lean() -> Vector3:
+	if mode == Mode.FIXED:
+		return look_offset
+	return (look_offset + move_lead + frame_offset).limit_length(_lean_max)
 
 
 ## Where the camera would sit with no smoothing: the target, plus the lean and the zoom.
 func goal_position() -> Vector3:
 	if _target == null or not is_instance_valid(_target):
 		return global_position
-	return _target.global_position + look_offset + _offset * zoom
+	return _target.global_position + total_lean() + _offset * zoom
 
 
 ## The node the camera follows (may be null).
@@ -218,27 +378,180 @@ func _update_zoom(delta: float) -> void:
 	var pulling_back: bool = _zooming_emitter != null or _zoom_hold_left > 0.0
 	var goal: float = _zoom_mult if pulling_back else 1.0
 	var speed: float = _zoom_out_speed if pulling_back else _zoom_back_speed
-	zoom = lerpf(zoom, goal, 1.0 - exp(-speed * delta))
+	pulse_zoom = lerpf(pulse_zoom, goal, 1.0 - exp(-speed * delta))
+	if mode == Mode.FIXED:
+		zoom = pulse_zoom
+
+
+## Lead towards where the target walks, from how far it moved this physics frame.
+func _update_move_lead(delta: float) -> void:
+	var pos: Vector3 = _target.global_position
+	var velocity := Vector3.ZERO
+	if _has_last_target_pos and delta > 0.0:
+		velocity = (pos - _last_target_pos) / delta
+		velocity.y = 0.0
+	_last_target_pos = pos
+	_has_last_target_pos = true
+	var goal: Vector3 = (velocity * _move_lead_s).limit_length(_move_lead_max)
+	move_lead = move_lead.lerp(goal, 1.0 - exp(-_move_lead_speed * delta))
+
+
+## Looks around the target a few times a second: tagged threats and a boss near it (framing and
+## zoom out), and how open the space is (zoom out in big rooms, in in corridors).
+func _sense() -> void:
+	var centre: Vector3 = _target.global_position
+	var flat_centre := Vector2(centre.x, centre.z)
+	threats_near = 0
+	var sum := Vector2.ZERO
+	for node: Node in get_tree().get_nodes_in_group(ENEMY_GROUP):
+		var enemy := node as Node3D
+		if enemy == null or not is_instance_valid(enemy) or enemy.is_in_group(BOSS_GROUP):
+			continue
+		if _threat_tagged_only and not is_seen(enemy):
+			continue
+		var flat := Vector2(enemy.global_position.x, enemy.global_position.z) - flat_centre
+		if flat.length() > _threat_radius:
+			continue
+		threats_near += 1
+		sum += flat
+	boss_near = false
+	for node: Node in get_tree().get_nodes_in_group(BOSS_GROUP):
+		var boss := node as Node3D
+		if boss == null or not is_instance_valid(boss):
+			continue
+		var flat := Vector2(boss.global_position.x, boss.global_position.z) - flat_centre
+		if flat.length() <= _boss_radius:
+			boss_near = true
+			sum += flat
+			threats_near += 1
+	var frame := Vector2.ZERO
+	if threats_near > 0:
+		frame = (sum / float(threats_near) * _frame_weight).limit_length(_frame_max)
+	_frame_goal = Vector3(frame.x, 0.0, frame.y)
+	var goal: float = space_zoom(_probe_space(centre)) if _space_enabled else 1.0
+	goal += minf(float(threats_near) * _threat_zoom_each, _threat_zoom_max)
+	if boss_near:
+		goal += _boss_zoom
+	_adaptive_zoom_goal = clampf(goal, _zoom_min, _zoom_max)
+
+
+## Zoom for a mean free distance `free_m` around the target: camera_space_tight_zoom at
+## camera_space_tight_m or less, camera_space_open_zoom at camera_space_open_m or more.
+func space_zoom(free_m: float) -> float:
+	if _space_open_m <= _space_tight_m:
+		return 1.0
+	var t: float = clampf((free_m - _space_tight_m) / (_space_open_m - _space_tight_m), 0.0, 1.0)
+	return lerpf(_space_tight_zoom, _space_open_zoom, t)
+
+
+## A scanned enemy: its PulseTag shows it (enemies without one always count).
+static func is_seen(enemy: Node) -> bool:
+	var tag: Variant = enemy.get("tag")
+	if tag is Object and is_instance_valid(tag) and (tag as Object).has_method("is_tagged"):
+		return bool((tag as Object).call("is_tagged"))
+	return true
+
+
+## Mean free distance around `centre`: camera_space_probe_rays level rays on the world layer.
+func _probe_space(centre: Vector3) -> float:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if space == null or _space_rays <= 0:
+		space_m = _space_probe_m
+		return space_m
+	var from: Vector3 = centre + Vector3.UP * _space_height
+	var exclude: Array[RID] = []
+	if _target is CollisionObject3D:
+		exclude.append((_target as CollisionObject3D).get_rid())
+	var total: float = 0.0
+	for i: int in _space_rays:
+		var angle: float = TAU * float(i) / float(_space_rays)
+		var dir := Vector3(cos(angle), 0.0, sin(angle))
+		var query := PhysicsRayQueryParameters3D.create(from, from + dir * _space_probe_m, WORLD_LAYER_BIT, exclude)
+		var hit: Dictionary = space.intersect_ray(query)
+		total += from.distance_to(hit["position"]) if not hit.is_empty() else _space_probe_m
+	space_m = total / float(_space_rays)
+	return space_m
+
+
+func _update_kick(delta: float) -> void:
+	if kick == Vector2.ZERO:
+		return
+	kick = kick.lerp(Vector2.ZERO, 1.0 - exp(-_kick_return_speed * delta))
+	if kick.length() < KICK_EPSILON_M:
+		kick = Vector2.ZERO
+
+
+## A shot from `from` towards `to`: the view kicks back against the shot and shakes a touch.
+func kick_from_shot(from: Vector3, to: Vector3) -> void:
+	if mode == Mode.FIXED:
+		return
+	var dir := Vector2(to.x - from.x, to.z - from.z)
+	if dir.length() <= 0.0:
+		return
+	dir = dir.normalized()
+	var setting: float = read_shake_setting()
+	# Screen right is world +X, screen up is world -Z: against the shot is (-x, +z) on screen.
+	kick = Vector2(-dir.x, dir.y) * _fire_kick * setting
+	shake(_fire_shake, _fire_shake_s)
+
+
+func _read_adaptive_tuning() -> void:
+	_smooth_time = Data.num(DATA_FILE, "camera_smooth_time_s")
+	_move_lead_s = Data.num(DATA_FILE, "camera_move_lead_s")
+	_move_lead_max = Data.num(DATA_FILE, "camera_move_lead_max_m")
+	_move_lead_speed = Data.num(DATA_FILE, "camera_move_lead_speed")
+	_lean_max = Data.num(DATA_FILE, "camera_lean_max_m")
+	_threat_radius = Data.num(DATA_FILE, "camera_threat_radius_m")
+	_threat_tagged_only = Data.flag(DATA_FILE, "camera_threat_tagged_only")
+	_frame_weight = Data.num(DATA_FILE, "camera_threat_frame_weight")
+	_frame_max = Data.num(DATA_FILE, "camera_threat_frame_max_m")
+	_frame_speed = Data.num(DATA_FILE, "camera_threat_frame_speed")
+	_threat_zoom_each = Data.num(DATA_FILE, "camera_threat_zoom_per_enemy")
+	_threat_zoom_max = Data.num(DATA_FILE, "camera_threat_zoom_max")
+	_boss_radius = Data.num(DATA_FILE, "camera_boss_radius_m")
+	_boss_zoom = Data.num(DATA_FILE, "camera_boss_zoom")
+	_space_enabled = Data.flag(DATA_FILE, "camera_space_zoom_enabled")
+	_space_probe_m = Data.num(DATA_FILE, "camera_space_probe_m")
+	_space_rays = Data.integer(DATA_FILE, "camera_space_probe_rays")
+	_space_height = Data.num(DATA_FILE, "camera_space_probe_height_m")
+	_space_tight_m = Data.num(DATA_FILE, "camera_space_tight_m")
+	_space_open_m = Data.num(DATA_FILE, "camera_space_open_m")
+	_space_tight_zoom = Data.num(DATA_FILE, "camera_space_tight_zoom")
+	_space_open_zoom = Data.num(DATA_FILE, "camera_space_open_zoom")
+	_sense_s = Data.num(DATA_FILE, "camera_sense_s")
+	_zoom_min = Data.num(DATA_FILE, "camera_zoom_min")
+	_zoom_max = Data.num(DATA_FILE, "camera_zoom_max")
+	_zoom_total_max = Data.num(DATA_FILE, "camera_zoom_total_max")
+	_adaptive_out_speed = Data.num(DATA_FILE, "camera_zoom_out_speed")
+	_adaptive_in_speed = Data.num(DATA_FILE, "camera_zoom_in_speed")
+	_fire_shake = Data.num(DATA_FILE, "camera_fire_shake_strength")
+	_fire_shake_s = Data.num(DATA_FILE, "camera_fire_shake_s")
+	_fire_kick = Data.num(DATA_FILE, "camera_fire_kick_m")
+	_kick_return_speed = Data.num(DATA_FILE, "camera_fire_kick_return_speed")
+	_kill_shake = Data.num(DATA_FILE, "camera_kill_shake_strength")
+	_kill_shake_s = Data.num(DATA_FILE, "camera_kill_shake_s")
+	_kill_shake_radius = Data.num(DATA_FILE, "camera_kill_shake_radius_m")
 
 
 func _update_shake(delta: float) -> void:
 	_shake_clock += delta
 	if shake_left <= 0.0:
-		h_offset = 0.0
-		v_offset = 0.0
+		_shake_h = 0.0
+		_shake_v = 0.0
 		return
 	shake_left = maxf(shake_left - delta, 0.0)
 	var fade: float = shake_left / shake_duration
 	var amount: float = _shake_max_offset * shake_strength * fade * fade
 	var phase: float = _shake_clock * _shake_frequency * TAU
-	h_offset = sin(phase) * amount
-	v_offset = sin(phase * SHAKE_AXIS_RATIO + PI * 0.5) * amount
+	_shake_h = sin(phase) * amount
+	_shake_v = sin(phase * SHAKE_AXIS_RATIO + PI * 0.5) * amount
 
 
 func _snap_to_target() -> void:
 	if _target == null:
 		return
 	global_position = goal_position()
+	_follow_velocity = Vector3.ZERO
 	reset_physics_interpolation()
 
 
@@ -247,6 +560,36 @@ func _find_target() -> void:
 		_target = get_node_or_null(target_path) as Node3D
 	if _target == null:
 		_target = get_tree().get_first_node_in_group(Player.GROUP) as Node3D
+	_has_last_target_pos = false
+	_watch_gun()
+
+
+## Kicks on the target's shots: a child "gun" with a shot_fired(from, to, hit_enemy) signal.
+func _watch_gun() -> void:
+	var gun: Node = null
+	if _target != null and is_instance_valid(_target):
+		var found: Variant = _target.get("gun")
+		if found is Node and is_instance_valid(found) and (found as Node).has_signal(&"shot_fired"):
+			gun = found as Node
+	if gun == _gun:
+		return
+	if _gun != null and is_instance_valid(_gun) and _gun.is_connected(&"shot_fired", _on_shot_fired):
+		_gun.disconnect(&"shot_fired", _on_shot_fired)
+	_gun = gun
+	if _gun != null:
+		_gun.connect(&"shot_fired", _on_shot_fired)
+
+
+func _on_shot_fired(from: Vector3, to: Vector3, _hit_enemy: bool) -> void:
+	kick_from_shot(from, to)
+
+
+func _on_enemy_killed(_enemy: Node, at: Vector3) -> void:
+	var target: Node3D = get_target()
+	if mode == Mode.FIXED or target == null:
+		return
+	if Vector2(at.x - target.global_position.x, at.z - target.global_position.z).length() <= _kill_shake_radius:
+		shake(_kill_shake, _kill_shake_s)
 
 
 func _on_pulse_emitted(_origin: Vector3, _noise_radius: float, source: Node) -> void:

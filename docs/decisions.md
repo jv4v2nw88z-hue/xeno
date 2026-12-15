@@ -798,3 +798,24 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Buffs are multipliers on the stats each character already has**, applied once when a run starts after the rooms and perks: Warden-7 cooling, overclock window and health; Ines speed, reload and salvage; Okafor shotgun damage, tracker range and shell reserve; Subject 9 echo interval, dodge recharge and fire rate. *Why:* every stat already exists, so no other system changed. *Alternatives:* buffs that add new rules (needs design).
 - **Character select shows the look.** A turning stand-in (capsule, visor, gun) in the equipped outfit and skin beside the hub menu, and a line naming the outfit, skin and bought buffs. *Why:* the user wants the playtest to look close to finished. *Alternative:* the real player scene in a viewport (too heavy: it brings the HUD, audio and pause menu).
 
+
+## 2026-12-15: An adaptive top-down camera (agent/camera, Brian: "look and move like" the Fab "Defender" template)
+
+- **Decision:** `TopDownCamera` gets an `adaptive` mode, now the default, and keeps the first camera as `fixed`
+  (`data/view.json camera_mode`, overridden by `user://settings.json "camera_mode"`). Adaptive adds a critically
+  damped follow (`camera_smooth_time_s`), a lead towards where you walk (`camera_move_lead_*`) on top of the aim
+  lean, a nudge towards tagged threats (`camera_threat_frame_*`), a zoom that pulls out for tagged threats, a boss
+  and open space and pushes in in corridors (`camera_threat_zoom_*`, `camera_boss_*`, `camera_space_*`, 8 level
+  rays from the player 5 times a second), a cap on the whole lean (`camera_lean_max_m`), a recoil kick and tiny
+  shake on every shot (`camera_fire_*`) and a shake on a kill nearby (`camera_kill_*`), at a 60 degree pitch.
+  Every number is a placeholder. *Why:* the Fab listing says only "adaptive camera" that "can track and follow
+  the player", with no settings, so this follows how twin-stick action templates of that kind usually frame the
+  player. *Alternatives:* tune the old camera only (no framing or room zoom); a spring arm with collision (no use
+  top-down); framing every enemy (would show enemies you have not scanned).
+- **Decision:** only tagged enemies (their `PulseTag.is_tagged()`, `camera_threat_tagged_only`) move or zoom the
+  camera. *Why:* pillar 1; the camera must not give away an unseen enemy. Bosses count untagged and the room
+  zoom reads real walls: both are in `open-questions.md`.
+- **Decision:** the hit-direction ring (`PlayerHud.DamageArrows`) is drawn around the player's spot on screen,
+  not the screen centre. *Why:* the adaptive camera leans up to 8 m away from the player. One small change in
+  `player_hud.gd`; the arrows' directions are unchanged.
+
