@@ -151,7 +151,13 @@ func run_checks() -> void:
 	while not FloorLevel.next_floor_id(last_id).is_empty():
 		last_id = FloorLevel.next_floor_id(last_id)
 	Events.floor_completed.emit(last_id)
-	check(GameState.run_state == GameState.RunState.ENDED, "finishing the run's last floor ends the run")
+	# The last floor opens the ending choice (agent/endings-heat); picking one ends the run.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(_run.ending.is_open(), "finishing the run's last floor opens the ending choice")
+	_run.ending.choose(_run.ending.available()[0])
+	_run.ending.finish()
+	check(GameState.run_state == GameState.RunState.ENDED, "picking an ending ends the run")
 	check(not upgrades.screen.is_picking() and not get_tree().paused, "the open pick closed with the run")
 
 	# The next run: the story upgrade stays, the picks don't.
