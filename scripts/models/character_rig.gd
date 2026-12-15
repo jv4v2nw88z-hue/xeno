@@ -71,6 +71,11 @@ const ANIM_RUN: String = "run"
 const ANIM_DEAD: String = "dead"
 const SKINNED_KEY: String = "skinned"
 const BODY_NODE: String = "Body"
+## Meshy weapons (weapons.<id>.use_meshy, weapons.<id>.meshy): marker node -> its data key, and the
+## parts taken from the rigid model -> the marker they sit on.
+const MESHY_KEY: String = "meshy"
+const MESHY_MARKERS: Dictionary = {"Muzzle": "muzzle_m", "GripR": "grip_r_m", "GripL": "grip_l_m", "MagAt": "mag_m"}
+const MESHY_BORROWED: Dictionary = {"Flash": "Muzzle", "Mag": "MagAt"}
 
 var character_id: String = ""
 var weapon_id: String = ""
@@ -335,7 +340,7 @@ func set_weapon(id: String) -> void:
 		kick.remove_child(weapon)
 		weapon.queue_free()
 	var key: String = "weapons." + id + "."
-	weapon = (load(Data.text(DATA_FILE, key + "model")) as PackedScene).instantiate() as Node3D
+	weapon = _build_meshy_weapon(id) if uses_meshy_weapon(id) else (load(Data.text(DATA_FILE, key + "model")) as PackedScene).instantiate() as Node3D
 	weapon.name = "Weapon"
 	kick.add_child(weapon)
 	muzzle = weapon.find_child("Muzzle", true, false) as Node3D
@@ -347,6 +352,7 @@ func set_weapon(id: String) -> void:
 	var muzzle_at: Vector3 = _in_weapon_space(muzzle)
 	var grip_at: Vector3 = _in_weapon_space(grip)
 	weapon.position = Vector3(-muzzle_at.x, -muzzle_at.y, -Data.num(DATA_FILE, key + "grip_forward_m") - grip_at.z)
+	key = weapon_look_key()
 	_mag_hidden_at_rest = Data.flag(DATA_FILE, key + "mag_hidden_at_rest") if Data.has_value(DATA_FILE, key + "mag_hidden_at_rest") else false
 	if mag != null:
 		_mag_rest = mag.position
@@ -362,6 +368,61 @@ func set_weapon(id: String) -> void:
 		set_silhouette(true)
 	ToonStyle.toonify_meshes(meshes())
 	play_equip()
+
+
+## Whether weapon `id` is drawn with its Meshy model: its use_meshy switch is on and the model file
+## is there (else its own rigid model, the fallback).
+static func uses_meshy_weapon(id: String) -> bool:
+	var key: String = "weapons." + id + "."
+	if not Data.has_value(DATA_FILE, key + "use_meshy") or not Data.flag(DATA_FILE, key + "use_meshy"):
+		return false
+	return ResourceLoader.exists(Data.text(DATA_FILE, key + MESHY_KEY + ".model"))
+
+
+## Where the held weapon's look keys (skin_primary, skin_tint_mix, mag_hidden_at_rest) are: its
+## meshy section when the Meshy model is in use, else the weapon itself.
+func weapon_look_key() -> String:
+	var key: String = "weapons." + weapon_id + "."
+	return key + MESHY_KEY + "." if uses_meshy_weapon(weapon_id) else key
+
+
+## The Meshy weapon: the imported mesh (Body), turned so its barrel points -Z and scaled to
+## length_m, with Muzzle, GripR, GripL and Mag markers placed from data (weapon space, metres). The
+## muzzle flash and the spare magazine the reload slides in come from the weapon's rigid model.
+func _build_meshy_weapon(id: String) -> Node3D:
+	var key: String = "weapons." + id + "." + MESHY_KEY + "."
+	var root := Node3D.new()
+	var body := (load(Data.text(DATA_FILE, key + "model")) as PackedScene).instantiate() as Node3D
+	body.name = BODY_NODE
+	root.add_child(body)
+	var length: float = 0.0
+	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		length = maxf(length, mi.get_aabb().size.x)
+		for i: int in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if mat != null:
+				mat.metallic = Data.num(DATA_FILE, key + "metallic")
+				mat.roughness = Data.num(DATA_FILE, key + "roughness")
+	var scale_: float = Data.num(DATA_FILE, key + "length_m") / length if length > 0.0 else 1.0
+	body.basis = Basis(Vector3.UP, deg_to_rad(Data.num(DATA_FILE, key + "yaw_deg"))).scaled(Vector3.ONE * scale_)
+	for marker: String in MESHY_MARKERS:
+		var node := Node3D.new()
+		node.name = marker
+		node.position = _vec(Data.floats(DATA_FILE, key + String(MESHY_MARKERS[marker])))
+		root.add_child(node)
+	var rigid := (load(Data.text(DATA_FILE, "weapons." + id + ".model")) as PackedScene).instantiate() as Node3D
+	for part: String in MESHY_BORROWED:
+		var from := rigid.find_child(part, true, false) as Node3D
+		if from == null:
+			continue
+		from.get_parent().remove_child(from)
+		from.owner = null
+		var at := root.get_node_or_null(String(MESHY_BORROWED[part])) as Node3D
+		from.transform = at.transform if at != null else Transform3D.IDENTITY
+		root.add_child(from)
+	rigid.free()
+	return root
 
 
 ## A marker's position in the weapon model's own space.
@@ -475,7 +536,9 @@ func wear_look(look: Dictionary) -> void:
 		_tint(variant, Data.texts(DATA_FILE, key + "outfit_primary"), outfit, LOOK_PRIMARY, mix)
 		_tint(variant, Data.texts(DATA_FILE, key + "outfit_accent"), outfit, LOOK_ACCENT if outfit.has(LOOK_ACCENT) else LOOK_PRIMARY, mix)
 	if not skin.is_empty():
-		_tint(variant, Data.texts(DATA_FILE, weapon_key("skin_primary")), skin, LOOK_PRIMARY, 1.0)
+		var wkey: String = weapon_look_key()
+		var wmix: float = Data.num(DATA_FILE, wkey + "skin_tint_mix") if Data.has_value(DATA_FILE, wkey + "skin_tint_mix") else 1.0
+		_tint(variant, Data.texts(DATA_FILE, wkey + "skin_primary"), skin, LOOK_PRIMARY, wmix)
 	set_material_variant(variant)
 
 

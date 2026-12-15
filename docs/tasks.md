@@ -354,5 +354,7 @@ Contracts: `docs/contracts.md`.
 - [x] Textures limited to 1024 px on import
 - [x] `test_model_skinned`; `test_weapon_models` covers both kinds of model
 - [ ] Look at it on a real screen: every `skinned` number is a placeholder (clip speeds, twist, palm, metallic, tint mix)
+- [x] The Meshy assault rifle held in his hands (and in the hub, character select, loadout), scaled to 1.0 m, muzzle at the barrel; `use_meshy` false brings back the rigid rifle
+- [x] Combat flash and gunshot light start at the held model's muzzle
 - [ ] Lidar puck, fire/reload/death clips, outfit paint mask, strafe clips (open-questions.md)
-
+- [ ] Rifle: a removable magazine and a lower-poly version (open-questions.md); marker positions are placeholders

@@ -88,9 +88,11 @@ func _watch(node: Node) -> void:
 
 func _on_shot_fired(from: Vector3, to: Vector3, hit_enemy: bool, gun: Gun) -> void:
 	shots_seen += 1
-	_muzzle_flash(gun, from, to)
+	# The flash and its light start at the held model's barrel (the tracer's start) when there is one.
+	var barrel: Vector3 = gun.tracer_origin.global_position if is_instance_valid(gun.tracer_origin) else from
+	_muzzle_flash(gun, barrel, to)
 	if lit_layer != null:
-		lit_layer.muzzle(gun, from)
+		lit_layer.muzzle(gun, barrel)
 	var hit_something: bool = hit_enemy or from.distance_to(to) < gun.range_m - RANGE_EPSILON_M
 	if hit_something:
 		_spray(_next_spark(), to, (from - to).normalized(), _enemy_color if hit_enemy else _wall_color)

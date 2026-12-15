@@ -7,6 +7,9 @@ extends XenoTestScene
 ## layers with the cel look and ink outline; an outfit tints its one textured material; death
 ## freezes the clip and tips the body over. use_skinned false brings back the rigid model, and the
 ## model keeps to the character triangle budget with its textures limited on import.
+## The rifle is the user's Meshy rifle (weapons.assault_rifle.meshy): a real rifle's length, barrel
+## to -Z, its muzzle (tracer, flash and gunshot light) at the barrel, cel-shaded on the same layers,
+## a weapon skin tints it; use_meshy false brings back the rigid rifle.
 ## Play (F6): WARDEN-7 stands in the light. WASD walks, left mouse fires, R reloads, Space pulses.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -31,6 +34,11 @@ const RELOAD_CHECK_FRAC: float = 0.9
 const HAND_TOLERANCE_M: float = 0.03
 const CHAR_TRI_BUDGET: int = 10000
 const TEXTURE_LIMIT_PX: int = 1024
+const WEAPON: String = "assault_rifle"
+## The rifle's length (m) and how far the muzzle may sit from the barrel's tip.
+const RIFLE_LENGTH_TOLERANCE_M: float = 0.05
+const MUZZLE_TIP_TOLERANCE_M: float = 0.06
+const GEAR_TEXTURE_LIMIT_PX: int = 1024
 const SEEN_LAYER: int = 1
 const AVATAR_LAYER: int = 4
 
@@ -57,6 +65,7 @@ func run_checks() -> void:
 	_check_layers_and_look(rig)
 	await _check_hands(rig)
 	_check_clips(rig)
+	await _check_rifle(rig)
 	await _check_outfit(rig)
 	await _check_death(rig)
 	_player.queue_free()
@@ -205,6 +214,38 @@ func _check_death(rig: CharacterRig) -> void:
 	check(lying < standing * 0.5, "the body falls when killed (head %.2f -> %.2f m)" % [standing, lying])
 
 
+## The Meshy rifle: in the hands, scaled, facing -Z, with its muzzle at the barrel's tip.
+func _check_rifle(rig: CharacterRig) -> void:
+	check(CharacterRig.uses_meshy_weapon(WEAPON) and rig.weapon.get_node_or_null(CharacterRig.BODY_NODE) != null,
+		"WARDEN-7 holds the Meshy rifle")
+	var body := rig.weapon.get_node(CharacterRig.BODY_NODE) as Node3D
+	var mi := body.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var to_weapon: Transform3D = rig.weapon.global_transform.affine_inverse() * mi.global_transform
+	var box: AABB = to_weapon * mi.get_aabb()
+	var length: float = Data.num(MODELS, "weapons.%s.meshy.length_m" % WEAPON)
+	check(absf(box.size.z - length) < RIFLE_LENGTH_TOLERANCE_M and box.size.x < box.size.z,
+		"the rifle is %.2f m long, along Z" % box.size.z)
+	var muzzle: Vector3 = rig.muzzle.position
+	check(absf(muzzle.z - box.position.z) < MUZZLE_TIP_TOLERANCE_M and muzzle.y > box.position.y and muzzle.y < box.end.y,
+		"the muzzle is at the barrel's tip, which points -Z (%.2f vs %.2f m)" % [muzzle.z, box.position.z])
+	check(rig.flash != null and rig.flash.position.is_equal_approx(muzzle) and _player.gun.tracer_origin == rig.muzzle,
+		"the flash and the tracer start at the barrel")
+	var mat := mi.get_active_material(0) as BaseMaterial3D
+	check(mi.layers == SEEN_LAYER | AVATAR_LAYER and (not ToonStyle.enabled() or (ToonStyle.is_toon(mat) and mat.next_pass == ToonStyle.model_outline())),
+		"the rifle is cel-shaded with the outline on the seen and avatar layers")
+	var tex: Texture2D = mat.albedo_texture
+	check(tex != null and maxi(tex.get_width(), tex.get_height()) <= GEAR_TEXTURE_LIMIT_PX, "its textures are limited on import")
+	var skin: Dictionary = ShopRules.skins(ShopRules.weapon_of(ID))[0] as Dictionary
+	rig.wear_look({"skin": skin})
+	await get_tree().process_frame
+	var shown := mi.get_surface_override_material(0) as BaseMaterial3D
+	var mix: float = Data.num(MODELS, "weapons.%s.meshy.skin_tint_mix" % WEAPON)
+	var own := mi.mesh.surface_get_material(0) as BaseMaterial3D
+	check(shown != null and shown.albedo_texture == own.albedo_texture and shown.albedo_color.is_equal_approx(own.albedo_color.lerp(Color.html(String(skin["primary"])), mix)),
+		"a weapon skin tints the rifle (mix %.2f)" % mix)
+	rig.wear_look({})
+
+
 ## use_skinned false: the rigid, code-animated model is back.
 func _check_fallback() -> void:
 	var entry: Dictionary = Data.section(MODELS, "characters." + ID)
@@ -218,6 +259,17 @@ func _check_fallback() -> void:
 	_player.queue_free()
 	await get_tree().process_frame
 	entry["use_skinned"] = was
+	var gun_entry: Dictionary = Data.section(MODELS, "weapons." + WEAPON)
+	var gun_was: bool = bool(gun_entry["use_meshy"])
+	gun_entry["use_meshy"] = false
+	_player = _spawn()
+	await wait_physics_frames(SETTLE_FRAMES)
+	rig = (_player.get_node("Pivot/Avatar") as PlayerAvatar).rig
+	check(rig != null and rig.weapon.get_node_or_null(CharacterRig.BODY_NODE) is MeshInstance3D and rig.muzzle != null,
+		"use_meshy false brings back the rigid rifle")
+	_player.queue_free()
+	await get_tree().process_frame
+	gun_entry["use_meshy"] = gun_was
 
 
 func _spawn() -> Player:

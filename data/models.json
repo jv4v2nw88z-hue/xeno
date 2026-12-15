@@ -40,7 +40,12 @@
     "skinned.run_above_mps",
     "skinned.death_lift_m",
     "skinned.shoulder_reach_m",
-    "skinned.torso_twist_deg"
+    "skinned.torso_twist_deg",
+    "meshy.grip_l_m",
+    "meshy.grip_r_m",
+    "meshy.mag_m",
+    "meshy.skin_tint_mix",
+    "meshy.metallic"
   ],
   "light_energy": 2.2,
   "light_range_m": 7.0,
@@ -202,6 +207,40 @@
   "weapons": {
     "assault_rifle": {
       "model": "res://assets/models/weapons/wpn_assault_rifle.tscn",
+      "use_meshy": true,
+      "meshy": {
+        "_doc": "The user's Meshy AI rifle (agent/meshy-warden), used while use_meshy is true; false brings back the rigid model above, which also lends its muzzle flash and the spare magazine the reload slides in. The mesh is turned yaw_deg so its barrel (-X in the file) points -Z and scaled to length_m; markers are in weapon space, metres. skin_primary: the materials a weapon skin tints, mixed over the texture by skin_tint_mix.",
+        "model": "res://assets/models/weapons/wpn_assault_rifle_meshy.glb",
+        "length_m": 1.0,
+        "yaw_deg": -90,
+        "muzzle_m": [
+          0.0,
+          0.064,
+          -0.5
+        ],
+        "grip_r_m": [
+          0.0,
+          -0.063,
+          0.226
+        ],
+        "grip_l_m": [
+          0.0,
+          0.0,
+          -0.184
+        ],
+        "mag_m": [
+          0.0,
+          -0.08,
+          0.026
+        ],
+        "mag_hidden_at_rest": true,
+        "metallic": 0.35,
+        "roughness": 0.6,
+        "skin_primary": [
+          "material_0"
+        ],
+        "skin_tint_mix": 0.45
+      },
       "kick_back_m": 0.05,
       "kick_pitch_deg": 5.0,
       "kick_recover_s": 0.08,

@@ -257,3 +257,9 @@ date and reason.
 - [ ] **Strafing legs.** Walking sideways plays the forward walk (backwards plays it in reverse). Strafe
       clips, or is it fine from the top-down camera?
 - [ ] **Skinned models for the other three characters**, or keep them rigid?
+- [ ] **The Meshy rifle's magazine** is part of the one mesh, so the reload slides a borrowed spare in
+      while the rifle's own stays put. Cut it out as its own piece in Blender?
+- [ ] **The Meshy rifle is 22k triangles** against the 2,000 gear budget (LODs are on). Decimate it?
+- [ ] **Weapon skins on the Meshy rifle** tint the whole rifle (45% mix over the texture), and a glowing
+      skin glows all of it. A paint mask?
+
