@@ -134,9 +134,25 @@ func _write_slot(slot: int, position: Vector3, life: float) -> void:
 		var angle: float = TAU * float(i) / float(_ring_points)
 		var at: Vector3 = position + Vector3(cos(angle) * _ring_radius, _ring_height, sin(angle) * _ring_radius)
 		_write(base + i, at, life, type)
+	# The contact's own body shape (its model as it stood when it faded), else a capsule.
 	var shell: PackedVector3Array = PulseTag.shell_points(_shell_radius, _shell_height, _shell_points)
+	var turn := Basis.IDENTITY
+	var slot_ghost: Dictionary = _ghost_in_slot(slot)
+	if life > 0.0 and not slot_ghost.is_empty():
+		var enemy: Object = instance_from_id(int(slot_ghost["id"])) if int(slot_ghost["id"]) > 0 else null
+		var tag: PulseTag = SensorContacts._tag_of(enemy as Node) if enemy is Node else null
+		if tag != null and tag.has_model_shell():
+			shell = tag.body_points(_shell_points)
+			turn = tag.global_transform.basis
 	for i: int in shell.size():
-		_write(base + _ring_points + i, position + shell[i], life, type)
+		_write(base + _ring_points + i, position + turn * shell[i], life, type)
+
+
+func _ghost_in_slot(slot: int) -> Dictionary:
+	for ghost: Dictionary in _ghosts:
+		if int(ghost["slot"]) == slot:
+			return ghost
+	return {}
 
 
 func _write(index: int, at: Vector3, life: float, type: float) -> void:

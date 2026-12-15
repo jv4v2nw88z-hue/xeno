@@ -147,7 +147,8 @@ func _imprint(enemy: Node3D, position: Vector3, mult: float) -> void:
 	var count: int = int(Data.integer(DATA_FILE, KEY + "death_imprint_points") * mult)
 	var lifetime: float = Data.num(DATA_FILE, KEY + "death_imprint_lifetime_s")
 	var xf: Transform3D = enemy.global_transform if enemy.is_inside_tree() else Transform3D(Basis.IDENTITY, position)
-	for p: Vector3 in PulseTag.shell_points(tag.outline_radius_m, tag.outline_height_m, count):
+	# The body's own shape as it stood (its model when it has one, else the capsule).
+	for p: Vector3 in tag.body_points(count):
 		cloud.add_point(xf * p, PointCloud.PointType.GHOST, lifetime)
 	imprints_written += 1
 

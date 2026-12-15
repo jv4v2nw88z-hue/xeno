@@ -141,6 +141,24 @@ func _on_fake_blip(position: Vector3) -> void:
 	var cloud := get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
 	if cloud == null:
 		return
-	# One-off shell for one event, not per frame.
-	for local_pos: Vector3 in PulseTag.shell_points(_fake_radius, _fake_height, _fake_shell_points):
-		cloud.add_point(position + local_pos, PointCloud.PointType.ENEMY, _tag_lifetime)
+	# One-off shell for one event, not per frame: the body of the enemy it copies (its model in
+	# its current pose, turned as that enemy stands), else a capsule.
+	var tag: PulseTag = _tag_of(like)
+	var shell: PackedVector3Array
+	var turn := Basis.IDENTITY
+	if tag != null:
+		shell = tag.body_points(_fake_shell_points)
+		turn = tag.global_transform.basis
+	else:
+		shell = PulseTag.shell_points(_fake_radius, _fake_height, _fake_shell_points)
+	for local_pos: Vector3 in shell:
+		cloud.add_point(position + turn * local_pos, PointCloud.PointType.ENEMY, _tag_lifetime)
+
+
+static func _tag_of(enemy: Node) -> PulseTag:
+	if enemy == null or not is_instance_valid(enemy):
+		return null
+	for child: Node in enemy.get_children():
+		if child is PulseTag:
+			return child as PulseTag
+	return null

@@ -461,7 +461,16 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Meshy pieces in: `Title_Idle` on WARDEN-7 (text-to-motion on an API rig of his 10k mesh, keys rescaled to his centimetre rig), turbine, tube light, beacon, and the Meshy Drifter baked mid-shamble for its red points (`assets/models/props/meshy/`)
 - [x] A Meshy piece ignores `glow` and the brownout hide (only placeholders glow)
 - [ ] Check `Title_Idle` by eye in the running title (head scan reads? feet planted? rifle IK fights the clip's arms?)
+- [x] Meshy Drifter imported: `assets/models/enemies/enemy_drifter_meshy.glb` (Meshy Agent `zombie-enemy-animator-v3`: idle, move, attack, death, flinch, plus death_blast, move_original, attack_original); checked in `test_model_meshy_import` (agent/meshy-drifter)
+- [x] Swap `scenes/enemies/drifter.tscn` to the Meshy Drifter (`enemy_drifter_meshy.tscn`); clips `move_original` and `attack`; fallback flag `data/enemy_models.json models.drifter.use_meshy`
+- [x] Enemy lidar points land on the real model (skinned too) instead of the capsule; test `test_enemy_scan_shape`
+- [ ] Use the Meshy Drifter's `death_blast` clip (explosive kills)
 - [ ] Swap the title Drifter to the full Meshy Drifter once the Meshy Agent finishes its enemy clips (P0.2: the red shell on a skinned mesh)
 - [ ] WARDEN-7's rifle: a grey cel-shaded M16, built in Blender and attached in code by a cloud agent (user's call, Dec 15). The Meshy Agent armed packs (v2 review: 0.79 m rifle, forearms still clip in 12 of 13 clips) are dropped; no more Meshy credits on the gun
 - [ ] Button hover and select sounds (after the horror audio lands)
 - [ ] Tune the look on a real screen (light levels, point size, camera framing)
+
+## Less green around the player (2026-12-15, user request)
+
+- [x] Hide the radar wedge, the range rings and the heading ring (`view.json` flags; sweep and markers kept)
+- [ ] Brian: decide on the pulse wave-front ring and the floor grid (`docs/open-questions.md`)

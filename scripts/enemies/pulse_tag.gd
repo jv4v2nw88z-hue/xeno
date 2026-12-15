@@ -12,6 +12,10 @@ extends MultiMeshInstance3D
 ## sweep calls paint_shell_world() for a snapshot in the shared cloud that stays where it was
 ## painted. Both use body_points(): points over the enemy's model in its current pose when the tag
 ## has one (model_path, a ModelShell), else shell_points(), an even spiral over the capsule's surface.
+## With a model, the shell's size follows its surface area (tag_outline_points_per_m2, between
+## tag_outline_points_min and _max), and each ray hit (which lands on the collision capsule) is
+## moved to the nearest point of the model's surface as posed for that pulse, so the scan shows the
+## body's real shape, not a pill. A skinned model (Meshy) is sampled in its current animation frame.
 ##
 ## Disguised mode (the Mimic, docs/contracts.md "disguised"): while `disguised` is on, a hit is a
 ## plain white wall point, with no outline, no label and no tag, and add_hit() never reports a new
@@ -74,6 +78,13 @@ var _hit_scan_time: float = -INF
 var _label: Label3D
 var _last_world_shell: float = -INF
 var _model_shell: ModelShell = null
+## Points per shell with a model (from its area), and the model's surface as posed for the latest
+## pulse (this tag's local space): the outline written for it, which ray hits snap onto.
+var _model_points: int = 0
+var _surface: PackedVector3Array = PackedVector3Array()
+var _surface_time: float = -INF
+## Ray hits moved onto the model's surface so far (tests and debug).
+var snapped_hits: int = 0
 
 
 func _ready() -> void:
@@ -99,8 +110,7 @@ func _ready() -> void:
 	_material = PointCloud.make_material(use_points)
 	material_override = _material
 	_build_label()
-	if not model_path.is_empty():
-		_model_shell = ModelShell.from_model(get_node_or_null(model_path) as Node3D)
+	refresh_model()
 	_scan_window = Data.num("pulse", "range_m") / Data.num("pulse", "wave_speed_mps")
 	Events.scan_started.connect(_on_scan_started)
 
@@ -122,19 +132,38 @@ func set_disguised(enabled: bool) -> void:
 		tagged_until = -1.0
 
 
+## (Re)builds the shell from the model at model_path, for example after the enemy swapped its model
+## (Enemy, data/enemy_models.json models). Without a model, shells use the capsule.
+func refresh_model() -> void:
+	_model_shell = null
+	_surface = PackedVector3Array()
+	_surface_time = -INF
+	if not model_path.is_empty():
+		_model_shell = ModelShell.from_model(get_node_or_null(model_path) as Node3D)
+	_model_points = _outline_points
+	if _model_shell != null:
+		_model_points = clampi(roundi(_model_shell.area() * Data.num("pulse", "tag_outline_points_per_m2")),
+			Data.integer("pulse", "tag_outline_points_min"), mini(Data.integer("pulse", "tag_outline_points_max"), _capacity))
+
+
+## Points in one full-body shell drawn by a pulse (the model's share, else tag_outline_points).
+func outline_points() -> int:
+	return _model_points if _model_shell != null else _outline_points
+
+
 ## Records one pulse hit at a world position. Returns true for the first hit of a new pulse.
 ## A disguised tag only writes a white point and returns false.
 func add_hit(world_pos: Vector3, origin: Vector3) -> bool:
 	hit_count += 1
 	if disguised:
-		_write(to_local(world_pos), PointCloud.PointType.WALL)
+		_write(_hit_local(world_pos, false), PointCloud.PointType.WALL)
 		return false
 	var new_pulse: bool = _is_new_pulse(origin)
 	_last_origin = origin
 	tagged_until = _clock + lifetime
-	_write(to_local(world_pos))
 	if new_pulse:
 		_write_outline()
+	_write(_hit_local(world_pos, false))
 	return new_pulse
 
 
@@ -143,10 +172,38 @@ func add_hit(world_pos: Vector3, origin: Vector3) -> bool:
 ## for the first hit of a new pulse, so the enemy still reacts once per pulse; never while disguised.
 func add_untagged_hit(world_pos: Vector3, origin: Vector3) -> bool:
 	untagged_hit_count += 1
-	_write(to_local(world_pos), PointCloud.PointType.WALL)
 	if disguised:
+		_write(_hit_local(world_pos, false), PointCloud.PointType.WALL)
 		return false
-	return _is_new_pulse(origin)
+	var new_pulse: bool = _is_new_pulse(origin)
+	_write(_hit_local(world_pos, new_pulse), PointCloud.PointType.WALL)
+	return new_pulse
+
+
+## Where a ray hit shows, in local space: on the model's surface (the posed point nearest the hit,
+## which lands on the collision capsule), else the hit itself. `fresh` re-poses the surface.
+func _hit_local(world_pos: Vector3, fresh: bool) -> Vector3:
+	var local: Vector3 = to_local(world_pos)
+	if _model_shell == null:
+		return local
+	if fresh or _surface.is_empty() or _clock - _surface_time > SAME_PULSE_WINDOW_S + _scan_window:
+		_pose_surface()
+	var best: int = 0
+	var best_d: float = INF
+	for i: int in _surface.size():
+		var d: float = _surface[i].distance_squared_to(local)
+		if d < best_d:
+			best_d = d
+			best = i
+	snapped_hits += 1
+	var jitter := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * SHELL_JITTER_M
+	return _surface[best] + jitter
+
+
+## Samples the model's surface as posed now; ray hits of this pulse snap onto it.
+func _pose_surface() -> void:
+	_surface = body_points(outline_points())
+	_surface_time = _clock
 
 
 ## Whether a hit from `origin` now starts a new pulse on this enemy (and records it).
@@ -186,7 +243,13 @@ func _write(local_pos: Vector3, type: PointCloud.PointType = PointCloud.PointTyp
 ## Runs once per pulse that touches the enemy (tag_outline_points points), not per frame.
 func _write_outline() -> void:
 	pulse_shells += 1
-	for local_pos: Vector3 in body_points(_outline_points):
+	var points: PackedVector3Array
+	if _model_shell != null:
+		_pose_surface()
+		points = _surface
+	else:
+		points = body_points(_outline_points)
+	for local_pos: Vector3 in points:
 		_write(local_pos)
 
 
@@ -222,6 +285,15 @@ func body_points(count: int) -> PackedVector3Array:
 	if _model_shell != null:
 		return _model_shell.points(count, self)
 	return shell_points(outline_radius_m, outline_height_m, count)
+
+
+## `count` points over the body in world space, placed as the enemy stands now.
+func body_points_world(count: int) -> PackedVector3Array:
+	var xform: Transform3D = global_transform
+	var out: PackedVector3Array = body_points(count)
+	for i: int in out.size():
+		out[i] = xform * out[i]
+	return out
 
 
 ## `count` points spread evenly over a vertical capsule standing on the origin: a spiral by area

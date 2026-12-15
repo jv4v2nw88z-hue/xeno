@@ -5,7 +5,7 @@ the real, lit 3D scene when there is light. Sound carries most of the fear.
 
 ## Sensor layer (default)
 
-- Black background, faint green grid, range rings in metres and a heading marker, as in screenshot 1.
+- Black background, faint green grid, range rings in metres and a heading marker, as in screenshot 1. Range rings, heading marker and the radar wedge are hidden since Dec 15, 2026 (Brian: less clutter, more horror); `data/view.json` flags bring them back.
 - Walls are white or pale green dots; older dots dim and shrink.
 - Enemies are red, with a bracket outline and an X/Y and distance tag.
 - Pickups and doors use one accent colour (amber) so they read instantly.

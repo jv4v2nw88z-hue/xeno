@@ -13,7 +13,9 @@ extends CanvasLayer
 ## (view.json blink_rhythms), so a Stalker's fast flicker reads apart from a Drifter's slow beat.
 ##
 ## The rings are world circles on the floor, projected, so they match the perspective of the
-## points. Everything is a few hundred projected vertices a frame, never a loop over points.
+## points. The range rings and the heading ring are hidden by default (view.json
+## sensor_range_rings_visible, sensor_heading_visible; off since Dec 15, 2026, for a darker screen);
+## contact, ghost, beacon and focus markers always draw. Everything is a few hundred projected vertices a frame, never a loop over points.
 ## TopDownCamera adds this scene when data/view.json sensor_hud_enabled is on. When the player is
 ## dead the sensors are off and nothing is drawn.
 ## Look: data/view.json (sensor_*, hud_*, beacon_color). Colours come through SensorPalette and are
@@ -51,8 +53,13 @@ var beacon_markers: Array[Dictionary] = []
 var focus_text: String = ""
 ## Screen radius (px, horizontal) of each range ring last frame, for tests.
 var ring_screen_radii: PackedFloat32Array = PackedFloat32Array()
-## Aim bearing shown last frame, in degrees clockwise from screen up.
+## Aim bearing last frame, in degrees clockwise from screen up (worked out even when the heading
+## ring is hidden).
 var aim_bearing_deg: float = 0.0
+## Whether the range rings and the heading ring were drawn last frame, for tests
+## (view.json sensor_range_rings_visible, sensor_heading_visible).
+var rings_drawn: bool = false
+var heading_drawn: bool = false
 
 var _overlay: Control
 var _font: Font
@@ -68,6 +75,8 @@ var _ring_count: int
 var _ring_segments: int
 var _ring_width: float
 var _ring_label_bearing: float
+var _rings_visible: bool
+var _heading_visible: bool
 var _heading_ring: int
 var _tick_deg: float
 var _tick_px: float
@@ -105,6 +114,8 @@ func _ready() -> void:
 	_ring_segments = Data.integer(VIEW_FILE, "sensor_ring_segments")
 	_ring_width = Data.num(VIEW_FILE, "sensor_ring_width_px")
 	_ring_label_bearing = Data.num(VIEW_FILE, "sensor_ring_label_bearing_deg")
+	_rings_visible = Data.flag(VIEW_FILE, "sensor_range_rings_visible")
+	_heading_visible = Data.flag(VIEW_FILE, "sensor_heading_visible")
 	_heading_ring = Data.integer(VIEW_FILE, "sensor_heading_ring")
 	_tick_deg = Data.num(VIEW_FILE, "sensor_heading_tick_deg")
 	_tick_px = Data.num(VIEW_FILE, "sensor_heading_tick_px")
@@ -259,6 +270,8 @@ func _update_beacons(camera: Camera3D, player: Node3D, inner: Rect2) -> void:
 func _draw_overlay() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var player: Node3D = _player()
+	rings_drawn = false
+	heading_drawn = false
 	if camera == null or not _sensors_on(player):
 		return
 	var centre: Vector3 = player.get_global_transform_interpolated().origin
@@ -273,23 +286,35 @@ func _ground_screen(camera: Camera3D, centre: Vector3, bearing_deg: float, radiu
 	return camera.unproject_position(centre + bearing_dir(bearing_deg) * radius)
 
 
+## The range rings in metres. Their screen radii are always worked out (tests); they are drawn only
+## when view.json sensor_range_rings_visible is on.
 func _draw_rings(camera: Camera3D, centre: Vector3) -> void:
+	rings_drawn = _rings_visible and _ring_count > 0
 	ring_screen_radii.resize(_ring_count)
 	var centre_px: Vector2 = camera.unproject_position(centre)
 	var step: float = FULL_TURN_DEG / float(_ring_segments)
 	for ring: int in _ring_count:
 		var radius: float = _ring_step * float(ring + 1)
+		ring_screen_radii[ring] = absf(_ground_screen(camera, centre, FULL_TURN_DEG * 0.25, radius).x - centre_px.x)
+		if not _rings_visible:
+			continue
 		var line := PackedVector2Array()
 		line.resize(_ring_segments + 1)
 		for i: int in _ring_segments + 1:
 			line[i] = _ground_screen(camera, centre, step * float(i), radius)
 		_overlay.draw_polyline(line, _ring_color, _ring_width, true)
-		ring_screen_radii[ring] = absf(_ground_screen(camera, centre, FULL_TURN_DEG * 0.25, radius).x - centre_px.x)
 		var label_at: Vector2 = _ground_screen(camera, centre, _ring_label_bearing, radius)
 		_draw_text(_font, label_at + Vector2(TEXT_GAP_PX, -TEXT_GAP_PX), RING_LABEL % roundi(radius), _text_color)
 
 
+## The heading ring ("0° FRONT", ticks, the aim caret and bearing). Drawn only when view.json
+## sensor_heading_visible is on; the aim bearing is worked out either way.
 func _draw_heading(camera: Camera3D, centre: Vector3, player: Node3D) -> void:
+	if "aim_direction" in player:
+		aim_bearing_deg = bearing_of(player.get("aim_direction"))
+	if not _heading_visible:
+		return
+	heading_drawn = true
 	var radius: float = _ring_step * float(clampi(_heading_ring, 1, maxi(_ring_count, 1)))
 	var centre_px: Vector2 = camera.unproject_position(centre)
 	var ticks: int = maxi(roundi(FULL_TURN_DEG / _tick_deg), 1)
@@ -303,8 +328,6 @@ func _draw_heading(camera: Camera3D, centre: Vector3, player: Node3D) -> void:
 	_draw_centred(HEADING_TEXT, front, _text_color)
 	if not "aim_direction" in player:
 		return
-	var aim: Vector3 = player.get("aim_direction")
-	aim_bearing_deg = bearing_of(aim)
 	var tip: Vector2 = _ground_screen(camera, centre, aim_bearing_deg, radius)
 	var dir: Vector2 = (tip - centre_px).normalized()
 	_draw_arrow(tip, dir, _caret_px, _text_color)
