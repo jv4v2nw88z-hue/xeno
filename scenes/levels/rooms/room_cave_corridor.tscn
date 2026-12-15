@@ -1,0 +1,404 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/room_module.gd" id="1_room_module"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_rock_wall.tscn" id="2_kit_rock_wall"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_floor_tile.tscn" id="3_kit_floor_tile"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_wall.tscn" id="4_kit_wall"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_corner.tscn" id="5_kit_corner"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="6_kit_crate"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="7_sensor_black"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_wall_doorway.tscn" id="8_kit_wall_doorway"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_1"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_radius = 0.5
+agent_height = 2.0
+agent_max_climb = 0.25
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_2"]
+points = PackedVector3Array(0.0913, 0, 0.5016, -0.1844, 0, 0.2358, -0.2883, 0, -0.2847, -0.1742, 0, -0.5789, 0.2153, 0, -0.2969, 0.2497, 0, 0.1693, 0.0757, 2.0011, 0.2775, -0.0912, 2.0011, 0.1701, -0.16, 2.0011, -0.0687, -0.0765, 2.0011, -0.267, 0.087, 2.0011, -0.1416, 0.1808, 2.0011, 0.1784)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+material = ExtResource("7_sensor_black")
+top_radius = 0.6
+bottom_radius = 1
+height = 1
+radial_segments = 6
+rings = 0
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_4"]
+points = PackedVector3Array(-0.0193, 0, 0.4602, -0.2805, 0, 0.2784, -0.2294, 0, -0.1935, 0.0365, 0, -0.5422, 0.2622, 0, -0.3311, 0.1306, 0, 0.2751, -0.0246, 2.5096, 0.3369, -0.1466, 2.5096, 0.1057, -0.1107, 2.5096, -0.1044, 0.0232, 2.5096, -0.303, 0.1498, 2.5096, -0.1024, 0.1219, 2.5096, 0.144)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_5"]
+points = PackedVector3Array(0.0424, 0, 0.3519, -0.1599, 0, 0.34, -0.2018, 0, -0.2587, -0.0686, 0, -0.4519, 0.1557, 0, -0.298, 0.2093, 0, 0.2773, 0.0203, 2.2303, 0.207, -0.125, 2.2303, 0.0943, -0.1442, 2.2303, -0.0929, -0.0109, 2.2303, -0.2371, 0.0822, 2.2303, -0.1661, 0.1122, 2.2303, 0.0858)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_6"]
+points = PackedVector3Array(0.0097, 0, 0.4641, -0.2001, 0, 0.2567, -0.1746, 0, -0.1736, 0.017, 0, -0.4089, 0.1725, 0, -0.2033, 0.1838, 0, 0.2226, -0.0033, 2.0685, 0.2155, -0.1222, 2.0685, 0.0858, -0.1254, 2.0685, -0.167, -0.001, 2.0685, -0.2387, 0.1157, 2.0685, -0.0818, 0.1161, 2.0685, 0.1361)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_7"]
+points = PackedVector3Array(0.0296, 0, 0.367, -0.1677, 0, 0.1789, -0.1441, 0, -0.2275, -0.0508, 0, -0.4042, 0.1662, 0, -0.1333, 0.196, 0, 0.1778, -0.0094, 2.4122, 0.2513, -0.0916, 2.4122, 0.1174, -0.0921, 2.4122, -0.0881, -0.015, 2.4122, -0.2053, 0.1225, 2.4122, -0.0872, 0.1175, 2.4122, 0.1266)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_8"]
+points = PackedVector3Array(0.0303, 0, -0.4806, 0.2493, 0, -0.123, 0.185, 0, 0.3452, -0.0202, 0, 0.4224, -0.2228, 0, 0.2424, -0.209, 0, -0.2959, 0.0144, 2.9329, -0.2894, 0.1393, 2.9329, -0.1839, 0.1127, 2.9329, 0.1703, -0.0352, 2.9329, 0.3229, -0.1363, 2.9329, 0.0926, -0.1096, 2.9329, -0.1758)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_9"]
+points = PackedVector3Array(0.0888, 0, -0.5426, 0.2076, 0, -0.173, 0.1062, 0, 0.3355, -0.08, 0, 0.4396, -0.2372, 0, 0.2862, -0.1403, 0, -0.2527, 0.0561, 2.4686, -0.3211, 0.1253, 2.4686, -0.0963, 0.0567, 2.4686, 0.2176, -0.0633, 2.4686, 0.2462, -0.1294, 2.4686, 0.0991, -0.0894, 2.4686, -0.1288)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_10"]
+points = PackedVector3Array(0.056, 0, -0.3681, 0.2646, 0, -0.2016, 0.1574, 0, 0.2699, -0.0188, 0, 0.4213, -0.264, 0, 0.1367, -0.2031, 0, -0.1863, 0.0393, 2.1186, -0.2457, 0.1654, 2.1186, -0.1164, 0.1197, 2.1186, 0.1521, -0.0161, 2.1186, 0.218, -0.1221, 2.1186, 0.0647, -0.1103, 2.1186, -0.1326)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_11"]
+points = PackedVector3Array(0.0785, 0, -0.3124, 0.2498, 0, -0.2133, 0.2035, 0, 0.1959, -0.1086, 0, 0.4136, -0.2364, 0, 0.1902, -0.1641, 0, -0.3285, 0.0614, 1.9668, -0.217, 0.1378, 1.9668, -0.0534, 0.1012, 1.9668, 0.114, -0.0106, 1.9668, 0.2651, -0.1401, 1.9668, 0.108, -0.1267, 1.9668, -0.1486)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_12"]
+points = PackedVector3Array(-0.0689, 0, -0.358, 0.1196, 0, -0.2957, 0.2112, 0, 0.1429, 0.1174, 0, 0.3905, -0.1036, 0, 0.2078, -0.215, 0, -0.1303, -0.057, 2.1999, -0.2077, 0.1129, 2.1999, -0.105, 0.1439, 2.1999, 0.0809, 0.0496, 2.1999, 0.1731, -0.0786, 2.1999, 0.0944, -0.1113, 2.1999, -0.0382)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_13"]
+points = PackedVector3Array(0.0021, 0, -0.5729, 0.249, 0, -0.3335, 0.2116, 0, 0.3614, -0.0639, 0, 0.6355, -0.2019, 0, 0.216, -0.1995, 0, -0.1946, 0.0072, 2.4132, -0.3521, 0.1372, 2.4132, -0.1372, 0.1246, 2.4132, 0.1424, -0.0287, 2.4132, 0.3409, -0.1336, 2.4132, 0.1079, -0.1108, 2.4132, -0.1833)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_14"]
+points = PackedVector3Array(0.0086, 0, -0.4539, 0.1659, 0, -0.2741, 0.1869, 0, 0.1965, 0.0752, 0, 0.465, -0.1623, 0, 0.3302, -0.1823, 0, -0.2803, -0.0144, 2.4824, -0.3157, 0.0946, 2.4824, -0.0831, 0.0935, 2.4824, 0.1415, 0.0012, 2.4824, 0.2932, -0.0753, 2.4824, 0.1489, -0.1089, 2.4824, -0.079)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_15"]
+points = PackedVector3Array(0.0223, 0, -0.3238, 0.2135, 0, -0.1378, 0.1617, 0, 0.1927, -0.0435, 0, 0.3568, -0.2309, 0, 0.1743, -0.2076, 0, -0.2227, 0.0285, 2.0756, -0.2329, 0.1357, 2.0756, -0.0786, 0.1302, 2.0756, 0.1382, 0.0148, 2.0756, 0.1899, -0.095, 2.0756, 0.1367, -0.1055, 2.0756, -0.1023)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_16"]
+points = PackedVector3Array(-0.0582, 0, -0.3312, 0.2475, 0, -0.2088, 0.2423, 0, 0.1432, 0.0501, 0, 0.3222, -0.1723, 0, 0.279, -0.1958, 0, -0.1551, -0.0454, 2.8032, -0.2541, 0.0969, 2.8032, -0.1178, 0.1551, 2.8032, 0.1019, 0.0158, 2.8032, 0.2239, -0.1181, 2.8032, 0.0958, -0.1404, 2.8032, -0.1017)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_17"]
+points = PackedVector3Array(0.0001, 0, -0.5896, 0.1601, 0, -0.3178, 0.1833, 0, 0.2651, 0.0593, 0, 0.4753, -0.1714, 0, 0.3799, -0.2356, 0, -0.4037, -0.0275, 2.6606, -0.2804, 0.1158, 2.6606, -0.2095, 0.1591, 2.6606, 0.2007, 0.0155, 2.6606, 0.3275, -0.1578, 2.6606, 0.1378, -0.1084, 2.6606, -0.1678)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_18"]
+points = PackedVector3Array(-0.2559, 0, 0.3065, -0.3069, 0, 0.0407, -0.1455, 0, -0.3365, 0.2101, 0, -0.2895, 0.3995, 0, 0.0347, 0.2005, 0, 0.2812, -0.0949, 3, 0.188, -0.1722, 3, -0.0021, -0.056, 3, -0.1727, 0.1014, 3, -0.2013, 0.1704, 3, 0.0306, 0.1075, 3, 0.1426)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_19"]
+points = PackedVector3Array(-0.1873, 0, 0.2323, -0.2977, 0, -0.0749, -0.1625, 0, -0.3228, 0.1826, 0, -0.3077, 0.3335, 0, 0.129, 0.0863, 0, 0.2877, -0.1164, 3, 0.2036, -0.2201, 3, -0.0844, -0.086, 3, -0.1966, 0.1373, 3, -0.1091, 0.1995, 3, 0.0345, 0.0818, 3, 0.2306)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_20"]
+points = PackedVector3Array(-0.2047, 0, -0.2466, 0.1895, 0, -0.29, 0.3661, 0, -0.0125, 0.1431, 0, 0.2887, -0.1375, 0, 0.2544, -0.3462, 0, 0.0958, -0.1474, 3, -0.1511, 0.1287, 3, -0.1865, 0.1935, 3, -0.0279, 0.1413, 3, 0.1688, -0.1075, 3, 0.1602, -0.2069, 3, 0.0117)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_21"]
+points = PackedVector3Array(0.331, 0, -0.0876, 0.2385, 0, 0.3213, -0.1718, 0, 0.3246, -0.2899, 0, 0.0172, -0.1923, 0, -0.2915, 0.1441, 0, -0.3807, 0.187, 3, -0.0544, 0.1253, 3, 0.152, -0.0554, 3, 0.1736, -0.2234, 3, 0.1052, -0.1148, 3, -0.1497, 0.043, 3, -0.2176)
+
+[node name="RoomCaveCorridor" type="Node3D"]
+script = ExtResource("1_room_module")
+size_cells = Vector2i(2, 6)
+room_kind = "cave_corridor"
+is_safe_room = false
+seal_wall_scene = ExtResource("2_kit_rock_wall")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_1")
+
+[node name="Floor" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Tile_0_0" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -5)
+
+[node name="Tile_0_1" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -3)
+
+[node name="Tile_0_2" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
+
+[node name="Tile_0_3" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 1)
+
+[node name="Tile_0_4" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 3)
+
+[node name="Tile_0_5" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 5)
+
+[node name="Tile_1_0" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -5)
+
+[node name="Tile_1_1" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -3)
+
+[node name="Tile_1_2" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1)
+
+[node name="Tile_1_3" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)
+
+[node name="Tile_1_4" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 3)
+
+[node name="Tile_1_5" parent="NavigationRegion3D/Floor" instance=ExtResource("3_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 5)
+
+[node name="Walls" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="WallE0" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, -5)
+
+[node name="WallE1" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, -3)
+
+[node name="WallE4" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, 3)
+
+[node name="WallE5" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, 5)
+
+[node name="WallW0" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, -5)
+
+[node name="WallW1" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, -3)
+
+[node name="WallW2" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, -1)
+
+[node name="WallW3" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 1)
+
+[node name="WallW4" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 3)
+
+[node name="WallW5" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 5)
+
+[node name="CornerNW" parent="NavigationRegion3D/Walls" instance=ExtResource("5_kit_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -6)
+
+[node name="CornerNE" parent="NavigationRegion3D/Walls" instance=ExtResource("5_kit_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -6)
+
+[node name="CornerSW" parent="NavigationRegion3D/Walls" instance=ExtResource("5_kit_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 6)
+
+[node name="CornerSE" parent="NavigationRegion3D/Walls" instance=ExtResource("5_kit_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 6)
+
+[node name="Pipes" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Props" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Crate1" parent="NavigationRegion3D/Props" instance=ExtResource("6_kit_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 3)
+
+[node name="RockWalls" type="StaticBody3D" parent="NavigationRegion3D"]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8361, 0, -5.45)
+shape = SubResource("ConvexPolygonShape3D_2")
+
+[node name="Mesh0" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(0.1008, 0, -0.2517, 0, 2.0011, 0, 0.518, 0, 0.049, 1.8361, 1.0005, -5.45)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape1" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6353, 0, -4.5)
+shape = SubResource("ConvexPolygonShape3D_4")
+
+[node name="Mesh1" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(-0.0661, 0, -0.2508, 0, 2.5096, 0, 0.4887, 0, -0.0339, 1.6353, 1.2548, -4.5)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape2" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.561, 0, 2.789)
+shape = SubResource("ConvexPolygonShape3D_5")
+
+[node name="Mesh2" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(0.0371, 0, -0.2191, 0, 2.2303, 0, 0.4177, 0, 0.0194, 1.561, 1.1151, 2.789)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape3" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8636, 0, 4.55)
+shape = SubResource("ConvexPolygonShape3D_6")
+
+[node name="Mesh3" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(-0.0034, 0, -0.2298, 0, 2.0685, 0, 0.4227, 0, -0.0018, 1.8636, 1.0342, 4.55)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape4" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7405, 0, 5.5)
+shape = SubResource("ConvexPolygonShape3D_7")
+
+[node name="Mesh4" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(0.0086, 0, -0.2002, 0, 2.4122, 0, 0.3859, 0, 0.0045, 1.7405, 1.2061, 5.5)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape5" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7586, 0, -4.7319)
+shape = SubResource("ConvexPolygonShape3D_8")
+
+[node name="Mesh5" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(0.0496, 0, 0.2495, 0, 2.9329, 0, -0.4706, 0, 0.0263, -1.7586, 1.4664, -4.7319)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape6" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.772, 0, -2.55)
+shape = SubResource("ConvexPolygonShape3D_9")
+
+[node name="Mesh6" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(0.1028, 0, 0.2116, 0, 2.4686, 0, -0.5017, 0, 0.0433, -1.772, 1.2343, -2.55)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape7" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7357, 0, -3.5)
+shape = SubResource("ConvexPolygonShape3D_10")
+
+[node name="Mesh7" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(0.05, 0, 0.2468, 0, 2.1186, 0, -0.3686, 0, 0.0335, -1.7357, 1.0593, -3.5)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape8" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6342, 0, -0.7702)
+shape = SubResource("ConvexPolygonShape3D_11")
+
+[node name="Mesh8" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(0.0615, 0, 0.2358, 0, 1.9668, 0, -0.3851, 0, 0.0377, -1.6342, 0.9834, -0.7702)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape9" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7456, 0, 1.45)
+shape = SubResource("ConvexPolygonShape3D_12")
+
+[node name="Mesh9" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(-0.0688, 0, 0.203, 0, 2.1999, 0, -0.3457, 0, -0.0404, -1.7456, 1.0999, 1.45)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape10" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.685, 0, 0.5)
+shape = SubResource("ConvexPolygonShape3D_13")
+
+[node name="Mesh10" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(0.0125, 0, 0.2598, 0, 2.4132, 0, -0.547, 0, 0.0059, -1.685, 1.2066, 0.5)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape11" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7122, 0, 3.45)
+shape = SubResource("ConvexPolygonShape3D_14")
+
+[node name="Mesh11" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(-0.0333, 0, 0.205, 0, 2.4824, 0, -0.4661, 0, -0.0147, -1.7122, 1.2412, 3.45)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape12" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6914, 0, 2.5)
+shape = SubResource("ConvexPolygonShape3D_15")
+
+[node name="Mesh12" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(0.0055, 0, 0.2214, 0, 2.0756, 0, -0.3728, 0, 0.0033, -1.6914, 1.0378, 2.5)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape13" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8126, 0, 5.45)
+shape = SubResource("ConvexPolygonShape3D_16")
+
+[node name="Mesh13" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(-0.0533, 0, 0.2537, 0, 2.8032, 0, -0.363, 0, -0.0372, -1.8126, 1.4016, 5.45)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape14" type="CollisionShape3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6403, 0, 4.5)
+shape = SubResource("ConvexPolygonShape3D_17")
+
+[node name="Mesh14" type="MeshInstance3D" parent="NavigationRegion3D/RockWalls"]
+transform = Transform3D(-0.0293, 0, 0.2488, 0, 2.6606, 0, -0.5449, 0, -0.0134, -1.6403, 1.3303, 4.5)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="RockCorners" type="StaticBody3D" parent="NavigationRegion3D"]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="NavigationRegion3D/RockCorners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59, 0, -5.59)
+shape = SubResource("ConvexPolygonShape3D_18")
+
+[node name="Mesh0" type="MeshInstance3D" parent="NavigationRegion3D/RockCorners"]
+transform = Transform3D(-0.1824, 0, -0.2987, 0, 3, 0, 0.2987, 0, -0.1824, -1.59, 1.5, -5.59)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape1" type="CollisionShape3D" parent="NavigationRegion3D/RockCorners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.59, 0, -5.59)
+shape = SubResource("ConvexPolygonShape3D_19")
+
+[node name="Mesh1" type="MeshInstance3D" parent="NavigationRegion3D/RockCorners"]
+transform = Transform3D(-0.2321, 0, -0.262, 0, 3, 0, 0.262, 0, -0.2321, 1.59, 1.5, -5.59)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape2" type="CollisionShape3D" parent="NavigationRegion3D/RockCorners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59, 0, 5.59)
+shape = SubResource("ConvexPolygonShape3D_20")
+
+[node name="Mesh2" type="MeshInstance3D" parent="NavigationRegion3D/RockCorners"]
+transform = Transform3D(-0.1991, 0, 0.2878, 0, 3, 0, -0.2878, 0, -0.1991, -1.59, 1.5, 5.59)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Shape3" type="CollisionShape3D" parent="NavigationRegion3D/RockCorners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.59, 0, 5.59)
+shape = SubResource("ConvexPolygonShape3D_21")
+
+[node name="Mesh3" type="MeshInstance3D" parent="NavigationRegion3D/RockCorners"]
+transform = Transform3D(0.34, 0, 0.0829, 0, 3, 0, -0.0829, 0, 0.34, 1.59, 1.5, 5.59)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Sockets" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="SocketN" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketN" instance=ExtResource("8_kit_wall_doorway")]
+
+[node name="SocketS" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 6)
+
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketS" instance=ExtResource("8_kit_wall_doorway")]
+
+[node name="SocketE" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, 0)
+
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketE" instance=ExtResource("8_kit_wall_doorway")]
+
+[node name="EnemySpawns" type="Node3D" parent="."]
+
+[node name="Enemy1" type="Marker3D" parent="EnemySpawns" groups=["enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, 3)
+
+[node name="PickupSpawns" type="Node3D" parent="."]
+
+[node name="Pickup1" type="Marker3D" parent="PickupSpawns" groups=["pickup_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, -3)

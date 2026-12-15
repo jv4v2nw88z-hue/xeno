@@ -5,12 +5,15 @@ extends XenoTestScene
 ## that bakes on its own and reaches every spawn and socket. Sealing a socket closes it with wall.
 ## Stairwells (stairs_down, stairs_up) have no enemy spawns, a kit_stairs flight and StairsHead /
 ## StairsFoot markers one flight (half of data/run.json floor_height_m) apart, both descending
-## towards the room's -Z.
+## towards the room's -Z. The cavern rooms (cave_*) share their station twin's size, sockets and
+## spawns, are lined with rock (wall rocks, corner rocks), seal with the rock wall piece, and
+## cave_large has a ledge that navigation reaches up the kit ramp.
 ## Play (F6): the rooms stand in a row; walk with WASD, Space pulses, F1 shows the meshes.
 
 const ROOMS_DIR: String = "res://scenes/levels/rooms/"
 const SCENE_EXT: String = ".tscn"
-const KINDS: PackedStringArray = ["small", "medium", "large", "corridor", "junction", "safe", "stairs_down", "stairs_up"]
+const KINDS: PackedStringArray = ["small", "medium", "large", "corridor", "junction", "safe", "stairs_down", "stairs_up",
+	"cave_small", "cave_medium", "cave_large", "cave_corridor", "cave_junction"]
 const STAIR_KINDS: PackedStringArray = ["stairs_down", "stairs_up"]
 const STAIRS_HEAD: String = "StairsHead"
 const STAIRS_FOOT: String = "StairsFoot"
@@ -37,9 +40,19 @@ const SEALED_KIND: String = "medium"
 const SEALED_SOCKET: String = "SocketN"
 ## Half the kit's wall thickness (tools/gen_kit.py WALL_T).
 const WALL_HALF_M: float = 0.2
+const CAVE_SEALED_KIND: String = "cave_medium"
+const CAVE_PREFIX: String = "cave_"
+const ROCK_WALL_PIECE: String = "rock_wall"
+## How far a cave wall's rocks may stand proud of the wall face (tools/gen_kit.py, with a margin).
+const ROCK_PROUD_MAX_M: float = 0.45
+const LEDGE_KIND: String = "cave_large"
+const LEDGE_NODE: String = "NavigationRegion3D/Ledge"
+## Height of cave_large's ledge (tools/gen_rooms.py CAVE_LEDGE, the kit ramp's rise).
+const LEDGE_HEIGHT_M: float = 0.5
 
 var _rooms: Array[RoomModule] = []
 var _sealed: RoomModule
+var _cave_sealed: RoomModule
 
 @onready var _player: Player = $Player
 
@@ -55,6 +68,10 @@ func setup() -> void:
 	_sealed.sealed_sockets = PackedStringArray([SEALED_SOCKET])
 	_sealed.position = Vector3(0.0, 0.0, ROOM_SPACING_M)
 	add_child(_sealed)
+	_cave_sealed = (load(ROOMS_DIR + "room_" + CAVE_SEALED_KIND + SCENE_EXT) as PackedScene).instantiate() as RoomModule
+	_cave_sealed.sealed_sockets = PackedStringArray([SEALED_SOCKET])
+	_cave_sealed.position = Vector3(ROOM_SPACING_M, 0.0, ROOM_SPACING_M)
+	add_child(_cave_sealed)
 	_player.global_position = _rooms[0].global_position
 
 
@@ -81,6 +98,44 @@ func run_checks() -> void:
 	hit = _ray(open_room.global_position, Vector3.FORWARD)
 	check(hit.is_empty() or (hit.position as Vector3).z < open_room.global_position.z - half_z - TOLERANCE_M,
 		"the same ray in the open medium room goes out through the doorway")
+
+	await _check_caves()
+
+
+func _check_caves() -> void:
+	var socket: Node = _cave_sealed.find_child(SEALED_SOCKET, true, false)
+	var plugs: Array[Node] = socket.get_children().filter(
+		func(n: Node) -> bool: return n.get_meta(&"kit_piece", "") == ROCK_WALL_PIECE)
+	check(_cave_sealed.get_open_sockets().size() == 3 and plugs.size() == 2,
+		"sealing a cave room's socket closes it with two rock walls")
+	var face_z: float = _cave_sealed.global_position.z - _cave_sealed.size_m().y / 2.0 + WALL_HALF_M
+	var hit: Dictionary = _ray(_cave_sealed.global_position, Vector3.FORWARD)
+	var stop: float = (hit.position as Vector3).z if not hit.is_empty() else -INF
+	check(not hit.is_empty() and stop >= face_z - TOLERANCE_M and stop <= face_z + ROCK_PROUD_MAX_M,
+		"a ray north from the sealed cave room's centre stops at the rock wall (%.2f m from the wall face)" % (stop - face_z))
+	for room: RoomModule in _rooms:
+		if not room.room_kind.begins_with(CAVE_PREFIX):
+			continue
+		var twin: RoomModule = _rooms[KINDS.find(room.room_kind.trim_prefix(CAVE_PREFIX))]
+		var same: bool = room.size_cells == twin.size_cells and room.get_open_sockets().size() == twin.get_open_sockets().size() \
+			and room.get_enemy_spawns().size() == twin.get_enemy_spawns().size() \
+			and room.get_pickup_spawns().size() == twin.get_pickup_spawns().size() \
+			and room.get_objective_spots().size() == twin.get_objective_spots().size()
+		var rocks: int = room.find_children("Shape*", "CollisionShape3D", true, false).filter(
+			func(n: Node) -> bool: return (n as CollisionShape3D).shape is ConvexPolygonShape3D).size()
+		check(same and rocks > 0 and room.seal_wall_scene != null,
+			"%s: same size, sockets and spawns as %s, %d rocks, seals with rock" % [room.room_kind, twin.room_kind, rocks])
+	var large: RoomModule = _rooms[KINDS.find(LEDGE_KIND)]
+	var ledge := large.get_node_or_null(LEDGE_NODE) as StaticBody3D
+	check(ledge != null, "%s has a raised ledge" % LEDGE_KIND)
+	if ledge == null:
+		return
+	var shape := ledge.get_child(0) as CollisionShape3D
+	var top: Vector3 = shape.global_position + Vector3.UP * LEDGE_HEIGHT_M * 0.5
+	var map: RID = get_world_3d().navigation_map
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, large.global_position, top, true)
+	check(not path.is_empty() and path[path.size() - 1].distance_to(top) < NAV_SNAP_M,
+		"%s: navigation reaches the ledge top (%.2f m up) by the ramp" % [LEDGE_KIND, top.y - large.global_position.y])
 
 
 func _check_room(room: RoomModule) -> void:

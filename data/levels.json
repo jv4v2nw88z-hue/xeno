@@ -18,7 +18,7 @@
     "floors.crew_quarters_* / survey_labs_* / cavern_* (every key)"
   ],
   "rooms": {
-    "_doc": "Rooms the player walks into (RoomTracker). recharge_on_entry: per room kind, whether walking into a room of that kind for the first time on a floor makes a once-per-room ability ready again (Abilities.reset_recharge). A kind not listed counts as a room. Corridors, junctions and stairwells don't count, so the ability can't be refilled by walking a corridor.",
+    "_doc": "Rooms the player walks into (RoomTracker). recharge_on_entry: per room kind, whether walking into a room of that kind for the first time on a floor makes a once-per-room ability ready again (Abilities.reset_recharge). A kind not listed counts as a room. Corridors, junctions and stairwells (station or cave_) don't count, so the ability can't be refilled by walking a corridor.",
     "recharge_on_entry": {
       "small": true,
       "medium": true,
@@ -27,7 +27,12 @@
       "corridor": false,
       "junction": false,
       "stairs_down": false,
-      "stairs_up": false
+      "stairs_up": false,
+      "cave_small": true,
+      "cave_medium": true,
+      "cave_large": true,
+      "cave_corridor": false,
+      "cave_junction": false
     }
   },
   "interact": {

@@ -4,11 +4,11 @@
 [ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="2_sensor_dark"]
 [ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="3_sensor_grid"]
 [ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_stairs_up.tscn" id="4_room_stairs_up"]
-[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_medium.tscn" id="5_room_medium"]
-[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_small.tscn" id="6_room_small"]
-[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_corridor.tscn" id="7_room_corridor"]
-[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_large.tscn" id="8_room_large"]
-[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_junction.tscn" id="9_room_junction"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_cave_medium.tscn" id="5_room_cave_medium"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_cave_small.tscn" id="6_room_cave_small"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_cave_corridor.tscn" id="7_room_cave_corridor"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_cave_large.tscn" id="8_room_cave_large"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_cave_junction.tscn" id="9_room_cave_junction"]
 [ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_safe.tscn" id="10_room_safe"]
 [ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_stairs_down.tscn" id="11_room_stairs_down"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_terminal.tscn" id="12_kit_terminal"]
@@ -53,61 +53,61 @@ navigation_mesh = SubResource("NavigationMesh_2")
 [node name="StairsUp" parent="NavigationRegion3D/Rooms" instance=ExtResource("4_room_stairs_up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 
-[node name="Start" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+[node name="Start" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_cave_medium")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 
-[node name="Ledge" parent="NavigationRegion3D/Rooms" instance=ExtResource("6_room_small")]
+[node name="Ledge" parent="NavigationRegion3D/Rooms" instance=ExtResource("6_room_cave_small")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -6)
 sealed_sockets = PackedStringArray("SocketN")
 
-[node name="Tunnel1" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+[node name="Tunnel1" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_cave_corridor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
 sealed_sockets = PackedStringArray("SocketE")
 
-[node name="Grotto" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+[node name="Grotto" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_cave_medium")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
 
-[node name="DriftA" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+[node name="DriftA" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_cave_medium")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -6)
 sealed_sockets = PackedStringArray("SocketE", "SocketS")
 
-[node name="DriftLink" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+[node name="DriftLink" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_cave_corridor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -18)
 sealed_sockets = PackedStringArray("SocketE")
 
-[node name="DriftB" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+[node name="DriftB" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_cave_medium")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -30)
 sealed_sockets = PackedStringArray("SocketE", "SocketN")
 
-[node name="Pool" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+[node name="Pool" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_cave_medium")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -30)
 sealed_sockets = PackedStringArray("SocketN", "SocketS", "SocketW")
 
-[node name="Tunnel2" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+[node name="Tunnel2" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_cave_corridor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42)
 sealed_sockets = PackedStringArray("SocketE")
 
-[node name="Chamber" parent="NavigationRegion3D/Rooms" instance=ExtResource("8_room_large")]
+[node name="Chamber" parent="NavigationRegion3D/Rooms" instance=ExtResource("8_room_cave_large")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -56)
 sealed_sockets = PackedStringArray("SocketE")
 
-[node name="Hollow" parent="NavigationRegion3D/Rooms" instance=ExtResource("9_room_junction")]
+[node name="Hollow" parent="NavigationRegion3D/Rooms" instance=ExtResource("9_room_cave_junction")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -56)
 sealed_sockets = PackedStringArray("SocketN", "SocketS", "SocketW")
 
-[node name="TunnelNW" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+[node name="TunnelNW" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_cave_corridor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -70)
 sealed_sockets = PackedStringArray("SocketE")
 
-[node name="TunnelNE" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+[node name="TunnelNE" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_cave_corridor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -70)
 sealed_sockets = PackedStringArray("SocketE")
 
-[node name="Vault" parent="NavigationRegion3D/Rooms" instance=ExtResource("8_room_large")]
+[node name="Vault" parent="NavigationRegion3D/Rooms" instance=ExtResource("8_room_cave_large")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -84)
 sealed_sockets = PackedStringArray("SocketE", "SocketW")
 
-[node name="CorridorExit" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+[node name="CorridorExit" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_cave_corridor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -98)
 sealed_sockets = PackedStringArray("SocketE")
 

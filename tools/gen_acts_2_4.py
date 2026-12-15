@@ -15,7 +15,7 @@ import sys
 
 from gen_floor_common import build_floor
 from gen_kit import CELL_M
-from gen_rooms import ROOMS
+from gen_rooms import CAVE_FROM, CAVE_KEEP, ROOMS
 
 BOSS_SCENE = "res://scenes/enemies/boss_act%d.tscn"
 BOSS_OBJECTIVE = "kill_boss"
@@ -249,8 +249,22 @@ def survey_labs_03():
 
 
 # --- Act 4: the Cavern (placeholder) --------------------------------------------------------------
-# docs/07-story-world.md wants organic point clouds and no walls you can trust; that needs new
-# rooms (or no rooms). For now the cavern is the same grey-box kit, bigger and with more loops.
+# docs/07-story-world.md wants organic point clouds and no walls you can trust. The layouts are
+# planned with the station kinds, then caved(): every small, medium, large, corridor and junction
+# becomes its rock-lined cave_ twin (tools/gen_rooms.py, same size, sockets and spawns); the safe
+# room and the stairwells stay station rooms.
+
+def caved(spec):
+    spec["layout"] = [(name, "cave_" + kind if "cave_" + kind in CAVE_FROM else kind, center, yaw)
+                      for name, kind, center, yaw in spec["layout"]]
+    kinds = {name: kind for name, kind, _, _ in spec["layout"]}
+    for room, _, local in spec.get("enemies", []):
+        kind = kinds[room]
+        if kind in CAVE_FROM:
+            assert tuple(local) in CAVE_KEEP[kind] + [tuple(p) for p in ROOMS[kind]["enemy"]], \
+                "%s: add %s to gen_rooms.py CAVE_KEEP[%s] so the rocks keep clear of it" % (room, local, kind)
+    return spec
+
 
 def cavern_01():
     p = Plan()
@@ -265,7 +279,7 @@ def cavern_01():
     p.add("TunnelNE", "corridor", (4, p.where["TunnelNW"][1][1]))
     p.spine("Vault", "large", 0, 180)
     standard_end(p)
-    return dict(
+    return caved(dict(
         floor_id="cavern_01", root="Cavern01", layout=p.layout,
         objective=dict(kind="interact", room="Chamber", spot=(0, -3, 0), piece="terminal", interact=(0, 0, -1.2),
                        objective_id="plant_survey_beacon"),
@@ -277,7 +291,7 @@ def cavern_01():
                  ("Vault", "mimic", (7.4, -5.3)), ("DriftB", "mimic", (3.4, -4.5)),
                  ("Pool", "listener", (-4.0, -2.0)), ("Ledge", "listener", (1.5, 1.5)),
                  ("DriftA", "listener", (-4.0, -2.0))],
-        rooms=(18, 24), loops=(2, 3))
+        rooms=(18, 24), loops=(2, 3)))
 
 
 def cavern_02():
@@ -291,7 +305,7 @@ def cavern_02():
     p.east("Rift", "Hollow", "small")
     p.spine("Tunnel3", "corridor").spine("Nest", "large")
     standard_end(p, 4)
-    return dict(
+    return caved(dict(
         floor_id="cavern_02", root="Cavern02", layout=p.layout,
         objective=dict(kind="keycard", room="VeinB", marker="Pickup3", objective_id="find_core_key"),
         pickups=pickups(("Ledge", "Pickup1", "ammo"), ("SeamA", "Pickup1", "medkit"),
@@ -302,18 +316,18 @@ def cavern_02():
                  ("Nest", "mimic", (7.4, -5.3)), ("SeamA", "mimic", (3.4, -4.5)),
                  ("VeinA", "listener", (-4.0, -2.0)), ("SeamB", "listener", (-4.0, -2.0)),
                  ("Hollow", "listener", (1.5, 1.5))],
-        rooms=(18, 24), loops=(2, 3))
+        rooms=(18, 24), loops=(2, 3)))
 
 
 def cavern_03():
-    return boss_floor("cavern_03", "Cavern03", 4, "junction",
+    return caved(boss_floor("cavern_03", "Cavern03", 4, "junction",
                       [("Armoury", "Pickup1", "ammo"), ("WingA", "Pickup1", "medkit"),
                        ("WingB", "Pickup1", "ammo"), ("Antechamber", "Pickup1", "battery"),
                        ("BossArena", "Pickup1", "ammo"), ("BossArena", "Pickup2", "medkit"),
                        ("BossArena", "Pickup3", "emp")],
                       [("Hall", "mimic", (3.4, -4.5)), ("WingA", "mimic", (3.4, -4.5)),
                        ("WingB", "mimic", (3.4, -4.5)), ("BossArena", "mimic", (7.4, -5.3)),
-                       ("Side", "mimic", (1.9, 3.0)), ("Armoury", "listener", (1.5, 1.5))])
+                       ("Side", "mimic", (1.9, 3.0)), ("Armoury", "listener", (1.5, 1.5))]))
 
 
 FLOORS = [crew_quarters_01, crew_quarters_02, crew_quarters_03, survey_labs_01, survey_labs_02,

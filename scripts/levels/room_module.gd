@@ -13,8 +13,9 @@ extends Node3D
 ## for tests and previews). In a floor the floor's region bakes every room at once, so doorways
 ## between rooms join up; a room never bakes itself.
 ##
-## sealed_sockets: sockets to close with plain wall when the room loads (the doorway is removed
-## and the socket leaves the "door_socket" group), so one room scene serves many layouts.
+## sealed_sockets: sockets to close with wall when the room loads (the doorway is removed and the
+## socket leaves the "door_socket" group), so one room scene serves many layouts. The wall is
+## seal_wall_scene (the cavern rooms' rock wall), or the plain kit wall when that is unset.
 
 ## Every room joins this group (RoomTracker finds them by it).
 const ROOM_GROUP: StringName = &"room"
@@ -33,11 +34,14 @@ const PLUG_OFFSETS_M: PackedFloat32Array = [-1.0, 1.0]
 
 ## Room size in 2 m cells (x, z). The room's origin is its centre, on a grid vertex.
 @export var size_cells: Vector2i = Vector2i.ONE
-## "small", "medium", "large", "corridor", "junction", "safe".
+## "small", "medium", "large", "corridor", "junction", "safe", "stairs_down", "stairs_up", or a
+## cavern room: "cave_small", "cave_medium", "cave_large", "cave_corridor", "cave_junction".
 @export var room_kind: String = ""
 ## No enemy spawns; the director should leave it alone (docs/02-core-loop.md safe room).
 @export var is_safe_room: bool = false
 @export var sealed_sockets: PackedStringArray = PackedStringArray()
+## The kit wall piece that seals a socket, one on each cell of the doorway. Unset: kit_wall.
+@export var seal_wall_scene: PackedScene
 
 
 func _ready() -> void:
@@ -58,7 +62,7 @@ func seal_socket(socket_name: String) -> bool:
 		socket.remove_child(doorway)
 		doorway.queue_free()
 	for offset: float in PLUG_OFFSETS_M:
-		var wall := WALL_SCENE.instantiate() as Node3D
+		var wall := (seal_wall_scene if seal_wall_scene != null else WALL_SCENE).instantiate() as Node3D
 		wall.position = Vector3(offset, 0.0, 0.0)
 		socket.add_child(wall)
 	socket.remove_from_group(SOCKET_GROUP)
