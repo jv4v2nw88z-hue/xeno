@@ -103,7 +103,9 @@ date and reason.
 
 - [ ] **Difficulty per act.** Placeholder steps today (health 1.0 / 1.2 / 1.45 / 1.75, speed up to 1.15,
       pressure up to 1.5, up to 3 more enemies alive). What should each act really ask of the player?
-- [ ] **Bosses for Acts 2 to 4.** Who are they, and does every act end in a boss?
+- [ ] **Bosses for Acts 2 to 4.** Placeholders since agent/bosses-2-4: THE HOST (Act 2, only the focus beam exposes it), THE ARRAY (Act 3, only a pulse exposes it, and it answers pulses with a nova), THE DEEP (Act 4, burrows out of reach). Who are they really, what do they look like, and should each one's exposure rule stay?
+- [ ] **The act-cleared screen.** A banner and a card on the stairs today, with placeholder lines. Should it show story, stats or a choice instead?
+- [ ] **The run's last floor.** Cavern 3 has stairs down that lead nowhere; the run ends 2.5 s after THE DEEP dies. Keep the stairs (for an ending scene) or drop them?
 - [ ] **Between acts.** Straight down the stairs today. Should the hub, a safe room or a story beat sit between acts?
 - [ ] **The cavern's look.** Organic rooms, a different grid colour, or the same kit?
 - [ ] **The end of Act 4.** Which ending plays, and is a cleared run saved as a win in the meta save?

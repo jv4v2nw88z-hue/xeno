@@ -574,6 +574,33 @@ Agent 9 (`docs/agents/9-boss.md`). Every number, name and line below is a placeh
 - **Objective line:** the boss floor has no exit, so after the kill the line and marker go blank (new tracker rule).
 - **Sound:** no new sounds. The boss reuses the Stalker voice pitched down and emits `sound_cue` for the audio agent.
 
+## 2026-12-15: Placeholder bosses for Acts 2 to 4, stairs after every boss, act-cleared screen (agent/bosses-2-4)
+
+Every name, number, attack and line below is a placeholder (the user's "placeholders everywhere" request).
+- **One Boss script, a type per act:** `Boss` gets `boss_type` and reads its section of `data/enemies.json`
+  (`boss_act1`..`boss_act4`). New attacks live beside the Foreman's (slam, charge, spit). *Why:* the
+  four fights share waking, armour, phase 2, the health bar, the death and the sound hooks, so a copy
+  per act would drift. *Alternative:* a subclass per boss (cleaner per fight, four times the upkeep).
+- **Each boss plays with the lidar differently** (pillar 1): THE HOST (Act 2) is only exposed by the
+  focus beam, so pulsing it does nothing but give you away; THE ARRAY (Act 3) is only exposed by a
+  pulse and answers pulses between attacks with a nova, so each scan is a trade; THE DEEP (Act 4)
+  burrows out of reach of shots, scans and EMPs, then erupts under you. Attacks: lash, blink, summon
+  Drifters (Host); sweeping beam, bullet nova, summon a swarm (Array); burrow, erupt, acid pools, nova,
+  summon a Stalker and a Drifter (Deep). Adds die with their boss. *Alternative:* the Foreman with
+  bigger numbers in each act (no new reason to play differently).
+- **Stairs after every boss:** every boss floor (pump_halls_boss too) now has a locked exit, a safe room
+  and stairs down; the boss's death opens the exit and the player walks down into the next act, like
+  any floor. The run's last floor (Cavern 3) still ends the run 2.5 s after the boss dies. *Why:* the
+  brief asked for the descent to play between acts. *Alternative:* keep the instant swap.
+- **Act-cleared screen:** a banner when a boss dies (ACT N CLEARED / <BOSS> IS DOWN / THE WAY DOWN IS
+  OPEN) and a card on the stairs into the next act (NEXT: ACT N+1 <NAME>), added by RunScene so every
+  run scene has it. Text and timings in `data/levels.json act_screen`. *Alternative:* a pause screen
+  with stats between acts (stops the run's pace; the run summary already has stats).
+- **Objective tracker:** with stairs on the boss floor, the line reads REACH THE STAIRS after the kill
+  (it was blank).
+- **The boss stub objectives are gone** (`boss_stub_act_2/3/4` in levels.json and hud.json); every
+  act's last floor uses `kill_boss`.
+
 ## 2026-12-15: Acts 2 to 4 as placeholder floors in one run (agent/acts-2-4)
 
 - **Decision:** a run now goes through all four acts, three floors each: Pump halls, Crew quarters,
