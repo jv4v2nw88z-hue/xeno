@@ -59,7 +59,7 @@ material (`assets/materials/sensor_black.tres`) unless it is inside a lit area.
 
 From Agent 4's log (2026-12-14). Scripts in `tools/blender/`; the import hook is `scripts/levels/unseen_import.gd`.
 
-**Checked 2026-12-14 with Blender 5.3.1** (on the dev PC it is the Steam install at `F:\SteamLibrary\steamapps\common\Blender\blender.exe`, not on PATH; use the full path in the commands below). The block-out, the export checker and the Godot import hook all work: the generator (140 triangles, 5 colliders) and the water tank (196 triangles, 3 colliders) imported with meshes on render layer 2 only and colliders on physics layer 1. The block-outs are not committed: they are the starting point for modelling, not art.
+**Install Blender through Steam** (app 365670, free; Steam keeps it updated). Don't use winget: its download from blender.org is refused (403). **Checked 2026-12-14 with Blender 5.3.1** (on the dev PC it is the Steam install at `F:\SteamLibrary\steamapps\common\Blender\blender.exe`, not on PATH; use the full path in the commands below). The block-out, the export checker and the Godot import hook all work: the generator (140 triangles, 5 colliders) and the water tank (196 triangles, 3 colliders) imported with meshes on render layer 2 only and colliders on physics layer 1. The block-outs are not committed: they are the starting point for modelling, not art.
 
 1. **Units.** Scene > Units: Metric, Unit Scale 1.0. Model Z-up; 1 unit = 1 m. Props have their origin
    at the bottom centre, on the floor (Z = 0). Forward (Godot -Z) is Blender +Y.

@@ -514,3 +514,9 @@ Agent 1 (`docs/agents/1-lidar.md`):
 Agent 2 (`docs/agents/2-enemies.md`):
 - **Growl cooldown:** 2.5 s for every enemy type. An alert inside it redirects the enemy silently. *Why:* footsteps alerted a Drifter about 3 times a second.
 - **`PulseTag` labels:** use the palette's enemy colour, and hide while a sensor HUD is in the scene, because the HUD already names every contact.
+
+## 2026-12-14: Blender comes from Steam
+
+- **Decision:** the team installs Blender through Steam (app 365670), the owner's choice. On the dev PC it is at `F:\SteamLibrary\steamapps\common\Blender\blender.exe` (not on PATH).
+- **Why:** Steam keeps every machine on the current release without manual updates; winget's download from blender.org was refused (403).
+- **Alternatives:** winget or the Microsoft Store (not used).
