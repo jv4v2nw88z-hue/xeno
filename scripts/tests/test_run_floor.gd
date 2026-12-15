@@ -118,6 +118,10 @@ func run_checks() -> void:
 		check(up_head.distance_to(down_foot) < STAIRS_MEET_M and is_equal_approx(next_level.global_position.y, old.global_position.y - floor_height),
 			"%s sits %.1f m lower, its arrival stairs meeting the stairs down" % [next_id, floor_height])
 		check(_run.descending and player.descending, "the player is walking down the stairs")
+		var act_screen := _run.get_node_or_null(^"ActClearedScreen") as ActClearedScreen
+		var new_act: bool = ActRules.act_of(from_id) != ActRules.act_of(next_id)
+		check(act_screen != null and act_screen.card_showing() == new_act,
+			"the act-cleared card shows on the stairs only between acts (%s)" % ("shown" if new_act else "not shown"))
 		check(not player.take_damage(TEST_DAMAGE, player.global_position) and is_equal_approx(player.health_fraction(), health_before),
 			"the player can't be hurt on the stairs")
 		var director_asleep: bool = director.process_mode == Node.PROCESS_MODE_DISABLED

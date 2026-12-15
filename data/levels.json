@@ -104,6 +104,20 @@
     "_doc": "BossFloor: on the run's last floor (or a boss floor with no ExitZone), seconds between the boss's death and Events.floor_completed (RUN CLEARED), so the death burst plays out. Boss floors with stairs end at their ExitZone like any floor. PLACEHOLDER.",
     "clear_delay_s": 2.5
   },
+  "act_screen": {
+    "_doc": "ActClearedScreen (scripts/ui/act_cleared_screen.gd), PLACEHOLDER text and timings. banner: across the top when a boss dies (title % act, boss_down % the boss's name, then way_down, or last_act on the run's last floor), shown banner_s then faded over banner_fade_s. card: over the screen while the player walks down into the next act (title % the act cleared, next % the next act's number and name), held card_hold_s after the next floor is entered, then faded over card_fade_s. canvas_layer: below the upgrade pick (40) and the pause menu (50).",
+    "canvas_layer": 30,
+    "banner_s": 4.0,
+    "banner_fade_s": 0.8,
+    "card_hold_s": 1.5,
+    "card_fade_s": 1.0,
+    "card_backdrop_alpha": 0.7,
+    "title": "ACT %d CLEARED",
+    "boss_down": "%s IS DOWN",
+    "way_down": "THE WAY DOWN IS OPEN",
+    "last_act": "THE LAST SIGNAL GOES QUIET",
+    "next": "NEXT: ACT %d  %s"
+  },
   "locked_exit": {
     "_doc": "A door that sinks into the floor over open_s once its objective is done.",
     "open_s": 1.5,

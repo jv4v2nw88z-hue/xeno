@@ -60,7 +60,7 @@ static func summary_text(summary: Dictionary) -> String:
 		"PULSES %d   PICKUPS %d   DAMAGE TAKEN %d" % [summary["pulses"], summary["pickups"], roundi(summary["damage_taken"])],
 		"",
 		"DATA SALVAGED +%d   (KEPT: %d BANKED)" % [summary["data"], summary["data_banked"]],
-		"ALL 4 ACTS CLEARED (Acts 2 to 4 and their boss stubs are placeholders)" if cleared
+		"ALL 4 ACTS CLEARED (Acts 2 to 4 and their bosses are placeholders)" if cleared
 			else "BUILD LOST IN ACT %d: %s" % [ActRules.current_act, ActRules.display_name()],
 		"",
 		"R / Back: return to the hub",
