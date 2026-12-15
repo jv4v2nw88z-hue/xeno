@@ -15,7 +15,8 @@
     "minimap_marker_inset_px",
     "objective_font_size",
     "objective_outline_px",
-    "objective_gap_px"
+    "objective_gap_px",
+    "objective_text for the Acts 2-4 objectives and boss stubs"
   ],
   "minimap_enabled": true,
   "_minimap_doc": "minimap_hz: map refreshes per second (camera, points and marks), not every frame. minimap_radius_m: metres from the player to the map's edge (the map is a square, north up: screen up is world -Z). minimap_point_size_m / _px: the dot size on the map (billboard quads / hardware points); the game's own dots are too small to see at map scale.",
@@ -45,6 +46,15 @@
     "restore_power": "RESTORE POWER",
     "find_keycard": "FIND THE KEYCARD",
     "extract_log": "EXTRACT THE LOG",
+    "find_bunk_keycard": "FIND THE BUNK KEYCARD",
+    "read_crew_log": "READ THE CREW LOG",
+    "restart_scanner_array": "RESTART THE SCANNER ARRAY",
+    "find_lab_keycard": "FIND THE LAB KEYCARD",
+    "plant_survey_beacon": "PLANT THE SURVEY BEACON",
+    "find_core_key": "FIND THE CORE KEY",
+    "boss_stub_act_2": "BOSS STUB: HOLD E IN THE ARENA",
+    "boss_stub_act_3": "BOSS STUB: HOLD E IN THE ARENA",
+    "boss_stub_act_4": "BOSS STUB: HOLD E IN THE ARENA",
     "default": "COMPLETE THE OBJECTIVE"
   },
   "state_text": {
