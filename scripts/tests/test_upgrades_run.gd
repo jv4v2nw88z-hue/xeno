@@ -14,7 +14,11 @@ const TEST_META_PATTERN: String = "user://test_upgrades_run_meta_%d.json"
 const RUN_SCENE_PATH: String = "res://scenes/run/run_pump_halls_01.tscn"
 const SEED: int = 777
 const SETTLE_FRAMES: int = 10
-const FLOOR_SWAP_FRAMES: int = 5
+## Seconds past the descent (descent_s + old_floor_fade_s) before a floor change counts as stuck.
+const DESCENT_SPARE_S: float = 2.0
+const RUN_FILE: String = "run"
+const TRANSITION_KEY: String = "floor_transition."
+const FLOOR_2: String = "pump_halls_02"
 const AUTO_SCANNER: String = "auto_scanner"
 const EXTRA_FRAMES: int = 20
 const NEVER: int = 999
@@ -24,6 +28,7 @@ var _meta_path: String = TEST_META_PATTERN % ProjectSettings.globalize_path("res
 var _run: RunScene
 var _noises: Array[float] = []
 var _pulses_from_auto: int = 0
+var _entered: Array[String] = []
 
 
 func setup() -> void:
@@ -38,6 +43,7 @@ func setup() -> void:
 
 
 func run_checks() -> void:
+	Events.floor_entered.connect(_on_floor_entered)
 	await wait_physics_frames(SETTLE_FRAMES)
 	var upgrades := _run.get_node(^"Upgrades") as RunUpgrades
 	var player := _run.get_node(^"Player") as Player
@@ -62,8 +68,8 @@ func run_checks() -> void:
 	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(_meta_path))
 	check(saved is Dictionary and ((saved as Dictionary).get(GameState.META_STORY_UPGRADES, []) as Array).has(AUTO_SCANNER),
 		"and saved to the meta file at once")
-	await wait_physics_frames(FLOOR_SWAP_FRAMES)
-	check(_run.current_floor_id() == "pump_halls_02", "the run goes on to floor 2")
+	await _wait_for_floor(FLOOR_2)
+	check(_run.current_floor_id() == FLOOR_2, "the run goes on to floor 2")
 	check(upgrades.screen.is_banner_shown() and upgrades.screen.banner_label.text.contains(UpgradeRules.display_name(AUTO_SCANNER)),
 		"floor 2 shows the story banner naming the auto scanner")
 	check(not get_tree().paused and not upgrades.screen.is_picking(), "the banner doesn't pause the game")
@@ -85,7 +91,7 @@ func run_checks() -> void:
 	upgrades.next_pick_at = upgrades.floors_cleared + 1
 	Events.floor_completed.emit(_run.current_floor_id())
 	check(upgrades.pick_pending and not upgrades.screen.is_picking(), "a due pick waits for the next floor")
-	await wait_physics_frames(FLOOR_SWAP_FRAMES)
+	await _wait_for_floor("pump_halls_03")
 	check(_run.current_floor_id() == "pump_halls_03", "the run goes on to floor 3")
 	check(upgrades.screen.is_picking() and get_tree().paused, "on floor 3 the pick is open and the game paused")
 	check(upgrades.current_offers.size() == Data.integer(UpgradeRules.DATA_FILE, "picks.choices"),
@@ -150,7 +156,8 @@ func run_checks() -> void:
 	check(next.picked_count() == 0, "and none of the picked upgrades")
 	Events.floor_completed.emit(FLOOR_1)
 	check(next.level_of(AUTO_SCANNER) == 1 and next.story.size() == 1, "finishing floor 1 again gives nothing twice")
-	await wait_physics_frames(FLOOR_SWAP_FRAMES)
+	_entered.clear()
+	await _wait_for_floor(FLOOR_2)
 	check(not next.screen.is_banner_shown(), "and shows no story banner")
 
 	_run.queue_free()
@@ -186,3 +193,18 @@ func _play_mode() -> void:
 	upgrades.screen.show_banner(UpgradeRules.story_title(FLOOR_1),
 		"%s: %s" % [UpgradeRules.display_name(AUTO_SCANNER), UpgradeRules.story_text(FLOOR_1)])
 	upgrades.open_pick()
+
+
+## Waits through the descent until floor_entered(floor_id) fires, or gives up after the descent's
+## length plus a spare.
+func _wait_for_floor(floor_id: String) -> void:
+	var limit_s: float = Data.num(RUN_FILE, TRANSITION_KEY + "descent_s") + Data.num(RUN_FILE, TRANSITION_KEY + "old_floor_fade_s") + DESCENT_SPARE_S
+	var limit: int = roundi(limit_s * Engine.physics_ticks_per_second)
+	for _i: int in limit:
+		if not _entered.is_empty() and _entered[-1] == floor_id:
+			return
+		await get_tree().physics_frame
+
+
+func _on_floor_entered(floor_id: String) -> void:
+	_entered.append(floor_id)

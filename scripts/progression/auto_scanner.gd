@@ -5,7 +5,7 @@ extends Node3D
 ## Walls and enemies it touches show as with a pulse (enemies are tagged). It is quiet, not silent:
 ## each scan is a noise of noise_radius_m (Events.noise_made), so enemies close by hear it, but
 ## it is not a pulse (no Events.pulse_emitted: Listeners, the camera zoom and the pulse count ignore
-## it). It waits while the player is dead and while the player's own pulse is under way.
+## it). It waits while the player is dead or walking down the stairs, and while the player's own pulse is under way.
 ## RunUpgrades adds it and calls set_level() when the build changes.
 
 const MOD_ID: String = "auto_scanner"
@@ -55,7 +55,7 @@ func time_to_next() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	if level <= 0 or _player == null or not is_instance_valid(_player) or _player.dead:
+	if level <= 0 or _player == null or not is_instance_valid(_player) or _player.dead or _player.descending:
 		return
 	_next_s -= delta
 	if _next_s > 0.0:
