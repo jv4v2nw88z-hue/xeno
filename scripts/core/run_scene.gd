@@ -18,6 +18,7 @@ extends Node3D
 ## at once, as before. The last floor of the act ends the run as cleared (no act boss yet). Not
 ## built yet: the safe room's mod pick between floors.
 ## start_floor: begin on a later floor (run_pump_halls_02/03.tscn, for playtests).
+## At the start, the hub's rooms and perks are applied to the player (HubRules.apply_to_player).
 
 ## A new floor is in place and the player stands on its PlayerSpawn.
 signal floor_loaded(floor_id: String)
@@ -82,7 +83,11 @@ func _ready() -> void:
 		if enemy != null:
 			enemy.global_position = level.call(SPAWN_METHOD, ENEMY_SPAWNS[enemy_name])
 	Events.floor_completed.connect(_on_floor_completed)
-	GameState.begin_run()
+	var player := get_node_or_null(PLAYER_NODE)
+	GameState.begin_run(String(player.get("character_id")) if player != null and "character_id" in player else "")
+	# The hub's rooms and perks (docs/contracts.md "Meta progression"), once per run.
+	if player != null:
+		HubRules.apply_to_player(player, GameState.active_modifiers)
 	Events.floor_entered.emit(current_floor_id())
 
 

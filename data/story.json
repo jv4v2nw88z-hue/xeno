@@ -1,0 +1,25 @@
+{
+  "_doc": "Story logs, hints and hub lines (docs/07-story-world.md). ALL TEXT IS PLACEHOLDER: the crew names and log script are unwritten. A log is found once and kept for good (it is not part of the build). found says how: \"start\" (known from the first boot), \"runs:N\" (after N runs have ended: the hub changes after each death, as in Hades), \"objective:<id>\" (a floor objective of data/levels.json completed), \"floor:<id>\" (a floor of data/levels.json finished), \"act:N\" (act N cleared). Logs are only readable in the hub once the comms room is built (data/hub.json); before that they show as encrypted. hints: shown on the comms screen, one per run (cycling). hub_lines: what the hub says when you come back, picked by the number of runs so far (the last one repeats).",
+  "_placeholder": ["logs", "hints", "hub_lines"],
+  "logs": [
+    { "id": "boot_record", "title": "[PLACEHOLDER] Boot record", "speaker": "WARDEN-7", "found": "start", "text": "[PLACEHOLDER] Maintenance unit WARDEN-7 online. Control room sealed. No crew response on any channel. Lidar survey array: still pulsing." },
+    { "id": "crew_roster", "title": "[PLACEHOLDER] Crew roster", "speaker": "Station system", "found": "runs:1", "text": "[PLACEHOLDER] Kestrel Station survey team, twelve names. Eleven marked MISSING. One marked TRANSFERRED BELOW." },
+    { "id": "pump_foreman", "title": "[PLACEHOLDER] Pump foreman's note", "speaker": "Pump foreman", "found": "objective:restore_power", "text": "[PLACEHOLDER] Power's back on the pump line, but every time the survey array fires the water in tank 3 ripples. Something under the floor is listening." },
+    { "id": "keycard_owner", "title": "[PLACEHOLDER] Security badge memo", "speaker": "Security officer", "found": "objective:find_keycard", "text": "[PLACEHOLDER] Whoever finds this card: the lower halls are locked for a reason. Don't scan down there. They hear it." },
+    { "id": "survey_extract", "title": "[PLACEHOLDER] Survey extract", "speaker": "Survey lead", "found": "objective:extract_log", "text": "[PLACEHOLDER] Pulse 4,112 came back with an echo we didn't send. Pulse 4,113 came back with two. We are not mapping the cavern. It is mapping us." },
+    { "id": "night_shift", "title": "[PLACEHOLDER] Night shift", "speaker": "Unknown", "found": "runs:3", "text": "[PLACEHOLDER] Static, then breathing, then a voice reading out the station's room numbers in order." },
+    { "id": "act_one_done", "title": "[PLACEHOLDER] Pump halls cleared", "speaker": "WARDEN-7", "found": "act:1", "text": "[PLACEHOLDER] Pump halls quiet. The stairwell to the crew quarters is open. The pulses from below are getting closer together." }
+  ],
+  "hints": [
+    "[PLACEHOLDER] Every pulse you fire tells them where you are. Move after you scan.",
+    "[PLACEHOLDER] The passive sweep is silent. Use it when you only need the walls.",
+    "[PLACEHOLDER] A Mimic shows as wall until it moves. Watch for walls that weren't there.",
+    "[PLACEHOLDER] Salvaged data comes from kills, objectives and every floor you finish."
+  ],
+  "hub_lines": [
+    "[PLACEHOLDER] The control room hums. Salvaged data can bring its rooms back online.",
+    "[PLACEHOLDER] You came back. The array kept pulsing while you were gone.",
+    "[PLACEHOLDER] Again. The door seals behind you, the same as last time.",
+    "[PLACEHOLDER] The rooms remember you, even if you don't remember them."
+  ]
+}

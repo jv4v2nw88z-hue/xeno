@@ -1,19 +1,41 @@
 class_name HubScreen
 extends Control
-## The hub (prototype placeholder for docs/06-progression.md "Between runs"): what carries over
-## between runs (runs, best time, Drifters killed, salvaged data) and the key to start a new run.
-## The base rooms, perks and story that salvaged data buys are not built yet.
-## "interact" (E / A) or Enter starts a run (GameState.start_run); "pause" (Esc) quits.
-## Left / right (A / D, stick, arrows) picks the character: every entry in data/characters.json.
+## The hub (docs/06-progression.md "Between runs"): the sealed control room WARDEN-7 boots in.
+## What carries over between runs (runs, best time, kills, salvaged data), a line that changes as
+## runs go by, the character select, and three tabs:
+##   BASE:  START RUN, then the base rooms (workshop, med bay, comms) bought with salvaged data.
+##   PERKS: the chosen character's perk tree (about 8 nodes, two branches), bought with data.
+##   LOGS:  story logs found in runs; the comms room decodes them, and shows a hint.
+## Rules live in HubRules; costs, names and text in data/hub.json and data/story.json (placeholders).
+## Keys: W / S (up / down) choose, E / Enter activates (start, build, buy, read), Tab / Shift+Tab
+## changes tab, A / D (left / right) changes character, Space starts a run from any tab, Esc quits.
 
-const TITLE_SIZE: int = 64
-const FONT_SIZE: int = 24
-const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
+enum Tab { BASE, PERKS, LOGS }
+
+const HUB_FILE: String = "hub"
+const UI_KEY: String = "ui."
 const CHARACTERS_FILE: String = "characters"
 const NAME_KEY: String = "display_name"
+const TAB_NAMES: PackedStringArray = ["BASE", "PERKS", "LOGS"]
+const KIND_START: String = "start"
+const KIND_ROOM: String = "room"
+const KIND_PERK: String = "perk"
+const KIND_LOG: String = "log"
+const CURSOR: String = "> "
+const NO_CURSOR: String = "  "
+
+var current_tab: Tab = Tab.BASE
+var cursor: int = 0
+## The answer to the last activation ("BUILT COMMS", "NEED 12 MORE DATA"), shown under the details.
+var last_message: String = ""
 
 var _stats: Label
+var _line: Label
 var _character: Label
+var _tabs: Label
+var _list: VBoxContainer
+var _detail: Label
+var _message: Label
 
 
 func _ready() -> void:
@@ -27,39 +49,81 @@ func _ready() -> void:
 	column.set_anchors_preset(Control.PRESET_FULL_RECT)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(column)
-	column.add_child(_make_label("XENO", TITLE_SIZE))
-	column.add_child(_make_label("HUB", FONT_SIZE))
-	_stats = _make_label(stats_text(), FONT_SIZE)
+	var font: int = Data.integer(HUB_FILE, UI_KEY + "font_size")
+	var small: int = Data.integer(HUB_FILE, UI_KEY + "small_font_size")
+	column.add_child(_make_label("XENO", Data.integer(HUB_FILE, UI_KEY + "title_size")))
+	column.add_child(_make_label("HUB", font))
+	_line = _make_label("", small, "dim_color")
+	_line.name = "Line"
+	column.add_child(_line)
+	_stats = _make_label("", font)
 	_stats.name = "Stats"
 	column.add_child(_stats)
-	_character = _make_label(character_text(), FONT_SIZE)
+	_character = _make_label("", font)
 	_character.name = "Character"
 	column.add_child(_character)
-	column.add_child(_make_label("\n< / >: character      E / A / Enter: start a run      Esc: quit", FONT_SIZE))
+	_tabs = _make_label("", font)
+	_tabs.name = "Tabs"
+	column.add_child(_tabs)
+	_list = VBoxContainer.new()
+	_list.name = "List"
+	column.add_child(_list)
+	_detail = _make_label("", small, "dim_color")
+	_detail.name = "Detail"
+	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail.custom_minimum_size.x = Data.num(HUB_FILE, UI_KEY + "detail_width_px")
+	_detail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(_detail)
+	_message = _make_label("", small, "cursor_color")
+	_message.name = "Message"
+	column.add_child(_message)
+	column.add_child(_make_label(
+		"\nW / S: choose   E / Enter: start, build, buy, read   Tab: next tab   A / D: character   Space: start a run   Esc: quit",
+		small, "dim_color"))
+	refresh()
 
 
 func stats_text() -> String:
 	var meta: Dictionary = GameState.meta
 	return "\n".join([
 		"",
-		"RUNS %d   BEST TIME %s   DRIFTERS KILLED %d" % [meta["runs"], GameState.format_time(meta["best_time_s"]), meta["total_kills"]],
+		"RUNS %d   BEST TIME %s   KILLS %d" % [meta["runs"], GameState.format_time(meta["best_time_s"]), meta["total_kills"]],
 		"SALVAGED DATA %d" % meta["data_banked"],
-		"(workshop, med bay and comms are not built yet)",
 	])
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left"):
-		get_viewport().set_input_as_handled()
+		_handled()
 		select_character(-1)
 	elif event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right"):
-		get_viewport().set_input_as_handled()
+		_handled()
 		select_character(1)
-	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
-		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"move_up") or event.is_action_pressed(&"ui_up"):
+		_handled()
+		move_cursor(-1)
+	elif event.is_action_pressed(&"move_down") or event.is_action_pressed(&"ui_down"):
+		_handled()
+		move_cursor(1)
+	elif event.is_action_pressed(&"ui_focus_prev"):
+		_handled()
+		next_tab(-1)
+	elif event.is_action_pressed(&"toggle_sweep") or event.is_action_pressed(&"ui_focus_next"):
+		_handled()
+		next_tab(1)
+	elif event.is_action_pressed(&"pulse"):
+		_handled()
 		GameState.start_run()
+	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
+		_handled()
+		activate()
 	elif event.is_action_pressed(&"pause"):
 		get_tree().quit()
+
+
+func _handled() -> void:
+	if is_inside_tree():
+		get_viewport().set_input_as_handled()
 
 
 ## Moves the character choice step entries along data/characters.json, wrapping round, and
@@ -71,8 +135,9 @@ func select_character(step: int) -> String:
 		return GameState.selected_character
 	var index: int = maxi(ids.find(GameState.selected_character), 0)
 	GameState.selected_character = ids[posmod(index + step, ids.size())]
-	if _character != null:
-		_character.text = character_text()
+	if current_tab == Tab.PERKS:
+		cursor = 0
+	refresh()
 	return GameState.selected_character
 
 
@@ -84,10 +149,192 @@ func character_text() -> String:
 	return "\nCHARACTER  < %s >" % shown
 
 
-func _make_label(text: String, font_size: int) -> Label:
+func select_tab(tab: Tab) -> void:
+	current_tab = tab
+	cursor = 0
+	last_message = ""
+	refresh()
+
+
+func next_tab(step: int) -> void:
+	select_tab(posmod(int(current_tab) + step, TAB_NAMES.size()) as Tab)
+
+
+func move_cursor(step: int) -> void:
+	var count: int = items().size()
+	cursor = 0 if count == 0 else posmod(cursor + step, count)
+	last_message = ""
+	refresh()
+
+
+## The rows of the current tab: {kind, id}.
+func items() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	match current_tab:
+		Tab.BASE:
+			out.append({"kind": KIND_START, "id": ""})
+			for id: String in HubRules.room_ids():
+				out.append({"kind": KIND_ROOM, "id": id})
+		Tab.PERKS:
+			for entry: Dictionary in HubRules.perks(GameState.selected_character):
+				out.append({"kind": KIND_PERK, "id": String(entry["id"])})
+		Tab.LOGS:
+			for id: Variant in GameState.meta[HubRules.LOGS_FOUND_KEY]:
+				out.append({"kind": KIND_LOG, "id": String(id)})
+	return out
+
+
+func selected() -> Dictionary:
+	var rows: Array[Dictionary] = items()
+	return {} if rows.is_empty() else rows[clampi(cursor, 0, rows.size() - 1)]
+
+
+## E / Enter on the selected row: start a run, build a room, buy a perk or read a log.
+## Returns true if something happened (a purchase, a read, a run start).
+func activate() -> bool:
+	var row: Dictionary = selected()
+	if row.is_empty():
+		return false
+	var meta: Dictionary = GameState.meta
+	var id: String = row["id"]
+	var done: bool = false
+	match String(row["kind"]):
+		KIND_START:
+			GameState.start_run()
+			return true
+		KIND_ROOM:
+			var cost: int = int(HubRules.room(id)["cost"])
+			if HubRules.owns_room(meta, id):
+				last_message = "%s IS BUILT" % _room_name(id).to_upper()
+			elif GameState.buy_room(id):
+				last_message = "BUILT %s (-%d DATA)" % [_room_name(id).to_upper(), cost]
+				done = true
+			else:
+				last_message = "NEED %d MORE DATA" % (cost - int(meta["data_banked"]))
+		KIND_PERK:
+			var character: String = GameState.selected_character
+			var entry: Dictionary = HubRules.perk(character, id)
+			if HubRules.owns_perk(meta, character, id):
+				last_message = "%s IS OWNED" % String(entry["name"]).to_upper()
+			elif not HubRules.perk_reachable(meta, character, id):
+				last_message = "NEEDS %s FIRST" % String(HubRules.perk(character, entry["requires"])["name"]).to_upper()
+			elif GameState.buy_perk(character, id):
+				last_message = "BOUGHT %s (-%d DATA)" % [String(entry["name"]).to_upper(), int(entry["cost"])]
+				done = true
+			else:
+				last_message = "NEED %d MORE DATA" % (int(entry["cost"]) - int(meta["data_banked"]))
+		KIND_LOG:
+			done = GameState.read_log(id)
+			last_message = "" if done else "ENCRYPTED: BUILD COMMS TO DECODE IT"
+	refresh()
+	return done
+
+
+func detail_text() -> String:
+	var row: Dictionary = selected()
+	var meta: Dictionary = GameState.meta
+	match current_tab:
+		Tab.BASE:
+			var locked: PackedStringArray = HubRules.locked_mods(meta)
+			var pool: String = "ALL UPGRADES UNLOCKED" if locked.is_empty() else "LOCKED UPGRADES: " + ", ".join(locked).to_upper().replace("_", " ")
+			if row.is_empty() or row["kind"] == KIND_START:
+				return "Start a run as the character above. Salvaged data comes from kills, objectives and floors.\n" + pool
+			return String(HubRules.room(row["id"])["description"]) + "\n" + pool
+		Tab.PERKS:
+			if row.is_empty():
+				return "This character has no perks yet."
+			return String(HubRules.perk(GameState.selected_character, row["id"])["description"])
+		Tab.LOGS:
+			var hidden: int = HubRules.logs().size() - (meta[HubRules.LOGS_FOUND_KEY] as Array).size()
+			var more: String = "\n%d MORE LOGS ARE OUT THERE." % hidden if hidden > 0 else ""
+			if not HubRules.has_comms(meta):
+				return "Build the comms room (BASE) to decode logs and get hints." + more
+			var hint: String = "HINT: " + HubRules.hint(meta)
+			if row.is_empty():
+				return hint + more
+			var entry: Dictionary = HubRules.story_log(row["id"])
+			var body: String = "%s: %s" % [entry["speaker"], entry["text"]] if HubRules.is_log_read(meta, row["id"]) \
+				else "E / Enter: decode and read."
+			return body + "\n" + hint + more
+	return ""
+
+
+func refresh() -> void:
+	if _stats == null:
+		return
+	_stats.text = stats_text()
+	_line.text = HubRules.hub_line(GameState.meta)
+	_character.text = character_text()
+	var tabs := PackedStringArray()
+	for i: int in TAB_NAMES.size():
+		tabs.append("[ %s ]" % TAB_NAMES[i] if i == int(current_tab) else "  %s  " % TAB_NAMES[i])
+	_tabs.text = "\n" + "   ".join(tabs)
+	for child: Node in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	var rows: Array[Dictionary] = items()
+	cursor = clampi(cursor, 0, maxi(rows.size() - 1, 0))
+	if rows.is_empty():
+		_list.add_child(_make_label("(nothing here yet)", Data.integer(HUB_FILE, UI_KEY + "font_size"), "dim_color"))
+	for i: int in rows.size():
+		var row: Dictionary = rows[i]
+		var label := _make_label((CURSOR if i == cursor else NO_CURSOR) + row_text(row),
+			Data.integer(HUB_FILE, UI_KEY + "font_size"), _row_color(row, i == cursor))
+		_list.add_child(label)
+	_detail.text = detail_text()
+	_message.text = last_message
+
+
+func row_text(row: Dictionary) -> String:
+	var meta: Dictionary = GameState.meta
+	var id: String = row["id"]
+	match String(row["kind"]):
+		KIND_START:
+			return "START RUN"
+		KIND_ROOM:
+			var state: String = "BUILT" if HubRules.owns_room(meta, id) else "%d DATA" % int(HubRules.room(id)["cost"])
+			return "%-12s %s" % [_room_name(id).to_upper(), state]
+		KIND_PERK:
+			var character: String = GameState.selected_character
+			var entry: Dictionary = HubRules.perk(character, id)
+			var state: String = "%d DATA" % int(entry["cost"])
+			if HubRules.owns_perk(meta, character, id):
+				state = "OWNED"
+			elif not HubRules.perk_reachable(meta, character, id):
+				state = "LOCKED"
+			var indent: String = "   " if not String(entry["requires"]).is_empty() else ""
+			return "%s%-22s %s" % [indent, String(entry["name"]).to_upper(), state]
+		KIND_LOG:
+			if not HubRules.has_comms(meta):
+				return "ENCRYPTED LOG"
+			var unread: String = "" if HubRules.is_log_read(meta, id) else "  (NEW)"
+			return String(HubRules.story_log(id)["title"]) + unread
+	return id
+
+
+func _row_color(row: Dictionary, chosen: bool) -> String:
+	if chosen:
+		return "cursor_color"
+	var meta: Dictionary = GameState.meta
+	match String(row["kind"]):
+		KIND_ROOM:
+			return "dim_color" if HubRules.owns_room(meta, row["id"]) else "text_color"
+		KIND_PERK:
+			if HubRules.owns_perk(meta, GameState.selected_character, row["id"]):
+				return "dim_color"
+			if not HubRules.perk_reachable(meta, GameState.selected_character, row["id"]):
+				return "locked_color"
+	return "text_color"
+
+
+func _room_name(id: String) -> String:
+	return String(HubRules.room(id)["name"])
+
+
+func _make_label(text: String, font_size: int, color_key: String = "text_color") -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override(&"font_color", TEXT_COLOR)
+	label.add_theme_color_override(&"font_color", Data.color(HUB_FILE, UI_KEY + color_key))
 	label.add_theme_font_size_override(&"font_size", font_size)
 	return label
