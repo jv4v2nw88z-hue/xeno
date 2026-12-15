@@ -14,12 +14,13 @@ const SHADER_PATH: String = "res://shaders/ui_grunge_frame.gdshader"
 const STYLE_FRAME: String = "frame"
 const STYLE_PLATE: String = "plate"
 ## Keys of a grunge section that are not shader uniforms, or are pairs.
-const PAIR_KEYS: PackedStringArray = ["drip_width_px"]
+const PAIR_KEYS: PackedStringArray = ["drip_width_px", "code_cell_px", "code_speed"]
 const PRIVATE_KEY_PREFIX: String = "_"
 ## Uniform -> data/ui.json colour key.
 const COLOR_UNIFORMS: Dictionary = {
 	&"steel": "steel", &"steel_dark": "steel_dark", &"rust": "rust", &"rust_dark": "rust_dark",
 	&"lip_color": "border_bright", &"glass": "glass", &"slime": "slime", &"slime_dark": "slime_dark",
+	&"code": "code",
 }
 
 static var _shader: Shader

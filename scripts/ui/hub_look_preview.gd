@@ -12,6 +12,10 @@ extends SubViewportContainer
 ## lid with hazard-striped bands, glowing green glass with code running down it, and a green light
 ## inside. The capsule stays still while the character turns; it follows the theme's colours.
 ## Sizes and colours: data/shop.json "preview".
+## Room mode (HubLookPreview.new(true), used by the hub): the preview fills the screen and its world
+## is the shared derelict lab (LabRoom, data/lab.json) seen from views.hub, with the ink pass
+## (InkPost) on the camera; the character stands in the lab's hexagonal pod, which is then
+## `capsule`. The ink outlines stay on the model there, since the viewport is opaque.
 
 const SHOP_FILE: String = "shop"
 const KEY: String = "preview."
@@ -41,6 +45,10 @@ var visor: MeshInstance3D
 var gun: MeshInstance3D
 ## The character's model, rebuilt when the character changes (agent/weapon-models).
 var rig: CharacterRig
+## Whether the preview is the full-screen lab (see above), and the lab when it is.
+var room_mode: bool = false
+var room: LabRoom
+var camera: Camera3D
 
 var _viewport: SubViewport
 ## The capsule's glass and hazard bands (their colours follow the theme).
@@ -67,18 +75,27 @@ const FLOOR_LIGHT_HEIGHT: float = 0.2
 const FLOOR_LIGHT_REACH: float = 2.0
 
 
+func _init(in_room: bool = false) -> void:
+	room_mode = in_room
+
+
 func _ready() -> void:
 	stretch = true
 	var size_px: Array = Data.list(SHOP_FILE, KEY + "size_px")
-	custom_minimum_size = Vector2(float(size_px[0]), float(size_px[1]))
-	turn_deg_s = Data.num(SHOP_FILE, KEY + "turn_deg_s")
+	if not room_mode:
+		custom_minimum_size = Vector2(float(size_px[0]), float(size_px[1]))
+	turn_deg_s = Data.num(SHOP_FILE, KEY + ("room_turn_deg_s" if room_mode else "turn_deg_s"))
 	_viewport = SubViewport.new()
 	_viewport.name = "Viewport"
 	_viewport.own_world_3d = true
-	# Transparent, so the derelict room shows through the capsule's glass.
-	_viewport.transparent_bg = true
+	# Transparent, so the derelict room shows through the capsule's glass (opaque in the lab).
+	_viewport.transparent_bg = not room_mode
 	_viewport.size = Vector2i(int(size_px[0]), int(size_px[1]))
 	add_child(_viewport)
+	if room_mode:
+		_build_room()
+		refresh()
+		return
 	var environment := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CLEAR_COLOR
@@ -118,7 +135,7 @@ func _ready() -> void:
 	gun.add_to_group(ShopRules.WEAPON_GROUP)
 	for part: MeshInstance3D in [body, visor, gun]:
 		part.visible = false
-	var camera := Camera3D.new()
+	camera = Camera3D.new()
 	var distance: float = Data.num(SHOP_FILE, KEY + "camera_distance_m")
 	_viewport.add_child(camera)
 	camera.position = Vector3(0.0, Data.num(SHOP_FILE, KEY + "camera_height_m"), -distance)
@@ -166,7 +183,8 @@ func _show_model() -> void:
 		rig.position.z = -(muzzle_z + Data.num(SHOP_FILE, KEY + "body_radius_m")) * TURN_CENTRE_FRACTION if muzzle_z < 0.0 else 0.0
 	rig.wear_look(ShopRules.look(GameState.meta, character))
 	rig.set_silhouette(not CharacterUnlocks.is_unlocked(character))
-	_drop_ink_outlines()
+	if not room_mode:
+		_drop_ink_outlines()
 
 
 ## The ink outline pass (ToonStyle) blanks the model out of this see-through viewport (the room
@@ -196,6 +214,52 @@ func _without_outline(mat: Material) -> Material:
 	var out: Material = mat.duplicate()
 	out.next_pass = null
 	return out
+
+
+## The full-screen lab: the room, its environment, the camera at views.hub with the ink pass, a
+## key light on the pod, and the stand-ins and the rig in a pivot standing in the pod.
+func _build_room() -> void:
+	room = LabRoom.new()
+	_viewport.add_child(room)
+	_viewport.add_child(LabRoom.make_environment())
+	capsule = room.pod
+	pivot = Node3D.new()
+	pivot.name = "Pivot"
+	room.pod_anchor.add_child(pivot)
+	var height: float = Data.num(SHOP_FILE, KEY + "body_height_m")
+	var radius: float = Data.num(SHOP_FILE, KEY + "body_radius_m")
+	var capsule_mesh := CapsuleMesh.new()
+	capsule_mesh.radius = radius
+	capsule_mesh.height = height
+	body = _part("Body", capsule_mesh, Vector3(0.0, height * LOOK_AT_FRACTION, 0.0))
+	body.add_to_group(ShopRules.OUTFIT_GROUP)
+	var visor_size: Array = Data.list(SHOP_FILE, KEY + "visor_size_m")
+	var visor_box := BoxMesh.new()
+	visor_box.size = Vector3(float(visor_size[0]), float(visor_size[1]), float(visor_size[2]))
+	visor = _part("Visor", visor_box, Vector3(0.0, height * VISOR_HEIGHT_FRACTION, -radius))
+	visor.set_meta(ShopRules.SLOT_META, ShopRules.ACCENT_SLOT)
+	visor.add_to_group(ShopRules.OUTFIT_GROUP)
+	var gun_size: Array = Data.list(SHOP_FILE, KEY + "gun_size_m")
+	var gun_box := BoxMesh.new()
+	gun_box.size = Vector3(float(gun_size[0]), float(gun_size[1]), float(gun_size[2]))
+	gun = _part("Gun", gun_box, Vector3(radius * GUN_SIDE_FRACTION, height * GUN_HEIGHT_FRACTION, -radius - float(gun_size[2]) * GUN_FORWARD_FRACTION))
+	gun.add_to_group(ShopRules.WEAPON_GROUP)
+	for part: MeshInstance3D in [body, visor, gun]:
+		part.visible = false
+	camera = Camera3D.new()
+	camera.name = "Camera"
+	_viewport.add_child(camera)
+	LabRoom.frame_camera(camera, "hub")
+	camera.current = true
+	if InkPost.available():
+		camera.add_child(InkPost.new())
+	var key := OmniLight3D.new()
+	key.name = "PodKey"
+	key.light_energy = Data.num(SHOP_FILE, KEY + "room_key_energy")
+	key.omni_range = Data.num(SHOP_FILE, KEY + "room_key_range_m")
+	key.position = room.pod.position + CharacterRig._vec(Data.floats(SHOP_FILE, KEY + "room_key_offset_m"))
+	_viewport.add_child(key)
+	_apply_colors()
 
 
 func _build_capsule() -> void:
@@ -252,6 +316,9 @@ func _notification(what: int) -> void:
 
 
 func _apply_colors() -> void:
+	if room_mode:
+		room.apply_colors(UiTheme.color("code"), UiTheme.color("slime"))
+		return
 	_glass_material.set_shader_parameter(&"glass_color", UiTheme.color("slime"))
 	_glass_material.set_shader_parameter(&"code_color", UiTheme.color("code"))
 	_ring_material.set_shader_parameter(&"stripe_color", UiTheme.color("hazard"))

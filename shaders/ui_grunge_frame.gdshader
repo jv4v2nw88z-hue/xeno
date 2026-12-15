@@ -3,7 +3,8 @@ shader_type canvas_item;
 // The rusted, riveted metal frame over a menu panel (UiGrungeFrame, scripts/ui/ui_grunge_frame.gd),
 // in the grungy horror look of docs/references/hub-reference.png: worn steel with rust patches and a
 // bevel, rivets along the frame, a glowing inner lip, grime stains on the tinted glass inside, and
-// slime that drips from the top edge over the glass and hangs below the bottom edge.
+// slime that drips from the top edge over the glass and hangs below the bottom edge, and faint code
+// falling behind the glass.
 // The ColorRect this draws on covers the panel plus bottom_drip_px below it (the hanging drips), so
 // pixel coordinates are UV * rect_px and the panel itself is rect_px.y - bottom_drip_px tall.
 // Every uniform comes from data/ui.json "grunge" and the theme colours (UiGrungeFrame sets them).
@@ -23,6 +24,14 @@ uniform float top_drip_px = 34.0;
 uniform float bottom_drip_px = 46.0;
 uniform vec2 drip_width_px = vec2(3.0, 8.0);
 uniform float drip_period_s = 7.0;
+// 1: a drip always hangs near each corner (the reference's heavy corner slime).
+uniform float corner_drips = 0.0;
+// Faint falling code behind the glass: brightest glyph alpha, cell [w, h] px, cells a second.
+uniform float code_alpha = 0.0;
+uniform vec2 code_cell_px = vec2(9.0, 13.0);
+uniform vec2 code_speed = vec2(2.0, 7.0);
+uniform float code_trail = 12.0;
+uniform vec4 code : source_color = vec4(0.24, 1.0, 0.43, 1.0);
 // A different pattern per panel.
 uniform float seed = 0.0;
 uniform vec4 steel : source_color = vec4(0.33, 0.34, 0.3, 1.0);
@@ -95,20 +104,29 @@ vec2 drip(vec2 p, float y0, float max_len, float salt) {
 		return vec2(0.0);
 	}
 	float cell = floor(p.x / drip_cell_px);
+	float last = floor((rect_px.x - 1.0) / drip_cell_px);
 	float best = 0.0;
 	float across = 0.0;
 	for (int k = -1; k <= 1; k++) {
 		float c = cell + float(k);
 		float h = hash1(c * 3.17 + salt);
-		if (h > drip_chance) {
+		bool corner = corner_drips > 0.5 && (c == 0.0 || c == last);
+		if (h > drip_chance && !corner) {
+			continue;
+		}
+		if (c < 0.0 || c > last) {
 			continue;
 		}
 		float h2 = hash1(c * 7.31 + salt + 1.7);
 		float h3 = hash1(c * 1.93 + salt + 4.1);
 		float cx = (c + 0.2 + 0.6 * h2) * drip_cell_px;
+		if (corner) {
+			// Hang just inside the frame's corner bolt.
+			cx = c == 0.0 ? frame_px * 1.9 + h2 * 6.0 : rect_px.x - frame_px * 1.9 - h2 * 6.0;
+		}
 		float w = mix(drip_width_px.x, drip_width_px.y, h3) * 0.5;
 		float swell = 0.8 + 0.2 * sin((TIME + time_offset) * 6.2831 / max(drip_period_s, 0.001) + h2 * 6.2831);
-		float len = max_len * mix(0.35, 1.0, h3) * swell;
+		float len = max_len * mix(corner ? 0.75 : 0.35, 1.0, h3) * swell;
 		float y = p.y - y0;
 		if (y < -2.0 || y > len + w * 2.0) {
 			continue;
@@ -126,6 +144,28 @@ vec2 drip(vec2 p, float y0, float max_len, float salt) {
 		}
 	}
 	return vec2(best, across);
+}
+
+// Faint code rain at p: blocky glyphs falling down columns, brightest at each column's head.
+float code_rain(vec2 p) {
+	if (code_alpha <= 0.0) {
+		return 0.0;
+	}
+	vec2 cell = floor(p / code_cell_px);
+	float speed = mix(code_speed.x, code_speed.y, hash1(cell.x * 5.3 + 2.0));
+	float span = 40.0;
+	float head = fract((TIME + time_offset) * speed / span + hash1(cell.x * 9.1)) * span;
+	float behind = mod(head - cell.y, span);
+	float trail = 1.0 - clamp(behind / max(code_trail, 1.0), 0.0, 1.0);
+	if (trail <= 0.0) {
+		return 0.0;
+	}
+	vec2 in_cell = fract(p / code_cell_px);
+	vec2 bit = floor(in_cell * vec2(3.0, 5.0));
+	float edge = step(0.12, in_cell.x) * step(in_cell.x, 0.88) * step(0.1, in_cell.y) * step(in_cell.y, 0.9);
+	float tick = floor((TIME + time_offset) * 5.0 + hash1(cell.y + cell.x * 3.0) * 4.0);
+	float on = step(0.45, hash2(cell * 1.7 + bit * vec2(3.1, 5.7) + tick * 0.13));
+	return on * edge * trail * trail * code_alpha;
 }
 
 void fragment() {
@@ -172,6 +212,9 @@ void fragment() {
 			a = max(a, shade * grime * 0.55);
 			col = mix(col, vec3(0.0), shade * 0.7);
 			a = max(a, stain * grime * 0.25);
+			float glyph = code_rain(p) * (1.0 - shade);
+			col = mix(col, code.rgb, glyph);
+			a = max(a, glyph);
 			out_color = vec4(col, a);
 		}
 		// Slime on the top edge and drips running down over the glass.

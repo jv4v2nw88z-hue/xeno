@@ -436,6 +436,19 @@ Style guide: [art-direction.md](art-direction.md). Prompts per model: [meshy-pro
 - [ ] Dodge: no dodge in the game, so `Dodge_Roll` plays nowhere (design first)
 - [ ] Okafor's `Dead_Lying`: pose his body prop from the clip once his model exists
 
+## Hub and title art pass (2026-12-15, user request)
+
+- [x] Shared 3D lab room (`LabRoom`, `data/lab.json`) behind the hub and the title; test `test_lab_room`
+- [x] Ink pass (`InkPost`): depth and normal lines, grime, vignette (Forward+)
+- [x] Hex glass pod with hazard bands, posts, holo rings, glow; character stands in it in the hub
+- [x] Heavier panel frames, corner drips, faint code behind panel glass
+- [x] Bold condensed font (Xeno Block) for titles, headers and buttons; chunky glitch XENO logo
+- [x] Meshy prompts for the lab props (`docs/meshy-prompts/lab-room.md`)
+- [ ] Brian: generate the lab props in Meshy, pod and CRT first
+- [ ] Body text is still the thin Xeno Sensor face; a clean bold sans for body text would match the reference better (open question)
+- [ ] The pod's green glow tints the character; tune with the real Meshy pod (`data/lab.json pod`)
+- [ ] Tune the lab look on a real screen (ink width, fog, grade) and check the title camera drift keeps WARDEN-7 clear of the logo
+
 ## 3D title scene (2026-12-15, user request)
 
 Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md](meshy-prompts/title-scene.md).
