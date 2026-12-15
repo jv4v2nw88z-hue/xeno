@@ -20,6 +20,10 @@
 [ext_resource type="PackedScene" path="res://scenes/pickups/overcharge.tscn" id="18_overcharge"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mimic.tscn" id="19_mimic"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/listener.tscn" id="20_listener"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_server_racks.tscn" id="21_kit_server_racks"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_lab_bench.tscn" id="22_kit_lab_bench"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="23_kit_crate"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body.tscn" id="24_kit_crew_body"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
 material = ExtResource("3_sensor_grid")
@@ -160,6 +164,92 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -61.5)
 
 [node name="ListenerCell9" parent="Enemies" instance=ExtResource("20_listener")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -62)
+
+[node name="Dressing" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="StartServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.85, 0, -12)
+
+[node name="StartLabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 0, -1)
+
+[node name="StartCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.25, 0, -3.25)
+
+[node name="OfficeLabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -9.35)
+
+[node name="OfficeServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -8.85)
+
+[node name="Corridor1LabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1, 0, -19)
+
+[node name="Corridor1Crate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.25, 0, -16)
+
+[node name="AtriumServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.85, 0, -34.75)
+
+[node name="AtriumCrewBody1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -27)
+
+[node name="ArchiveServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.5, 0, -27.5)
+
+[node name="ArchiveLabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.35, 0, -38)
+
+[node name="ArchiveCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.75, 0, -29.5)
+
+[node name="CorridorNWCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.9, 0, -48)
+
+[node name="CorridorNEServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.5, 0, -48.5)
+
+[node name="CorridorNELabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3, 0, -46.75)
+
+[node name="CellsLabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.35, 0, -57)
+
+[node name="CellsCrewBody1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -64)
+
+[node name="Cell9ServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20.85, 0, -66)
+
+[node name="Cell9LabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.5, 0, -55)
+
+[node name="Cell9Crate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.75, 0, -57.25)
+
+[node name="WatchServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17, 0, -57.15)
+
+[node name="WatchLabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11, 0, -56.65)
+
+[node name="Corridor2Crate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.9, 0, -76.75)
+
+[node name="Corridor2LabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1, 0, -75.25)
+
+[node name="CheckpointCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -90.9)
+
+[node name="CheckpointLabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.35, 0, -83.5)
+
+[node name="CheckpointServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 0, -81.5)
+
+[node name="CorridorExitLabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1, 0, -99)
 
 [node name="Spawns" type="Node3D" parent="."]
 

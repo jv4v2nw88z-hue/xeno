@@ -11,6 +11,9 @@ extends Node
 ## end_run(true, ending_id): the ending's data_bonus is added, and the meta save records the win,
 ## the ending seen, the character it was cleared with and the highest heat cleared. The heat level
 ## (heat_level, HeatRules) scales the run's salvaged data by HeatRules.data_mult() at the end.
+## Paused runs (the loadout screen between acts): pause_run(save) writes a RunSave snapshot to
+## run_save_path and goes to the hub without ending the run; resume_run() takes it back (once) and
+## loads the run scene, which restores it (take_resume, RunSave.restore).
 ##
 ## Salvaged data (docs/06-progression.md; amounts in data/run.json "salvage", all placeholders):
 ## kills (by enemy type), floor objectives, finished floors and a cleared act earn it, times the
@@ -25,6 +28,8 @@ const RUN_FILE: String = "run"
 const HUB_SCENE: String = "res://scenes/hub/hub.tscn"
 const RUN_SCENE: String = "res://scenes/run/run_pump_halls_01.tscn"
 const DEFAULT_META_PATH: String = "user://meta.json"
+## The one run paused between acts (RunSave, the loadout screen's SAVE AND RETURN TO HUB).
+const DEFAULT_RUN_SAVE_PATH: String = "user://run_save.json"
 const DEFAULT_CHARACTER: String = "warden_7"
 const META_KEYS: PackedStringArray = ["runs", "data_banked", "best_time_s", "total_kills", "wins", "best_heat"]
 ## Story upgrades unlocked for good (RunUpgrades, data/mods.json story): a list of upgrade ids.
@@ -70,10 +75,14 @@ var active_modifiers: Dictionary = HubRules.MODIFIER_DEFAULTS.duplicate()
 ## The summary of the run that ended last (Events.run_ended).
 var last_summary: Dictionary = {}
 
-## Progress kept between runs: runs, data_banked, best_time_s, total_kills, story_upgrades, and the
-## hub's rooms, perks, logs_found and logs_read (HubRules).
+## Progress kept between runs: runs, data_banked, best_time_s, total_kills, story_upgrades, the
+## hub's rooms, perks, logs_found and logs_read (HubRules), and the shop's outfits, skins and buff
+## levels (ShopRules).
 var meta: Dictionary = {}
 var meta_path: String = DEFAULT_META_PATH
+var run_save_path: String = DEFAULT_RUN_SAVE_PATH
+## A saved run being picked up: set by resume_run(), taken by the next RunScene (take_resume()).
+var _resume: Dictionary = {}
 ## Tests turn this off: start_run() / return_to_hub() then only record the scene they asked for.
 var scene_changes_enabled: bool = true
 var last_scene_request: String = ""
@@ -130,7 +139,10 @@ func begin_run(character: String = "") -> void:
 	run_data_sources = {SOURCE_KILLS: 0, SOURCE_OBJECTIVES: 0, SOURCE_FLOORS: 0, SOURCE_ACT: 0}
 	run_logs_found = PackedStringArray()
 	run_act = 0
-	active_modifiers = HubRules.modifiers(meta, selected_character if character.is_empty() else character)
+	var who: String = selected_character if character.is_empty() else character
+	active_modifiers = HubRules.modifiers(meta, who)
+	# The shop's salvage buffs multiply in (ShopRules.merge_modifiers).
+	ShopRules.merge_modifiers(active_modifiers, meta, who)
 	Events.run_started.emit()
 
 
@@ -181,6 +193,55 @@ func end_run(cleared: bool = false, ending_id: String = "") -> void:
 	Events.run_ended.emit(last_summary)
 
 
+## The run paused between acts, waiting in run_save_path ({} when there is none).
+func saved_run() -> Dictionary:
+	return RunSave.read(run_save_path)
+
+
+func has_saved_run() -> bool:
+	return not saved_run().is_empty()
+
+
+## The loadout screen's SAVE AND RETURN TO HUB: writes `save` (RunSave.capture) and goes back to the
+## hub. Nothing is banked and no summary is sent: the run (its data too) waits for resume_run().
+## Returns false if no run is under way or the file can't be written.
+func pause_run(save: Dictionary) -> bool:
+	if run_state != RunState.RUNNING or not RunSave.write(run_save_path, save):
+		return false
+	run_state = RunState.NONE
+	Events.run_paused.emit(str(save.get(RunSave.KEY_FLOOR, "")))
+	_change_scene(HUB_SCENE)
+	return true
+
+
+## The hub's RESUME RUN: takes the saved run (the file is removed, so a run is picked up once),
+## sets its character and heat level, and loads the run scene, which restores the rest
+## (take_resume()). Returns false if there is no saved run.
+func resume_run() -> bool:
+	var save: Dictionary = saved_run()
+	if save.is_empty():
+		return false
+	discard_saved_run()
+	selected_character = str(save[RunSave.KEY_CHARACTER])
+	HeatRules.set_level(int(save.get(RunSave.KEY_HEAT_LEVEL, 0)))
+	_resume = save
+	_change_scene(RUN_SCENE)
+	return true
+
+
+## RunScene: the saved run to restore, once ({} for a new run).
+func take_resume() -> Dictionary:
+	var save: Dictionary = _resume
+	_resume = {}
+	return save
+
+
+## Drops the saved run (a new run started over it, or it was picked up).
+func discard_saved_run() -> void:
+	if FileAccess.file_exists(run_save_path):
+		DirAccess.remove_absolute(run_save_path)
+
+
 func return_to_hub() -> void:
 	run_state = RunState.NONE
 	_change_scene(HUB_SCENE)
@@ -190,6 +251,7 @@ func load_meta() -> void:
 	meta = {"runs": 0, "data_banked": 0, "best_time_s": 0.0, "total_kills": 0, "wins": 0, "best_heat": 0,
 		META_STORY_UPGRADES: [], META_ENDINGS_SEEN: [], META_CLEARED_WITH: []}
 	meta.merge(HubRules.empty_meta())
+	meta.merge(ShopRules.empty_meta())
 	if FileAccess.file_exists(meta_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 		if parsed is Dictionary:
@@ -223,6 +285,8 @@ func _read_meta(parsed: Dictionary) -> void:
 					if item is String:
 						ids.append(item)
 				meta[HubRules.PERKS_KEY][character] = ids
+	# The shop's outfits, skins and buff levels (ShopRules).
+	ShopRules.read_meta(meta, parsed)
 
 
 ## Hub: builds a base room with salvaged data and saves. False if owned already or too costly.
@@ -239,6 +303,34 @@ func buy_perk(character: String, id: String) -> bool:
 		return false
 	save_meta()
 	return true
+
+
+## Hub shop (ShopRules): buys an outfit / skin (and wears it) or a buff level, and saves.
+func buy_outfit(character: String, id: String) -> bool:
+	return _saved(ShopRules.buy_outfit(meta, character, id))
+
+
+func buy_skin(weapon: String, id: String) -> bool:
+	return _saved(ShopRules.buy_skin(meta, weapon, id))
+
+
+func buy_buff(character: String, id: String) -> bool:
+	return _saved(ShopRules.buy_buff(meta, character, id))
+
+
+## Hub shop: wears an owned outfit / skin and saves.
+func equip_outfit(character: String, id: String) -> bool:
+	return _saved(ShopRules.equip_outfit(meta, character, id))
+
+
+func equip_skin(weapon: String, id: String) -> bool:
+	return _saved(ShopRules.equip_skin(meta, weapon, id))
+
+
+func _saved(changed: bool) -> bool:
+	if changed:
+		save_meta()
+	return changed
 
 
 ## Hub: marks a found story log read (needs comms) and saves.

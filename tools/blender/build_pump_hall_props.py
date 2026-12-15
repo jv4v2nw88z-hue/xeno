@@ -27,10 +27,11 @@ import sys
 TOOLS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS_DIR)
 sys.path.insert(0, os.path.join(TOOLS_DIR, "blender"))
-from gen_kit import ALONG_X, ALONG_Z, PIECES  # noqa: E402  (pure Python; works in Blender's interpreter)
+from gen_kit import ALONG_X, ALONG_Z, PIECES, RAY_HEIGHTS_M  # noqa: E402  (pure Python; works in Blender's interpreter)
 
 DEFAULT_PIECES = ("generator", "water_tank")
-ALL_PROPS = ("generator", "water_tank", "lockers", "bunk", "lab_bench", "server_racks", "boulder", "stalagmite")
+ALL_PROPS = ("generator", "water_tank", "lockers", "bunk", "lab_bench", "server_racks", "boulder", "stalagmite",
+             "pump", "table", "crew_body", "lidar_rig", "specimen_tank")
 CYLINDER_VERTICES = 24
 SMALL_CYLINDER_VERTICES = 12
 SMALL_RADIUS_M = 0.2
@@ -41,6 +42,9 @@ COLOURS = {
     "lockers": (0.30, 0.38, 0.30, 1.0), "bunk": (0.35, 0.33, 0.30, 1.0),
     "lab_bench": (0.75, 0.76, 0.78, 1.0), "server_racks": (0.12, 0.12, 0.14, 1.0),
     "boulder": (0.22, 0.20, 0.18, 1.0), "stalagmite": (0.30, 0.27, 0.23, 1.0),
+    "pump": (0.55, 0.20, 0.12, 1.0), "table": (0.45, 0.45, 0.42, 1.0),
+    "crew_body": (0.62, 0.38, 0.12, 1.0), "lidar_rig": (0.85, 0.70, 0.10, 1.0),
+    "specimen_tank": (0.20, 0.45, 0.40, 1.0),
 }
 DEFAULT_COLOUR = (0.4, 0.4, 0.4, 1.0)
 # Rounder edges for natural shapes.
@@ -81,6 +85,12 @@ DETAILS = {
     "server_racks": [box((x, y, 0.105), (0.6, 0.02, 0.01)) for x in (-0.45, 0.45)
                      for y in (0.4, 0.7, 1.0, 1.3, 1.6)],
     "boulder": [],
+    "pump": [cyl((-0.35, 0.58, 0), 0.38, 0.06, ALONG_X), cyl((0.45, 0.6, 0.27), 0.12, 0.08, ALONG_Z),
+             box((-0.8, 0.95, 0), (0.1, 0.1, 0.3))],
+    "table": [box((x, 0.95, z), (0.25, 0.02, 0.18)) for x in (-0.5, 0.4) for z in (-0.2, 0.15)],
+    "crew_body": [box((0, 0.345, 0), (0.3, 0.01, 0.2))],
+    "lidar_rig": [cyl((0, RAY_HEIGHTS_M[2] + 0.16, 0), 0.05, 0.06), box((0.55, 0.37, 0.35), (0.2, 0.02, 0.05))],
+    "specimen_tank": [cyl((0, 0.7, 0), 0.62, 0.04), cyl((0, 1.9, 0), 0.62, 0.04)],
     "stalagmite": [],
 }
 # Pieces whose drawn shape replaces some kit parts: stalagmite drums become one tapering cone.

@@ -60,6 +60,13 @@ date and reason.
 
 - [ ] **Camera framing** (above): Agent 1 proposes lean toward aim + short pull-back while a pulse travels +
       edge arrows, accepting that a 30 m pulse's outer ring runs off screen. Confirm in a playtest.
+- [ ] **Adaptive camera and "you only see what you scan"** (agent/camera, 2026-12-15). Only tagged enemies
+      move or zoom the camera, but two of its inputs are not scanned: the room-size zoom measures real walls
+      with rays (so the zoom hints at the shape of unscanned space), and a boss within 40 m pulls the view out
+      untagged. Keep both, base the room zoom on scanned points only, or turn them off
+      (`camera_space_zoom_enabled`, a tag check for the boss)?
+- [ ] **Adaptive camera pitch.** The adaptive camera looks down at 60 degrees (the first camera 65) to read more
+      like an angled action camera. Keep 60, go back to 65, or let the player pick?
 - [ ] **WARDEN-7 heat numbers** (`warden_7.heat_*`, placeholders), and whether a battery case vents heat for a
       heat character (prototype: yes, 40 heat).
 - [ ] **Stalker and the passive sweep.** The sweep freezes a Stalker within 6 m, which then always lunges.
@@ -113,7 +120,10 @@ date and reason.
 - [ ] **Bosses for Acts 2 to 4.** Placeholders since agent/bosses-2-4: THE HOST (Act 2, only the focus beam exposes it), THE ARRAY (Act 3, only a pulse exposes it, and it answers pulses with a nova), THE DEEP (Act 4, burrows out of reach). Who are they really, what do they look like, and should each one's exposure rule stay?
 - [ ] **The act-cleared screen.** A banner and a card on the stairs today, with placeholder lines. Should it show story, stats or a choice instead?
 - [ ] **The run's last floor.** Cavern 3 has stairs down that lead nowhere; the run ends 2.5 s after THE DEEP dies. Keep the stairs (for an ending scene) or drop them?
-- [ ] **Between acts.** Straight down the stairs today. Should the hub, a safe room or a story beat sit between acts?
+- [ ] **Between acts.** Since agent/act-loadout: a loadout screen (inventory-style) with CONTINUE or SAVE AND RETURN TO HUB, then the stairs. Should a safe room or a story beat sit there too?
+- [ ] **A saved run and a new one.** Starting a new run over a saved one drops it and its salvaged data (after a warning). Should that data be banked instead, or should several saved runs be allowed?
+- [ ] **Resume once.** Resuming deletes the save, so a run can only be paused once per act break. Keep it that way?
+- [ ] **Pause mid-floor.** Should a run also be saveable from the pause menu in the middle of a floor?
 - [ ] **The cavern's look.** Organic rooms, a different grid colour, or the same kit? (Placeholder since agent/levels-camera:
       rock-lined rooms on the station layouts, same grid colour, station doorways.)
 - [ ] **The end of Act 4.** Which ending plays, and is a cleared run saved as a win in the meta save?
@@ -181,6 +191,12 @@ date and reason.
       it make shooting a free flashlight?
 - [ ] **Death imprint length.** A dead enemy's outline stays 9 s as ghost points. Useful or clutter?
 
+## Found with outfits, skins and buffs (2026-12-15, agent/cosmetics-buffs)
+
+- [ ] **Prices.** Outfits 30 / 45 / 70, skins 25 / 40 / 60, buffs 10 to 15 for level 1 rising 1.6x a level. Against what a run earns, are cosmetics too cheap next to rooms and perks?
+- [ ] **Which buffs each character gets.** Placeholder picks (see `data/shop.json buffs`). Should buffs ever change how a character plays, not only numbers?
+- [ ] **Skins per weapon or per character.** Today a skin belongs to the weapon, so two characters with the same weapon would share it. Fine once weapons are found in runs?
+- [ ] **Unlocks.** Every outfit and skin is for sale from the start. Should some come from story logs, bosses, endings or heat levels instead?
 ## Found with the upgrade cards (2026-12-15, agent/upgrade-cards)
 
 - [ ] **Reroll?** Hades and Brotato let you reroll a pick, usually for a cost. The docs don't have one, so

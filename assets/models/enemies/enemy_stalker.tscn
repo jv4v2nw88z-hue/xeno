@@ -1,0 +1,1151 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_is5qv"]
+resource_name = "chitin"
+cull_mode = 2
+albedo_color = Color(0.3133042, 0.29337206, 0.2716998, 1)
+metallic = 0.1
+roughness = 0.4
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_q7mr8"]
+resource_name = "enemy_stalker_pelvis"
+_surfaces = [{
+"aabb": AABB(-0.11, -0.07, -0.07, 0.22, 0.14, 0.14),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("AgALAAUAAgAIAAsABgAVAAkABgASABUAFAARABcAFAAOABEADAADAA8ADAAAAAMABwANABMABwABAA0AFgAEAAoAFgAQAAQA"),
+"material": SubResource("StandardMaterial3D_is5qv"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAAP///78AAAAA/////wAAAAD///+/AAD//////78AAP///////wAA//////+/AAAAAAAA//8AAAAAAAD//wAAAAAAAP+/AAD//wAA//8AAP//AAD//wAA//8AAP+///8AAP///7///wAA////////AAD//////////////7////////////////////////8AAAAA/////wAAAAD/////AAAAAP///////wAA////////AAD///////8AAP///3//f/9//z//f////3//f/9//7//f////z//v/9//z//f////z//v/9//7//f////3//f/9//z//v/9//3//f/9//7//v/9//z//v/9//z//v/9//z//v/9//7//v/9/")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_qnf6i"]
+resource_name = "enemy_stalker_thigh_l"
+_surfaces = [{
+"aabb": AABB(-0.046258252, -0.4731381, -0.19315925, 0.09532158, 0.48702753, 0.23999587),
+"format": 34896613383,
+"index_count": 48,
+"index_data": PackedByteArray("AQAJAAMAAQAHAAkACAAPAAoACAANAA8ADgAWABEADgATABYAEAAEAAsABAAVABsABAAQABUAFAAdABcAFAAaAB0AGQAFABwAGQACAAUAGAAGAAAABgASAAwABgAYABIA"),
+"material": SubResource("StandardMaterial3D_is5qv"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 30,
+"vertex_data": PackedByteArray("fIwQ8P//DvV8jBDw//8t5HyMEPD//4iwYG4AAFZLLeRgbgAAVks392BuAABWS4iw//+K9lXXDvX//4r2Vdct5P//ivZV14L6ycouBc8qLeTJyi4FzyqC+snKLgXPKjf3ab3//9OhDvVpvf//06GC+mm9///Toa77hZW/DAAAgvqFlb8MAAA394WVvwwAAK77wCBc/2mpDvXAIFz/aamu+8AgXP9pqaPHMBg9DBIGN/cwGD0MEgau+zAYPQwSBqPHgwKD9Z3jDvWDAoP1neOIsIMCg/Wd46PHAABcBKE0N/cAAFwEoTSIsAAAXAShNKPHS4k2sVyaaWctWu+UXJppZ0ZEoPQtWu+US4k2sVyaaWeNzVZ/XJppZ43NVn9GRKD0S4k2sY3NVn/9wJ8zjc1Wf0ZEoPT9wJ8zS4k2sf3AnzNdfZ70RkSg9P3AnzNdfZ70S4k2sS1a75RdfZ70RkSg9C1a75RdfZ70")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lgh3m"]
+resource_name = "flesh_dark"
+cull_mode = 2
+albedo_color = Color(0.43662706, 0.38109186, 0.38109186, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pot4i"]
+resource_name = "bone"
+cull_mode = 2
+albedo_color = Color(0.80946815, 0.785777, 0.72202736, 1)
+roughness = 0.7
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_g7ojg"]
+resource_name = "enemy_stalker_shin_l"
+_surfaces = [{
+"aabb": AABB(-0.03, -0.76, -0.025326222, 0.063286975, 0.7756524, 0.312159),
+"format": 34896613383,
+"index_count": 48,
+"index_data": PackedByteArray("DwAZABQADwAMABkAAAAEAAEAAAACAAQAFgAbABgAFgAaABsADQATAA4ADQARABMAAwAJAAUAAwAHAAkAEAAXABIAEAAVABcAHgAfACEABgALAAgABgAKAAsAHAAdACAA"),
+"material": SubResource("StandardMaterial3D_lgh3m"),
+"name": "flesh_dark",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 34,
+"vertex_data": PackedByteArray("WXn//3EuBOxZeaNT//8E7P//bfyzHATs//9t/LMcZP/C7JNQyvAE7MLsk1DK8GT/kMym9gAAIPSQzKb2AABk/63AoEsw2CD0rcCgSzDYZP8iJqb2AAAg9AUyoEsw2CD0WXl3Spb/lexZeXdKlv/35ll5cAP6lffms/I1T/3pleyz8jVP/enY7bPyNU/96ffmQMqZBpSH2O1AypkGlIf35ll581Nk1JXsWXnzU2TU2O1ZefNTZNR15ll5wgkuedjtWXnCCS55deYAADVP/emV7AAANU/96XXmcyiZBpSHdeZZeSIAB5z5+rPy5gn7l/n6s/LmCfuX2PpZeaoT8JPY+ll5AABeBPn6WXkAAF4E2PqUoaWJlKGliZShpYlRwhd1lKGliVHCF3XjPvbNUcIXdeM+9s1Rwhd14z72zeM+9s1MjBirW5rRY1ua0WNMjBirbtODdVua0WNu04N1W5rRY0yMGKtu04N12mTBym7Tg3XaZMHKTIwYq9pkwcraZMHK7qEFV+6hBVdlLLclZSy3Je6hBVdlLLcl")
+}, {
+"aabb": AABB(-0.033286978, -0.53085405, -0.025326222, 0.066573955, 0.5465065, 0.312159),
+"format": 34896613383,
+"index_count": 30,
+"index_data": PackedByteArray("BwACAAUAAgAKAA8AAgAHAAoACQARAAsACQAOABEADQADABAADQABAAMADAAEAAAABAAIAAYABAAMAAgA"),
+"material": SubResource("StandardMaterial3D_is5qv"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("/3///3EuKfX/f///cS6Ms/9/Xgv//2Lu/39eC///jLP//+76sxwp9bXtBgfK8GLuGs+78gAAKfXNwwAAMNhi7uQwu/IAACn15DC78gAAx8sxPAAAMNhi7jE8AAAw2MfLAADu+rMcKfUAAO76sxyMswAA7vqzHMfLSRIGB8rwYu5JEgYHyvCMs0kSBgfK8MfL3LvAEV6BT7hpdIhTXoFPuNy7wBFpdIhT3LvAEWl0iFPcu8ARYHJr/Wl0iFNgcmv93LvAEV6BT7hgcmv9aXSIU16BT7hgcmv9")
+}, {
+"aabb": AABB(-0.03, -0.76, -0.020000003, 0.06, 0.24000001, 0.30633685),
+"format": 34896613383,
+"index_count": 24,
+"index_data": PackedByteArray("BQACAAcABQAAAAIABgADAAQABgABAAMACgANAAsACgAIAA0ADAAPABEADgAJABAA"),
+"material": SubResource("StandardMaterial3D_pot4i"),
+"name": "bone",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("/3+s8P//saX/fx4LYZSL9P9/HgthlLGlVNVVFbSFi/T/f4wfCHeL9AAA///86bGlqipVFbSFi/SqKlUVtIWxpf9/bwCKmmLB/39vAIqa0Nn///8fa5Ziwf9/kD9MkmLB/3+QP0ySgOIAAP8fa5ZiwQAA/x9rltDZAAD/H2uWgOL/fwAAAADQ2f9/AAAAAIDiRVQ5yh5EjuxFVDnKHkSO7B5EjuxFVDnKHkSO7EVUOcrbiBqJNbsG+tuIGonbiBqJJnKfxNuIGok1uwb6JnKfxDW7Bvomcp/E")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_3675r"]
+resource_name = "enemy_stalker_thigh_r"
+_surfaces = [{
+"aabb": AABB(-0.049063332, -0.4731381, -0.19315925, 0.09532158, 0.48702753, 0.23999587),
+"format": 34896613383,
+"index_count": 48,
+"index_data": PackedByteArray("AAAKAAQAAAAGAAoABwARAAsABwANABEADAAWABAADAASABYADwADAAkAAwAVABsAAwAPABUAFAAdABcAFAAaAB0AGQAFABwAGQACAAUAGAAIAAEACAATAA4ACAAYABMA"),
+"material": SubResource("StandardMaterial3D_is5qv"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 30,
+"vertex_data": PackedByteArray("gnMQ8P//y9eCcxDw//+E84JzEPD//6ulnpEAAFZLJ/iekQAAVkvL156RAABWS6ule/2D9Z3jy9d7/YP1nePO/nv9g/Wd44Tz//9cBKE0J/j//1wEoTTL1///XAShNM7+Pt9c/2mpQfM+31z/aanO/j7fXP9pqYTzzuc9DBIGJ/jO5z0MEgZB887nPQwSBs7+lUL//9OhQfOVQv//06GE85VC///ToZfSeWq/DAAAJ/h5ar8MAABB83lqvwwAAJfSAACK9lXXhPMAAIr2VderpQAAivZV15fSNTUuBc8qJ/g1NS4FzyqrpTU1LgXPKpfSAo8PZV+I0bH0WS+4N0Mw8wKPD2X0WS+4Ao8PZR3ECoNfiNGxN0Mw8wKPD2UdxAqD+cL2PB3ECoNfiNGxN0Mw8/nC9jwdxAqD+cL2PF+I0bFbdE/lN0Mw8/nC9jxbdE/lX4jRsfRZL7hbdE/lN0Mw8/RZL7hbdE/l")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_nje3t"]
+resource_name = "enemy_stalker_shin_r"
+_surfaces = [{
+"aabb": AABB(-0.03, -0.76, -0.025326222, 0.063286975, 0.7756524, 0.312159),
+"format": 34896613383,
+"index_count": 48,
+"index_data": PackedByteArray("DwAZABQADwAMABkAAAAEAAEAAAACAAQAFgAbABgAFgAaABsADQATAA4ADQARABMAAwAJAAUAAwAHAAkAEAAXABIAEAAVABcAHgAfACEABgALAAgABgAKAAsAHAAdACAA"),
+"material": SubResource("StandardMaterial3D_lgh3m"),
+"name": "flesh_dark",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 34,
+"vertex_data": PackedByteArray("WXn//3EuBOxZeaNT//8E7P//bfyzHATs//9t/LMcZP/C7JNQyvAE7MLsk1DK8GT/kMym9gAAIPSQzKb2AABk/63AoEsw2CD0rcCgSzDYZP8iJqb2AAAg9AUyoEsw2CD0WXl3Spb/lexZeXdKlv/35ll5cAP6lffms/I1T/3pleyz8jVP/enY7bPyNU/96ffmQMqZBpSH2O1AypkGlIf35ll581Nk1JXsWXnzU2TU2O1ZefNTZNR15ll5wgkuedjtWXnCCS55deYAADVP/emV7AAANU/96XXmcyiZBpSHdeZZeSIAB5z5+rPy5gn7l/n6s/LmCfuX2PpZeaoT8JPY+ll5AABeBPn6WXkAAF4E2PqUoaWJlKGliZShpYlRwhd1lKGliVHCF3XjPvbNUcIXdeM+9s1Rwhd14z72zeM+9s1MjBirW5rRY1ua0WNMjBirbtODdVua0WNu04N1W5rRY0yMGKtu04N12mTBym7Tg3XaZMHKTIwYq9pkwcraZMHK7qEFV+6hBVdlLLclZSy3Je6hBVdlLLcl")
+}, {
+"aabb": AABB(-0.033286978, -0.53085405, -0.025326222, 0.066573955, 0.5465065, 0.312159),
+"format": 34896613383,
+"index_count": 30,
+"index_data": PackedByteArray("BwACAAUAAgAKAA8AAgAHAAoACQARAAsACQAOABEADQADABAADQABAAMADAAEAAAABAAIAAYABAAMAAgA"),
+"material": SubResource("StandardMaterial3D_is5qv"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("/3///3EuKfX/f///cS6Ms/9/Xgv//2Lu/39eC///jLP//+76sxwp9bXtBgfK8GLuGs+78gAAKfXNwwAAMNhi7uQwu/IAACn15DC78gAAx8sxPAAAMNhi7jE8AAAw2MfLAADu+rMcKfUAAO76sxyMswAA7vqzHMfLSRIGB8rwYu5JEgYHyvCMs0kSBgfK8MfL3LvAEV6BT7hpdIhTXoFPuNy7wBFpdIhT3LvAEWl0iFPcu8ARYHJr/Wl0iFNgcmv93LvAEV6BT7hgcmv9aXSIU16BT7hgcmv9")
+}, {
+"aabb": AABB(-0.03, -0.76, -0.020000003, 0.06, 0.24000001, 0.30633685),
+"format": 34896613383,
+"index_count": 24,
+"index_data": PackedByteArray("BQACAAcABQAAAAIABgADAAQABgABAAMACgANAAsACgAIAA0ADAAPABEADgAJABAA"),
+"material": SubResource("StandardMaterial3D_pot4i"),
+"name": "bone",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("/3+s8P//saX/fx4LYZSL9P9/HgthlLGlVNVVFbSFi/T/f4wfCHeL9AAA///86bGlqipVFbSFi/SqKlUVtIWxpf9/bwCKmmLB/39vAIqa0Nn///8fa5Ziwf9/kD9MkmLB/3+QP0ySgOIAAP8fa5ZiwQAA/x9rltDZAAD/H2uWgOL/fwAAAADQ2f9/AAAAAIDiRVQ5yh5EjuxFVDnKHkSO7B5EjuxFVDnKHkSO7EVUOcrbiBqJNbsG+tuIGonbiBqJJnKfxNuIGok1uwb6JnKfxDW7Bvomcp/E")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_gcpwk"]
+resource_name = "enemy_stalker_torso"
+_surfaces = [{
+"aabb": AABB(-0.15, -0.0043520927, -0.11843166, 0.3, 0.62435204, 0.29843166),
+"format": 34896613383,
+"index_count": 120,
+"index_data": PackedByteArray("PgA1AEEAPgAyADUAIwAnAC0AIwADACcABQAMAAcABQAKAAwAOQA/AEUAOQAzAD8AJgAAACkAJgACAAAACwASAA0ACwAQABIAOABHADsAOABEAEcALgArADEALgAoACsADwAWABEADwAUABYANAA9ADcANAA6AD0AIgAwACUAIgAsADAAFQAbABcAFQAZABsAGgAhABwAGgAfACEARgBDAEkARgBAAEMALwABACQALwAqAAEAHgAIACAAHgAGAAgAHQAJAAQACQATAA4AEwAdABgACQAdABMASAA2ADwASABCADYATABLAE8ASgBNAE4A"),
+"material": SubResource("StandardMaterial3D_is5qv"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 80,
+"vertex_data": PackedByteArray("ERGw3W93jsAREbDdb3cg/RER5Eq2l47AERHkSraXz/z/fwAAakPT/f9/AABqQ673/38AAGpDLOz/f87hqCmu9/9/zuGoKSzsVqzkABRd0/1WrOQAFF2u91as5AAUXf//8qSN4gs/rvfypI3iCz///1asrQJpkNP9VqytAmmQEttWrK0CaZD///KkCeTSaRLb8qQJ5NJp////f5EDFKrT/f9/kQMUqhLb/3+RAxSqua3/f8jkNn8S2/9/yOQ2f7mtqFOtAmmQ0/2oU60CaZC5rahTrQJpkA3ADFsJ5NJpua0MWwnk0mkNwKhT5AAUXdP9qFPkABRdLOyoU+QAFF0NwAxbjeILPyzsDFuN4gs/DcAREeRERyD//BER5ERHIM/8ERGw1wAAIP0REbDXAAD//O3u5Eq2l47A7e7kSraXz/zt7uRKtpf//+3usN1vd47A7e6w3W93IP3t7rDdb3f//+3u5ERHIP/87e7kREcgz/zt7uRERyD//+3usNcAACD97e6w1wAA//zt7rDXAAD//wAAy87nh/+/AADLzueH//8AAMvO54f/vwAAmO/nh/+/AACY7+eH//8AAJjv54f/vwAAy873IP//AADLzvcg//8AAMvO9yD/vwAAmO/3IP//AACY7/cg//8AAJjv9yD/v///y87nh/+////LzueH/////8vO54f/////mO/nh/+///+Y7+eH/////5jv54f/////y873IP/////Lzvcg/////8vO9yD/////mO/3IP////+Y7/cg/////5jv9yD//92dyqUPmejl3Z3KpQ+ZX+7/f6mss35f7v9/655qs+jl/3//////6OX/f/////9f7gGGEoZ1vnMDAYYShuF81ETKfWJDMsb6WT5XS84yxvpZPldLzsp9YkMyxvpZjr/tgDLG+lmOv+2Ayn1iQ8yaQ3eOv+2AzJpDd46/7YDKfWJDzJpDd8pxjafMmkN3ynGNp8p9YkPKcY2n/38E/spxjaf/fwT+yn1iQz5XS87/fwT+PldLzv9/BP6yPvvB4XzURHW+cwOyPvvBAYYShuF81ET/v/9/AYYShnW+cwP/v/9/sj77weF81ET/v/9/db5zA7I++8H/v/9//3//f/9//z//f////3//f/9//7//f////z//v/9//z//f////z//v/9//7//f////3//f/9//z//v/9//3//f/9//7//v/9//z//v/9//z//v/9//z//v/9//7//v/9/GZyYaPrTCIX60wiFGZyYaBmcmGj60wiF")
+}, {
+"aabb": AABB(-0.13, 0.16366908, -0.11843166, 0.17330126, 0.38995782, 0.17686331),
+"format": 34896613383,
+"index_count": 18,
+"index_data": PackedByteArray("BAACAAMAAgAGAAcABgAEAAUAAgAEAAYAAQAJAAAAAQAIAAkA"),
+"material": SubResource("StandardMaterial3D_lgh3m"),
+"name": "flesh_dark",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 10,
+"vertex_data": PackedByteArray("AACk9IfJ/78AAJsJ////vwjAO/tKRvr9//9s/GFq+v3//87+kLL6/QjA//+n1vr9EYDO/pCy+v0RgGz8YWr6/QAAAAB3Nv+/AAAI6wAA/7//f////3///+a+XgLmvl4C5r5eAua+XgLmvl4C5r5eAv9/////f///")
+}, {
+"aabb": AABB(-0.04, 0.22706151, 0.027230717, 0.08, 0.39293844, 0.17276928),
+"format": 34896613383,
+"index_count": 30,
+"index_data": PackedByteArray("AgAFAA8ABgAKABAAAQAJAAQAAQAMAAkACwAOABIADQADABEAAAAVABMAAAAHABUAFAAWABgAFwAIABkA"),
+"material": SubResource("StandardMaterial3D_pot4i"),
+"name": "bone",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 26,
+"vertex_data": PackedByteArray("/++rcI4wi/T/f+MdAADp8v9/4x0AAFz0/3/jHQAAo+f///EOjjDp8v//8Q6OMFz0///xDo4wDub/f5Z7BgOL9P9/lnsGA4nn/38AABxh6fL/fwAAHGEO5v9/AAAcYU+lAADxDo4w6fIAAPEOjjCj5wAA8Q6OME+l/38+kf//XPT/fz6R//8O5v9/PpH//6Pn/38+kf//T6X/f79lFV6L9P9/v2UVXnml/w+rcI4wi/T/D6twjjB5pf8Pq3COMInn/3///1zieaX/f///XOKJ5x5Ejuy7Q//m7MKDlrtoo8a7Q//m7MKDlvCaDGYeRI7svmYFyLtD/+bwmgxmzVfowLtD/+a7aKPGzVfowOzCg5bwmgxmu2ijxs1X6MAeRI7suFu5vR5Ejuy4W7m9vmYFyLhbub2+ZgXI")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_xbaph"]
+resource_name = "enemy_stalker_arm_l"
+_surfaces = [{
+"aabb": AABB(-0.12, -1.3300002, -0.2, 0.1567182, 1.3355732, 0.23413934),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("IAAjACYAAgAHAAMAAgAFAAcAGQAeABsAGQAdAB4AEwAXABQAEwAVABcABgANAAkABgAKAA0AFgAcABgAFgAaABwAIQAlACQAIQAfACUACwARAA4ACwAPABEADAAEAAgABAAQABIABAAMABAAAQAnACkAIgAAACgA"),
+"material": SubResource("StandardMaterial3D_is5qv"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 42,
+"vertex_data": PackedByteArray("Kk58RYtDef0qTnxFi0NG9///S/6zyUX2/o5zojWiRfb+jnOiNaLi+SG/ov8+r0X2Ib+i/z6v6+dXXnSjXY5F9ldedKNdjuL5V150o12O6+cEhf//zdDr5wSF///N0OGwwjK5o4in4vnCMrmjiKfr58IyuaOIp+Gw+KHh/v//4bB5SOOi7sri+XlI46LuyuGweoEZoqPH4vkCYv+hTs+03QJiO0RxcrTdnZCjovC4tN2dkKOi8Lg8/diIw0TNX7Td2IjDRM1fPP3Qfqyjv5Sf+9B+rKO/lDz9A3qgRaRBn/sDeqBFpEE8/TRFrKO/lJ/7AUqgRaRBn/s9S8FDoXP69lKNsUS1Zlb9Uo2xRLVm+vYaX0dEfF95/cd4P0ZOO1b9x3g/Rk47+vayNlBFOkj69q2CAAAAAFb9kyO5RXNPRvcAAJUJ3RV5/QAAlQndFUb3WMZAdZ1SecMWxzFbFscxW6G9Gf8WxzFbb1/dzRbHMVuhvRn/b1/dzW9f3c3Ueajlob0Z/29f3c3Ueajl1Hmo5aG9Gf/Ueajlob0Z/2OYZ2xjmGdsY5hnbILJ/35jmGdsgsn/fqrB3jyCyf9+qsHePILJ/36qwd48qsHePMWEDbdCyX2AxYQNt1jGQHVCyX2AxYQNt8WEDbdCyX2AnVJ5w1jGQHWdUnnD")
+}, {
+"aabb": AABB(-0.088531695, -0.9712449, -0.1399611, 0.12524989, 0.97681797, 0.17410043),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("BQALAAcABQAIAAsACgACAAwACgABAAIACQADAAAAAwAGAAQAAwAJAAYADQAPAA4ADwATABAADwANABMAEQAVABIAEQAUABUA"),
+"material": SubResource("StandardMaterial3D_lgh3m"),
+"name": "flesh_dark",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 22,
+"vertex_data": PackedByteArray("//+r/fm2L////6v9+bYP/ZlyF4DdgQ/91K6A/2WTL/8eZv//hsAv/1iKef7//27DWIp5/v//L/9dGrGAobhuw3LpCf0X+m7DcukJ/Rf6L/9y6Qn9F/oP/bBhnX80tG7DsGGdfzS0D/1QOnl/hL7o+qF0WYBvoOj6W17EgcJv6PpGFsSBwm/o+kYWxIHCb/nMSBwuAQAA+cwAAFmAb6Do+gAAWYBvoPnMuAkAAI8o+cwTOnYGXrM7dV6zO3UTOnYGEzp2BmZ+vnUTOnYGZn6+dWZ+vnUTOnYGXrM7dWZ+vnVeszt1p4SruKeEq7inhKu4p4SruLF5d/GxeXfxp4SruLF5d/GxeXfx")
+}, {
+"aabb": AABB(-0.12, -1.3300002, -0.2, 0.08651513, 0.8485064, 0.18960795),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("CgAMABIADwAQABMABwADAAkABwABAAMACAAFAAYABQACAAQABQAIAAIAEQALABQAAAAXABUAAAANABcAFgAZABsAGAAOABoA"),
+"material": SubResource("StandardMaterial3D_pot4i"),
+"name": "bone",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 28,
+"vertex_data": PackedByteArray("mI1fbWhTlf2Jsf3+//9TqYmxZWtSjaz7ibFla1KNU6nk9zxsTnas+wXdmG0PUaz7DoaYbQ9RrPsdXf//X+RTqS9rPGxOdqz7L2s8bE52U6lKiKZqyY5QzkqIpmrJjsW1//8fbNR+UM5GrHlr6XWV/UaseWvpdUfRyNqSbjtJlPkUYxptMFmU+RRjGm0wWcW1t+wAAAAAUM637AAAAACU+bfsAAAAAMW1cUDAbRxilf1xQMBtHGKjsB9f2muchJX9H1/aa5yER9EfX9prnISjsAAAFQ8AG0fRAAAVDwAbo7D/iHO1d2KiqD9Cjfp3YqKoP0KN+j9Cjfo/Qo36d2KiqD9Cjfp3YqKoMYZhaGFpmvkxhmFo/4hztQuJ3ma/TrTCv060wmFpmvkxhmFov060wmFpmvn/iHO13XeT6/+Ic7ULid5m3XeT6wuJ3mbdd5Pr")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_086xw"]
+resource_name = "enemy_stalker_arm_r"
+_surfaces = [{
+"aabb": AABB(-0.036718205, -1.3300002, -0.2, 0.1567182, 1.3355732, 0.23413934),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("IQAkACYAAgAJAAQAAgAGAAkAGQAeABsAGQAdAB4AEwAXABQAEwAVABcABQAOAAgABQALAA4AFgAcABgAFgAaABwAIAAlACMAIAAfACUACgARAA0ACgAPABEADAADAAcAAwAQABIAAwAMABAAAAAnACgAIgABACkA"),
+"material": SubResource("StandardMaterial3D_is5qv"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 42,
+"vertex_data": PackedByteArray("e8uFRGNr4/p7y4VEY2s3tgAAS/6zyXu3AHFzojWiTP8AcXOiNaJ7twUS1P2b+9S9BRLU/Zv7e7eEfhmio8dM/4R+GaKjx9S9hH4ZoqPHe7cGXuH+//9R+wZe4f7//9S9hbfjou7KTP+Ft+Oi7spR+4W346LuytS9+nr//83QUfs8zbmjiKdM/zzNuaOIp1H7p6F0o12OTP/8nf+hTs+03fydO0RxcrTdl8yjovC4tN2XzKOi8Lg8/dPEw0TNX7Td08TDRM1fPP3Kuqyjv5Sf+8q6rKO/lDz9/bWgRaRBn/v9taBFpEE8/S6BrKO/lJ/7+4WgRaRBn/vBtMFDoXOi+kzJUEU6SKL6TMlQRTpIPfTkoEdEfF83tjeHP0ZOO6L6N4c/Rk47PfSscrFEtWai+lF9AAAAAD30a9y5RXNP4/r//5UJ3RXj+v//lQndFTe2AbJGfG9fVYqFa1b7Coc2QYVrVvsfdSx+hWtW+wqHNkEfdSx+hWtW+yWzIIAfdSx+Coc2QSWzIIAfdSx+JbMggAqHNkElsyCACoc2QWOYZ2xjmGdsY5hnbILJ/35jmGdsgsn/fqrB3jyCyf9+qsHePILJ/36qwd48qsHePIeHcbWHh3G1TcUgTG9fVYqHh3G1TcUgTIeHcbVNxSBMAbJGfAGyRnxvX1WK")
+}, {
+"aabb": AABB(-0.036718205, -0.9712449, -0.1399611, 0.12564412, 0.97681797, 0.17410043),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("BQALAAcABQAIAAsACgACAAwACgABAAIACQADAAAAAwAGAAQAAwAJAAYADQAPAA4ADwATABAADwANABMAEQAVABIAEQAUABUA"),
+"material": SubResource("StandardMaterial3D_lgh3m"),
+"name": "flesh_dark",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 22,
+"vertex_data": PackedByteArray("AACr/fm2TfkAAKv9+bYO7POMF4DdgQ7sehYJ/Rf6TflHdXn+//9N+WSZ//+GwITxZJn//4bATfn//9aBB4mE8ehQgP9lk4Tx6FCA/2WTTfnoUID/ZZMO7KLJd4EuZ4Txosl3gS5nDuwPxXl/hL7o+jH/WYBvoOj6/OjEgcJv6PohocSBwm/o+iGhxIHCb/nMHqcuAQAA+cztilmAb6Do+u2KWYBvoPnMnZQAAI8o+cw6fy69N1iFzTdYhc06fy69On8uvb7Lp2U6fy69vsunZb7Lp2U6fy69N1iFzb7Lp2U3WIXNp4SruKeEq7inhKu4p4SruLF5d/GxeXfxp4SruLF5d/GxeXfx")
+}, {
+"aabb": AABB(0.03146831, -1.3300002, -0.2, 0.08853169, 0.8485064, 0.18960795),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("CgAMABIADwARABQABwADAAkABwABAAMACAAFAAYABQACAAQABQAIAAIAEAALABMAAAAYABYAAAANABgAFQAXABoAGQAOABsA"),
+"material": SubResource("StandardMaterial3D_pot4i"),
+"name": "bone",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 28,
+"vertex_data": PackedByteArray("CaPaa5yESfWAUv3+//9TqYBSZWtSjaz7gFJla1KNU6lAlzxsTnas+/58mG0PUaz7AiiYbQ9RrPsAAP//X+RTqcANPGxOdqz7wA08bE52U6nOeqZqyY7l+856pmrJjkq4LJ8abTBZ5fukV3lr6XVJ9aRXeWvpdXjQMSqSbjtJZczUBR9s1H5KuNQFH2zUfmXMqxgAAAAA5furGAAAAABKuKsYAAAAAGXMBcHAbRxiCPEFwcBtHGJJ9aB1X21oUwjxoHVfbWhTSfWgdV9taFN40P//FQ8AGwjx//8VDwAbeNBugj25d2KiqD9Cjfp3YqKoP0KN+j9Cjfo/Qo36d2KiqD9Cjfp3YqKoUbHec5RiZoZRsd5zboI9udR18vcQeorwlGJmhhB6ivBRsd5zlGJmhhB6ivCoxulPboI9uajG6U9ugj251HXy96jG6U/UdfL3")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ryty8"]
+resource_name = "glow_red"
+cull_mode = 2
+albedo_color = Color(1, 0.38109186, 0.3133042, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(1, 0.38109186, 0.3133042, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_x5h54"]
+resource_name = "enemy_stalker_head"
+_surfaces = [{
+"aabb": AABB(-0.041144967, -0.028488666, -0.38999996, 0.11908726, 0.4484885, 0.65999997),
+"format": 34896613383,
+"index_count": 69,
+"index_data": PackedByteArray("HwAzACwAGwABACoABAAKAAYABAAHAAoAHAAgACIAFQAYACMACAAQAAsACAANABAAGQAdACQAFwAuACUAFwAtAC4ADAASAA4ADAARABIADwAFAAkABQATABQABQAPABMAMQA1AAMAIQAaACkAAAAmACgALwA2ADIALwA0ADYAJwAwAAIAHgArABYA"),
+"material": SubResource("StandardMaterial3D_is5qv"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 55,
+"vertex_data": PackedByteArray("5bBAXwyqOdXlsEBfDKr8+u7DQJlcdIfx7sNAmVx0A/lyWAAAGYo1+3JYMEVYgK75clgwRViANfsAoFkDM5M1+wCgWQMzk/T9x5UOSCWIrvnHlQ5IJYg1+8eVDkgliPT9q4TDCOyh5cOrhMMI7KH0/Vp+s0zElOXDWn6zTMSUrvlafrNMxJT0/TkswwjsoeXDijKzTMSU5cOKMrNMxJSu+R0bDkgliK75clgHRdKaNfzuw8OF4G5e+u7Dw4XgbvP+//8EXt2eNfz//wRe3Z7//o7nE4B1lfrzjucTgHWV/Pr///6P86Z7+f///o/zpv/+7sNrglx0Xvruw2uCXHQD+XJY+qj9qnv5clhdlLuI+vNyWBWwAAB7+XJYFbAAADX8clgVsAAA//7uw9aNmmzz/gAAQF8MqjnV7sPoleBuh/FyWP////851XJY//////rzclj//////PpB3sOFnnFe+kHew4WecQP5Qd7DhZ5x8/4p6daNe3Dz/inp1o17cG3/Qd7olZ5xh/FB3uiVnnED+UHe6JWecW3/Qd7DhRp3A/kp6daNPXht/0He6JUadwP5Qd7olRp3bf9CbqNjxLAidv61aAavNRQSsMRLXuW8gQiwxEtesMRLXpC0PYTlvIEIsMRLXpC0PYQIjReOkLQ9hAiNF47lvIEIkLQ9hAiNF44IjReO5byBCOW8gQhvMRvbPj0P6TIpJsFvMRvbt8SOgZQ88xrEsCJ2hzKHFbfEjoE+PQ/pFJJPSocyhxWUPPMahzKHFW8xG9u3xI6BMikmwUJuo2P+tWgGQm6jY5Q88xrEsCJ2Pj0P6RSST0oyKSbBMikmwW8TijT+tWgGrzUUEm8TijQUkk9KbxOKNK81FBJvE4o0")
+}, {
+"aabb": AABB(-0.07794229, -0.028488666, -0.38999996, 0.11122927, 0.30848888, 0.44084582),
+"format": 34896613383,
+"index_count": 24,
+"index_data": PackedByteArray("BgAMAAcABgAKAAwACQACAAsACQABAAIACAADAAAAAwAFAAQAAwAIAAUADQAOAA8A"),
+"material": SubResource("StandardMaterial3D_pot4i"),
+"name": "bone",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("YrMAAMDO5/diswAAwM5g5WKzlmQmwGDl///eBGDc5/e74r4MbPLn9wmEvgxs8uf3CYS+DGzy7bTNioJvuN7ttMZm3gRg3Of3xmbeBGDcYOXGZt4EYNzttLhxwmjTy2DluHHCaNPL7bRis6r1//+k6AAAVtHx+aToYrP//wAApOhCedRKmV2j2pldo9pCedRKQnnUSkJ51EqKfT/qin0/6kJ51EqZXaPain0/6pldo9qKfT/qNnk/vjZ5P742eT++")
+}, {
+"aabb": AABB(-0.07794229, 0.092447504, -0.38999996, 0.15588458, 0.32755232, 0.65999997),
+"format": 34896613383,
+"index_count": 225,
+"index_data": PackedByteArray("BQALAAkACwATABAAEwAFABsACwAFABMAFAAdAB8ALQBCADMALQA7AEIAAAAoACMAKAAKABEAKAAAAAoAHAAGAB4AJAAqACwAIAA0ACUAIAAyADQADABLADkAKQASACsAQABUAEQAQABPAFQAQwBTAAEAOgBQAEEAOgBMAFAATgBkAFIATgBdAGQAVQBnAAIAUQBpAFYAUQBjAGkADQBbAE0AXgB2AGYAXgByAHYAaAB4AAQAZQB6AGoAZQB1AHoADwBwAFwAcQAiAHQAcQAIACIAdwAmAAMAcwAnAHkAcwAhACcADgAHAG8ApwBZAIAApwBfAFkAFgBrAHsAfwBXAEYAfABgAKgAfABtAGAAbgA4AGIAbgAxADgAWAA9AEcAFwAvAGwAYQA/AFoAYQA3AD8AMACIADYAMACEAIgAPACLAEUAFQCDAC4ANQCMAD4ANQCHAIwAhgCUAIoAhgCRAJQAjQCXAEgAGACPAIUAiQCZAI4AiQCTAJkAGgCcAJAAlQCmAJoAlQChAKYAkgCiAJYAkgCeAKIAmACkAEoAGQB9AJsAnwCCAKUAnwCpAIIAnQCqAKAAnQB+AKoAowCBAEkA"),
+"material": SubResource("StandardMaterial3D_ryty8"),
+"name": "glow_red",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 171,
+"vertex_data": PackedByteArray("kcPnIwyqi/Eb0lFzXHQg+RvSUXNcdPfnG9JRc1x0Ef4b0lFzXHRy7f9/AADSmsTC/38AANKaQ+Yb0qJY4G7a8BvSoljgbpTn//82It2exMJT7dlQdZWL8f//o2bzpsTCG9IOVFx0Xe0b0g5UXHQq+hvSDlRcdNrwG9IOVFx0cu3/f9qI/arEwv9/oGy7iIvx/3+gbLuI/+8AAKNm86bEwgAAo2bzpjLH4y0OVFx0Xe3jLQ5UXHRe+uMtDlRcdAP54y0OVFx0KvrjLQ5UXHTa8OMtDlRcdHLtAAA2It2exMIAADYi3Z5D5gAANiLdnjLH/3+UkgAAQ+b/f5SSAAAyxxvSsGOabM3oG9KwY5psvPUb0rBjmmyU52085yMMqovxbTznIwyqtbIb0r1u4G7N6BvSvW7gbhH+G9K9buBuvPWrEtlQdZWL8asS2VB1lf/vqxLZUHWVtbL/f///////7/9//////7WyOOaiWJ5xbf8AQqJYGndd7QBColgadwP5AEKiWBp3oNcAQqJYGndt/43usGN7cM3oje6wY3twbf845r1unnHN6FRKsGM9eHviVEqwYz14oNdUSrBjPXht/1RKsGM9eG3/OOaiWBp3Xe045qJYGneg1zjmolgad23/AEK9bhp3IPkAQr1uGncD+QBCvW4ad3viAEK9bhp3bf+N7rBjPXh74o3usGM9eKDXje6wYz14bf845r1uGncg+TjmvW4ad3vi4y1Rc1x0IPnjLVFzXHSH8eMtUXNcdAP54y1Rc1x09+fjLVFzXHQR/uMtUXNcdHLtG9KiWNh5Xe0b0qJY2Hmg1xvSoljYeSr6G9KiWNh5H7Mb0rBjHnx74hvSsGMefKDXG9KwYx584LQb0rBjHnwfsxvSvW7YeSD5G9K9bth5e+Ib0r1u2Hn35xvSvW7YeeC0AEK9bp5xh/EAQr1unnED+QBCvW6ecc3oAEK9bp5xbf/+vaJYGncq+v69olgad3Lt/r2iWBp3H7P+vaJYGnfpxFRKsGN7cM3oVEqwY3tw8/5USrBje3Bt/1RKsGN7cG3/qrWwYz144LSqtbBjPXgfs6q1sGM9eOnEqrWwYz146cT+vb1uGnf35/69vW4ad3Lt/r29bhp34LT+vb1uGnfpxABColiecV76AEKiWJ5xA/kAQqJYnnHz/gBColiecW3//r2iWJ5x2vD+vaJYnnFy7f69oliecZTn/r2iWJ5x6cSqtbBje3C89aq1sGN7cJTnqrWwY3tw6cSqtbBje3DpxP69vW6ecRH+/r29bp5xcu3+vb1unnG89f69vW6ecenE4y2iWOBuXvrjLaJY4G7z/uMtoljgbtrw4y2iWOBulOfjLb1u4G6H8eMtvW7gbs3o4y29buBuEf7jLb1u4G689eMtoljYeV3t4y2iWNh5oNfjLaJY2Hkq+uMtoljYeR+z4y2wYx58e+LjLbBjHnyg1+MtsGMefOC04y2wYx58H7PjLb1u2Hkg+eMtvW7YeXvi4y29bth59+fjLb1u2HngtMYZolgadyr6xhmiWBp3cu3GGaJYGncfs8YZolgad+nEcRGwYz144LRxEbBjPXgfs3ERsGM9eOnEcRGwYz146cTGGb1uGnf358YZvW4ad3Ltxhm9bhp34LTGGb1uGnfpxMYZoliecdrwxhmiWJ5xcu3GGaJYnnGU58YZoliecenEcRGwY3twvPVxEbBje3CU53ERsGN7cOnEcRGwY3tw6cTGGb1unnER/sYZvW6ecXLtxhm9bp5xvPXGGb1unnHpxOMtsGOabM3o4y2wY5ps8/7jLbBjmmy89eMtsGOabJTn0UGN22GP+atNhsCyiL9TEnt4or1sdMRzV1C5/XFJf/hRVmjdbHTEc9FBjdtsdMRzzX0jTEFxq1NxSX/4W8J7+Gx0xHPRQY3bE2pVwWx0xHPCfa/3zX0jTD49D+kUkk9KQXGrU3FJf/hbwnv4bHTEc1dQuf3Cfa/3V1C5/cJ9r/eMyPxSbln4wlFWaN3RQY3bEHAf94zI/FKIv1MSbln4wtFBjdsTalXBEHAf9xNqVcEQcB/3irSPbM19I0wUkk9KFo0kY4q0j2yMyPxSirSPbIzI/FIsnmyHFo0kY28TijSKtI9szX0jTBaNJGOKtI9sYY/5q681FBIsnmyHbxOKNCyebIcWjSRjirSPbGGP+assnmyHYY/5q/61aAavNRQSTYbAsoi/UxJ7eKK9zX0jTBaNJGNBcatTCViRkCyebIcWjSRj9IFXrglYkZBhj/mrLJ5sh02GwLL0gVeu/rVoBq81FBKMyPxSbxOKNEFxq1Nbwnv4CViRkKihEf+MyPxSMikmwW8TijSKtI9s9IFXrglYkZARf1beqKER/02GwLJ7eKK99IFXrhF/Vt4+PQ/pFJJPSjIpJsGKtI9scUl/+FvCe/hRVmjdqKER/25Z+MJRVmjdEX9W3qihEf+Iv1MSe3iivW5Z+MIRf1bePj0P6TIpJsFxSX/4UVZo3f61aAaMyPxSiL9TEm5Z+MLNfSNMFo0kY0Fxq1MJWJGQLJ5shxaNJGP0gVeuCViRkGGP+assnmyHTYbAsvSBV65BcatTW8J7+AlYkZCooRH/9IFXrglYkZARf1beqKER/02GwLJ7eKK99IFXrhF/Vt5xSX/4W8J7+FFWaN2ooRH/bln4wlFWaN0Rf1beqKER/4i/UxJ7eKK9bln4whF/Vt6MyPxSMikmwW5Z+MJRVmjd")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="Animation" id="Animation_a2evk"]
+resource_name = "attack"
+length = 0.8333333
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("enemy_stalker/pelvis")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 1.25, 0, 0.033333335, 1, 0, 1.25, 0, 0.06666667, 1, 0, 1.2478595, 0, 0.1, 1, 0, 1.2427664, 0, 0.13333334, 1, 0, 1.2348574, 0, 0.16666667, 1, 0, 1.2252176, 0, 0.2, 1, 0, 1.2167401, 0, 0.23333333, 1, 0, 1.2112663, 0, 0.26666668, 1, 0, 1.2083122, 0, 0.3, 1, 0, 1.2070724, -0.004825437, 0.33333334, 1, 0, 1.206421, -0.024127133, 0.36666667, 1, 0, 1.2029777, -0.09420725, 0.4, 1, 0, 1.1718057, -0.19880785, 0.43333334, 1, 0, 1.1329266, -0.28952602, 0.46666667, 1, 0, 1.1051209, -0.33805126, 0.5, 1, 0, 1.1059293, -0.33616522, 0.53333336, 1, 0, 1.1115873, -0.32296306, 0.56666666, 1, 0, 1.123777, -0.29452056, 0.6, 1, 0, 1.1410179, -0.2542918, 0.6333333, 1, 0, 1.1613876, -0.20676245, 0.6666667, 1, 0, 1.1825217, -0.15744911, 0.7, 1, 0, 1.2025505, -0.11071528, 0.73333335, 1, 0, 1.2205105, -0.06880875, 0.76666665, 1, 0, 1.235217, -0.03449345, 0.8, 1, 0, 1.2454593, -0.010594754, 0.8333333, 1, 0, 1.25, 0)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, 0, 1, 0.1, 1, 0, 0, 0, 1, 0.13333334, 1, 0, 0, 0, 1, 0.16666667, 1, 0, 0, 0, 1, 0.2, 1, 0, 0, 0, 1, 0.23333333, 1, 0, 0, 0, 1, 0.26666668, 1, 0, 0, 0, 1, 0.3, 1, -0.0030078455, 0, 0, 0.9999955, 0.33333334, 1, -0.015038649, 0, 0, 0.99988693, 0.36666667, 1, -0.05868864, 1.4940047e-09, 1.8675056e-10, 0.99827635, 0.4, 1, -0.12360634, 7.477246e-10, -1.8979845e-10, 0.9923313, 0.43333334, 1, -0.17949277, -7.6223566e-10, -2.8309483e-10, 0.9837594, 0.46666667, 1, -0.20916224, -1.5238802e-09, -8.4946e-14, 0.9778811, 0.5, 1, -0.20801248, 1.8908174e-13, -4.247302e-13, 0.97812617, 0.53333336, 1, -0.19995621, 3.7816928e-14, -8.494735e-14, 0.97980493, 0.56666666, 1, -0.18255462, -5.8078915e-12, 2.826798e-10, 0.9831958, 0.6, 1, -0.1578453, 1.5096835e-09, 4.2506304e-10, 0.98746383, 0.6333333, 1, -0.12852514, 3.0337253e-09, 1.9129379e-10, 0.99170625, 0.6666667, 1, -0.09798558, 1.5227599e-11, -4.669176e-10, 0.9951879, 0.7, 1, -0.0689576, 3.0461653e-12, -2.3415263e-11, 0.9976196, 0.73333335, 1, -0.042877544, 2.224033e-09, 1.7532525e-10, 0.9990804, 0.76666665, 1, -0.021499211, 2.2239144e-09, 1.4032173e-10, 0.99976885, 0.8, 1, -0.006603999, -4.440941e-17, 9.3133286e-11, 0.99997824, 0.8333333, 1, 5.820755e-11, -2.220446e-16, 4.656613e-10, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, 0, 1, 0.1, 1, 0, 0, 0, 1, 0.13333334, 1, 0, 0, 0, 1, 0.16666667, 1, 0, 0, 0, 1, 0.2, 1, 0, 0, 0, 1, 0.23333333, 1, 0, 0, 0, 1, 0.26666668, 1, 0, 0, 0, 1, 0.3, 1, 0.0036094093, 1.8630496e-10, 0, 0.9999935, 0.33333334, 1, 0.018046068, 9.314742e-10, 0, 0.99983716, 0.36666667, 1, 0.070408575, 1.8642277e-10, 0, 0.9975183, 0.4, 1, 0.14816047, 0, 0, 0.9889634, 0.43333334, 1, 0.21487615, 0, 0, 0.9766414, 0.46666667, 1, 0.25017577, -3.8466966e-10, 1.9222993e-10, 0.9682005, 0.5, 1, 0.24880959, -1.9233493e-09, 9.611502e-10, 0.9685524, 0.53333336, 1, 0.239233, 1.1490877e-09, -5.7464866e-10, 0.9709623, 0.56666666, 1, 0.21852325, 7.743897e-10, -3.8510078e-10, 0.9758318, 0.6, 1, 0.18906495, 7.460341e-10, -4.5748013e-11, 0.9819646, 0.6333333, 1, 0.15404212, 1.0948231e-09, -4.029934e-11, 0.9880643, 0.6666667, 1, 0.117499605, -1.9104247e-09, 2.3973512e-10, 0.9930729, 0.7, 1, 0.08272022, -3.8220166e-10, -3.256346e-10, 0.99657285, 0.73333335, 1, 0.05144612, -3.0829814e-11, -4.6299675e-10, 0.9986758, 0.76666665, 1, 0.025798189, -7.759942e-10, -2.76162e-10, 0.99966717, 0.8, 1, 0.007924777, -1.4901981e-09, 9.313372e-11, 0.99996865, 0.8333333, 1, 5.820755e-11, -2.220446e-16, 4.656613e-10, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.0014992526, 0, 0, 0.99999887, 0.1, 1, 0.0050548622, -4.6568235e-11, 0, 0.99998724, 0.13333334, 1, 0.010563243, -1.3970995e-10, 0, 0.9999442, 0.16666667, 1, 0.017260026, -2.3286537e-10, 0, 0.99985105, 0.2, 1, 0.023209626, -4.192174e-10, 0, 0.99973065, 0.23333333, 1, 0.027130377, 3.7270412e-10, 0, 0.99963194, 0.26666668, 1, 0.029191963, 5.5902427e-10, 2.329348e-11, 0.9995739, 0.3, 1, 0.021412332, 1.8633221e-10, 4.0768975e-11, 0.99977076, 0.33333334, 1, -0.012351457, 9.313936e-10, -2.910605e-11, 0.9999237, 0.36666667, 1, -0.113653325, 1.6929049e-09, -5.836242e-12, 0.9935205, 0.4, 1, -0.24694464, 7.5591233e-10, 0, 0.96902966, 0.43333334, 1, -0.35472605, -1.2186729e-17, 4.0891876e-10, 0.9349704, 0.46666667, 1, -0.4090715, 7.39754e-14, 1.2244705e-09, 0.91250235, 0.5, 1, -0.40692487, 3.6999874e-13, 2.0387732e-09, 0.9134617, 0.53333336, 1, -0.39183605, 8.0849993e-10, -1.2090703e-09, 0.9200351, 0.56666666, 1, -0.35897374, 1.5811341e-09, 3.7560927e-10, 0.9333477, 0.6, 1, -0.31173304, 1.9751019e-09, 7.5528345e-10, 0.9501698, 0.6333333, 1, -0.25491837, 1.6029904e-09, -9.046628e-10, 0.96696264, 0.6666667, 1, -0.19502814, 3.810613e-11, -2.3110597e-10, 0.98079765, 0.7, 1, -0.13758692, 1.5096511e-09, -4.217663e-10, 0.9904897, 0.73333335, 1, -0.08567623, 2.9874738e-09, -3.2775568e-10, 0.9963231, 0.76666665, 1, -0.042988483, 2.2358118e-09, 4.6411187e-11, 0.99907565, 0.8, 1, -0.013207708, -4.475786e-17, 4.6572224e-10, 0.99991286, 0.8333333, 1, 5.820755e-11, -2.220446e-16, 4.656613e-10, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.0023695638, -0.010573774, 4.176405e-05, 0.99994135, 0.1, 1, 0.008286261, -0.035256363, 0.00040744516, 0.9993439, 0.13333334, 1, 0.01776054, -0.07300684, 0.0014372551, 0.99717236, 0.16666667, 1, 0.029628571, -0.11818273, 0.0035278911, 0.9925435, 0.2, 1, 0.03837436, -0.16010317, 0.0063263713, 0.98633385, 0.23333333, 1, 0.041968055, -0.19097048, 0.008195433, 0.980664, 0.26666668, 1, 0.04516669, -0.20920053, 0.009690889, 0.976781, 0.3, 1, 0.06064996, -0.2160216, 0.013445774, 0.97441036, 0.33333334, 1, 0.108899795, -0.21508898, 0.024142506, 0.97020346, 0.36666667, 1, 0.2997523, -0.20598558, 0.066453494, 0.92914075, 0.4, 1, 0.5839153, -0.1734606, 0.1294509, 0.7824302, 0.43333334, 1, 0.7856232, -0.12849694, 0.17416847, 0.5796122, 0.46666667, 1, 0.86818534, -0.09899813, 0.19247207, 0.44655162, 0.5, 1, 0.8654392, -0.100172855, 0.19186321, 0.45185053, 0.53333336, 1, 0.84531707, -0.10828899, 0.18740226, 0.48846, 0.56666666, 1, 0.79675925, -0.12508152, 0.17663726, 0.56420624, 0.6, 1, 0.71663415, -0.14698699, 0.15887396, 0.6630154, 0.6333333, 1, 0.6064073, -0.16962531, 0.13443725, 0.76513016, 0.6666667, 1, 0.4768984, -0.18886021, 0.10572583, 0.85189307, 0.7, 1, 0.342886, -0.20265165, 0.076016, 0.9141023, 0.73333335, 1, 0.21594411, -0.21107872, 0.04787366, 0.9521146, 0.76666665, 1, 0.10892703, -0.21508828, 0.024148539, 0.9702005, 0.8, 1, 0.03352044, -0.216312, 0.007431301, 0.9757204, 0.8333333, 1, -4.769673e-10, -0.21643963, -7.154511e-10, 0.976296)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = true
+tracks/5/enabled = true
+tracks/5/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.0023695638, 0.010573774, -4.1764044e-05, 0.99994135, 0.1, 1, 0.008286261, 0.035256363, -0.00040744513, 0.9993439, 0.13333334, 1, 0.01776054, 0.07300683, -0.0014372552, 0.99717236, 0.16666667, 1, 0.02962857, 0.11818273, -0.0035278914, 0.9925435, 0.2, 1, 0.03837436, 0.16010317, -0.0063263713, 0.98633385, 0.23333333, 1, 0.041968055, 0.19097051, -0.008195434, 0.980664, 0.26666668, 1, 0.04516669, 0.20920056, -0.009690891, 0.976781, 0.3, 1, 0.06064996, 0.2160216, -0.013445774, 0.97441036, 0.33333334, 1, 0.108899795, 0.21508895, -0.024142504, 0.97020346, 0.36666667, 1, 0.29975232, 0.20598556, -0.06645349, 0.92914075, 0.4, 1, 0.5839153, 0.1734606, -0.1294509, 0.7824301, 0.43333334, 1, 0.7856232, 0.12849694, -0.17416848, 0.5796122, 0.46666667, 1, 0.86818534, 0.09899811, -0.19247209, 0.44655162, 0.5, 1, 0.8654392, 0.10017284, -0.19186325, 0.45185053, 0.53333336, 1, 0.845317, 0.108288996, -0.1874023, 0.48846012, 0.56666666, 1, 0.79675925, 0.12508154, -0.17663728, 0.56420636, 0.6, 1, 0.71663415, 0.14698699, -0.15887398, 0.6630154, 0.6333333, 1, 0.6064073, 0.16962531, -0.13443728, 0.76513016, 0.6666667, 1, 0.4768985, 0.18886022, -0.10572587, 0.851893, 0.7, 1, 0.34288603, 0.20265165, -0.076016, 0.9141023, 0.73333335, 1, 0.21594411, 0.21107876, -0.04787366, 0.95211446, 0.76666665, 1, 0.10892703, 0.21508831, -0.02414854, 0.9702004, 0.8, 1, 0.03352044, 0.216312, -0.0074312994, 0.9757204, 0.8333333, 1, -4.7696724e-10, 0.21643959, 1.1924183e-09, 0.976296)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = true
+tracks/6/enabled = true
+tracks/6/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 6.9849196e-11, 0, 0, 1, 0.1, 1, 2.561137e-10, 0, 1.4551915e-12, 1, 0.13333334, 1, 3.7257442e-10, 4.656616e-11, 2.9103824e-12, 1, 0.16666667, 1, 2.2726265e-13, 2.3283064e-10, 0, 1, 0.2, 1, 4.5274863e-14, 4.6566098e-11, 4.6566143e-11, 1, 0.23333333, 1, -8.8817823e-17, 9.925276e-12, -4.5857373e-11, 1, 0.26666668, 1, 0, 9.925266e-12, -1.6227272e-10, 1, 0.3, 1, 0.004210974, 1.8631938e-10, -1.8626937e-10, 0.9999912, 0.33333334, 1, 0.021053333, 9.315289e-10, -8.67554e-19, 0.9997784, 0.36666667, 1, 0.082118765, 1.6842324e-09, 9.360953e-11, 0.99662256, 0.4, 1, 0.1726236, -3.979318e-10, -5.272207e-10, 0.9849879, 0.43333334, 1, 0.24997962, -1.1468849e-09, -1.8376764e-10, 0.9682511, 0.46666667, 1, 0.29074508, -8.014896e-10, 6.843087e-10, 0.9568006, 0.5, 1, 0.28916988, -4.0074495e-09, -4.724333e-10, 0.9572778, 0.53333336, 1, 0.27812207, -2.3515716e-09, -4.820037e-10, 0.96054584, 0.56666666, 1, 0.2541974, 4.1875403e-10, -3.4087294e-10, 0.96715236, 0.6, 1, 0.22009465, 1.940275e-09, -1.9410629e-10, 0.97547853, 0.6333333, 1, 0.17945679, 1.1202917e-09, -6.827003e-11, 0.98376584, 0.6666667, 1, 0.13696831, -1.8581875e-09, 1.2854072e-10, 0.99057543, 0.7, 1, 0.096467055, 3.644867e-10, -4.183858e-10, 0.9953362, 0.73333335, 1, 0.06001089, 1.495749e-09, -2.9200417e-10, 0.99819773, 0.76666665, 1, 0.030096672, 2.6877265e-09, 7.684378e-10, 0.999547, 0.8, 1, 0.009245539, 3.1318055e-09, 1.723073e-09, 0.99995726, 0.8333333, 1, 1.1641538e-10, 5.8207633e-11, 2.3283064e-10, 1)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("enemy_stalker/pelvis")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/8/type = "scale_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("enemy_stalker/pelvis")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/9/type = "position_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, -0.08, -0.029999971, 0)
+tracks/10/type = "scale_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/11/type = "position_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, -0.010000005, -0.46000004, -0.16)
+tracks/12/type = "rotation_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/13/type = "scale_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/14/type = "position_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 0.08, -0.029999971, 0)
+tracks/15/type = "scale_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/16/type = "position_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 0.010000005, -0.46000004, -0.16)
+tracks/17/type = "rotation_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0, 0.049999952, 0)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/21/type = "position_3d"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = PackedFloat32Array(0, 1, -0.16, 0.5300001, -0.02)
+tracks/22/type = "scale_3d"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/23/type = "position_3d"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = PackedFloat32Array(0, 1, 0.16, 0.5300001, -0.02)
+tracks/24/type = "scale_3d"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/25/type = "position_3d"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = PackedFloat32Array(0, 1, 0, 0.6, -0.03)
+tracks/26/type = "scale_3d"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_qb1ya"]
+resource_name = "death"
+length = 1.625
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("enemy_stalker/pelvis")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 1.25, 0, 0.033333335, 1, 0, 1.25, 0, 0.06666667, 1, 0, 1.2428254, 0.0026089428, 0.1, 1, 0, 1.2248874, 0.009131867, 0.13333334, 1, 0, 1.195284, 0.01989674, 0.16666667, 1, 0, 1.1558003, 0.034254447, 0.2, 1, 0, 1.106663, 0.05212258, 0.23333333, 1, 0, 1.0529488, 0.07165499, 0.26666668, 1, 0, 0.9965212, 0.09217413, 0.3, 1, 0, 0.9392136, 0.11301325, 0.33333334, 1, 0, 0.8828298, 0.13351642, 0.36666667, 1, 0, 0.83063495, 0.15249637, 0.4, 1, 0, 0.7841326, 0.16940631, 0.43333334, 1, 0, 0.74623704, 0.18318653, 0.46666667, 1, 0, 0.719309, 0.19297855, 0.5, 1, 0, 0.70515585, 0.19812511, 0.53333336, 1, 0, 0.70036966, 0.19986556, 0.56666666, 1, 0, 0.69589573, 0.20149247, 0.6, 1, 0, 0.69033176, 0.20351574, 0.6333333, 1, 0, 0.68274146, 0.20627584, 0.6666667, 1, 0, 0.67265445, 0.20994385, 0.7, 1, 0, 0.6596066, 0.21468852, 0.73333335, 1, 0, 0.644794, 0.22007492, 0.76666665, 1, 0, 0.62834525, 0.2260563, 0.8, 1, 0, 0.61037266, 0.23259175, 0.8333333, 1, 0, 0.5909729, 0.23964623, 0.8666667, 1, 0, 0.5699568, 0.24728845, 0.9, 1, 0, 0.5479566, 0.2552885, 0.93333334, 1, 0, 0.52511156, 0.26359582, 0.96666664, 1, 0, 0.50156003, 0.27216, 1, 1, 0, 0.47743922, 0.2809312, 1.0333333, 1, 0, 0.45284024, 0.28987628, 1.0666667, 1, 0, 0.42809427, 0.29887483, 1.1, 1, 0, 0.40334162, 0.30787575, 1.1333333, 1, 0, 0.37872237, 0.31682822, 1.1666666, 1, 0, 0.35437655, 0.32568124, 1.2, 1, 0, 0.33067587, 0.33429968, 1.2333333, 1, 0, 0.30766958, 0.3426656, 1.2666667, 1, 0, 0.28549787, 0.35072806, 1.3, 1, 0, 0.26430103, 0.358436, 1.3333334, 1, 0, 0.24421929, 0.36573845, 1.3666667, 1, 0, 0.22590494, 0.3723982, 1.4, 1, 0, 0.20912653, 0.37849945, 1.4333333, 1, 0, 0.19402435, 0.38399115, 1.4666667, 1, 0, 0.18073863, 0.38882232, 1.5, 1, 0, 0.16940966, 0.39294195, 1.5333333, 1, 0, 0.1609702, 0.39601085, 1.5666667, 1, 0, 0.15490824, 0.3982152, 1.6, 1, 0, 0.1513641, 0.39950398, 1.625, 1, 0, 0.14999998, 0.4)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("enemy_stalker/pelvis")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, -0.00056918326, 0, 0.9999999, 0.1, 1, 0, -0.0019922636, 0, 0.9999981, 0.13333334, 1, 0, -0.0043407828, 0, 0.99999064, 0.16666667, 1, 0, -0.0074730944, 0, 0.9999721, 0.2, 1, 0, -0.011371144, 0, 0.9999354, 0.23333333, 1, 0, -0.015632061, 0, 0.99987787, 0.26666668, 1, 0, -0.020107923, 0, 0.9997978, 0.3, 1, 0, -0.02465317, 0, 0.99969614, 0.33333334, 1, 0, -0.029124647, 0, 0.9995758, 0.36666667, 1, 0, -0.033263408, 0, 0.99944663, 0.4, 1, 0, -0.036950316, 0, 0.99931717, 0.43333334, 1, 0, -0.03995447, 0, 0.99920154, 0.46666667, 1, 2.4576657e-05, -0.042088952, 1.0629682e-06, 0.999114, 0.5, 1, 0.00012288334, -0.043210726, 5.3148437e-06, 0.999066, 0.53333336, 1, 0.0008110142, -0.043590073, 3.5451256e-05, 0.99904925, 0.56666666, 1, 0.0041427235, -0.043944307, 0.00018277547, 0.9990254, 0.6, 1, 0.0107569825, -0.044383064, 0.00047974294, 0.99895656, 0.6333333, 1, 0.020581074, -0.04497761, 0.0009292795, 0.9987756, 0.6666667, 1, 0.032830115, -0.045761894, 0.0015047581, 0.99841166, 0.7, 1, 0.048062436, -0.04676625, 0.0022567352, 0.99774647, 0.73333335, 1, 0.06551897, -0.04789056, 0.0031565328, 0.9966965, 0.76666665, 1, 0.08500895, -0.04911802, 0.0042067072, 0.99516, 0.8, 1, 0.1063214, -0.050432637, 0.0054086167, 0.99303734, 0.8333333, 1, 0.12922499, -0.051819522, 0.0067623933, 0.9902373, 0.8666667, 1, 0.1539141, -0.053277858, 0.008322043, 0.9866118, 0.9, 1, 0.1796621, -0.054754786, 0.010034091, 0.9821521, 0.93333334, 1, 0.20627147, -0.056231804, 0.0118942205, 0.9768054, 0.96666664, 1, 0.23354176, -0.05769106, 0.01389647, 0.9705344, 1, 1, 0.2612715, -0.05911562, 0.01603333, 0.96332, 1.0333333, 1, 0.28931716, -0.060481105, 0.018334921, 0.9551447, 1.0666667, 1, 0.3172733, -0.061770108, 0.020737672, 0.9460931, 1.1, 1, 0.34495437, -0.062971085, 0.023225142, 0.9362167, 1.1333333, 1, 0.3721818, -0.064074434, 0.02577967, 0.92558664, 1.1666666, 1, 0.3987845, -0.065072455, 0.028382462, 0.91429263, 1.2, 1, 0.4243503, -0.065937795, 0.031016149, 0.90256137, 1.2333333, 1, 0.44883695, -0.0666871, 0.033633288, 0.89048696, 1.2666667, 1, 0.4721101, -0.06732228, 0.036209643, 0.878219, 1.3, 1, 0.49404606, -0.06784726, 0.038720913, 0.86591923, 1.3333334, 1, 0.5145318, -0.06826786, 0.041142743, 0.85375863, 1.3666667, 1, 0.5329518, -0.06857466, 0.043401755, 0.8422448, 1.4, 1, 0.54960084, -0.06880031, 0.045494992, 0.8313458, 1.4333333, 1, 0.56439567, -0.06895701, 0.047398217, 0.8212527, 1.4666667, 1, 0.5772574, -0.06905733, 0.04908779, 0.8121548, 1.5, 1, 0.58810866, -0.06911395, 0.05054046, 0.804237, 1.5333333, 1, 0.59612125, -0.069136344, 0.051632483, 0.79824424, 1.5666667, 1, 0.6018389, -0.069144316, 0.05241874, 0.7938901, 1.6, 1, 0.60516685, -0.06914564, 0.05287935, 0.7913253, 1.625, 1, 0.6064449, -0.06914531, 0.05305706, 0.7903344)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.00398427, -0.00085376, 5.6694507e-06, 0.9999918, 0.1, 1, 0.013945282, -0.0029878418, 5.8826943e-05, 0.9998983, 0.13333334, 1, 0.030380048, -0.006507218, 0.00022355434, 0.9995172, 0.16666667, 1, 0.05228498, -0.011194172, 0.00058612553, 0.9985693, 0.2, 1, 0.07950347, -0.016999342, 0.0013960213, 0.99668866, 0.23333333, 1, 0.109178856, -0.023298586, 0.0026358264, 0.99374557, 0.26666668, 1, 0.1402342, -0.02984928, 0.004312762, 0.98965895, 0.3, 1, 0.17161468, -0.036416322, 0.0064015174, 0.98447007, 0.33333334, 1, 0.20229813, -0.042774383, 0.008844672, 0.97834945, 0.36666667, 1, 0.23049793, -0.048526898, 0.011556328, 0.97179335, 0.4, 1, 0.25543907, -0.053553186, 0.0142233465, 0.96523607, 0.43333334, 1, 0.27562347, -0.057575878, 0.016565999, 0.95939684, 0.46666667, 1, 0.28988293, -0.060388252, 0.018334255, 0.95497906, 0.5, 1, 0.29734784, -0.061847698, 0.019305987, 0.95256835, 0.53333336, 1, 0.29986745, -0.062338132, 0.019641465, 0.9517394, 0.56666666, 1, 0.3022206, -0.06279542, 0.019957285, 0.9509581, 0.6, 1, 0.30514407, -0.06336227, 0.020353885, 0.949978, 0.6333333, 1, 0.3091268, -0.06413259, 0.020900523, 0.9486258, 0.6666667, 1, 0.3144101, -0.06515159, 0.021635277, 0.9468017, 0.7, 1, 0.32122734, -0.066458635, 0.022608237, 0.94439673, 0.73333335, 1, 0.32894343, -0.067929275, 0.0237369, 0.94160426, 0.76666665, 1, 0.33748218, -0.06954603, 0.025018636, 0.9384259, 0.8, 1, 0.34677568, -0.071292914, 0.026451934, 0.93486065, 0.8333333, 1, 0.3567636, -0.07315531, 0.028036356, 0.93090385, 0.8666667, 1, 0.3675297, -0.075137764, 0.029814234, 0.926492, 0.9, 1, 0.37873915, -0.07717936, 0.031726286, 0.92173404, 0.93333334, 1, 0.39031148, -0.079262406, 0.03376511, 0.91664296, 0.96666664, 1, 0.40216774, -0.08136976, 0.035922553, 0.91123533, 1, 1, 0.41423023, -0.08348485, 0.0381897, 0.9055304, 1.0333333, 1, 0.42644346, -0.08558469, 0.040584054, 0.89954114, 1.0666667, 1, 0.43863916, -0.08764767, 0.043052856, 0.89334214, 1.1, 1, 0.4507448, -0.08966062, 0.045581333, 0.88696814, 1.1333333, 1, 0.46269026, -0.091611385, 0.048153896, 0.8804581, 1.1666666, 1, 0.47440723, -0.09348875, 0.050754134, 0.8738545, 1.2, 1, 0.48571783, -0.09525457, 0.053358365, 0.86727023, 1.2333333, 1, 0.4966067, -0.09692015, 0.055933833, 0.8607322, 1.2666667, 1, 0.50701433, -0.09847911, 0.058459684, 0.8542955, 1.3, 1, 0.5168836, -0.09992604, 0.06091468, 0.8480186, 1.3333334, 1, 0.5261593, -0.10125638, 0.063277185, 0.84196174, 1.3666667, 1, 0.53455323, -0.10242762, 0.06547356, 0.83634603, 1.4, 1, 0.54218876, -0.103472225, 0.0675086, 0.8311242, 1.4333333, 1, 0.54901636, -0.104388624, 0.06935933, 0.8263615, 1.4666667, 1, 0.5549871, -0.10517544, 0.071002916, 0.82212293, 1.5, 1, 0.5600515, -0.10583137, 0.07241659, 0.8184729, 1.5333333, 1, 0.56380767, -0.10630946, 0.07347902, 0.8157328, 1.5666667, 1, 0.56649715, -0.1066488, 0.07424474, 0.81375355, 1.6, 1, 0.5680662, -0.10684553, 0.074693576, 0.81259197, 1.625, 1, 0.5686695, -0.106920816, 0.074866764, 0.81214404)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.005122626, -6.9852284e-11, -3.2527504e-20, 0.9999869, 0.1, 1, -0.017929425, 1.166844e-10, -1.16472275e-11, 0.99983937, 0.13333334, 1, -0.039057232, 7.458294e-10, -2.3304813e-11, 0.99923706, 0.16666667, 1, -0.067207746, 1.8633783e-09, -5.212486e-14, 0.997739, 0.2, 1, -0.102163896, -3.677249e-10, -2.3408434e-10, 0.9947676, 0.23333333, 1, -0.14023055, 7.620754e-10, 2.3681673e-10, 0.9901189, 0.26666668, 1, -0.17999712, 1.0966051e-09, 5.4279375e-10, 0.98366714, 0.3, 1, -0.2200845, -2.6798275e-11, 1.8741288e-10, 0.9754809, 0.33333334, 1, -0.25916633, 2.2419576e-10, -9.511928e-10, 0.9658327, 0.36666667, 1, -0.29497176, 6.3019554e-09, -2.1456483e-09, 0.95550597, 0.4, 1, -0.32652864, 5.8744156e-09, -1.2466e-09, 0.9451873, 0.43333334, 1, -0.35198027, 4.08098e-09, 9.1065366e-10, 0.9360075, 0.46666667, 1, -0.36991033, 2.1189785e-09, 1.884328e-09, 0.92906755, 0.5, 1, -0.3792797, -2.7600893e-09, -2.371829e-09, 0.92528206, 0.53333336, 1, -0.38243955, -3.176762e-09, -1.1297641e-09, 0.9239806, 0.56666666, 1, -0.38538924, 2.6882635e-10, -2.732636e-09, 0.9227542, 0.6, 1, -0.389052, 3.1189833e-09, -2.1264919e-09, 0.9212159, 0.6333333, 1, -0.39403868, 3.1136795e-09, -3.3252986e-10, 0.91909397, 0.6666667, 1, -0.4006478, 1.905882e-10, -4.4470565e-09, 0.9162322, 0.7, 1, -0.4091661, -1.6733135e-09, -4.8073034e-10, 0.91245997, 0.73333335, 1, -0.41879338, 6.219832e-09, 2.2094178e-09, 0.90808165, 0.76666665, 1, -0.4294291, 1.79107e-09, -5.3864913e-11, 0.9031006, 0.8, 1, -0.44098237, -9.243158e-09, -2.9683984e-09, 0.8975158, 0.8333333, 1, -0.45337158, 6.628448e-09, 5.7468323e-09, 0.89132166, 0.8666667, 1, -0.46669477, 5.018797e-09, -3.4932433e-09, 0.8844185, 0.9, 1, -0.48052913, 3.7666505e-09, -2.0014093e-09, 0.87697875, 0.93333334, 1, -0.49476922, -1.5344068e-09, -5.4360794e-10, 0.8690244, 0.96666664, 1, -0.5093118, -6.14323e-09, -4.8439093e-09, 0.86058205, 1, 1, -0.5240567, 3.8272785e-09, -1.5582488e-08, 0.8516834, 1.0333333, 1, -0.5389338, -8.326517e-09, -8.4372986e-10, 0.8423482, 1.0666667, 1, -0.5537319, -4.546183e-09, 9.677702e-10, 0.832695, 1.1, 1, -0.56836116, 4.570172e-10, -5.1153815e-10, 0.8227793, 1.1333333, 1, -0.5827355, 4.4970028e-10, 7.654319e-10, 0.8126618, 1.1666666, 1, -0.5967732, -2.3213136e-09, 7.254105e-09, 0.80240995, 1.2, 1, -0.6102657, -3.2951117e-09, 3.5512263e-11, 0.79219687, 1.2333333, 1, -0.6231959, -1.0046149e-08, 3.967235e-09, 0.78206587, 1.2666667, 1, -0.6354978, -7.4127193e-09, 3.700589e-09, 0.7721027, 1.3, 1, -0.6471099, 1.7246317e-09, -2.1710414e-10, 0.7623968, 1.3333334, 1, -0.6579745, -3.5556569e-09, 8.65725e-09, 0.75304025, 1.3666667, 1, -0.66776496, 1.3845198e-08, 4.743185e-09, 0.7443722, 1.4, 1, -0.6766344, 1.37638025e-08, -5.361175e-09, 0.73631924, 1.4333333, 1, -0.6845345, 4.684193e-09, -8.925632e-09, 0.72898054, 1.4666667, 1, -0.69141865, -6.201025e-09, -5.676292e-09, 0.7224543, 1.5, 1, -0.69723994, -1.2992096e-08, -7.795257e-09, 0.7168379, 1.5333333, 1, -0.7015467, -1.5513708e-09, 2.6292222e-09, 0.7126235, 1.5666667, 1, -0.70462453, -4.2103294e-09, 2.094137e-09, 0.70958036, 1.6, 1, -0.7064179, -2.626502e-09, 2.634179e-09, 0.707795, 1.625, 1, -0.7071069, 5.2683564e-09, 6.5854455e-09, 0.70710665)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.0045534507, 0.0005691705, -4.319579e-06, 0.9999895, 0.1, 1, 0.015937382, 0.001991784, -4.481992e-05, 0.999871, 0.13333334, 1, 0.03471896, 0.0043373615, -0.00017031743, 0.9993878, 0.16666667, 1, 0.05974802, 0.0074597416, -0.00044651484, 0.9981856, 0.2, 1, 0.090839446, 0.011321593, -0.0010633073, 0.9958006, 0.23333333, 1, 0.124719694, 0.015502948, -0.002007065, 0.99206895, 0.26666668, 1, 0.16014755, 0.01983805, -0.0032827458, 0.9868883, 0.3, 1, 0.19590826, 0.024166958, -0.004870416, 0.98031235, 0.33333334, 1, 0.2308288, 0.028337438, -0.0067256615, 0.9725584, 0.36666667, 1, 0.26287857, 0.032083444, -0.008782261, 0.9642554, 0.4, 1, 0.2911804, 0.035336085, -0.01080255, 0.9559543, 0.43333334, 1, 0.31404993, 0.03792391, -0.012575163, 0.9485654, 0.46666667, 1, 0.3301862, 0.039723285, -0.013911895, 0.9429771, 0.5, 1, 0.33862677, 0.040652953, -0.01464599, 0.93992805, 0.53333336, 1, 0.34147486, 0.04096469, -0.01489935, 0.9388796, 0.56666666, 1, 0.34413394, 0.04125508, -0.015137819, 0.93789166, 0.6, 1, 0.34743693, 0.041614644, -0.015437242, 0.9366523, 0.6333333, 1, 0.35193563, 0.04210265, -0.015849851, 0.93494254, 0.6666667, 1, 0.35790074, 0.042747114, -0.016404275, 0.9326364, 0.7, 1, 0.365594, 0.043571305, -0.017138144, 0.9295961, 0.73333335, 1, 0.37429583, 0.04449567, -0.017989013, 0.9260665, 0.76666665, 1, 0.3839184, 0.04550819, -0.018954732, 0.9220501, 0.8, 1, 0.3943826, 0.04659773, -0.020033952, 0.91754556, 0.8333333, 1, 0.40561762, 0.047754, -0.021226125, 0.91254777, 0.8666667, 1, 0.4177155, 0.048976563, -0.022562692, 0.9069763, 0.9, 1, 0.4302969, 0.05022768, -0.023998844, 0.9009694, 0.93333334, 1, 0.44326878, 0.051495366, -0.025528742, 0.89454424, 0.96666664, 1, 0.4565399, 0.0527681, -0.027145976, 0.8877217, 1, 1, 0.4700218, 0.0540349, -0.028843617, 0.8805271, 1.0333333, 1, 0.48365158, 0.055278085, -0.030634234, 0.87297606, 1.0666667, 1, 0.49723876, 0.056486752, -0.032478258, 0.8651637, 1.1, 1, 0.5107017, 0.057652853, -0.034364447, 0.8571341, 1.1333333, 1, 0.523962, 0.05876921, -0.036281016, 0.8489368, 1.1666666, 1, 0.5369438, 0.05982937, -0.03821559, 0.8406256, 1.2, 1, 0.54945236, 0.060809053, -0.040150274, 0.83234143, 1.2333333, 1, 0.5614707, 0.06171906, -0.04206094, 0.82411915, 1.2666667, 1, 0.5729351, 0.06255711, -0.043932237, 0.81602824, 1.3, 1, 0.58378494, 0.06332168, -0.045748573, 0.8081414, 1.3333334, 1, 0.5939626, 0.06401197, -0.04749416, 0.8005343, 1.3666667, 1, 0.60315615, 0.064606, -0.049114715, 0.79348373, 1.4, 1, 0.61150455, 0.065126404, -0.05061452, 0.78693014, 1.4333333, 1, 0.6189572, 0.06557482, -0.051976986, 0.78095484, 1.4666667, 1, 0.62546456, 0.065953046, -0.05318572, 0.7756389, 1.5, 1, 0.63097686, 0.066262975, -0.054224428, 0.7710624, 1.5333333, 1, 0.6350611, 0.066484995, -0.05500446, 0.76762724, 1.5666667, 1, 0.637983, 0.06664111, -0.05556637, 0.7651465, 1.6, 1, 0.63968676, 0.066730976, -0.055895627, 0.76369077, 1.625, 1, 0.64034164, 0.06676518, -0.05602262, 0.7631294)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = true
+tracks/5/enabled = true
+tracks/5/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.0056918007, 2.469448e-19, 2.0329902e-20, 0.9999838, 0.1, 1, -0.01992133, 2.4696036e-19, 2.0331183e-20, 0.99980164, 0.13333334, 1, -0.043394323, -3.4582633e-18, -5.2200204e-19, 0.999058, 0.16666667, 1, -0.074662074, -1.7287064e-17, -2.6093685e-18, 0.99720895, 0.2, 1, -0.113468945, -3.4587238e-18, -5.2207163e-19, 0.99354154, 0.23333333, 1, -0.15569101, -4.231711e-18, -1.8513735e-18, 0.98780584, 0.26666668, 1, -0.19974023, -4.2318266e-18, -1.851424e-18, 0.97984886, 0.3, 1, -0.24406628, 2.8990761e-18, 5.7981523e-18, 0.96975857, 0.33333334, 1, -0.28718585, 1.44881e-17, 2.89762e-17, 0.9578749, 0.36666667, 1, -0.3265919, 2.8988605e-18, 5.797721e-18, 0.9451655, 0.4, 1, -0.3612306, 0, 0, 0.9324765, 0.43333334, 1, -0.3890969, 1.8226356e-17, 0, 0.9211968, 0.46666667, 1, -0.40868604, -8.424716e-15, -4.3222867e-15, 0.9126751, 0.5, 1, -0.41890776, -4.2304522e-14, -2.1610768e-14, 0.9080288, 0.53333336, 1, -0.42235246, -2.8451284e-13, -2.9197291e-12, 0.9064317, 0.56666666, 1, -0.42556703, 4.9919183e-12, 8.387262e-12, 0.9049269, 0.6, 1, -0.42955732, 8.762693e-12, 4.1126928e-11, 0.9030396, 0.6333333, 1, -0.43498734, 2.3489901e-11, 1.6619735e-10, 0.9004367, 0.6666667, 1, -0.44217896, 8.1120964e-11, 5.1816024e-10, 0.89692694, 0.7, 1, -0.45143938, -5.5626892e-11, -2.3684332e-10, 0.8923018, 0.73333335, 1, -0.46189368, -5.5678597e-11, -2.0851235e-10, 0.8869354, 0.76666665, 1, -0.47342792, -2.9546035e-10, 2.774753e-12, 0.8808327, 0.8, 1, -0.48593834, -5.648433e-10, 1.0702203e-11, 0.8739931, 0.8333333, 1, -0.49933147, -6.71825e-11, -3.5690703e-10, 0.86641103, 0.8666667, 1, -0.5137069, -6.663904e-10, 1.02329265e-11, 0.8579658, 0.9, 1, -0.52860236, -6.988604e-10, 3.5111924e-10, 0.8488696, 0.93333334, 1, -0.5438993, -4.1437645e-10, -1.6574218e-10, 0.8391505, 0.96666664, 1, -0.5594823, -1.6228871e-10, -8.6666607e-10, 0.8288424, 1, 1, -0.5752394, -3.9137893e-10, 4.2695897e-10, 0.81798506, 1.0333333, 1, -0.591092, 1.0805362e-09, 1.3601017e-09, 0.80660427, 1.0666667, 1, -0.6068121, 1.6420691e-09, -4.252526e-10, 0.79484534, 1.1, 1, -0.62230253, 9.422232e-10, -3.4707723e-09, 0.78277683, 1.1333333, 1, -0.63747156, -5.6490812e-11, -4.3552695e-09, 0.77047396, 1.1666666, 1, -0.6522329, 9.214708e-10, 2.303677e-09, 0.7580186, 1.2, 1, -0.6663693, 6.8606215e-10, 3.8476022e-09, 0.7456218, 1.2333333, 1, -0.6798664, -1.3336307e-10, -2.2776658e-10, 0.7333361, 1.2666667, 1, -0.6926596, 1.1848015e-09, -2.182741e-09, 0.7212647, 1.3, 1, -0.70469, 7.962013e-10, -2.627989e-10, 0.70951533, 1.3333334, 1, -0.71590364, -1.1708145e-08, 1.3009043e-09, 0.6981991, 1.3666667, 1, -0.7259721, -2.3417526e-09, 1.2829924e-09, 0.6877242, 1.4, 1, -0.73506176, -7.5573864e-10, -2.4433117e-10, 0.6780002, 1.4333333, 1, -0.743132, 2.3948407e-10, 7.3709355e-10, 0.6691449, 1.4666667, 1, -0.7501434, 1.9904045e-09, 2.9856073e-09, 0.6612753, 1.5, 1, -0.75605625, 0, 0, 0.6545067, 1.5333333, 1, -0.76042134, 5.8704184e-09, -5.8704184e-09, 0.64943, 1.5666667, 1, -0.76353574, 1.2946089e-11, 2.9093072e-09, 0.64576554, 1.6, 1, -0.76534843, -1.9496365e-09, 8.762296e-09, 0.64361626, 1.625, 1, -0.76604444, 2.4315105e-09, 7.2945316e-09, 0.6427877)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = true
+tracks/6/enabled = true
+tracks/6/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.0022765324, 0, 0, 0.99999744, 0.1, 1, -0.007968779, 0, 1.4553619e-12, 0.9999683, 0.13333334, 1, -0.017362645, 0, -1.0787813e-15, 0.9998493, 0.16666667, 1, -0.029889846, 0, -1.455842e-11, 0.99955326, 0.2, 1, -0.04547019, 0, -2.911859e-12, 0.99896574, 0.23333333, 1, -0.062486276, -2.6088455e-19, 7.0030676e-11, 0.9980459, 0.26666668, 1, -0.08034664, -2.6088553e-19, 1.6358444e-10, 0.99676704, 0.3, 1, -0.09846756, 0, 1.8709864e-10, 0.99514025, 0.33333334, 1, -0.11627497, 0, 0, 0.99321705, 0.36666667, 1, -0.13269044, 0, 0, 0.9911576, 0.4, 1, -0.14724495, -2.1069399e-18, 2.8278868e-10, 0.98910016, 0.43333334, 1, -0.15912843, -2.1069037e-18, 4.7168947e-10, 0.98725796, 0.46666667, 1, -0.16766882, 3.1324644e-14, 4.72264e-10, 0.9858434, 0.5, 1, -0.17232715, 1.5662246e-13, 4.722992e-10, 0.9850398, 0.53333336, 1, -0.17338397, 1.5131355e-09, 9.4459725e-11, 0.98485434, 0.56666666, 1, -0.17364816, 1.8855237e-09, -9.947651e-13, 0.9848078, 0.6, 1, -0.17364818, 1.9001283e-09, 1.4317085e-10, 0.98480785, 0.6333333, 1, -0.17364816, 3.4174118e-06, -1.9374005e-05, 0.98480785, 0.6666667, 1, -0.17364816, 1.7079372e-05, -9.6871605e-05, 0.9848078, 0.7, 1, -0.17364813, 0.00011273418, -0.000639358, 0.9848076, 0.73333335, 1, -0.17364764, 0.00043209584, -0.0024505325, 0.98480475, 0.76666665, 1, -0.17364527, 0.0010069194, -0.0057105217, 0.9847913, 0.8, 1, -0.17363857, 0.001822442, -0.010335599, 0.9847535, 0.8333333, 1, -0.1736253, 0.0028173686, -0.015978098, 0.98467815, 0.8666667, 1, -0.17360146, 0.0040273373, -0.022840166, 0.98454297, 0.9, 1, -0.17356436, 0.005393868, -0.030590147, 0.98433256, 0.93333334, 1, -0.173511, 0.0069005694, -0.03913508, 0.98402995, 0.96666664, 1, -0.17343853, 0.0085297795, -0.04837479, 0.983619, 1, 1, -0.17334469, 0.010262596, -0.05820208, 0.98308647, 1.0333333, 1, -0.17322591, 0.012103298, -0.0686412, 0.9824127, 1.0666667, 1, -0.1730827, 0.014002628, -0.07941284, 0.98160076, 1.1, 1, -0.17291458, 0.015944866, -0.09042782, 0.9806474, 1.1333333, 1, -0.17272165, 0.017914237, -0.10159667, 0.9795532, 1.1666666, 1, -0.17250475, 0.019894892, -0.112829566, 0.9783229, 1.2, 1, -0.17226666, 0.02186067, -0.12397803, 0.9769728, 1.2333333, 1, -0.17201062, 0.023791712, -0.13492952, 0.9755206, 1.2666667, 1, -0.17173994, 0.025672747, -0.14559738, 0.97398555, 1.3, 1, -0.17145863, 0.027488608, -0.15589562, 0.9723903, 1.3333334, 1, -0.17117137, 0.029224252, -0.16573897, 0.970761, 1.3666667, 1, -0.1708905, 0.030824034, -0.17481177, 0.9691683, 1.4, 1, -0.17061788, 0.032299012, -0.18317685, 0.96762216, 1.4333333, 1, -0.17035964, 0.03363463, -0.19075152, 0.9661575, 1.4666667, 1, -0.17012206, 0.034816388, -0.19745359, 0.96481, 1.5, 1, -0.16991147, 0.03582985, -0.2032012, 0.96361595, 1.5333333, 1, -0.16974938, 0.03659011, -0.20751286, 0.9626966, 1.5666667, 1, -0.16963029, 0.037138347, -0.21062206, 0.9620212, 1.6, 1, -0.16955952, 0.03746001, -0.2124463, 0.96162, 1.625, 1, -0.16953202, 0.037584353, -0.21315145, 0.9614639)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = true
+tracks/7/enabled = true
+tracks/7/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.0028458966, -0.002276711, -1.0798958e-05, 0.99999344, 0.1, 1, -0.009960562, -0.007968226, -0.00011205252, 0.99991864, 0.13333334, 1, -0.021698, -0.017356968, -0.00042583616, 0.9996138, 0.16666667, 1, -0.037340406, -0.029867329, -0.0011165363, 0.9988556, 0.2, 1, -0.05676436, -0.045392435, -0.0026597013, 0.99735165, 0.23333333, 1, -0.07792254, -0.06228827, -0.005022831, 0.99499905, 0.26666668, 1, -0.10003976, -0.07992861, -0.008220702, 0.99173385, 0.3, 1, -0.12235861, -0.09770284, -0.012206315, 0.9875898, 0.33333334, 1, -0.1441455, -0.11502082, -0.016871534, 0.9827043, 0.36666667, 1, -0.1641067, -0.13084054, -0.022054242, 0.9774781, 0.4, 1, -0.18172598, -0.14477222, -0.027156256, 0.97225475, 0.43333334, 1, -0.19596021, -0.15600386, -0.03164146, 0.9676059, 0.46666667, 1, -0.20599867, -0.1639094, -0.03502928, 0.96409094, 0.5, 1, -0.2112452, -0.1680345, -0.036891952, 0.96217406, 0.53333336, 1, -0.21301469, -0.16942456, -0.037535183, 0.96151507, 0.56666666, 1, -0.21466681, -0.17072204, -0.038140785, 0.96089405, 0.6, 1, -0.21671848, -0.17233264, -0.038901392, 0.96011525, 0.6333333, 1, -0.21951246, -0.17452507, -0.039949927, 0.9590409, 0.6666667, 1, -0.2232173, -0.17743067, -0.041359574, 0.95759165, 0.7, 1, -0.22799242, -0.1811715, -0.043226823, 0.9556819, 0.73333335, 1, -0.23339185, -0.18539685, -0.045393694, 0.95346516, 0.76666665, 1, -0.23936072, -0.19006218, -0.04785551, 0.9509431, 0.8, 1, -0.24584979, -0.1951273, -0.050609738, 0.948115, 0.8333333, 1, -0.25281528, -0.20055634, -0.053655967, 0.9449776, 0.8666667, 1, -0.26030642, -0.20638186, -0.05707637, 0.94148266, 0.9, 1, -0.2680928, -0.21242498, -0.060757376, 0.93771553, 0.93333334, 1, -0.27611697, -0.2186395, -0.06468528, 0.9336873, 0.96666664, 1, -0.28432238, -0.22498006, -0.06884484, 0.9294112, 1, 1, -0.29265395, -0.23140268, -0.07321947, 0.9249029, 1.0333333, 1, -0.3010619, -0.23786168, -0.077843934, 0.920176, 1.0666667, 1, -0.309438, -0.24427794, -0.08261656, 0.91528744, 1.1, 1, -0.31773216, -0.25061265, -0.08750917, 0.9102647, 1.1333333, 1, -0.32589608, -0.2568286, -0.09249196, 0.90513873, 1.1666666, 1, -0.33388305, -0.26289013, -0.097533435, 0.8999434, 1.2, 1, -0.34156218, -0.2686927, -0.102588184, 0.89477104, 1.2333333, 1, -0.34893537, -0.2742451, -0.10759227, 0.889639, 1.2666667, 1, -0.3559639, -0.27951983, -0.112505026, 0.8845909, 1.3, 1, -0.36261076, -0.28449082, -0.11728479, 0.87967193, 1.3333334, 1, -0.36884078, -0.28913367, -0.121889025, 0.8749293, 1.3666667, 1, -0.37445703, -0.29330084, -0.12617385, 0.8705382, 1.4, 1, -0.37955436, -0.2970714, -0.13014747, 0.8664575, 1.4333333, 1, -0.38410246, -0.30042577, -0.13376418, 0.86273795, 1.4666667, 1, -0.38807127, -0.30334473, -0.13697848, 0.8594298, 1.5, 1, -0.39143077, -0.3058091, -0.13974491, 0.8565828, 1.5333333, 1, -0.39391702, -0.3076281, -0.14182526, 0.8544472, 1.5666667, 1, -0.39569572, -0.30892777, -0.14332521, 0.8529047, 1.6, 1, -0.39673284, -0.30968484, -0.14420465, 0.8519997, 1.625, 1, -0.39713123, -0.3099755, -0.14454393, 0.8516508)
+tracks/8/type = "rotation_3d"
+tracks/8/imported = true
+tracks/8/enabled = true
+tracks/8/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.0017075269, 0.0034150812, 9.719057e-06, 0.9999927, 0.1, 1, -0.005975949, 0.011952898, 0.00010084687, 0.9999107, 0.13333334, 1, -0.013016244, 0.026038943, 0.0003832461, 0.9995761, 0.16666667, 1, -0.022395076, 0.044812687, 0.0010048455, 0.99874395, 0.2, 1, -0.03402392, 0.06813359, 0.0023935162, 0.9970931, 0.23333333, 1, -0.046662975, 0.0935498, 0.004519771, 0.9945103, 0.26666668, 1, -0.059835665, 0.120135576, 0.0073965546, 0.9909251, 0.3, 1, -0.0730786, 0.14698516, 0.01098114, 0.9863744, 0.33333334, 1, -0.085945606, 0.17322075, 0.015175767, 0.98100847, 0.36666667, 1, -0.09764958, 0.19730008, 0.01983401, 0.97526604, 0.4, 1, -0.1079214, 0.21857983, 0.024418112, 0.96952546, 0.43333334, 1, -0.11617625, 0.23578952, 0.028446723, 0.96441555, 0.46666667, 1, -0.12196946, 0.24793886, 0.031488832, 0.960551, 0.5, 1, -0.124985136, 0.2542946, 0.033161122, 0.95844316, 0.53333336, 1, -0.12600015, 0.25643924, 0.033738554, 0.95771843, 0.56666666, 1, -0.12694709, 0.2584418, 0.034282163, 0.9570356, 0.6, 1, -0.12812185, 0.26092932, 0.034964886, 0.956179, 0.6333333, 1, -0.12971984, 0.2643177, 0.035906002, 0.95499724, 0.6666667, 1, -0.13183594, 0.2688119, 0.037171133, 0.95340323, 0.7, 1, -0.13455604, 0.27460814, 0.038846754, 0.95130235, 0.73333335, 1, -0.13762327, 0.2811659, 0.040790953, 0.9488634, 0.76666665, 1, -0.14100364, 0.2884199, 0.042999424, 0.94608825, 0.8, 1, -0.14466618, 0.2963115, 0.04546977, 0.94297606, 0.8333333, 1, -0.14858289, 0.30478865, 0.048201445, 0.9395231, 0.8666667, 1, -0.15277134, 0.31391755, 0.051267903, 0.9356753, 0.9, 1, -0.15710291, 0.323416, 0.05456713, 0.9315274, 0.93333334, 1, -0.1615426, 0.3332151, 0.058086652, 0.927091, 0.96666664, 1, -0.16605633, 0.3432471, 0.061812684, 0.9223807, 1, 1, -0.17061098, 0.35344574, 0.065730125, 0.91741353, 1.0333333, 1, -0.17516696, 0.3637576, 0.069869764, 0.91220355, 1.0666667, 1, -0.17967221, 0.37404522, 0.074140534, 0.90681386, 1.1, 1, -0.18409893, 0.38424742, 0.07851708, 0.90127504, 1.1333333, 1, -0.18842077, 0.3943049, 0.08297262, 0.89562094, 1.1666666, 1, -0.19261292, 0.40416023, 0.087478876, 0.8898889, 1.2, 1, -0.19659778, 0.41365826, 0.09199514, 0.8841793, 1.2333333, 1, -0.20038924, 0.4227928, 0.09646432, 0.878513, 1.2666667, 1, -0.2039702, 0.43151504, 0.10085021, 0.8729378, 1.3, 1, -0.20732495, 0.43977755, 0.10511571, 0.8675039, 1.3333334, 1, -0.21043935, 0.44753516, 0.10922303, 0.86226326, 1.3666667, 1, -0.21321419, 0.45454448, 0.11304389, 0.857409, 1.4, 1, -0.21571136, 0.46091542, 0.11658606, 0.852897, 1.4333333, 1, -0.21792126, 0.46660763, 0.11980905, 0.8487835, 1.4666667, 1, -0.21983476, 0.47158146, 0.12267263, 0.8451243, 1.5, 1, -0.2214428, 0.4757971, 0.12513663, 0.8419745, 1.5333333, 1, -0.22262426, 0.47892106, 0.12698907, 0.8396112, 1.5666667, 1, -0.22346641, 0.4811572, 0.1283245, 0.8379042, 1.6, 1, -0.22395611, 0.48246154, 0.1291074, 0.8369025, 1.625, 1, -0.2241439, 0.48296294, 0.12940949, 0.8365163)
+tracks/9/type = "rotation_3d"
+tracks/9/imported = true
+tracks/9/enabled = true
+tracks/9/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 1.4905487e-12, 0.0017075487, 2.7284983e-13, 0.9999986, 0.1, 1, 2.8539673e-10, 0.00597676, 1.728139e-12, 0.99998224, 0.13333334, 1, 9.55636e-10, 0.013022022, -1.1645333e-11, 0.99991524, 0.16666667, 1, 1.939076e-09, 0.022417609, -7.277789e-11, 0.99974877, 0.2, 1, -1.6930948e-09, 0.03410754, 1.2524004e-10, 0.99941826, 0.23333333, 1, -3.2286485e-09, 0.046880905, 1.405608e-10, 0.99890053, 0.26666668, 1, -2.5879003e-09, 0.060291257, -2.2707742e-11, 0.99818087, 0.3, 1, -7.6146855e-10, 0.07389958, -1.867329e-10, 0.9972657, 0.33333334, 1, 1.8989951e-10, 0.08727513, 0, 0.99618423, 0.36666667, 1, 8.698665e-09, 0.09964302, 1.1235483e-09, 0.99502325, 0.4, 1, 1.2857246e-08, 0.11064914, 8.4307794e-10, 0.9938595, 0.43333334, 1, 9.794039e-09, 0.11960828, 6.5678074e-10, 0.9928212, 0.46666667, 1, 1.87705e-09, 0.12596862, 5.686906e-10, 0.9920343, 0.5, 1, -3.2872283e-09, 0.1293095, -9.113559e-10, 0.99160427, 0.53333336, 1, -7.0452573e-09, 0.13043904, 9.449904e-10, 0.9914564, 0.56666666, 1, 2.8661638e-09, 0.13149464, -5.796372e-10, 0.9913169, 0.6, 1, 8.292088e-09, 0.13280721, -1.8859176e-09, 0.9911419, 0.6333333, 1, 4.4052864e-09, 0.13459747, -1.4588577e-09, 0.9909004, 0.6666667, 1, -2.9380773e-10, 0.13697594, 1.3221339e-10, 0.99057436, 0.7, 1, -1.7520175e-09, 0.14005138, 1.2963846e-09, 0.99014425, 0.73333335, 1, -1.0533674e-10, 0.14354116, 1.1291654e-09, 0.98964435, 0.76666665, 1, 2.41344e-09, 0.1474143, 5.884001e-10, 0.9890748, 0.8, 1, 6.9120986e-05, 0.15164365, -1.0930547e-05, 0.9884353, 0.8333333, 1, 0.0003455863, 0.15620576, -5.465338e-05, 0.9877245, 0.8666667, 1, 0.0022786374, 0.1611438, -0.00037453484, 0.9869283, 0.9, 1, 0.0072418344, 0.16630505, -0.0012336486, 0.9860471, 0.93333334, 1, 0.015334815, 0.17164735, -0.0026941511, 0.9850354, 0.96666664, 1, 0.026260432, 0.17712417, -0.0047472534, 0.98382664, 1, 1, 0.039324395, 0.18268853, -0.007313135, 0.98235685, 1.0333333, 1, 0.054805223, 0.18829232, -0.010547987, 0.980526, 1.0666667, 1, 0.071896546, 0.19384225, -0.014286794, 0.9782904, 1.1, 1, 0.09033482, 0.19928661, -0.01849777, 0.9755933, 1.1333333, 1, 0.109844275, 0.20457593, -0.023140846, 0.97239274, 1.1666666, 1, 0.13013747, 0.20966369, -0.028167743, 0.96866506, 1.2, 1, 0.15100442, 0.21443959, -0.03360819, 0.96440864, 1.2333333, 1, 0.17193112, 0.21890524, -0.039264698, 0.95967627, 1.2666667, 1, 0.19267422, 0.2230331, -0.045064334, 0.95451677, 1.3, 1, 0.2129946, 0.22680175, -0.050930128, 0.94899976, 1.3333334, 1, 0.23265868, 0.23019615, -0.056781407, 0.94321555, 1.3666667, 1, 0.25103796, 0.23310804, -0.062449157, 0.93741167, 1.4, 1, 0.268108, 0.23563083, -0.06783663, 0.9316622, 1.4333333, 1, 0.28366512, 0.23777439, -0.07285062, 0.92611575, 1.4666667, 1, 0.29751164, 0.23955244, -0.0773985, 0.92092943, 1.5, 1, 0.30945465, 0.24098149, -0.08138784, 0.91626513, 1.5333333, 1, 0.31848285, 0.24198294, -0.08445155, 0.91262317, 1.5666667, 1, 0.32501948, 0.24267295, -0.08668484, 0.909922, 1.6, 1, 0.32886973, 0.24306366, -0.08800632, 0.90830594, 1.625, 1, 0.33036605, 0.24321035, -0.08852134, 0.9076734)
+tracks/10/type = "scale_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("enemy_stalker/pelvis")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/11/type = "position_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, -0.08, -0.029999971, 0)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, -0.010000005, -0.46000004, -0.16)
+tracks/14/type = "scale_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/15/type = "position_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, 0.08, -0.029999971, 0)
+tracks/16/type = "scale_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/17/type = "position_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0.010000005, -0.46000004, -0.16)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0, 0.049999952, 0)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/21/type = "position_3d"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = PackedFloat32Array(0, 1, -0.16, 0.5300001, -0.02)
+tracks/22/type = "scale_3d"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/23/type = "position_3d"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = PackedFloat32Array(0, 1, 0.16, 0.5300001, -0.02)
+tracks/24/type = "scale_3d"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/25/type = "position_3d"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = PackedFloat32Array(0, 1, 0, 0.6, -0.03)
+tracks/26/type = "scale_3d"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_bit0l"]
+resource_name = "idle"
+length = 3.0416667
+loop_mode = 1
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("enemy_stalker/pelvis")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 1.25, 0, 0.033333335, 1, 0, 1.25, 0, 0.06666667, 1, 0, 1.2504255, 0, 0.1, 1, 0, 1.2512462, 0, 0.13333334, 1, 0, 1.2522602, 0, 0.16666667, 1, 0, 1.2530928, 0, 0.2, 1, 0, 1.253704, 0, 0.23333333, 1, 0, 1.2542771, 0, 0.26666668, 1, 0, 1.2548128, 0, 0.3, 1, 0, 1.255297, 0, 0.33333334, 1, 0, 1.2557003, 0, 0.36666667, 1, 0, 1.2558671, 0, 0.4, 1, 0, 1.2559088, 0, 0.43333334, 1, 0, 1.2559088, 0, 0.46666667, 1, 0, 1.2558662, 0, 0.5, 1, 0, 1.2556956, 0, 0.53333336, 1, 0, 1.255296, 0, 0.56666666, 1, 0, 1.2548268, 0, 0.6, 1, 0, 1.254291, 0, 0.6333333, 1, 0, 1.2536863, 0, 0.6666667, 1, 0, 1.2530042, 0, 0.7, 1, 0, 1.2522424, 0, 0.73333335, 1, 0, 1.251445, 0, 0.76666665, 1, 0, 1.2506242, 0, 0.8, 1, 0, 1.2497919, 0, 0.8333333, 1, 0, 1.2489595, 0, 0.8666667, 1, 0, 1.2481502, 0, 0.9, 1, 0, 1.2473767, 0, 0.93333334, 1, 0, 1.2466549, 0, 0.96666664, 1, 0, 1.2459985, 0, 1, 1, 0, 1.2454194, 0, 1.0333333, 1, 0, 1.244927, 0, 1.0666667, 1, 0, 1.2445043, 0, 1.1, 1, 0, 1.2442192, 0, 1.1333333, 1, 0, 1.2440912, 0, 1.1666666, 1, 0, 1.2440912, 0, 1.2, 1, 0, 1.2440912, 0, 1.2333333, 1, 0, 1.2442191, 0, 1.2666667, 1, 0, 1.2445042, 0, 1.3, 1, 0, 1.244927, 0, 1.3333334, 1, 0, 1.2454194, 0, 1.3666667, 1, 0, 1.2459985, 0, 1.4, 1, 0, 1.2466547, 0, 1.4333333, 1, 0, 1.2473767, 0, 1.4666667, 1, 0, 1.2481502, 0, 1.5, 1, 0, 1.2489597, 0, 1.5333333, 1, 0, 1.249792, 0, 1.5666667, 1, 0, 1.2506243, 0, 1.6, 1, 0, 1.251445, 0, 1.6333333, 1, 0, 1.2522424, 0, 1.6666666, 1, 0, 1.2530041, 0, 1.7, 1, 0, 1.2536862, 0, 1.7333333, 1, 0, 1.254291, 0, 1.7666667, 1, 0, 1.2548268, 0, 1.8, 1, 0, 1.255296, 0, 1.8333334, 1, 0, 1.2556955, 0, 1.8666667, 1, 0, 1.2558662, 0, 1.9, 1, 0, 1.2559088, 0, 1.9333333, 1, 0, 1.2559088, 0, 1.9666667, 1, 0, 1.2558662, 0, 2, 1, 0, 1.2556956, 0, 2.0333333, 1, 0, 1.255296, 0, 2.0666666, 1, 0, 1.2548268, 0, 2.1, 1, 0, 1.254291, 0, 2.1333334, 1, 0, 1.2536863, 0, 2.1666667, 1, 0, 1.2530042, 0, 2.2, 1, 0, 1.2522424, 0, 2.2333333, 1, 0, 1.251445, 0, 2.2666667, 1, 0, 1.2506242, 0, 2.3, 1, 0, 1.2497919, 0, 2.3333333, 1, 0, 1.2489595, 0, 2.3666666, 1, 0, 1.2481502, 0, 2.4, 1, 0, 1.2473767, 0, 2.4333334, 1, 0, 1.2466549, 0, 2.4666667, 1, 0, 1.2459985, 0, 2.5, 1, 0, 1.2454194, 0, 2.5333333, 1, 0, 1.244927, 0, 2.5666666, 1, 0, 1.2445043, 0, 2.6, 1, 0, 1.2442192, 0, 2.6333334, 1, 0, 1.2440912, 0, 2.6666667, 1, 0, 1.2440912, 0, 2.7, 1, 0, 1.2440912, 0, 2.7333333, 1, 0, 1.2442163, 0, 2.7666667, 1, 0, 1.2445015, 0, 2.8, 1, 0, 1.2449317, 0, 2.8333333, 1, 0, 1.2454427, 0, 2.8666666, 1, 0, 1.2460032, 0, 2.9, 1, 0, 1.2466016, 0, 2.9333334, 1, 0, 1.2473235, 0, 2.9666667, 1, 0, 1.2482165, 0, 3, 1, 0, 1.2492908, 0, 3.0333333, 1, 0, 1.2498581, 0, 3.0416667, 1, 0, 1.25, 0)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, -0.034899496, 0, 0, 0.99939084, 0.033333335, 1, -0.034899496, 0, 0, 0.99939084, 0.06666667, 1, -0.034432516, 0, 2.184059e-12, 0.9994071, 0.1, 1, -0.03352382, -4.6590936e-11, 2.1840591e-12, 0.9994379, 0.13333334, 1, -0.032385495, -9.3181844e-11, -2.911824e-12, 0.9994755, 0.16666667, 1, -0.031416476, 0, -1.4559106e-11, 0.99950635, 0.2, 1, -0.030623183, -3.7270162e-10, -2.91182e-12, 0.99953103, 0.23333333, 1, -0.029807733, -1.8635074e-10, 3.4939718e-11, 0.9995557, 0.26666668, 1, -0.028980909, 0, 5.823215e-11, 0.99958, 0.3, 1, -0.028163865, 0, 5.8230774e-11, 0.9996034, 0.33333334, 1, -0.027388116, 0, 5.8229505e-11, 0.9996249, 0.36666667, 1, -0.026669165, 0, 1.1645895e-11, 0.9996444, 0.4, 1, -0.025985565, -1.3014714e-19, 6.9872226e-11, 0.9996624, 0.43333334, 1, -0.025340406, -1.3014705e-19, 6.987218e-11, 0.99967897, 0.46666667, 1, -0.02473744, -3.7263356e-10, -2.3380745e-11, 0.99969405, 0.5, 1, -0.024181088, -1.8631687e-09, -1.1690378e-10, 0.9997076, 0.53333336, 1, -0.02369075, 2.6084286e-09, -2.3380723e-11, 0.9997194, 0.56666666, 1, -0.02325197, 1.489944e-09, -6.98776e-11, 0.99972963, 0.6, 1, -0.022866352, -1.1421197e-13, -1.0480872e-10, 0.9997386, 0.6333333, 1, -0.022535458, -3.7217063e-10, -8.7323676e-11, 0.999746, 0.6666667, 1, -0.022260804, -1.8655775e-09, -8.730694e-11, 0.9997522, 0.7, 1, -0.022063125, -3.7311548e-10, 7.5693465e-11, 0.9997566, 0.73333335, 1, -0.021924315, 1.1030981e-09, -9.2373116e-11, 0.9997597, 0.76666665, 1, -0.021844782, 3.5786385e-10, -1.3895048e-10, 0.9997614, 0.8, 1, -0.021824839, -1.1178525e-09, 9.3154505e-11, 0.9997618, 0.8333333, 1, -0.021864709, 1.8630901e-09, 4.6577253e-10, 0.999761, 0.8666667, 1, -0.021983903, -2.8128389e-09, 1.2176193e-10, 0.99975836, 0.9, 1, -0.02216199, -1.5927311e-09, 5.732352e-10, 0.9997544, 0.93333334, 1, -0.022398159, 1.4946125e-10, 1.2728926e-09, 0.9997492, 0.96666664, 1, -0.022691503, 1.2927019e-11, 1.5928686e-09, 0.9997425, 1, 1, -0.02304103, -1.4299799e-09, 8.247392e-10, 0.9997345, 1.0333333, 1, -0.023462744, 5.0035964e-10, -1.5498881e-09, 0.99972475, 1.0666667, 1, -0.023936238, 1.511093e-09, -8.5741547e-10, 0.99971354, 1.1, 1, -0.024459573, 1.8632027e-09, 0, 0.9997008, 1.1333333, 1, -0.025030779, 2.1229878e-09, 6.3984973e-10, 0.9996867, 1.1666666, 1, -0.025647806, 3.1620502e-09, 3.1992482e-09, 0.99967104, 1.2, 1, -0.026321113, -8.582321e-10, 5.11177e-09, 0.9996536, 1.2333333, 1, -0.027032845, 3.7268771e-10, 3.3539669e-09, 0.9996346, 1.2666667, 1, -0.027780186, 9.867629e-10, 1.540409e-09, 0.9996141, 1.3, 1, -0.028560298, 4.289371e-10, 2.9256755e-10, 0.99959207, 1.3333334, 1, -0.029370325, 3.4571401e-09, -2.7611884e-09, 0.9995686, 1.3666667, 1, -0.030213952, 6.9142814e-10, 5.4109868e-09, 0.9995435, 1.4, 1, -0.031078015, -5.590713e-10, 2.9816123e-09, 0.99951696, 1.4333333, 1, -0.031959176, 5.5910687e-10, -1.4909055e-09, 0.9994892, 1.4666667, 1, -0.03285407, 2.435723e-09, -3.7956562e-09, 0.9994602, 1.5, 1, -0.033759296, 9.967901e-10, -4.0691837e-09, 0.99943, 1.5333333, 1, -0.034671463, -1.2916666e-09, 8.132311e-09, 0.9993988, 1.5666667, 1, -0.035583593, -1.5447217e-10, 2.050322e-09, 0.9993667, 1.6, 1, -0.036492217, 2.1825006e-10, -2.422734e-09, 0.999334, 1.6333333, 1, -0.037393875, -9.319747e-10, -1.3887385e-18, 0.9993006, 1.6666666, 1, -0.038285136, -9.32006e-10, 0, 0.9992669, 1.7, 1, -0.039155778, -9.320377e-10, 0, 0.9992332, 1.7333333, 1, -0.04000595, -9.320692e-10, 2.2370037e-09, 0.9991995, 1.7666667, 1, -0.04083244, -9.321003e-10, 2.2370035e-09, 0.999166, 1.8, 1, -0.041632134, -1.1185625e-09, 0, 0.99913305, 1.8333334, 1, -0.04240193, -1.8643216e-09, 0, 0.9991006, 1.8666667, 1, -0.043126065, -1.1186222e-09, 0, 0.9990697, 1.9, 1, -0.043811765, -9.32218e-10, 0, 0.9990398, 1.9333333, 1, -0.04445651, -9.322446e-10, 1.4916182e-09, 0.9990114, 1.9666667, 1, -0.045057856, -9.322697e-10, 3.729079e-09, 0.99898446, 2, 1, -0.045613393, -9.322929e-10, 3.729172e-09, 0.9989592, 2.0333333, 1, -0.046103757, -1.8646074e-10, 7.4584305e-10, 0.99893665, 2.0666666, 1, -0.046542365, -1.1188085e-09, 0, 0.9989164, 2.1, 1, -0.04692767, -1.4917563e-09, 1.4917738e-09, 0.9988984, 2.1333334, 1, -0.047258183, -7.458868e-10, 3.729457e-09, 0.9988827, 2.1666667, 1, -0.047532585, 0, 3.7295074e-09, 0.9988698, 2.2, 1, -0.047730092, -1.4918239e-09, 7.4589296e-10, 0.9988603, 2.2333333, 1, -0.047868803, -1.3053454e-09, -2.084067e-18, 0.9988537, 2.2666667, 1, -0.04794827, -5.594378e-10, 1.4918307e-09, 0.99884987, 2.3, 1, -0.047968175, -1.8647674e-10, 2.983678e-09, 0.99884886, 2.3333333, 1, -0.047928352, -9.323945e-10, -3.4734385e-18, 0.9988508, 2.3666666, 1, -0.04780925, -1.6782964e-09, -6.9469575e-19, 0.9988565, 2.4, 1, -0.047631353, -7.4590767e-10, 0, 0.998865, 2.4333334, 1, -0.047395397, -3.7294554e-10, 1.4917821e-09, 0.9988762, 2.4666667, 1, -0.047102254, -9.323575e-10, 3.7294297e-09, 0.99889016, 2.5, 1, -0.0467529, -9.323422e-10, 3.7293684e-09, 0.9989065, 2.5333333, 1, -0.046331663, -1.8647063e-10, 7.458824e-10, 0.9989262, 2.5666666, 1, -0.04585889, 0, 2.2374997e-09, 0.9989479, 2.6, 1, -0.04533594, -3.7290449e-10, 3.7291263e-09, 0.9989718, 2.6333334, 1, -0.044764437, -9.322574e-10, 3.7290295e-09, 0.99899757, 2.6666667, 1, -0.044146333, -9.322314e-10, 3.7289256e-09, 0.9990251, 2.7, 1, -0.043474942, -9.322042e-10, 7.457767e-10, 0.9990546, 2.7333333, 1, -0.04276818, -9.321758e-10, 2.2371915e-09, 0.99908507, 2.7666667, 1, -0.04202122, -9.321461e-10, 2.2371915e-09, 0.9991168, 2.8, 1, -0.041232076, -7.4570083e-10, 0, 0.9991496, 2.8333333, 1, -0.040401623, 0, 0, 0.99918354, 2.8666666, 1, -0.03957908, -7.4563433e-10, 0, 0.9992165, 2.9, 1, -0.038778644, -9.320241e-10, 2.2368278e-09, 0.9992479, 2.9333334, 1, -0.037897695, -9.319927e-10, 2.2368194e-09, 0.9992817, 2.9666667, 1, -0.036872406, -9.31957e-10, -1.7359047e-18, 0.99932003, 3, 1, -0.03567778, -9.319161e-10, -1.7358286e-18, 0.99936336, 3.0333333, 1, -0.035055157, -1.8638541e-10, 2.9820406e-09, 0.9993855, 3.0416667, 1, -0.034899496, 0, 3.727561e-09, 0.99939084)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0.05231804, -0.026141083, 0.0013699961, 0.9982873, 0.033333335, 1, 0.05231804, -0.026141083, 0.0013699961, 0.9982873, 0.06666667, 1, 0.051696073, -0.026141927, 0.0013537093, 0.99831975, 0.1, 1, 0.050485775, -0.026143549, 0.0013220165, 0.99838173, 0.13333334, 1, 0.048969578, -0.026145525, 0.0012823135, 0.9984572, 0.16666667, 1, 0.04767885, -0.02614716, 0.0012485147, 0.9985197, 0.2, 1, 0.046622146, -0.026148463, 0.0012208441, 0.99856955, 0.23333333, 1, 0.04553591, -0.026149778, 0.0011923999, 0.9986197, 0.26666668, 1, 0.0444345, -0.026151078, 0.0011635582, 0.99866927, 0.3, 1, 0.043346092, -0.026152339, 0.0011350572, 0.9987171, 0.33333334, 1, 0.042312656, -0.02615349, 0.0011079961, 0.9987615, 0.36666667, 1, 0.041354895, -0.026154546, 0.0010829152, 0.99880165, 0.4, 1, 0.040444184, -0.026155518, 0.0010590677, 0.9988389, 0.43333334, 1, 0.039584663, -0.02615642, 0.0010365606, 0.99887335, 0.46666667, 1, 0.03878135, -0.026157247, 0.0010155253, 0.9989048, 0.5, 1, 0.03804012, -0.02615799, 0.0009961163, 0.9989333, 0.53333336, 1, 0.03738685, -0.026158642, 0.0009790098, 0.99895805, 0.56666666, 1, 0.03680226, -0.026159208, 0.0009637015, 0.9989797, 0.6, 1, 0.036288477, -0.026159696, 0.0009502475, 0.9989985, 0.6333333, 1, 0.0358476, -0.026160106, 0.00093870214, 0.9990144, 0.6666667, 1, 0.035481673, -0.026160454, 0.0009291194, 0.9990275, 0.7, 1, 0.035218295, -0.0261607, 0.00092222326, 0.9990367, 0.73333335, 1, 0.035033353, -0.026160879, 0.00091737986, 0.99904335, 0.76666665, 1, 0.034927394, -0.026160978, 0.0009146057, 0.99904704, 0.8, 1, 0.034900833, -0.026161004, 0.00091391144, 0.99904794, 0.8333333, 1, 0.03495394, -0.02616095, 0.00091530127, 0.999046, 0.8666667, 1, 0.03511275, -0.026160806, 0.0009194594, 0.9990405, 0.9, 1, 0.035350006, -0.026160583, 0.00092567195, 0.99903214, 0.93333334, 1, 0.03566466, -0.026160285, 0.0009339115, 0.99902093, 0.96666664, 1, 0.03605551, -0.026159916, 0.00094414665, 0.9990069, 1, 1, 0.03652123, -0.026159491, 0.0009563418, 0.99899006, 1.0333333, 1, 0.037083045, -0.026158934, 0.0009710544, 0.99896926, 1.0666667, 1, 0.037713874, -0.026158314, 0.0009875733, 0.9989457, 1.1, 1, 0.038411126, -0.026157621, 0.0010058325, 0.99891907, 1.1333333, 1, 0.039172143, -0.026156852, 0.0010257605, 0.99888957, 1.1666666, 1, 0.039994176, -0.02615599, 0.0010472793, 0.99885696, 1.2, 1, 0.040891163, -0.026155047, 0.0010707779, 0.99882066, 1.2333333, 1, 0.041839328, -0.026154017, 0.0010956067, 0.99878144, 1.2666667, 1, 0.04283495, -0.026152913, 0.0011216735, 0.99873924, 1.3, 1, 0.04387422, -0.02615173, 0.0011488843, 0.99869406, 1.3333334, 1, 0.044953264, -0.026150461, 0.0011771445, 0.9986461, 1.3666667, 1, 0.04607704, -0.026149122, 0.001206571, 0.99859494, 1.4, 1, 0.04722802, -0.026147729, 0.0012367076, 0.9985411, 1.4333333, 1, 0.04840173, -0.026146255, 0.0012674396, 0.9984849, 1.4666667, 1, 0.0495937, -0.02614471, 0.0012986539, 0.9984264, 1.5, 1, 0.05079945, -0.02614312, 0.0013302387, 0.99836576, 1.5333333, 1, 0.05201434, -0.026141496, 0.0013620501, 0.9983033, 1.5666667, 1, 0.053229135, -0.02613982, 0.0013938531, 0.99823916, 1.6, 1, 0.054439228, -0.026138114, 0.0014255404, 0.9981739, 1.6333333, 1, 0.055640034, -0.026136382, 0.0014569928, 0.9981078, 1.6666666, 1, 0.056826964, -0.02613463, 0.0014880789, 0.9980408, 1.7, 1, 0.057986364, -0.026132885, 0.0015184315, 0.99797416, 1.7333333, 1, 0.059118465, -0.026131136, 0.001548077, 0.9979077, 1.7666667, 1, 0.060219035, -0.026129408, 0.0015768964, 0.99784195, 1.8, 1, 0.061283864, -0.02612771, 0.0016047793, 0.99777704, 1.8333334, 1, 0.062308837, -0.026126051, 0.0016316255, 0.9977136, 1.8666667, 1, 0.063273, -0.026124464, 0.0016568729, 0.997653, 1.9, 1, 0.06418596, -0.026122946, 0.0016807804, 0.9975946, 1.9333333, 1, 0.065044366, -0.02612149, 0.0017032579, 0.99753904, 1.9666667, 1, 0.06584493, -0.026120104, 0.0017242183, 0.9974865, 2, 1, 0.066584565, -0.026118819, 0.0017435806, 0.99743736, 2.0333333, 1, 0.06723736, -0.026117671, 0.0017606743, 0.99739355, 2.0666666, 1, 0.067821264, -0.026116643, 0.0017759692, 0.99735403, 2.1, 1, 0.0683342, -0.026115729, 0.0017894012, 0.997319, 2.1333334, 1, 0.06877421, -0.026114933, 0.0018009202, 0.9972888, 2.1666667, 1, 0.069139466, -0.026114265, 0.0018104886, 0.99726355, 2.2, 1, 0.0694024, -0.02611379, 0.0018173703, 0.99724525, 2.2333333, 1, 0.06958704, -0.026113462, 0.0018222041, 0.9972324, 2.2666667, 1, 0.06969281, -0.026113272, 0.0018249757, 0.997225, 2.3, 1, 0.069719315, -0.02611322, 0.0018256708, 0.99722314, 2.3333333, 1, 0.06966629, -0.026113326, 0.0018242759, 0.99722683, 2.3666666, 1, 0.06950776, -0.026113603, 0.001820128, 0.997238, 2.4, 1, 0.06927095, -0.026114028, 0.0018139291, 0.99725443, 2.4333334, 1, 0.06895686, -0.0261146, 0.0018057041, 0.99727625, 2.4666667, 1, 0.06856663, -0.02611531, 0.0017954854, 0.9973031, 2.5, 1, 0.068101555, -0.026116138, 0.0017833143, 0.9973349, 2.5333333, 1, 0.067540765, -0.026117137, 0.0017686212, 0.9973731, 2.5666666, 1, 0.06691138, -0.026118256, 0.0017521455, 0.99741554, 2.6, 1, 0.06621516, -0.02611947, 0.0017339175, 0.997462, 2.6333334, 1, 0.065454304, -0.02612078, 0.0017139901, 0.9975122, 2.6666667, 1, 0.06463142, -0.026122188, 0.0016924392, 0.9975658, 2.7, 1, 0.063737504, -0.026123691, 0.0016690356, 0.9976234, 2.7333333, 1, 0.06279647, -0.026125252, 0.0016443937, 0.997683, 2.7666667, 1, 0.061801925, -0.026126876, 0.0016183471, 0.99774516, 2.8, 1, 0.060751177, -0.026128564, 0.0015908288, 0.9978097, 2.8333333, 1, 0.05964533, -0.026130315, 0.001561872, 0.99787635, 2.8666666, 1, 0.058550037, -0.026132023, 0.0015331901, 0.99794126, 2.9, 1, 0.057484128, -0.02613364, 0.0015052813, 0.9980032, 2.9333334, 1, 0.05631097, -0.02613539, 0.0014745621, 0.99807006, 2.9666667, 1, 0.054945547, -0.026137387, 0.0014388054, 0.9981462, 3, 1, 0.053354546, -0.02613964, 0.0013971427, 0.9982325, 3.0333333, 1, 0.052525327, -0.026140807, 0.0013754315, 0.99827653, 3.0416667, 1, 0.05231801, -0.026141094, 0.0013700034, 0.99828744)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0.05231804, 0.026141083, -0.0013699961, 0.9982873, 0.033333335, 1, 0.05231804, 0.026141083, -0.0013699961, 0.9982873, 0.06666667, 1, 0.052939966, 0.026140217, -0.0013862818, 0.99825454, 0.1, 1, 0.0541501, 0.026138516, -0.0014179704, 0.9981897, 0.13333334, 1, 0.055665888, 0.026136333, -0.0014576627, 0.99810624, 0.16666667, 1, 0.056956083, 0.026134424, -0.0014914474, 0.99803346, 0.2, 1, 0.058012202, 0.02613284, -0.0015191031, 0.9979726, 0.23333333, 1, 0.059097722, 0.026131168, -0.0015475283, 0.99790895, 0.26666668, 1, 0.06019828, 0.026129441, -0.0015763474, 0.99784315, 0.3, 1, 0.061285734, 0.026127711, -0.0016048237, 0.997777, 0.33333334, 1, 0.062318124, 0.026126036, -0.0016318582, 0.997713, 0.36666667, 1, 0.063274875, 0.026124459, -0.0016569106, 0.9976529, 0.4, 1, 0.0641845, 0.026122939, -0.0016807304, 0.9975947, 0.43333334, 1, 0.0650429, 0.026121482, -0.0017032085, 0.99753904, 0.46666667, 1, 0.065845095, 0.026120104, -0.0017242151, 0.99748653, 0.5, 1, 0.06658525, 0.026118826, -0.0017435967, 0.9974373, 0.53333336, 1, 0.06723751, 0.02611767, -0.0017606765, 0.99739355, 0.56666666, 1, 0.067821175, 0.02611664, -0.0017759594, 0.99735403, 0.6, 1, 0.06833412, 0.026115727, -0.0017893908, 0.9973191, 0.6333333, 1, 0.06877422, 0.02611493, -0.0018009158, 0.9972888, 0.6666667, 1, 0.06913951, 0.02611426, -0.0018104821, 0.99726355, 0.7, 1, 0.06940243, 0.026113786, -0.0018173666, 0.99724525, 0.73333335, 1, 0.06958706, 0.026113465, -0.0018222008, 0.99723244, 0.76666665, 1, 0.069692835, 0.026113274, -0.0018249699, 0.997225, 0.8, 1, 0.06971935, 0.026113225, -0.0018256642, 0.9972232, 0.8333333, 1, 0.06966633, 0.026113322, -0.0018242773, 0.99722683, 0.8666667, 1, 0.06950781, 0.026113601, -0.0018201256, 0.9972379, 0.9, 1, 0.06927095, 0.026114028, -0.001813925, 0.9972545, 0.93333334, 1, 0.068956845, 0.026114594, -0.0018056995, 0.9972762, 0.96666664, 1, 0.06856668, 0.026115306, -0.0017954805, 0.99730307, 1, 1, 0.06810176, 0.026116144, -0.001783305, 0.9973349, 1.0333333, 1, 0.06754081, 0.026117135, -0.0017686153, 0.9973731, 1.0666667, 1, 0.06691098, 0.026118249, -0.0017521249, 0.9974156, 1.1, 1, 0.06621478, 0.026119463, -0.0017338942, 0.99746203, 1.1333333, 1, 0.065454826, 0.026120774, -0.0017139926, 0.9975121, 1.1666666, 1, 0.06463396, 0.026122192, -0.0016924974, 0.99756575, 1.2, 1, 0.06373799, 0.026123688, -0.0016690332, 0.9976233, 1.2333333, 1, 0.06279092, 0.02612526, -0.001644236, 0.99768335, 1.2666667, 1, 0.061796375, 0.026126888, -0.001618196, 0.99774545, 1.3, 1, 0.06075811, 0.026128558, -0.0015910094, 0.9978093, 1.3333334, 1, 0.05968001, 0.026130268, -0.0015627797, 0.9978743, 1.3666667, 1, 0.058556993, 0.026132006, -0.001533368, 0.9979409, 1.4, 1, 0.057406694, 0.026133759, -0.0015032493, 0.99800766, 1.4333333, 1, 0.056233548, 0.02613551, -0.0014725325, 0.99807453, 1.4666667, 1, 0.055041987, 0.026137246, -0.0014413296, 0.99814093, 1.5, 1, 0.0538365, 0.026138961, -0.0014097583, 0.9982066, 1.5333333, 1, 0.05262175, 0.026140666, -0.0013779425, 0.99827147, 1.5666667, 1, 0.05140687, 0.026142312, -0.00134613, 0.99833465, 1.6, 1, 0.050196547, 0.026143922, -0.0013144381, 0.9983963, 1.6333333, 1, 0.04899539, 0.02614549, -0.0012829853, 0.99845594, 1.6666666, 1, 0.047807995, 0.026147, -0.0012518929, 0.99851346, 1.7, 1, 0.04664797, 0.026148433, -0.0012215164, 0.9985684, 1.7333333, 1, 0.045515124, 0.0261498, -0.0011918511, 0.9986206, 1.7666667, 1, 0.044413712, 0.0261511, -0.0011630105, 0.9986702, 1.8, 1, 0.043347932, 0.02615233, -0.0011351039, 0.99871707, 1.8333334, 1, 0.0423219, 0.026153475, -0.0011082378, 0.99876106, 1.8666667, 1, 0.04135672, 0.026154542, -0.00108296, 0.99880147, 1.9, 1, 0.040442664, 0.026155517, -0.001059027, 0.9988389, 1.9333333, 1, 0.03958315, 0.026156418, -0.0010365197, 0.99887335, 1.9666667, 1, 0.03878146, 0.026157245, -0.001015522, 0.9989048, 2, 1, 0.03804077, 0.026157988, -0.0009961221, 0.99893326, 2.0333333, 1, 0.037386954, 0.026158636, -0.0009790055, 0.998958, 2.0666666, 1, 0.036802117, 0.026159203, -0.00096369226, 0.99897975, 2.1, 1, 0.036288347, 0.026159696, -0.00095024146, 0.9989985, 2.1333334, 1, 0.03584759, 0.026160114, -0.0009387024, 0.99901444, 2.1666667, 1, 0.035481676, 0.02616045, -0.00092911534, 0.9990275, 2.2, 1, 0.035218276, 0.026160697, -0.00092221284, 0.9990367, 2.2333333, 1, 0.035033327, 0.026160875, -0.00091737055, 0.99904335, 2.2666667, 1, 0.034927376, 0.026160976, -0.00091459893, 0.99904704, 2.3, 1, 0.034900833, 0.026161006, -0.0009139052, 0.999048, 2.3333333, 1, 0.03495394, 0.026160952, -0.0009152925, 0.999046, 2.3666666, 1, 0.035112735, 0.026160803, -0.00091944844, 0.99904054, 2.4, 1, 0.035349965, 0.026160581, -0.0009256615, 0.99903214, 2.4333334, 1, 0.03566462, 0.026160289, -0.0009339062, 0.999021, 2.4666667, 1, 0.036055528, 0.026159916, -0.0009441474, 0.99900687, 2.5, 1, 0.036521375, 0.026159476, -0.00095634104, 0.99899006, 2.5333333, 1, 0.037083067, 0.02615893, -0.000971049, 0.99896926, 2.5666666, 1, 0.037713457, 0.026158316, -0.0009875539, 0.9989457, 2.6, 1, 0.038410716, 0.026157621, -0.0010058122, 0.9989191, 2.6333334, 1, 0.03917264, 0.026156845, -0.001025766, 0.9988895, 2.6666667, 1, 0.03999665, 0.026155986, -0.0010473416, 0.9988569, 2.7, 1, 0.04089167, 0.026155043, -0.0010707809, 0.99882066, 2.7333333, 1, 0.04183376, 0.026154017, -0.0010954478, 0.9987817, 2.7666667, 1, 0.04282936, 0.02615291, -0.0011215196, 0.9987395, 2.8, 1, 0.043881115, 0.026151719, -0.0011490653, 0.9986938, 2.8333333, 1, 0.04498784, 0.026150428, -0.0011780456, 0.99864453, 2.8666666, 1, 0.046083927, 0.026149116, -0.0012067466, 0.9985945, 2.9, 1, 0.047150485, 0.026147814, -0.0012346724, 0.9985448, 2.9333334, 1, 0.0483242, 0.026146349, -0.0012654071, 0.99848866, 2.9666667, 1, 0.04969008, 0.026144588, -0.0013011756, 0.9984216, 3, 1, 0.051281393, 0.02614248, -0.0013428422, 0.99834114, 3.0333333, 1, 0.052110698, 0.026141366, -0.0013645637, 0.99829817, 3.0416667, 1, 0.052318025, 0.026141087, -0.0013699941, 0.99828744)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0.05233595, 0, 0, 0.9986295, 0.033333335, 1, 0.05233595, 0, 0, 0.9986295, 0.06666667, 1, 0.052335948, 0, 0, 0.9986295, 0.1, 1, 0.052335955, 4.663003e-11, 0, 0.99862957, 0.13333334, 1, 0.05233595, 1.398901e-10, 0, 0.9986295, 0.16666667, 1, 0.05233596, 2.3315017e-10, 0, 0.9986295, 0.2, 1, 0.052335955, 4.196703e-10, -2.9143775e-12, 0.99862957, 0.23333333, 1, 0.052335955, 7.487279e-10, -1.412972e-10, 0.9986295, 0.26666668, 1, 0.052335963, 5.622074e-10, -1.398399e-10, 0.99862957, 0.3, 1, 0.052335955, 1.8652052e-10, -4.663013e-11, 0.99862957, 0.33333334, 1, 0.05233595, 9.326006e-10, -2.3315014e-10, 0.9986295, 0.36666667, 1, 0.052335955, 1.6786812e-09, 1.3989016e-10, 0.99862957, 0.4, 1, 0.052335955, -3.730415e-10, -4.663006e-10, 0.9986295, 0.43333334, 1, 0.052335966, -1.1191207e-09, -5.5956023e-10, 0.9986295, 0.46666667, 1, 0.052335963, -7.2378353e-10, -1.8381545e-10, 0.9986295, 0.5, 1, 0.05233595, -3.6189203e-09, -9.190779e-10, 0.9986295, 0.53333336, 1, 0.052335955, -7.237829e-10, 1.8922511e-10, 0.99862957, 0.56666666, 1, 0.05233595, 2.1739581e-09, 4.588152e-10, 0.9986295, 0.6, 1, 0.052335948, 2.2127042e-09, 8.9843535e-11, 0.9986295, 0.6333333, 1, 0.05233596, -3.5983944e-10, -5.565216e-10, 0.99862957, 0.6666667, 1, 0.052335963, -2.186693e-09, -9.581015e-10, 0.9986295, 0.7, 1, 0.052335963, 6.3934275e-11, -1.6830523e-10, 0.99862957, 0.73333335, 1, 0.05233596, 6.5282046e-10, 8.16026e-11, 0.9986295, 0.76666665, 1, 0.052335955, 2.6171079e-09, 5.3624477e-10, 0.9986295, 0.8, 1, 0.052335955, 4.7926934e-09, 1.0083745e-09, 0.99862957, 0.8333333, 1, 0.052335948, 1.8141996e-09, 3.78869e-10, 0.9986295, 0.8666667, 1, 0.052335955, 2.3446165e-09, -2.972667e-10, 0.99862957, 0.9, 1, 0.052335955, 2.2149593e-10, 4.4298404e-10, 0.9986295, 0.93333334, 1, 0.05233595, -2.3315128e-11, 1.2823259e-09, 0.99862957, 0.96666664, 1, 0.052335944, 1.9584612e-09, 1.1191216e-09, 0.99862957, 1, 1, 0.052335955, 2.3315017e-09, -9.326009e-10, 0.9986295, 1.0333333, 1, 0.052335948, -2.7978037e-10, 1.3877788e-17, 0.99862957, 1.0666667, 1, 0.052335948, 1.5854259e-09, 1.422218e-09, 0.9986295, 1.1, 1, 0.052335944, 1.0550045e-09, 1.6903383e-09, 0.99862957, 1.1333333, 1, 0.05233594, -1.8069137e-09, 1.0491757e-09, 0.99862957, 1.1666666, 1, 0.05233596, 0, 1.6320512e-09, 0.9986295, 1.2, 1, 0.05233593, -7.4608103e-10, 4.802896e-09, 0.99862957, 1.2333333, 1, 0.052335937, 1.8652027e-10, 1.678681e-09, 0.9986295, 1.2666667, 1, 0.052335963, 2.8910625e-09, 1.8652013e-10, 0.99862957, 1.3, 1, 0.05233452, 0.007473305, -0.00039165726, 0.9986016, 1.3333334, 1, 0.052299343, 0.037358236, -0.0019578605, 0.9979305, 1.3666667, 1, 0.052119836, 0.0906651, -0.0047515575, 0.99450535, 1.4, 1, 0.051901355, 0.1284284, -0.006730649, 0.9903369, 1.4333333, 1, 0.05174767, 0.1493105, -0.007825035, 0.9874044, 1.4666667, 1, 0.051691636, 0.15622014, -0.008187152, 0.98633474, 1.5, 1, 0.05169165, 0.15622014, -0.008187147, 0.98633474, 1.5333333, 1, 0.051691633, 0.1562201, -0.008187145, 0.98633474, 1.5666667, 1, 0.05169162, 0.1562201, -0.008187155, 0.9863348, 1.6, 1, 0.05169161, 0.15622011, -0.008187157, 0.9863348, 1.6333333, 1, 0.051691603, 0.15622011, -0.00818715, 0.98633474, 1.6666666, 1, 0.0516916, 0.15622011, -0.00818715, 0.98633474, 1.7, 1, 0.0516916, 0.15622011, -0.00818715, 0.98633474, 1.7333333, 1, 0.0516916, 0.15622011, -0.00818715, 0.98633474, 1.7666667, 1, 0.0516916, 0.15622011, -0.00818715, 0.9863348, 1.8, 1, 0.05169966, 0.15524594, -0.008136098, 0.9864886, 1.8333334, 1, 0.0517314, 0.15134779, -0.007931811, 0.9870941, 1.8666667, 1, 0.05193091, 0.12399792, -0.006498463, 0.99090135, 1.9, 1, 0.05224838, 0.05773845, -0.0030259425, 0.9969591, 1.9333333, 1, 0.05233335, -0.009920336, 0.00051990873, 0.99858034, 1.9666667, 1, 0.052265536, -0.051781133, 0.002713738, 0.9972862, 2, 1, 0.05226562, -0.051746886, 0.002711942, 0.9972879, 2.0333333, 1, 0.05226628, -0.051507093, 0.002699371, 0.99730045, 2.0666666, 1, 0.05226793, -0.050894067, 0.0026672448, 0.99733186, 2.1, 1, 0.05227047, -0.04993215, 0.0026168332, 0.99738044, 2.1333334, 1, 0.05227366, -0.048695277, 0.0025520117, 0.9974416, 2.1666667, 1, 0.052277166, -0.04730703, 0.002479266, 0.9975084, 2.2, 1, 0.05228103, -0.04573001, 0.0023966082, 0.99758196, 2.2333333, 1, 0.052285127, -0.043989073, 0.0023053717, 0.9976603, 2.2666667, 1, 0.052289393, -0.042100683, 0.0022064038, 0.9977417, 2.3, 1, 0.052293755, -0.04008418, 0.0021007166, 0.9978248, 2.3333333, 1, 0.05229811, -0.03796178, 0.0019894873, 0.99790776, 2.3666666, 1, 0.052302442, -0.03572592, 0.0018723168, 0.99799037, 2.4, 1, 0.052306622, -0.03342333, 0.0017516449, 0.99807006, 2.4333334, 1, 0.052310605, -0.031068599, 0.0016282395, 0.9981462, 2.4666667, 1, 0.05231434, -0.02867647, 0.001502873, 0.99821776, 2.5, 1, 0.052317817, -0.026261939, 0.0013763285, 0.99828416, 2.5333333, 1, 0.052320994, -0.023846317, 0.0012497345, 0.9983448, 2.5666666, 1, 0.052323844, -0.021451239, 0.0011242124, 0.99839914, 2.6, 1, 0.052326355, -0.01909115, 0.0010005236, 0.99844706, 2.6333334, 1, 0.052328546, -0.016780494, 0.0008794277, 0.9984886, 2.6666667, 1, 0.052330386, -0.0145337675, 0.00076168525, 0.9985238, 2.7, 1, 0.052331895, -0.012401101, 0.00064990955, 0.99855256, 2.7333333, 1, 0.05233312, -0.010375611, 0.0005437611, 0.9985757, 2.7666667, 1, 0.052334063, -0.008471715, 0.0004439823, 0.9985937, 2.8, 1, 0.05233476, -0.0067038354, 0.00035132692, 0.99860704, 2.8333333, 1, 0.052335266, -0.0050863926, 0.00026656038, 0.9986166, 2.8666666, 1, 0.052335575, -0.0036983904, 0.00019382399, 0.9986228, 2.9, 1, 0.05233577, -0.0025040724, 0.00013123566, 0.9986264, 2.9333334, 1, 0.052335873, -0.0015178744, 7.954866e-05, 0.9986284, 2.9666667, 1, 0.052335907, -0.00075420615, 3.952112e-05, 0.99862933, 3, 1, 0.052335914, -0.00022748277, 1.1917703e-05, 0.9986295, 3.0333333, 1, 0.052335925, -4.5500437e-05, 2.3828222e-06, 0.9986295, 3.0416667, 1, 0.052335925, -4.196703e-09, -9.326007e-10, 0.9986295)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("enemy_stalker/pelvis")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/6/type = "scale_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("enemy_stalker/pelvis")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/7/type = "position_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, -0.08, -0.029999971, 0)
+tracks/8/type = "rotation_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/9/type = "scale_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/10/type = "position_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, -0.010000005, -0.46000004, -0.16)
+tracks/11/type = "rotation_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, 0.08, -0.029999971, 0)
+tracks/14/type = "rotation_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/15/type = "scale_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/16/type = "position_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 0.010000005, -0.46000004, -0.16)
+tracks/17/type = "rotation_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0, 0.049999952, 0)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/21/type = "position_3d"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = PackedFloat32Array(0, 1, -0.16, 0.5300001, -0.02)
+tracks/22/type = "scale_3d"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/23/type = "position_3d"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = PackedFloat32Array(0, 1, 0.16, 0.5300001, -0.02)
+tracks/24/type = "scale_3d"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/25/type = "position_3d"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = PackedFloat32Array(0, 1, 0, 0.6, -0.03)
+tracks/26/type = "scale_3d"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_srjo8"]
+resource_name = "move"
+length = 0.6666667
+loop_mode = 1
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("enemy_stalker/pelvis")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 1.17, 0, 0.033333335, 1, 0, 1.17, 0, 0.06666667, 1, 0, 1.1783501, 0, 0.1, 1, 0, 1.193213, 0, 0.13333334, 1, 0, 1.2093465, 0, 0.16666667, 1, 0, 1.2181034, 0, 0.2, 1, 0, 1.2194016, 0, 0.23333333, 1, 0, 1.2158374, 0, 0.26666668, 1, 0, 1.2077026, 0, 0.3, 1, 0, 1.1967524, 0, 0.33333334, 1, 0, 1.1862053, 0, 0.36666667, 1, 0, 1.1815575, 0, 0.4, 1, 0, 1.1893108, 0, 0.43333334, 1, 0, 1.202473, 0, 0.46666667, 1, 0, 1.2140453, 0, 0.5, 1, 0, 1.2170213, 0, 0.53333336, 1, 0, 1.2174464, 0, 0.56666666, 1, 0, 1.2134591, 0, 0.6, 1, 0, 1.2025727, 0, 0.6333333, 1, 0, 1.1862694, 0, 0.6666667, 1, 0, 1.17, 0)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("enemy_stalker/pelvis")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0.008744076, 0, 0.99996185, 0.1, 1, 0, 0.024306182, 0, 0.9997046, 0.13333334, 1, 0, 0.041191895, 0, 0.99915135, 0.16666667, 1, 0, 0.050352547, 0, 0.99873155, 0.2, 1, 0, 0.051710133, 0, 0.9986622, 0.23333333, 1, 0, 0.04836768, 0, 0.99882966, 0.26666668, 1, 0, 0.039857317, 0, 0.9992054, 0.3, 1, 0, 0.026824623, 0, 0.9996402, 0.33333334, 1, 0, 0.011033571, 0, 0.99993914, 0.36666667, 1, 0, -0.0065021813, 0, 0.9999789, 0.4, 1, 0, -0.02357569, 0, 0.9997221, 0.43333334, 1, 0, -0.037352674, 0, 0.99930215, 0.46666667, 1, 0, -0.046107765, 0, 0.9989365, 0.5, 1, 0, -0.049220785, 0, 0.99878794, 0.53333336, 1, 0, -0.049665455, 0, 0.9987659, 0.56666666, 1, 0, -0.045494612, 0, 0.9989646, 0.6, 1, 0, -0.03410348, 0, 0.9994184, 0.6333333, 1, 0, -0.017036526, 0, 0.9998549, 0.6666667, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.049530104, 0, -4.383693e-12, 0.99877274, 0.1, 1, -0.13731338, 0, -4.3894077e-12, 0.99052775, 0.13333334, 1, -0.2313711, 0, 0, 0.97286564, 0.16666667, 1, -0.28159106, 0, 0, 0.9595345, 0.2, 1, -0.2889739, 0, 0, 0.957337, 0.23333333, 1, -0.27076775, -2.8917163e-10, 2.8917163e-10, 0.9626447, 0.26666668, 1, -0.22400111, -2.8936153e-10, 2.8936153e-10, 0.974589, 0.3, 1, -0.15143952, -1.8700388e-10, 0, 0.98846656, 0.33333334, 1, -0.062484104, -9.33146e-10, 0, 0.998046, 0.36666667, 1, 0.036837615, 1.3072492e-09, 0, 0.9993213, 0.4, 1, 0.13321081, 7.479812e-10, 0, 0.9910878, 0.43333334, 1, 0.21013638, 0, 0, 0.9776721, 0.46666667, 1, 0.2584043, 3.8749698e-10, -8.02538e-14, 0.9660369, 0.5, 1, 0.27542385, 1.9373352e-09, -4.0123802e-13, 0.96132296, 0.53333336, 1, 0.27784827, 1.9389466e-09, -7.758201e-10, 0.960625, 0.56666666, 1, 0.25504267, 1.935722e-09, -9.657483e-10, 0.9669299, 0.6, 1, 0.19208919, 2.6527045e-09, -6.238107e-10, 0.98137754, 0.6333333, 1, 0.096395075, 2.977534e-09, -9.028143e-11, 0.9953432, 0.6666667, 1, 0, -7.647747e-12, 2.5146552e-13, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, -0.3746066, 0, 0, 0.92718387, 0.033333335, 1, -0.3746066, 0, 0, 0.92718387, 0.06666667, 1, -0.36516395, 0, 3.741784e-11, 0.93094325, 0.1, 1, -0.3413943, -9.131986e-11, 2.7237448e-11, 0.9399202, 0.13333334, 1, -0.30189434, 4.924394e-13, 8.600073e-11, 0.9533414, 0.16666667, 1, -0.24894919, 9.1494795e-10, 5.31477e-10, 0.9685165, 0.2, 1, -0.18675067, -5.411372e-10, -2.6908556e-10, 0.98240733, 0.23333333, 1, -0.1252724, -3.6232045e-10, -4.7412754e-11, 0.9921225, 0.26666668, 1, -0.071440615, -6.514056e-10, 8.741174e-10, 0.99744487, 0.3, 1, -0.03128076, -6.9812867e-10, 1.4945823e-09, 0.9995107, 0.33333334, 1, -0.009764755, 3.0202558e-09, 1.3865425e-10, 0.9999523, 0.36666667, 1, -0.0053092404, 6.5645853e-09, -2.9525347e-09, 0.999986, 0.4, 1, -0.020645753, 1.9498738e-09, -2.3568598e-09, 0.9997869, 0.43333334, 1, -0.057334878, 1.0411333e-09, -2.3242916e-10, 0.99835503, 0.46666667, 1, -0.11123969, 3.6437633e-09, 1.1854557e-09, 0.9937936, 0.5, 1, -0.1725122, -2.4962445e-09, -4.1550213e-10, 0.98500746, 0.53333336, 1, -0.23354948, -5.7945737e-09, -6.2423766e-10, 0.972345, 0.56666666, 1, -0.288267, -2.3384843e-09, -1.8165671e-09, 0.95755017, 0.6, 1, -0.33239424, 3.2481626e-09, -6.221954e-10, 0.94314057, 0.6333333, 1, -0.3622625, 5.203529e-09, 9.169957e-10, 0.93207616, 0.6666667, 1, -0.3746066, -3.3586756e-09, -4.6456448e-09, 0.92718387)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.049530104, 0, 4.383693e-12, 0.99877274, 0.1, 1, 0.13731338, 0, 4.3894077e-12, 0.99052775, 0.13333334, 1, 0.2313711, 0, 0, 0.97286564, 0.16666667, 1, 0.28159106, 0, 0, 0.9595345, 0.2, 1, 0.2889739, 0, 0, 0.957337, 0.23333333, 1, 0.27076775, -2.8917163e-10, -2.8917163e-10, 0.9626447, 0.26666668, 1, 0.22400111, -2.8936153e-10, -2.8936153e-10, 0.974589, 0.3, 1, 0.15143952, -1.8700388e-10, 0, 0.98846656, 0.33333334, 1, 0.062484104, -9.33146e-10, 0, 0.998046, 0.36666667, 1, -0.036837615, 1.3072492e-09, 0, 0.9993213, 0.4, 1, -0.13321081, 7.479812e-10, 0, 0.9910878, 0.43333334, 1, -0.21013638, 0, 0, 0.9776721, 0.46666667, 1, -0.2584043, -3.8749703e-10, -1.9385384e-10, 0.9660369, 0.5, 1, -0.27542385, -1.9373354e-09, -9.691943e-10, 0.96132296, 0.53333336, 1, -0.27784827, 1.164013e-09, -9.695785e-10, 0.960625, 0.56666666, 1, -0.25504267, 7.677563e-10, -3.899162e-10, 0.9669299, 0.6, 1, -0.19208917, 7.5351514e-10, 1.4004733e-10, 0.98137754, 0.6333333, 1, -0.096395075, 1.5200469e-09, 2.8373132e-10, 0.9953432, 0.6666667, 1, 0, -7.647747e-12, 2.5146552e-13, 1)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = true
+tracks/5/enabled = true
+tracks/5/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.010163406, 5.815047e-19, 4.8797604e-20, 0.9999484, 0.1, 1, -0.035565026, 5.8162155e-19, 4.8807404e-20, 0.99936736, 0.13333334, 1, -0.077216424, 1.7513637e-19, 3.5027278e-19, 0.99701434, 0.16666667, 1, -0.13199106, 8.750172e-19, 1.7500346e-18, 0.99125093, 0.2, 1, -0.1948641, 1.7518121e-19, 3.5036246e-19, 0.98083025, 0.23333333, 1, -0.2555051, 4.346546e-18, -7.606455e-18, 0.9668078, 0.26666668, 1, -0.30741093, 4.3453423e-18, -7.604349e-18, 0.95157695, 0.3, 1, -0.3454203, -2.9822655e-18, -5.964531e-18, 0.9384482, 0.33333334, 1, -0.36553502, -1.4909567e-17, -2.9819133e-17, 0.9307976, 0.36666667, 1, -0.36967868, -2.9819268e-18, -5.9638535e-18, 0.92915976, 0.4, 1, -0.3553843, 0, 0, 0.9347203, 0.43333334, 1, -0.32083037, 1.737868e-17, -1.737868e-17, 0.94713664, 0.46666667, 1, -0.26914197, -6.55124e-14, -1.8546593e-14, 0.96310055, 0.5, 1, -0.20903975, -3.2742206e-13, -9.2470614e-14, 0.9779072, 0.53333336, 1, -0.14770356, -2.4549345e-12, -5.5258615e-12, 0.98903173, 0.56666666, 1, -0.09142811, 6.6010695e-12, 1.8274464e-12, 0.9958117, 0.6, 1, -0.045116134, -6.7644865e-12, 3.0058213e-11, 0.9989818, 0.6333333, 1, -0.013278076, 8.728259e-12, 8.65933e-11, 0.9999119, 0.6666667, 1, 7.457403e-09, 1.891749e-10, 1.7826098e-10, 1)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = true
+tracks/6/enabled = true
+tracks/6/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, -0.24192199, 0, 0, 0.9702958, 0.033333335, 1, -0.24192199, 0, 0, 0.9702958, 0.06666667, 1, -0.24190548, -0.011312335, -0.0028204818, 0.97022974, 0.1, 1, -0.24179488, -0.031443167, -0.007839663, 0.96978617, 0.13333334, 1, -0.24155696, -0.05327937, -0.013284041, 0.9688319, 0.16666667, 1, -0.2413765, -0.06512106, -0.016236508, 0.96810794, 0.2, 1, -0.24134666, -0.06687562, -0.016673965, 0.9679884, 0.23333333, 1, -0.24141864, -0.06255562, -0.0155968685, 0.96827716, 0.26666668, 1, -0.24158023, -0.05155391, -0.012853833, 0.96892524, 0.3, 1, -0.24176718, -0.034700524, -0.008651812, 0.9696751, 0.33333334, 1, -0.24189575, -0.01427421, -0.0035589603, 0.9701907, 0.36666667, 1, -0.24191284, 0.008412008, 0.0020973498, 0.9702593, 0.4, 1, -0.24180238, 0.030498318, 0.0076040844, 0.9698163, 0.43333334, 1, -0.24162184, 0.04831545, 0.012046395, 0.9690921, 0.46666667, 1, -0.24146463, 0.059634462, 0.014868541, 0.9684615, 0.5, 1, -0.24140073, 0.06365827, 0.01587179, 0.9682053, 0.53333336, 1, -0.24139124, 0.064233005, 0.01601509, 0.9681673, 0.56666666, 1, -0.24147666, 0.058841825, 0.014670918, 0.9685099, 0.6, 1, -0.24167174, 0.044113956, 0.010998845, 0.9692924, 0.6333333, 1, -0.24185953, 0.022039799, 0.0054951385, 0.97004545, 0.6666667, 1, -0.24192199, 1.968914e-09, -2.2938612e-10, 0.9702958)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = true
+tracks/7/enabled = true
+tracks/7/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0.17322516, -0.068696715, 0.012113085, 0.9824089, 0.033333335, 1, 0.17322516, -0.068696715, 0.012113085, 0.9824089, 0.06666667, 1, 0.21599779, -0.068101645, 0.015104039, 0.9738989, 0.1, 1, 0.2910583, -0.0667213, 0.02035278, 0.9541589, 0.13333334, 1, 0.37052706, -0.06476613, 0.025909778, 0.9261986, 0.16666667, 1, 0.41259035, -0.06351047, 0.028851125, 0.90824187, 0.2, 1, 0.41875386, -0.0633129, 0.029282127, 0.90541667, 0.23333333, 1, 0.40354538, -0.063794, 0.028218642, 0.91229665, 0.26666668, 1, 0.36433333, -0.06493771, 0.025476668, 0.9286524, 0.3, 1, 0.3030538, -0.06645964, 0.021191588, 0.950417, 0.33333334, 1, 0.22713263, -0.067924276, 0.015882662, 0.9713624, 0.36666667, 1, 0.14120005, -0.069054164, 0.009873667, 0.9875205, 0.4, 1, 0.056475382, -0.0696446, 0.003949141, 0.99596417, 0.43333334, 1, -0.012243707, -0.06975122, -0.00085616496, 0.997489, 0.46666667, 1, -0.055921726, -0.069646776, -0.003910427, 0.9959954, 0.5, 1, -0.071434684, -0.069577396, -0.0049951985, 0.9950031, 0.53333336, 1, -0.07364949, -0.06956611, -0.005150076, 0.9948416, 0.56666666, 1, -0.052864745, -0.06965847, -0.0036966635, 0.9961624, 0.6, 1, 0.0039727595, -0.06975593, 0.00027780398, 0.9975562, 0.6333333, 1, 0.08901001, -0.06947824, 0.0062241876, 0.9935851, 0.6666667, 1, 0.17322522, -0.06869673, 0.012113084, 0.9824089)
+tracks/8/type = "rotation_3d"
+tracks/8/imported = true
+tracks/8/enabled = true
+tracks/8/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 0.17322516, 0.068696715, -0.012113085, 0.9824089, 0.033333335, 1, 0.17322516, 0.068696715, -0.012113085, 0.9824089, 0.06666667, 1, 0.1301215, 0.06916049, -0.009098982, 0.9890412, 0.1, 1, 0.052836247, 0.06965857, -0.0036946707, 0.9961639, 0.13333334, 1, -0.031402946, 0.06972191, 0.0021959078, 0.9970697, 0.16666667, 1, -0.0770711, 0.06954797, 0.0053893356, 0.9945825, 0.2, 1, -0.083829194, 0.069509745, 0.005861909, 0.99403566, 0.23333333, 1, -0.0671848, 0.06959809, 0.0046980195, 0.9952991, 0.26666668, 1, -0.02474352, 0.06973502, 0.0017302354, 0.99725723, 0.3, 1, 0.04028437, 0.069699585, -0.002816957, 0.99675035, 0.33333334, 1, 0.118790634, 0.069260135, -0.0083066495, 0.99046594, 0.36666667, 1, 0.20506728, 0.06826668, -0.014339697, 0.976259, 0.4, 1, 0.28757033, 0.066795215, -0.020108875, 0.95521593, 0.43333334, 1, 0.35266668, 0.06525189, -0.024660857, 0.9331454, 0.46666667, 1, 0.39319968, 0.06410912, -0.027495202, 0.9168031, 0.5, 1, 0.40743768, 0.0636729, -0.02849082, 0.910565, 0.53333336, 1, 0.40946373, 0.06360934, -0.028632496, 0.90965575, 0.56666666, 1, 0.3903842, 0.06419322, -0.027298326, 0.9180056, 0.6, 1, 0.33745113, 0.06564415, -0.023596885, 0.9387549, 0.6333333, 1, 0.2561841, 0.067416996, -0.017914139, 0.96410775, 0.6666667, 1, 0.17322522, 0.06869673, -0.012113087, 0.9824089)
+tracks/9/type = "rotation_3d"
+tracks/9/imported = true
+tracks/9/enabled = true
+tracks/9/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, 0.17364816, 0, 0, 0.9848078, 0.033333335, 1, 0.17364816, 0, 0, 0.9848078, 0.06666667, 1, 0.17364526, 0.005740862, -0.001012269, 0.98479104, 0.1, 1, 0.17362541, 0.015958816, -0.0028139702, 0.98467845, 0.13333334, 1, 0.1735827, 0.027048318, -0.004769349, 0.9844363, 0.16666667, 1, 0.17355026, 0.033066157, -0.005830455, 0.9842525, 0.2, 1, 0.17354491, 0.03395811, -0.005987732, 0.9842222, 0.23333333, 1, 0.17355786, 0.031762134, -0.0056005213, 0.9842955, 0.26666668, 1, 0.17358688, 0.026171722, -0.00461478, 0.98445994, 0.3, 1, 0.17362042, 0.01761257, -0.003105572, 0.98465025, 0.33333334, 1, 0.17364348, 0.0072440477, -0.0012773206, 0.98478115, 0.36666667, 1, 0.1736466, -0.0042689475, 0.00075273024, 0.98479855, 0.4, 1, 0.17362675, -0.015479142, 0.0027293903, 0.98468614, 0.43333334, 1, 0.17359436, -0.024526646, 0.00432471, 0.9845023, 0.46666667, 1, 0.17356613, -0.0302775, 0.0053387396, 0.9843422, 0.5, 1, 0.17355461, -0.032322597, 0.005699345, 0.9842772, 0.53333336, 1, 0.17355293, -0.03261475, 0.005750859, 0.9842676, 0.56666666, 1, 0.17356826, -0.029874694, 0.005267715, 0.9843545, 0.6, 1, 0.17360331, -0.022392657, 0.0039484305, 0.9845532, 0.6333333, 1, 0.17363697, -0.0111854365, 0.001972294, 0.9847443, 0.6666667, 1, 0.17364825, -1.0405822e-09, -5.83668e-10, 0.98480785)
+tracks/10/type = "scale_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("enemy_stalker/pelvis")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/11/type = "position_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, -0.08, -0.029999971, 0)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("enemy_stalker/pelvis/thigh_l")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, -0.010000005, -0.46000004, -0.16)
+tracks/14/type = "scale_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("enemy_stalker/pelvis/thigh_l/shin_l")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/15/type = "position_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, 0.08, -0.029999971, 0)
+tracks/16/type = "scale_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("enemy_stalker/pelvis/thigh_r")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/17/type = "position_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0.010000005, -0.46000004, -0.16)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("enemy_stalker/pelvis/thigh_r/shin_r")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0, 0.049999952, 0)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("enemy_stalker/pelvis/torso")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/21/type = "position_3d"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = PackedFloat32Array(0, 1, -0.16, 0.5300001, -0.02)
+tracks/22/type = "scale_3d"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("enemy_stalker/pelvis/torso/arm_l")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/23/type = "position_3d"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = PackedFloat32Array(0, 1, 0.16, 0.5300001, -0.02)
+tracks/24/type = "scale_3d"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("enemy_stalker/pelvis/torso/arm_r")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/25/type = "position_3d"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = PackedFloat32Array(0, 1, 0, 0.6, -0.03)
+tracks/26/type = "scale_3d"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("enemy_stalker/pelvis/torso/head")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rvs1o"]
+_data = {
+&"attack": SubResource("Animation_a2evk"),
+&"death": SubResource("Animation_qb1ya"),
+&"idle": SubResource("Animation_bit0l"),
+&"move": SubResource("Animation_srjo8")
+}
+
+[node name="enemy_stalker" type="Node3D" unique_id=1223226267]
+
+[node name="Rig" type="Node3D" parent="." unique_id=938995764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9802322e-08, 0, 0.089999974)
+
+[node name="enemy_stalker" type="Node3D" parent="Rig" unique_id=19423980]
+
+[node name="pelvis" type="MeshInstance3D" parent="Rig/enemy_stalker" unique_id=1384770234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_q7mr8")
+
+[node name="thigh_l" type="MeshInstance3D" parent="Rig/enemy_stalker/pelvis" unique_id=594722750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, -0.029999971, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_qnf6i")
+
+[node name="shin_l" type="MeshInstance3D" parent="Rig/enemy_stalker/pelvis/thigh_l" unique_id=2019260659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.010000005, -0.46000004, -0.16)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_g7ojg")
+
+[node name="thigh_r" type="MeshInstance3D" parent="Rig/enemy_stalker/pelvis" unique_id=379712883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -0.029999971, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_3675r")
+
+[node name="shin_r" type="MeshInstance3D" parent="Rig/enemy_stalker/pelvis/thigh_r" unique_id=450570961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010000005, -0.46000004, -0.16)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_nje3t")
+
+[node name="torso" type="MeshInstance3D" parent="Rig/enemy_stalker/pelvis" unique_id=722454627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.049999952, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gcpwk")
+
+[node name="arm_l" type="MeshInstance3D" parent="Rig/enemy_stalker/pelvis/torso" unique_id=951025669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.5300001, -0.02)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_xbaph")
+
+[node name="arm_r" type="MeshInstance3D" parent="Rig/enemy_stalker/pelvis/torso" unique_id=771616884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.5300001, -0.02)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_086xw")
+
+[node name="head" type="MeshInstance3D" parent="Rig/enemy_stalker/pelvis/torso" unique_id=1784604869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.03)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_x5h54")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Rig" unique_id=917745377]
+libraries/ = SubResource("AnimationLibrary_rvs1o")

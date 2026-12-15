@@ -29,6 +29,9 @@ Losing a run costs your build, not your progress.
   remembers, and so do you.
 - **Heat levels** (like Hades' Pact of Punishment): optional modifiers for harder runs and better
   rewards.
+- **Shop** (the user's request, 2026-12-15): salvaged data also buys outfits for each character,
+  skins for each weapon, and small permanent percentage buffs unique to each character. Names,
+  prices and percentages are placeholders (`data/shop.json`).
 
 ## Open questions
 

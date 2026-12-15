@@ -1,0 +1,106 @@
+{
+  "_doc": "The loadout screen between acts (LoadoutScreen, scripts/ui/loadout_screen.gd) and the paused-run save (RunSave, scripts/core/run_save.gd). After an act's boss floor the game pauses on an inventory-style screen: the character (portrait, role, health, ammo, scanner), its unique abilities, its permanent upgrades (story upgrades and the hub's rooms and perks), the run's picked upgrades with their levels in mods.json picks.max_held slots (the empty ones shown), and two choices: continue into the next act, or save the run and go back to the hub (the hub then offers RESUME RUN). Every word here is a PLACEHOLDER. ui: sizes in pixels, colours as #rrggbb[aa]. theme_path: a shared UI theme to use when the file exists (agent/ui-art), else the colours here. hub: the hub's RESUME RUN row and its warning before a new run replaces a saved one. characters.<id>: role, then the lines of its unique kit (scanner, ability, weakness) from docs/04-characters.md; portrait: a dotted stand-in silhouette (head and body widths and heights as fractions of the portrait box, and the dot spacing).",
+  "_placeholder": ["ui", "text", "characters", "hub"],
+  "enabled": true,
+  "ui": {
+    "canvas_layer": 45,
+    "theme_path": "res://assets/ui/xeno_theme.tres",
+    "backdrop_color": "#000000f2",
+    "panel_color": "#06120acc",
+    "panel_border_color": "#2f7a43",
+    "panel_border_px": 2,
+    "slot_color": "#0b2414",
+    "slot_empty_color": "#050a07",
+    "slot_border_color": "#3f9a58",
+    "slot_empty_border_color": "#1c3a25",
+    "text_color": "#8cffa6",
+    "dim_color": "#3f7a4c",
+    "accent_color": "#ffbf40",
+    "story_color": "#7fd8ff",
+    "title_size": 42,
+    "heading_size": 20,
+    "font_size": 17,
+    "small_font_size": 14,
+    "portrait_size_px": [220, 260],
+    "portrait_dot_color": "#8cffa6",
+    "portrait_dot_px": 2.0,
+    "slot_size_px": [190, 92],
+    "column_width_px": 360,
+    "margin_px": 40,
+    "gap_px": 14,
+    "pip_full": "#",
+    "pip_empty": "-"
+  },
+  "text": {
+    "title": "ACT %d CLEARED",
+    "subtitle": "LOADOUT CHECK BEFORE ACT %d: %s",
+    "character_heading": "OPERATOR",
+    "abilities_heading": "UNIQUE KIT",
+    "permanent_heading": "PERMANENT UPGRADES",
+    "slots_heading": "SCANNER UPGRADES  %d / %d",
+    "slots_note": "Picked this run. Lost if you die.",
+    "story_tag": "STORY",
+    "empty_slot": "EMPTY SLOT",
+    "level": "LEVEL %d / %d",
+    "no_permanent": "None yet. The story and the hub add these.",
+    "base_bonus": "BASE: %s",
+    "perk_bonus": "PERK: %s",
+    "health": "HEALTH  %d / %d",
+    "ammo": "AMMO  %d + %d  (%s)",
+    "battery": "BATTERY  %d%%",
+    "heat_scanner": "SCANNER HEAT  %d%%",
+    "no_battery": "SCANNER  NO BATTERY",
+    "decoys": "DECOYS  %d",
+    "data": "SALVAGED DATA  %d",
+    "run_heat": "HEAT  %s",
+    "pick_waiting": "AN UPGRADE PICK WAITS ON THE NEXT FLOOR",
+    "continue": "CONTINUE TO ACT %d",
+    "pause": "SAVE AND RETURN TO HUB",
+    "keys": "W / S or arrows: choose   E / Enter: confirm   1: continue   2: save and quit",
+    "saved": "RUN SAVED"
+  },
+  "hub": {
+    "resume": "RESUME RUN     ACT %d  %s",
+    "resume_detail": "Pick up the run you saved between acts: %s at the start of act %d (%s), heat %s, %d salvaged data held.",
+    "abandon_warning": "A SAVED RUN WAITS. START RUN AGAIN TO ABANDON IT (ITS DATA IS LOST).",
+    "resume_failed": "THE SAVED RUN COULDN'T BE READ"
+  },
+  "characters": {
+    "warden_7": {
+      "role": "TANK  |  STARTER",
+      "kit": [
+        "SCANNER: built-in lidar, the longest pulse. Runs on heat, not battery.",
+        "OVERCLOCK [Q]: three pulses in a row at no heat cost, once per room.",
+        "WEAKNESS: slow and loud. Overheating shuts the scanner off."
+      ],
+      "portrait": {"head_w": 0.36, "head_h": 0.26, "body_w": 0.82, "body_h": 0.62, "spacing_px": 7.0}
+    },
+    "ines_varga": {
+      "role": "SCOUT  |  MAP CONTROL",
+      "kit": [
+        "SCANNER: handheld lidar. The densest, longest-lasting map.",
+        "SURVEY BEACON [Q]: drop a device that pulses on its own and draws enemies to it.",
+        "WEAKNESS: lowest health. Tags enemies only from the second sweep."
+      ],
+      "portrait": {"head_w": 0.28, "head_h": 0.24, "body_w": 0.58, "body_h": 0.6, "spacing_px": 6.0}
+    },
+    "okafor": {
+      "role": "HUNTER",
+      "kit": [
+        "SCANNER: motion tracker. Silent, shows only what moves.",
+        "FLARE GUN [Q]: lights a large area with real light for a few seconds.",
+        "WEAKNESS: blind to still enemies and to far walls."
+      ],
+      "portrait": {"head_w": 0.3, "head_h": 0.24, "body_w": 0.72, "body_h": 0.62, "spacing_px": 6.5}
+    },
+    "subject_9": {
+      "role": "WILD CARD  |  STORY LEAD",
+      "kit": [
+        "SCANNER: echolocation. Pulses are free and every gunshot is a pulse.",
+        "SCREAM [Q]: a huge pulse that stuns enemies close by.",
+        "WEAKNESS: enemies hear her heartbeat when her health is low."
+      ],
+      "portrait": {"head_w": 0.26, "head_h": 0.24, "body_w": 0.5, "body_h": 0.6, "spacing_px": 5.5}
+    }
+  }
+}

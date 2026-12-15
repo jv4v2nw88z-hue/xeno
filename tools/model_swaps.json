@@ -1,0 +1,4 @@
+{
+  "_about": "Downloaded models that replace kit pieces' Blender placeholders. Each entry: piece (a kit piece, scenes/levels/kit/kit_<piece>.tscn), glb (res:// path), node (optional: one mesh node of the file; empty merges every mesh), yaw_deg (optional: turn so the model's back faces -Z). Run: godot --headless --path . -s tools/glb_to_mesh.gd -- --swaps tools/model_swaps.json, then python3 -B tools/gen_kit.py. Empty until the CC0 packs are downloaded (docs/agents/props-flakes.md).",
+  "swaps": []
+}

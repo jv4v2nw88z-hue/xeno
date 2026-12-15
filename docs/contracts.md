@@ -51,6 +51,9 @@ Added for the vertical slice (declared now; the named agent emits them):
 | `floor_completed` | `floor_id: String` | Agent 4, `FloorLevel` (player reached the `ExitZone` after the objective) | Agent 5 run scene |
 | `palette_changed` | `palette: String` (a `SensorPalette` name) | `SensorPalette.set_active()` (the pause menu's COLOURS row) | Anything that caches a palette colour (`SensorHud`). Materials registered with `SensorPalette.follow()` are recoloured without listening. |
 | `room_entered` | `room: Node3D` (a `RoomModule`), `first_visit: bool` (first time on this floor) | `RoomTracker` (under the player's `Abilities`) | `Abilities` (once per room); anyone who wants room events (music, director) |
+| `loadout_opened` | `cleared_act: int, next_floor_id: String` | `RunScene` (agent/act-loadout), the loadout screen between acts opened | Music (a quiet cue), anyone who pauses work between acts |
+| `run_paused` | `next_floor_id: String` (where the saved run will pick up) | `GameState.pause_run()` (SAVE AND RETURN TO HUB) | Anything that must not treat it as a run end (`run_ended` is not sent) |
+| `run_resumed` | `floor_id: String` | `RunScene._ready` after `RunSave.restore` (before `floor_entered`) | HUD, music |
 
 Signals are past tense, declared with `@warning_ignore("unused_signal")`, emitted with `.emit()`.
 
@@ -165,6 +168,12 @@ for the short cooldown; `on_pulse_fired()` spends the Overclock charge instead o
 - **Story logs:** `data/story.json logs[].found` = `start`, `runs:N`, `objective:<id>`, `floor:<id>`, `act:<n>`. `HubRules.find_logs(meta, triggers)`.
 - **Tests:** `XenoTestScene` gives every headless test scene its own fresh meta file, so tests never touch the real save.
 
+**Cosmetics and buffs** (agent/cosmetics-buffs, 2026-12-15, all placeholder). `ShopRules` (`scripts/core/shop_rules.gd`) holds the shop's rules as plain functions on `GameState.meta`; tuning in `data/shop.json`. Salvaged data buys outfits (per character), weapon skins (per weapon) and small permanent percentage buffs unique to each character (levels, rising cost). `GameState.buy_outfit`, `buy_skin`, `buy_buff`, `equip_outfit`, `equip_skin` call them and save.
+- **Meta keys:** `outfits_owned` (character -> ids), `outfit_equipped` (character -> id), `skins_owned` (weapon -> ids), `skin_equipped` (weapon -> id), `buffs` (character -> {buff id: level}). The first outfit and skin of each list is free, always owned and worn until another is equipped.
+- **Wearing the look (for agent/weapon-models and anyone building player or weapon models):** `ShopRules.apply_look(root, meta, character)` dresses every `MeshInstance3D` in or under a node in group `cosmetic_outfit` with the equipped outfit and every one under group `cosmetic_weapon` with the equipped skin (fallbacks while no node is in the group: the player's `Pivot/Body` and `Pivot/Gun`). A mesh with meta `cosmetic_slot = "accent"` takes the accent colour. Each surface gets a copy of its material: a `BaseMaterial3D` takes `albedo_color`, `metallic`, `roughness` and `emission`; a `ShaderMaterial` with a `uniform vec4 cosmetic_tint` (source colour) gets the colour there and nothing else. So a model only has to join the groups (and mark accent parts); outfits and skins stay data. Unshaded materials are brightened to `readability.min_value`, so a dark outfit can't hide the player. RunScene calls it once per run after the buffs; the hub's `HubLookPreview` uses it on its stand-in.
+- **Buffs in a run:** `ShopRules.apply_to_player(player, meta, character)` once, in `RunScene._ready` right after `HubRules.apply_to_player`. Each buff's `stat` is a `ShopRules.BUFF_STATS` key naming a property on the player or one of its children (`gun`, `heat`, `abilities`, `tracker`, `echo`), multiplied once by `1 + %` ("more" stats) or `1 - %` ("less" stats). `salvage` goes through `GameState.active_modifiers.salvage_mult` (`ShopRules.merge_modifiers` in `begin_run`). Like the hub's modifiers, in-run upgrades must stack on top of these values and not reset them from data after the run starts. A new stat goes in `BUFF_STATS`.
+- **Listing them:** `ShopRules.describe_buffs(meta, character) -> PackedStringArray` ("COOLANT LOOP  LV 2  +8% HEAT COOLING"), for the hub and the between-acts loadout screen.
+
 **Levels.** A floor scene's root script provides `get_spawn(marker_name: String) -> Vector3` and has a
 `Marker3D` named `PlayerSpawn` (like `GreyBoxLevel`). Agent 5's run scene loads the floor and places
 the player there. The interact point reads the `interact` input itself and emits
@@ -274,6 +283,8 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/hub.json`, `data/story.json` | agent/hub (new files) | Rooms, perks, hub UI; story logs, hints, hub lines. All placeholders |
 | `data/fx.json` | agent/visuals (new file) | Post-processing, environment glow and fog, lit moments, wave fronts, combat effects |
 | `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
+| `data/enemy_models.json` | agent/enemy-models (new file) | `EnemyAnimator` (move threshold, speed scale, blend) and `EnemyCorpse` (death snapshots) |
+| `data/loadout.json` | agent/act-loadout (new file) | The loadout screen between acts (`ui`, `text`, `characters.<id>` role, kit lines, portrait shape), the hub's RESUME RUN text (`hub`), `enabled`. `ui.theme_path` names the shared UI theme (agent/ui-art); used when the file exists |
 
 Every number lives in data and is read through `Data`. Constants that are not tuning are named
 `const` at the top of the script.
@@ -298,8 +309,35 @@ Every number lives in data and is read through `Data`. Constants that are not tu
 | 8 Power-ups and upgrades | `test_upgrades_` |
 | 9 Act 1 boss | `test_boss_` |
 | agent/visuals | `test_fx_` |
+| agent/act-loadout | `test_run_loadout`, `test_run_loadout_save` |
 
 Existing tests keep their names; their owners are the owners of the system they test.
+
+## Loadout and paused runs (agent/act-loadout)
+
+- **When:** `RunScene._on_floor_completed`, when the next floor (`FloorLevel.next_floor_id`) is in another act
+  (`ActRules.act_of`) and `data/loadout.json enabled` is true. The run's last floor still goes to the ending.
+  Signal order is unchanged: GameState (salvage, act bonus) and RunUpgrades (story grants) run first, so the
+  screen shows both.
+- **Screen:** `LoadoutScreen` (CanvasLayer `ui.canvas_layer` 45: above the act-cleared screen 30 and the upgrade
+  pick 40, below the pause menu 50). Pauses the tree; `PROCESS_MODE_ALWAYS`. It is filled from a
+  `RunSave.capture()` snapshot, so it shows exactly what a save keeps. Signals `continue_chosen`,
+  `pause_chosen`. CONTINUE: `RunScene._start_descent` as before (the act card still shows on the stairs).
+- **Save:** `RunSave.capture(run, next_floor)` -> a Dictionary (version, floor = the next act's first floor, act,
+  cleared_act, character, heat_level, player {health, max_health, weapon, magazine, reserve, reserve_max,
+  battery_pct, heat, decoys, ...}, upgrades {levels, story, floors_cleared, next_pick_at, pick_pending,
+  picks_taken, rng seed and state}, stats {GameState run_* counters}, floors_cleared). `GameState.pause_run(save)`
+  writes it to `GameState.run_save_path` (`user://run_save.json`), sets `run_state` NONE without `end_run`
+  (nothing banked, no summary), sends `run_paused` and asks for the hub.
+- **Resume:** the hub lists RESUME RUN first on BASE while `GameState.has_saved_run()`. `GameState.resume_run()`
+  removes the file (a save is picked up once), sets `selected_character` and the heat level, keeps the save for
+  `GameState.take_resume()` and loads `RUN_SCENE`. `RunScene._ready` takes it, starts on its floor, and after
+  `begin_run` and the hub's modifiers calls `RunSave.restore` (weapon, ammo, health, battery, heat, decoys,
+  upgrades and `apply()`, stats), then `run_resumed`, then `floor_entered` (so a waiting pick opens).
+  START RUN over a saved run asks twice and drops it. A save whose version, floor or character is unknown is
+  ignored. Tests: `XenoTestScene` gives each scene its own `run_save_path`.
+- **For agent/ui-art:** the screen builds its own panels from `data/loadout.json ui` colours; drop a Theme at
+  `ui.theme_path` and it is applied to the screen's root.
 
 ## Folder ownership
 
@@ -314,16 +352,28 @@ Anyone may read anything. Edit only what you own.
 | 5 Integration | `project.godot`, `default_bus_layout.tres`, `scripts/core/`, `CLAUDE.md`, `docs/` (except the other agents' logs), `tools/run_tests.ps1`, `tools/run_stress_test.ps1`, `scenes/run/`, `scenes/hub/`, `scripts/ui/hub_screen.gd`, `scripts/ui/run_summary.gd`, `scripts/ui/debug_hud.gd`, `scripts/tests/xeno_test_scene.gd`, the shape of every `data/*.json` |
 | 8 Power-ups and upgrades | `scripts/progression/`, `scripts/ui/upgrade_pick.gd`, `scripts/ui/upgrade_card.gd`, `scripts/ui/upgrade_list.gd`, `data/mods.json`, `data/safe_room.json`, `test_upgrades_*`, `docs/agents/8-powerups.md` |
 | 9 Act 1 boss | `scripts/enemies/boss*.gd`, `scenes/enemies/boss_*.tscn`, `scripts/levels/boss_floor.gd`, `scripts/ui/boss_health_bar.gd`, `tools/gen_pump_halls_boss.py`, `scenes/levels/pump_halls_boss.tscn`, `data/enemies.json` `boss_act1`, `test_boss_*`, `docs/agents/9-boss.md` |
+| agent/act-loadout | `scripts/ui/loadout_screen.gd`, `scripts/ui/loadout_portrait.gd`, `scripts/core/run_save.gd`, `data/loadout.json`, `test_run_loadout*`, `docs/agents/act-loadout.md` (and the hooks it added in `run_scene.gd`, `game_state.gd`, `hub_screen.gd`, `xeno_test_scene.gd`, Agent 5's files) |
 | 10 Bosses for Acts 2 to 4 | `data/enemies.json` `boss_act2`..`boss_act4`, `scenes/enemies/boss_act2..4.tscn`, `scripts/enemies/boss_hazard.gd`, `scripts/ui/act_cleared_screen.gd`, `data/levels.json act_screen`, `test_boss_acts.gd`, `test_act_cleared_screen`, `docs/agents/10-bosses-2-4.md` (shares `boss.gd` and `boss_floor.gd` with Agent 9) |
+| agent/enemy-models | `assets/models/enemies/`, `tools/blender/build_enemy_models.py`, `tools/godot/import_enemy_models.gd`, `scripts/enemies/model_shell.gd`, `scripts/enemies/enemy_animator.gd`, `scripts/enemies/enemy_corpse.gd`, `data/enemy_models.json`, `test_enemy_models`, `docs/agents/enemy-models.md`; the `Model` and `Animator` nodes and `PulseTag.model_path` in every enemy scene (with Agents 2, 9 and 10) |
 
 Ownership rulings (when two agents need the same file):
 
 - **Screen shake:** the camera is Agent 1's. Agent 3 emits `camera_shake_requested`; Agent 1 makes the
   camera shake. The strength setting is saved by Agent 3's pause menu in `user://settings.json` under
   `"shake_strength"`; the camera reads it from there.
+- **Camera mode setting** (2026-12-15): `user://settings.json "camera_mode"` (`"adaptive"` or `"fixed"`)
+  overrides `data/view.json camera_mode`; a pause-menu toggle may write it (not built yet). The camera
+  connects itself to its target's `gun.shot_fired(from, to, hit_enemy)` for the firing kick and to
+  `Events.enemy_killed` for the kill shake; nothing else has to call it.
 - **WARDEN-7 heat:** Agent 3's node, Agent 1's emitter, joined by the `scanner_power` interface above.
 - **FocusBeam on `player.tscn`:** Agent 1 builds the node; Agent 3 adds it to `player.tscn`.
 - **Mimic disguise:** done entirely in Agent 2's code through the `disguised` group.
+- **Enemy models:** every enemy scene has a `Model` child (an `assets/models/enemies/` scene, render
+  layer 2 only) and an `Animator` (`EnemyAnimator`). `PulseTag.model_path` points at the model, so
+  `body_points()` (pulse outline, sweep, strike, Sponge reveal) samples its posed surface; without it
+  the capsule shell is used as before. The old `Body` mesh stays, hidden, for the tests. Collision,
+  hitboxes and the outline numbers are unchanged; a new enemy works without a model. `Enemy._burst`
+  spawns an `EnemyCorpse` when the tag has a model, else the old capsule burst.
 
 ## Agent logs
 

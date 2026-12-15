@@ -4,6 +4,8 @@
 [ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="2_black"]
 [ext_resource type="Script" path="res://scripts/enemies/pulse_tag.gd" id="3_tag"]
 [ext_resource type="Script" path="res://scripts/ui/boss_health_bar.gd" id="4_bar"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/boss_foreman.tscn" id="90_model"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_animator.gd" id="91_anim"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 1.1
@@ -24,6 +26,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("CapsuleShape3D_body")
 
 [node name="Body" type="MeshInstance3D" parent="."]
+visible = false
 layers = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 cast_shadow = 0
@@ -37,8 +40,14 @@ radius = 1.1
 
 [node name="PulseTag" type="MultiMeshInstance3D" parent="."]
 script = ExtResource("3_tag")
+model_path = NodePath("../Model")
 outline_radius_m = 1.12
 outline_height_m = 3.0
 
 [node name="HealthBar" type="CanvasLayer" parent="."]
 script = ExtResource("4_bar")
+
+[node name="Model" parent="." instance=ExtResource("90_model")]
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("91_anim")

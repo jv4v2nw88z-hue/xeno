@@ -90,6 +90,10 @@ are found.
 - [x] Hub: the upgrade picks (`UpgradeRules.offers`, `RunUpgrades.open_pick`) skip `HubRules.locked_mods(meta)`, so Echo and Long memory are offered only once the workshop is built (`test_core_hub`)
 - [ ] Hub: map memory (docs/06-progression.md) is not built
 - [ ] Hub: show "+N DATA" in the run HUD on `Events.data_salvaged` (Agent 3's `PlayerHud`)
+- [x] Shop: outfits per character, skins per weapon and per-character percentage buffs (levels, rising cost) bought with salvaged data in the hub's OUTFITS, SKINS and BUFFS tabs; saved; worn in the hub preview and in runs; buffs applied when a run starts (`ShopRules`, `data/shop.json`, `test_shop_rules`, `test_shop_hub`, `test_shop_run`)
+- [ ] Shop: real outfit and skin looks once the character and weapon models land (models join groups `cosmetic_outfit` / `cosmetic_weapon`, contracts "Cosmetics and buffs")
+- [ ] Shop: real prices, percentages and names after a playtest (`data/shop.json`; questions in `open-questions.md`)
+- [ ] Shop: the between-acts loadout screen can list buffs with `ShopRules.describe_buffs` (agent/act-loadout)
 - [x] Show which side a hit came from (`PlayerHud` damage arrows, `test_player_hit_feedback`)
 - [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free
 - [x] Inputs `focus_beam`, `ability`, `interact` and `pause`: all four work (focus beam on RMB, the character's ability on Q, objectives and the hub on E, the pause menu on Esc); checked 2026-12-15, nothing left to build
@@ -108,6 +112,9 @@ Contracts: `docs/contracts.md`.
 
 ## Agent 1: Lidar and sensor view
 - [x] Camera framing: aim look-ahead, zoom-out while a pulse travels, physics interpolation
+- [x] Adaptive camera, like the "Defender" twin-stick template Brian linked (agent/camera, 2026-12-15): critically damped follow, lead towards where you walk on top of the aim lean, nudge towards tagged threats, zoom out for tagged threats, a boss and open rooms, zoom in in corridors, kick and tiny shake on every shot, shake on a kill nearby, 60 degree pitch; every number a placeholder in `data/view.json camera_*`; `camera_mode: "fixed"` (or `user://settings.json "camera_mode"`) brings back the first camera (`test_camera_adaptive`)
+- [ ] Playtest the adaptive camera's feel: smooth time, lead lengths, zoom range, pitch (60 vs 65), kick size (Agent 1)
+- [ ] A "Camera: adaptive / fixed" choice in the pause menu, saved as `user://settings.json "camera_mode"`; the camera already reads it (pause menu owner)
 - [x] Sensor HUD: range rings, heading marker, off-screen arrows
 - [x] Last-seen ghosts
 - [x] Focus beam
@@ -138,6 +145,12 @@ Contracts: `docs/contracts.md`.
 - [x] Sponge: soaks up pulses and the sweep, shown by light, the focus beam and gunfire; director sends one late (`scenes/tests/test_enemy_sponge.tscn`) (2026-12-15)
 - [ ] Sponge sounds: it reuses the Drifter voice pitched down (`enemies.json sponge.voice`); swap in its own
 - [ ] Sponge and flares: the design says flares and fire show it; flares don't exist yet, so gunfire lights it for a moment
+- [x] Final-look models for every enemy and boss (Drifter, Stalker, Mimic, Listener, Swarm, Sponge, THE FOREMAN, THE HOST, THE ARRAY, THE DEEP) with idle, move, attack and death, built in Blender (`tools/blender/build_enemy_models.py`, our own CC0 work), saved as text scenes in `assets/models/enemies/` (agent/enemy-models, 2026-12-15)
+- [x] Scans draw each enemy's model in its current pose instead of the capsule (`ModelShell`, `PulseTag.model_path`); `EnemyAnimator` plays the animation for the enemy's state; a kill leaves an `EnemyCorpse` that paints the body falling (`scenes/tests/test_enemy_models.tscn`)
+- [ ] Playtest how the shaped shells read at a distance and in a pack; tune `data/enemy_models.json` (all placeholders) and `outline_points`
+- [ ] Swap in third-party CC0 creature models if the playtest wants more detail (Quaternius, Kenney: their sites were unreachable from the cloud computer; see `docs/agents/enemy-models.md`)
+- [ ] Hit reactions and a burrow animation for THE DEEP (the models have no flinch; the Deep's model stays standing while burrowed, unseen and unscanned)
+- [ ] The death imprint ghost (`CombatFx._imprint`) still uses the capsule shell; `tag.body_points()` would give it the model's shape (agent/visuals owns the file)
 
 ## Agent 3: Player, combat and audio
 - [x] WARDEN-7 heat
@@ -172,6 +185,10 @@ Contracts: `docs/contracts.md`.
 - [x] Real bosses for Acts 2 to 4 (placeholders): THE HOST (crew_quarters_03: lash, blink, summons Drifters; only the focus beam exposes it), THE ARRAY (survey_labs_03: sweeping beam, bullet nova, answers pulses, summons a swarm; only a pulse exposes it), THE DEEP (cavern_03: burrows, erupts, pools, nova, summons); `test_boss_act2/3/4` (agent/bosses-2-4)
 - [x] Every boss floor has a locked exit and stairs down: the boss's death opens the exit and the descent into the next act plays like any floor (the run's last floor still ends on the boss's death)
 - [x] Act-cleared screen between acts (`ActClearedScreen`): a banner on the boss's death and a card on the stairs into the next act; `test_act_cleared_screen`
+- [x] Loadout screen between acts (`LoadoutScreen`, agent/act-loadout): character portrait and stats, unique kit, permanent upgrades (story, hub rooms, perks), the run's upgrades in 5 slots with levels and the empty ones; CONTINUE TO ACT N or SAVE AND RETURN TO HUB (`test_run_loadout`)
+- [x] Paused runs: the save between acts (`RunSave`, `GameState.pause_run`), RESUME RUN in the hub, the run picks up on the next act's first floor with everything kept (`test_run_loadout_save`)
+- [ ] Loadout screen art: real portraits per character (today a dotted silhouette), the shared UI theme (agent/ui-art), sounds for open and choose
+- [ ] Pause and save in the middle of a floor too (today only between acts)
 - [x] Run scenes that start on each boss floor: `run_crew_quarters_03`, `run_survey_labs_03`, `run_cavern_03`
 - [ ] Tune and redesign the Acts 2 to 4 bosses after a playtest: names, looks, attacks, numbers and act-screen lines are placeholders
 - [ ] Boss sounds for the new attacks: `sound_cue` fires lash, blink, summon, nova, beam, burrow, erupt and pools (and `_windup` for each); the act screen fires `act_cleared` and `act_next` (audio agent)
@@ -193,9 +210,12 @@ Contracts: `docs/contracts.md`.
 - [x] Blender export pipeline scripts and import hook (checked end to end with Blender 5.3.1)
 - [x] Model the generator and water tank over the block-outs (`tools/blender/build_pump_hall_props.py`, Blender 5.3.1 as the `bpy` module): more detailed colliders for the pulse (tank on legs with a ladder, stepped generator with radiator fan, alternator and fuel tank), placeholder Blender models drawn by the kit pieces as text meshes in `assets/models/props/` (agent/props-flakes)
 - [x] Placeholder props for Acts 2 to 4 in the kit, modelled the same way: `lockers`, `bunk` (crew quarters), `lab_bench`, `server_racks` (survey labs), `boulder` (two of the cave rooms' rock hulls), `stalagmite` (cavern); checked in `test_level_kit` (agent/props-flakes)
-- [ ] Place the Acts 2 to 4 props in rooms (per-act room dressing in `tools/gen_rooms.py` / `tools/gen_acts_2_4.py`; left to the rooms' owner after agent/levels-camera lands)
+- [x] Five more kit props the docs call for, modelled in Blender: `pump` (pump halls), `table` (crew mess), `crew_body` (a placeholder body, no story snapshot yet), `lidar_rig` (survey team's rig, labs and caves), `specimen_tank` (survey labs) (agent/props-flakes)
+- [x] Dress every act's rooms (`tools/gen_dressing.py`, called by every floor generator): each act's props on its floors, against walls or free-standing, at most two crew bodies a floor, a lane (1.8 m) clear round everything, never in front of a door or a spawn, never hiding another prop from the pulse; stairwells, safe rooms and the boss room left bare. `test_level_dressing` checks every floor: props per room, every prop hit by a pulse ray, every spawn reachable (agent/props-flakes)
+- [ ] Crew bodies as story props: the bodies of `docs/07-story-world.md` (what a scan of them reveals) aren't built; the placed bodies are only shapes for the pulse
+- [ ] Small cave rooms and corridors stay nearly bare (rock walls leave no lane); hand-placed cave props if the playtest wants more
 - [ ] Replace the placeholder prop models with real art (all eight in `assets/models/props/` are block-outs with bevels and a few details)
-- [ ] CC0 lit-moment art test (pick Kenney Factory Kit): the cloud can't reach kenney.nl, Poly Haven or Blender's site, so the download needs Brian's PC; the list is in `docs/agents/props-flakes.md`
+- [ ] CC0 lit-moment art test (pick Kenney Factory Kit): the cloud can't reach kenney.nl, Poly Haven or Blender's site, so the download needs Brian's PC; the list is in `docs/agents/props-flakes.md`. Folders with steps are ready (`assets/models/kenney_factory/`, `assets/models/quaternius_scifi/`, `assets/textures/diamond_plate/`), and `tools/glb_to_mesh.gd --swaps tools/model_swaps.json` fits a downloaded `.glb` to a kit piece in place of its Blender model
 - [x] `test_level_kit` deterministic (pieces on pulse bin centres)
 
 ## Agent 5: Integration
