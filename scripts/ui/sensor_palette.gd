@@ -53,6 +53,8 @@ static func set_active(palette: String) -> bool:
 	apply_grid()
 	_refresh_followers()
 	if changed:
+		# The menus and HUD take the palette's hues too (data/ui.json palettes).
+		UiTheme.refresh()
 		Events.palette_changed.emit(palette)
 	return true
 

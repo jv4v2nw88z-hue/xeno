@@ -5,27 +5,39 @@ extends CanvasLayer
 ## kills, pulses, pickups, damage, data salvaged and banked, the ending picked at the core (a cleared
 ## run, data/endings.json) and the heat level's data bonus (data/heat.json). Then "restart" (R / Back)
 ## returns to the hub (GameState.return_to_hub). Tuning: data/run.json.
+## Look (UiTheme, layout in data/screens.json summary): the dim backdrop and a bracketed panel. A
+## death is a DangerPanel with red brackets and SIGNAL LOST in display-size danger red; a cleared run
+## the default panel with RUN CLEARED in the ok colour. Each line of summary_text() is its own label,
+## styled by its place in the text (LINE_STYLES).
 
 const RUN_FILE: String = "run"
 const ENDINGS_FILE: String = "endings"
-const FONT_SIZE: int = 26
-const TITLE_SIZE: int = 44
-const BACKDROP: Color = Color(0.0, 0.0, 0.0, 0.82)
-const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
-const TITLE_COLOR: Color = Color(1.0, 0.35, 0.3, 1.0)
-const CLEARED_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
+const SCREENS_KEY: String = "summary."
+## The theme variation of each line of summary_text(), by its index there (keep in step with it).
+## An empty line at a SEPARATOR_LINES index is a blank strip; any other empty line is left out.
+## BUILD_LINE (build lost / all acts cleared) is danger red on a death and ok on a cleared run.
+const LINE_STYLES: Array[StringName] = [UiTheme.HEADER_LABEL, UiTheme.BODY_LABEL, UiTheme.BODY_LABEL,
+	&"", UiTheme.OK_LABEL, UiTheme.DIM_LABEL, UiTheme.BODY_LABEL, UiTheme.DANGER_LABEL,
+	UiTheme.ACCENT_LABEL, UiTheme.ACCENT_LABEL, &"", UiTheme.DIM_LABEL]
+const SEPARATOR_LINES: Array[int] = [3, 10]
+const DATA_LINE: int = 4
+const BUILD_LINE: int = 7
 const TITLE_DEAD: String = "SIGNAL LOST"
 const TITLE_CLEARED: String = "RUN CLEARED"
 
 var shown: bool = false
 
-var _panel: ColorRect
+var _panel: Control
+var _plate: PanelContainer
+var _brackets: UiBrackets
 var _title: Label
-var _body: Label
+var _body: VBoxContainer
+var _body_text: String = ""
 var _show_in: float = -1.0
 
 
 func _ready() -> void:
+	UiTheme.ensure()
 	_build()
 	Events.run_ended.connect(_on_run_ended)
 
@@ -38,6 +50,7 @@ func _process(delta: float) -> void:
 		_show_in = -1.0
 		shown = true
 		_panel.visible = true
+		EndScreenKit.fade_in(_panel)
 		# The summary replaces the player's HUD (its own SIGNAL LOST would show through).
 		var player := get_tree().get_first_node_in_group(Player.GROUP)
 		if player != null and player.has_node(^"Hud"):
@@ -51,7 +64,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func body_text() -> String:
-	return _body.text
+	return _body_text
 
 
 static func summary_text(summary: Dictionary) -> String:
@@ -98,38 +111,53 @@ static func sources_text(sources: Dictionary) -> String:
 
 
 func _on_run_ended(summary: Dictionary) -> void:
-	_body.text = summary_text(summary)
 	var cleared: bool = summary.get("cleared", false)
+	_body_text = summary_text(summary)
+	_show_lines(_body_text, cleared)
 	_title.text = TITLE_CLEARED if cleared else TITLE_DEAD
-	_title.add_theme_color_override(&"font_color", CLEARED_COLOR if cleared else TITLE_COLOR)
+	_title.theme_type_variation = UiTheme.OK_LABEL if cleared else UiTheme.DANGER_LABEL
+	_plate.theme_type_variation = &"" if cleared else UiTheme.DANGER_PANEL
+	_brackets.color_key = "border_bright" if cleared else "danger"
+	_brackets.queue_redraw()
 	_show_in = Data.num(RUN_FILE, "summary_delay_s")
 
 
+## One label per line of `text` (summary_text()), styled by LINE_STYLES.
+func _show_lines(text: String, cleared: bool) -> void:
+	for child: Node in _body.get_children():
+		_body.remove_child(child)
+		child.queue_free()
+	var lines: PackedStringArray = text.split("\n")
+	for i: int in lines.size():
+		if lines[i].is_empty():
+			if SEPARATOR_LINES.has(i):
+				_body.add_child(EndScreenKit.spacer(EndScreenKit.num(SCREENS_KEY + "blank_px")))
+			continue
+		var style: StringName = LINE_STYLES[i] if i < LINE_STYLES.size() else UiTheme.BODY_LABEL
+		if i == BUILD_LINE and cleared:
+			style = UiTheme.OK_LABEL
+		var line: Label = EndScreenKit.text_label(lines[i], style)
+		if i == DATA_LINE:
+			EndScreenKit.enlarge(line, "header", false)
+		_body.add_child(line)
+
+
 func _build() -> void:
-	_panel = ColorRect.new()
-	_panel.name = "Backdrop"
-	_panel.color = BACKDROP
-	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel = EndScreenKit.full_screen("Screen", UiTheme.DANGER_PANEL,
+		EndScreenKit.num(SCREENS_KEY + "panel_width_px"), EndScreenKit.integer(SCREENS_KEY + "row_gap_px"))
 	_panel.visible = false
 	add_child(_panel)
-	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.add_child(column)
-	_title = _make_label(TITLE_SIZE, TITLE_COLOR)
-	_title.text = TITLE_DEAD
+	_plate = EndScreenKit.panel_of(_panel)
+	_brackets = _plate.get_node(^"Brackets") as UiBrackets
+	_brackets.color_key = "danger"
+	var column: VBoxContainer = EndScreenKit.column_of(_panel)
+	_title = EndScreenKit.text_label(TITLE_DEAD, UiTheme.DANGER_LABEL)
+	_title.name = "Title"
+	EndScreenKit.enlarge(_title, "display", true)
 	column.add_child(_title)
-	_body = _make_label(FONT_SIZE, TEXT_COLOR)
+	var rule := HSeparator.new()
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(rule)
+	_body = EndScreenKit.column_box(EndScreenKit.integer(SCREENS_KEY + "row_gap_px"))
 	_body.name = "Summary"
 	column.add_child(_body)
-
-
-func _make_label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_color_override(&"font_color", color)
-	label.add_theme_font_size_override(&"font_size", font_size)
-	return label

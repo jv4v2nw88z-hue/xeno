@@ -16,3 +16,7 @@
 *.fbx   filter=lfs diff=lfs merge=lfs -text
 *.ttf   filter=lfs diff=lfs merge=lfs -text
 *.otf   filter=lfs diff=lfs merge=lfs -text
+
+# Our own generated fonts (tools/gen_font.py, ~20 KB) are stored as plain files, not LFS,
+# so cloud sessions can push them (lfs.github.com is blocked there)
+assets/fonts/xeno_sensor_*.ttf !filter !diff !merge binary

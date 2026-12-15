@@ -26,6 +26,7 @@ enum RunState { NONE, RUNNING, ENDED }
 
 const RUN_FILE: String = "run"
 const HUB_SCENE: String = "res://scenes/hub/hub.tscn"
+const TITLE_SCENE: String = "res://scenes/ui/title_screen.tscn"
 const RUN_SCENE: String = "res://scenes/run/run_pump_halls_01.tscn"
 const DEFAULT_META_PATH: String = "user://meta.json"
 ## The one run paused between acts (RunSave, the loadout screen's SAVE AND RETURN TO HUB).
@@ -245,6 +246,12 @@ func discard_saved_run() -> void:
 func return_to_hub() -> void:
 	run_state = RunState.NONE
 	_change_scene(HUB_SCENE)
+
+
+## Back to the title screen (the hub's Esc).
+func return_to_title() -> void:
+	run_state = RunState.NONE
+	_change_scene(TITLE_SCENE)
 
 
 func load_meta() -> void:

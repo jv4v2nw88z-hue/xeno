@@ -15,7 +15,9 @@ extends Control
 ## (UPDATE_ONCE) and the marks. Hidden while the player is dead (the sensors are off).
 ## Marks: a player arrow (aim direction) and one objective marker (ObjectiveTracker): a diamond on
 ## the map, or an arrow on its edge pointing at a target the map doesn't reach.
-## Look and text: data/hud.json.
+## Look: the shared UI theme (UiTheme, data/ui.json): a dark plate with a thin edge and corner
+## brackets, the player arrow in bright text colour, the marker in the accent (pickup and door) amber;
+## all follow the sensor palette. Sizes and text: data/hud.json.
 
 const HUD_FILE: String = "hud"
 const SEEN_RENDER_LAYER_BIT: int = 1
@@ -62,6 +64,7 @@ var _cloud: PointCloud
 var _cloud_points_mode: bool = false
 var _label: Label
 var _marks: MinimapMarks
+var _back: ColorRect
 
 
 func _ready() -> void:
@@ -78,6 +81,11 @@ func _ready() -> void:
 	add_child(tracker)
 	Events.floor_entered.connect(_on_floor_entered)
 	Events.objective_completed.connect(_on_objective_completed)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED and _marks != null:
+		_apply_colors()
 
 
 func _process(delta: float) -> void:
@@ -209,12 +217,12 @@ func _build() -> void:
 	offset_top = margin + font_size * TEXT_LINE_FACTOR + gap
 	offset_bottom = offset_top + _size_px
 
-	var back := ColorRect.new()
-	back.name = "Back"
-	back.color = Data.color(HUD_FILE, "minimap_back_color")
-	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(back)
+	UiTheme.ensure()
+	_back = ColorRect.new()
+	_back.name = "Back"
+	_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_back)
 
 	_viewport = SubViewport.new()
 	_viewport.name = "MapViewport"
@@ -262,23 +270,18 @@ func _build() -> void:
 	_marks.name = "Marks"
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_marks.frame_color = Data.color(HUD_FILE, "minimap_frame_color")
 	_marks.frame_width = Data.num(HUD_FILE, "minimap_frame_width_px")
-	_marks.player_color = Data.color(HUD_FILE, "minimap_player_color")
 	_marks.player_arrow_px = Data.num(HUD_FILE, "minimap_player_arrow_px")
-	_marks.marker_color = Data.color(HUD_FILE, "minimap_marker_color")
 	_marks.marker_px = Data.num(HUD_FILE, "minimap_marker_px")
 	_marks.marker_arrow_px = Data.num(HUD_FILE, "minimap_marker_arrow_px")
 	add_child(_marks)
 
 	# The objective line: right above the map, right-aligned to its edge (it may be wider).
-	_label = Label.new()
+	_label = UiTheme.label("", UiTheme.HUD_LABEL)
 	_label.name = "ObjectiveLabel"
-	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label.add_theme_color_override(&"font_color", Data.color(HUD_FILE, "objective_text_color"))
-	_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	_label.add_theme_constant_override(&"outline_size", Data.integer(HUD_FILE, "objective_outline_px"))
 	_label.add_theme_font_size_override(&"font_size", font_size)
+	# A long objective grows to the left, never off the screen's right edge.
+	_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_label.anchor_left = 0.0
@@ -291,6 +294,18 @@ func _build() -> void:
 	_label.offset_top = -gap - font_size * TEXT_LINE_FACTOR
 	_label.visible = false
 	add_child(_label)
+	UiTheme.add_brackets(self)
+	_apply_colors()
+
+
+## Theme colours on the plate, the marks and the objective line (again on a palette change).
+func _apply_colors() -> void:
+	_back.color = UiTheme.color("panel")
+	_marks.frame_color = UiTheme.color("border")
+	_marks.player_color = UiTheme.color("text_bright")
+	_marks.marker_color = UiTheme.color("accent")
+	_marks.queue_redraw()
+	_label.add_theme_color_override(&"font_color", UiTheme.color("text_bright"))
 
 
 ## The marks over the map: the frame, the player arrow at the centre and the objective marker.

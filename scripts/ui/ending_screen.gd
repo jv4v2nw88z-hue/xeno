@@ -9,6 +9,9 @@ extends CanvasLayer
 ## once a run has been cleared with every character in data/characters.json (the current run's
 ## character counts), standing in for "all four characters' arcs are done".
 ## RunScene adds one of these to the run scene in code, so no run scene file needs it.
+## Look (UiTheme, layout in data/screens.json ending): the dim backdrop and a bracketed panel with
+## the title in display size. Choosing: the prompt, then one plate per ending (the selected one a
+## BannerPanel with its name in amber, locked ones dimmed). Reading: the line, "n / total", the hint.
 
 ## The player picked ending `id` (before its lines).
 signal ending_chosen(id: String)
@@ -21,11 +24,8 @@ const DATA_FILE: String = "endings"
 const CHARACTERS_FILE: String = "characters"
 const UNLOCK_ALL_CHARACTERS: String = "all_characters_cleared"
 const LAYER: int = 6
-const TITLE_SIZE: int = 40
-const FONT_SIZE: int = 24
-const BACKDROP: Color = Color(0.0, 0.0, 0.0, 0.9)
-const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
-const DIM_COLOR: Color = Color(0.3, 0.5, 0.35, 1.0)
+const SCREENS_KEY: String = "ending."
+const PAGE_TEXT: String = "%d / %d"
 const SELECTED_PREFIX: String = "> "
 const UNSELECTED_PREFIX: String = "  "
 
@@ -36,14 +36,19 @@ var selected: int = 0
 var chosen: String = ""
 var line_index: int = 0
 
-var _panel: ColorRect
+var _panel: Control
 var _title: Label
 var _body: Label
 var _hint: Label
+var _page: Label
+var _choices: VBoxContainer
+## What body_text() returns: the choice list as text while choosing, the line while reading.
+var _body_text: String = ""
 
 
 func _ready() -> void:
 	layer = LAYER
+	UiTheme.ensure()
 	_build()
 
 
@@ -55,6 +60,7 @@ func open() -> void:
 	line_index = 0
 	step = Step.CHOOSING
 	_panel.visible = true
+	EndScreenKit.fade_in(_panel)
 	_refresh()
 
 
@@ -149,7 +155,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func body_text() -> String:
-	return _body.text
+	return _body_text
 
 
 func _is_confirm(event: InputEvent) -> bool:
@@ -173,42 +179,75 @@ func _refresh() -> void:
 			else:
 				rows.append(UNSELECTED_PREFIX + Data.text(DATA_FILE, "locked_text"))
 			rows.append("")
-		_body.text = "\n".join(rows)
+		_body_text = "\n".join(rows)
+		_body.text = Data.text(DATA_FILE, "prompt")
 		_hint.text = Data.text(DATA_FILE, "choose_text")
+		_page.visible = false
+		_choices.visible = true
+		_show_choices()
 	elif step == Step.READING:
 		_title.text = Data.text(DATA_FILE, "endings.%s.display_name" % chosen)
-		_body.text = _lines()[line_index]
+		_body_text = _lines()[line_index]
+		_body.text = _body_text
 		_hint.text = Data.text(DATA_FILE, "continue_text")
+		_page.text = PAGE_TEXT % [line_index + 1, _lines().size()]
+		_page.visible = true
+		_choices.visible = false
+
+
+## One plate per offered ending: the selected one a BannerPanel (amber bar) with its name in amber,
+## the others soft plates; a locked one shows only the locked line, dimmed.
+func _show_choices() -> void:
+	for child: Node in _choices.get_children():
+		_choices.remove_child(child)
+		child.queue_free()
+	for i: int in offered.size():
+		var id: String = offered[i]
+		var is_selected: bool = i == selected
+		var plate: PanelContainer = UiTheme.panel(UiTheme.BANNER_PANEL if is_selected else UiTheme.HUD_PANEL, false)
+		plate.name = "Choice%d" % (i + 1)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_choices.add_child(plate)
+		var rows := EndScreenKit.column_box(EndScreenKit.integer(SCREENS_KEY + "choice_row_gap_px"))
+		plate.add_child(rows)
+		if not is_unlocked(id):
+			var locked: Label = UiTheme.label(Data.text(DATA_FILE, "locked_text"), UiTheme.DIM_LABEL)
+			locked.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rows.add_child(locked)
+			continue
+		var title: Label = UiTheme.label(Data.text(DATA_FILE, "endings.%s.display_name" % id),
+			UiTheme.ACCENT_LABEL if is_selected else UiTheme.HEADER_LABEL)
+		EndScreenKit.enlarge(title, "header", false)
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rows.add_child(title)
+		var line: Label = UiTheme.label(Data.text(DATA_FILE, "endings.%s.choice" % id),
+			UiTheme.BODY_LABEL if is_selected else UiTheme.DIM_LABEL)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rows.add_child(line)
 
 
 func _build() -> void:
-	_panel = ColorRect.new()
-	_panel.name = "Backdrop"
-	_panel.color = BACKDROP
-	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel = EndScreenKit.full_screen("Ending", &"", EndScreenKit.num(SCREENS_KEY + "panel_width_px"),
+		EndScreenKit.integer(SCREENS_KEY + "row_gap_px"))
 	_panel.visible = false
 	add_child(_panel)
-	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.add_child(column)
-	_title = _make_label(TITLE_SIZE, TEXT_COLOR)
+	var column: VBoxContainer = EndScreenKit.column_of(_panel)
+	_title = EndScreenKit.text_label("", UiTheme.DISPLAY_LABEL)
 	_title.name = "Title"
 	column.add_child(_title)
-	_body = _make_label(FONT_SIZE, TEXT_COLOR)
+	var rule := HSeparator.new()
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(rule)
+	_body = EndScreenKit.text_label("", UiTheme.BODY_LABEL)
 	_body.name = "Body"
+	_body.add_theme_font_size_override(&"font_size", UiTheme.font_size("header"))
 	column.add_child(_body)
-	_hint = _make_label(FONT_SIZE, DIM_COLOR)
+	_choices = EndScreenKit.column_box(EndScreenKit.integer(SCREENS_KEY + "choice_gap_px"))
+	_choices.name = "Choices"
+	column.add_child(_choices)
+	_page = EndScreenKit.text_label("", UiTheme.DIM_LABEL, false)
+	_page.name = "Page"
+	column.add_child(_page)
+	_hint = EndScreenKit.text_label("", UiTheme.DIM_LABEL, false)
 	_hint.name = "Hint"
 	column.add_child(_hint)
-
-
-func _make_label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_color_override(&"font_color", color)
-	label.add_theme_font_size_override(&"font_size", font_size)
-	return label

@@ -12,7 +12,7 @@ extends Control
 ## A turning preview (HubLookPreview) shows the character in the equipped outfit and skin.
 ## Rules live in HubRules; costs, names and text in data/hub.json and data/story.json (placeholders).
 ## Keys: W / S (up / down) choose, E / Enter activates (start, build, buy, read), Tab / Shift+Tab
-## changes tab, A / D (left / right) changes character, Space starts a run from any tab, Esc quits.
+## changes tab, A / D (left / right) changes character, Space starts a run from any tab, Esc goes back to the title.
 ## A / D steps past locked characters (CharacterUnlocks; all open while "_unlock_all_for_playtest").
 ## The heat level for the next run (HeatRules, data/heat.json) is the HEAT row on BASE: E raises it,
 ## wrapping back to no heat after the top level; the "Heat" label shows its name and modifiers.
@@ -112,7 +112,7 @@ func _ready() -> void:
 	_message.name = "Message"
 	column.add_child(_message)
 	column.add_child(_make_label(
-		"\nW / S: choose   E / Enter: start, build, buy, wear, read   Tab: next tab   A / D: character   Space: start a run   Esc: quit",
+		"\nW / S: choose   E / Enter: start, build, buy, wear, read   Tab: next tab   A / D: character   Space: start a run   Esc: title",
 		small, "dim_color"))
 	preview = HubLookPreview.new()
 	preview.name = "LookPreview"
@@ -162,7 +162,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_handled()
 		activate()
 	elif event.is_action_pressed(&"pause"):
-		get_tree().quit()
+		_handled()
+		GameState.return_to_title()
 
 
 func _handled() -> void:

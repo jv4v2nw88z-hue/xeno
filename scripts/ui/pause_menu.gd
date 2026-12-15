@@ -1,12 +1,13 @@
 class_name PauseMenu
 extends CanvasLayer
-## The pause menu ("pause": Esc / Start). Pauses the game and offers: Resume, a volume slider per
-## audio bus (Master, Music, SFX, Enemies, Ambience), the screen-shake strength, the sensor
-## colour palette (default or a colour-blind one; applies at once, the floor grid included), and
-## Back to hub.
-## Volumes apply at once; everything is saved to settings_path (user://settings.json) when the menu
-## closes or goes back to the hub. On load it applies the saved volumes. Runs while the tree is
-## paused (PROCESS_MODE_ALWAYS). Lives in the player scene (scenes/ui/pause_menu.tscn).
+## The pause menu ("pause": Esc / Start). Pauses the game and offers: Resume, the settings
+## (SettingsPanel: a volume slider per audio bus, the screen-shake strength, the sensor colour
+## palette; they apply at once, the floor grid included) and Back to hub.
+## Everything is saved to settings_path (user://settings.json) when the menu closes or goes back to
+## the hub. On load it applies the saved volumes. Runs while the tree is paused
+## (PROCESS_MODE_ALWAYS). Lives in the player scene (scenes/ui/pause_menu.tscn).
+## Look: the theme's dim backdrop, a centred bracketed panel, PAUSED in TitleLabel, focus on Resume
+## when it opens (keyboard and gamepad). Layout: data/menus.json "pause_menu".
 ## Settings and file: PauseSettings.
 
 signal opened()
@@ -14,22 +15,25 @@ signal closed()
 
 const PAUSE_ACTION: StringName = &"pause"
 const MENU_LAYER: int = 50
-const PANEL_SIZE: Vector2 = Vector2(420.0, 510.0)
-const ROW_GAP_PX: int = 8
-const LABEL_WIDTH_PX: float = 130.0
-const SLIDER_STEP: float = 0.05
-const FONT_SIZE: int = 18
-const TITLE_FONT_SIZE: int = 32
-const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
-const DIM_COLOR: Color = Color(0.0, 0.0, 0.0, 0.7)
-const SHAKE_LABEL: String = "SHAKE"
-const PALETTE_LABEL: String = "COLOURS"
+const MENUS_FILE: String = "menus"
+const TITLE_TEXT: String = "PAUSED"
+const SETTINGS_TEXT: String = "SETTINGS"
+const RESUME_TEXT: String = "RESUME"
+const HUB_TEXT: String = "BACK TO HUB"
+const HINT_TEXT: String = "ESC / START  RESUME"
 
 ## Where settings are read and written. Tests use their own file.
-@export var settings_path: String = PauseSettings.DEFAULT_PATH
+@export var settings_path: String = PauseSettings.DEFAULT_PATH:
+	set(value):
+		settings_path = value
+		if _settings_panel != null:
+			_settings_panel.settings_path = value
 
-var settings: Dictionary = {}
-## The sliders by bus name, and the shake slider (tests drive them).
+## The settings being edited (the settings panel's).
+var settings: Dictionary:
+	get:
+		return _settings_panel.settings if _settings_panel != null else {}
+## The sliders by bus name, and the shake slider (tests drive them). The settings panel's own.
 var volume_sliders: Dictionary[String, HSlider] = {}
 var shake_slider: HSlider
 ## The palette picker; item i is SensorPalette.names()[i].
@@ -38,13 +42,12 @@ var resume_button: Button
 var hub_button: Button
 
 var _root: Control
+var _settings_panel: SettingsPanel
 
 
 func _ready() -> void:
 	layer = MENU_LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	settings = PauseSettings.load_from(settings_path)
-	PauseSettings.apply(settings)
 	_build()
 	_root.visible = false
 
@@ -75,7 +78,7 @@ func open() -> void:
 func close() -> void:
 	if not is_open():
 		return
-	PauseSettings.save_to(settings, settings_path)
+	_settings_panel.save()
 	_root.visible = false
 	get_tree().paused = false
 	closed.emit()
@@ -89,130 +92,82 @@ func back_to_hub() -> void:
 
 ## Re-reads the settings file (after something else changed it) and applies it.
 func reload_settings() -> void:
-	settings = PauseSettings.load_from(settings_path)
-	PauseSettings.apply(settings)
-	for bus: String in volume_sliders:
-		volume_sliders[bus].set_value_no_signal(settings[PauseSettings.VOLUMES_KEY][bus])
-	shake_slider.set_value_no_signal(settings[PauseSettings.SHAKE_KEY])
-	palette_option.select(SensorPalette.names().find(settings[PauseSettings.PALETTE_KEY]))
+	_settings_panel.reload_settings()
 
 
 ## Picks palette `palette` (a SensorPalette name), as the COLOURS row does.
 func choose_palette(palette: String) -> void:
-	var index: int = SensorPalette.names().find(palette)
-	if index < 0:
-		push_warning("PauseMenu: no palette named %s" % palette)
-		return
-	palette_option.select(index)
-	_on_palette_selected(index)
+	_settings_panel.choose_palette(palette)
 
 
 ## "red_green" -> "RED-GREEN".
 static func palette_label(palette: String) -> String:
-	return palette.replace("_", "-").to_upper()
-
-
-func _on_volume_changed(value: float, bus: String) -> void:
-	settings[PauseSettings.VOLUMES_KEY][bus] = value
-	PauseSettings.set_bus_volume(bus, value)
-
-
-func _on_shake_changed(value: float) -> void:
-	settings[PauseSettings.SHAKE_KEY] = value
-
-
-func _on_palette_selected(index: int) -> void:
-	var palette: String = SensorPalette.names()[index]
-	settings[PauseSettings.PALETTE_KEY] = palette
-	SensorPalette.set_active(palette)
+	return SettingsPanel.palette_label(palette)
 
 
 func _build() -> void:
+	UiTheme.ensure()
 	_root = Control.new()
 	_root.name = "Root"
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
-	var dim := ColorRect.new()
-	dim.color = DIM_COLOR
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(dim)
+	_root.add_child(UiTheme.backdrop())
+	var center := CenterContainer.new()
+	center.name = "Center"
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(center)
 
-	var panel := PanelContainer.new()
+	var panel: PanelContainer = UiTheme.panel()
 	panel.name = "Panel"
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -PANEL_SIZE.x * 0.5
-	panel.offset_right = PANEL_SIZE.x * 0.5
-	panel.offset_top = -PANEL_SIZE.y * 0.5
-	panel.offset_bottom = PANEL_SIZE.y * 0.5
-	_root.add_child(panel)
+	panel.custom_minimum_size.x = Data.num(MENUS_FILE, "pause_menu.panel_width_px")
+	center.add_child(panel)
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override(&"separation", ROW_GAP_PX)
+	rows.add_theme_constant_override(&"separation", Data.integer(MENUS_FILE, "pause_menu.section_gap_px"))
 	panel.add_child(rows)
 
-	var title := _label("PAUSED", TITLE_FONT_SIZE)
+	var title: Label = UiTheme.label(TITLE_TEXT, UiTheme.TITLE_LABEL)
+	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(title)
-	resume_button = _button("RESUME", close)
+	resume_button = _button(RESUME_TEXT, close, UiTheme.ACCENT_BUTTON)
+	resume_button.name = "Resume"
 	rows.add_child(resume_button)
-	for bus: String in PauseSettings.BUSES:
-		var slider: HSlider = _slider_row(rows, bus.to_upper(), settings[PauseSettings.VOLUMES_KEY][bus])
-		slider.name = "Volume" + bus
-		slider.value_changed.connect(_on_volume_changed.bind(bus))
-		volume_sliders[bus] = slider
-	shake_slider = _slider_row(rows, SHAKE_LABEL, settings[PauseSettings.SHAKE_KEY])
-	shake_slider.name = "ShakeStrength"
-	shake_slider.value_changed.connect(_on_shake_changed)
-	palette_option = _palette_row(rows)
-	hub_button = _button("BACK TO HUB", back_to_hub)
+
+	rows.add_child(HSeparator.new())
+	rows.add_child(UiTheme.label(SETTINGS_TEXT, UiTheme.HEADER_LABEL))
+	_settings_panel = SettingsPanel.new()
+	_settings_panel.name = "Settings"
+	_settings_panel.settings_path = settings_path
+	rows.add_child(_settings_panel)
+	volume_sliders = _settings_panel.volume_sliders
+	shake_slider = _settings_panel.shake_slider
+	palette_option = _settings_panel.palette_option
+	rows.add_child(HSeparator.new())
+
+	hub_button = _button(HUB_TEXT, back_to_hub)
+	hub_button.name = "BackToHub"
 	rows.add_child(hub_button)
+	var hint: Label = UiTheme.label(HINT_TEXT, UiTheme.DIM_LABEL)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(hint)
+	_link_focus()
 
 
-func _slider_row(rows: VBoxContainer, text: String, value: float) -> HSlider:
-	var row := HBoxContainer.new()
-	var label := _label(text, FONT_SIZE)
-	label.custom_minimum_size.x = LABEL_WIDTH_PX
-	row.add_child(label)
-	var slider := HSlider.new()
-	slider.min_value = 0.0
-	slider.max_value = 1.0
-	slider.step = SLIDER_STEP
-	slider.value = value
-	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(slider)
-	rows.add_child(row)
-	return slider
+## Up and down walk Resume -> settings rows -> Back to hub and wrap round.
+func _link_focus() -> void:
+	var first: Control = _settings_panel.first_control()
+	var last: Control = _settings_panel.last_control()
+	resume_button.focus_neighbor_bottom = resume_button.get_path_to(first)
+	resume_button.focus_neighbor_top = resume_button.get_path_to(hub_button)
+	first.focus_neighbor_top = first.get_path_to(resume_button)
+	last.focus_neighbor_bottom = last.get_path_to(hub_button)
+	hub_button.focus_neighbor_top = hub_button.get_path_to(last)
+	hub_button.focus_neighbor_bottom = hub_button.get_path_to(resume_button)
 
 
-func _palette_row(rows: VBoxContainer) -> OptionButton:
-	var row := HBoxContainer.new()
-	var label := _label(PALETTE_LABEL, FONT_SIZE)
-	label.custom_minimum_size.x = LABEL_WIDTH_PX
-	row.add_child(label)
-	var option := OptionButton.new()
-	option.name = "Palette"
-	option.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for palette: String in SensorPalette.names():
-		option.add_item(palette_label(palette))
-	option.select(SensorPalette.names().find(settings[PauseSettings.PALETTE_KEY]))
-	option.item_selected.connect(_on_palette_selected)
-	row.add_child(option)
-	rows.add_child(row)
-	return option
-
-
-func _button(text: String, action: Callable) -> Button:
+func _button(text: String, action: Callable, variation: StringName = &"") -> Button:
 	var button := Button.new()
 	button.text = text
-	button.add_theme_font_size_override(&"font_size", FONT_SIZE)
+	button.theme_type_variation = variation
 	button.pressed.connect(action)
 	return button
-
-
-func _label(text: String, font_size: int) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_color_override(&"font_color", TEXT_COLOR)
-	label.add_theme_font_size_override(&"font_size", font_size)
-	return label

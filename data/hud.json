@@ -14,12 +14,12 @@
     "minimap_marker_arrow_px",
     "minimap_marker_inset_px",
     "objective_font_size",
-    "objective_outline_px",
     "objective_gap_px",
-    "objective_text for the Acts 2-4 objectives and boss stubs"
+    "objective_text for the Acts 2-4 objectives and boss stubs",
+    "layout.* and look.* (the in-run HUD plates: first pass from screenshots, tune on a real screen)"
   ],
   "minimap_enabled": true,
-  "_minimap_doc": "minimap_hz: map refreshes per second (camera, points and marks), not every frame. minimap_radius_m: metres from the player to the map's edge (the map is a square, north up: screen up is world -Z). minimap_point_size_m / _px: the dot size on the map (billboard quads / hardware points); the game's own dots are too small to see at map scale.",
+  "_minimap_doc": "minimap_hz: map refreshes per second (camera, points and marks), not every frame. minimap_radius_m: metres from the player to the map's edge (the map is a square, north up: screen up is world -Z). minimap_point_size_m / _px: the dot size on the map (billboard quads / hardware points); the game's own dots are too small to see at map scale. Colours and the text outline come from the UI theme (data/ui.json), so they follow the sensor palette.",
   "minimap_hz": 15.0,
   "minimap_size_px": 220,
   "minimap_radius_m": 24.0,
@@ -27,21 +27,15 @@
   "minimap_point_size_m": 0.35,
   "minimap_point_size_px": 2.0,
   "minimap_camera_height_m": 60.0,
-  "minimap_back_color": "#000000b8",
-  "minimap_frame_color": "#2fbf6890",
   "minimap_frame_width_px": 1.0,
   "minimap_player_arrow_px": 9.0,
-  "minimap_player_color": "#e8fff0",
   "_marker_doc": "The objective marker: a diamond on the map, or an arrow on the map's edge pointing at the target when it is farther than the map shows. marker_inset_px keeps the edge arrow inside the frame.",
   "minimap_marker_px": 8.0,
   "minimap_marker_arrow_px": 11.0,
   "minimap_marker_inset_px": 9.0,
-  "minimap_marker_color": "#ffb021",
   "_text_doc": "The objective line right above the minimap: objective_text.<objective id of data/levels.json> until the objective is done (default for an id not listed), then state_text.stairs (state_text.exit on the act's last floor). state_text.boss while a boss lives.",
   "objective_font_size": 16,
-  "objective_outline_px": 4,
   "objective_gap_px": 6.0,
-  "objective_text_color": "#e8fff0",
   "objective_text": {
     "restore_power": "RESTORE POWER",
     "find_keycard": "FIND THE KEYCARD",
@@ -58,5 +52,29 @@
     "stairs": "REACH THE STAIRS",
     "exit": "REACH THE EXIT",
     "boss": "KILL THE BOSS"
+  },
+  "_layout_doc": "The in-run HUD (PlayerHud) plates, in px at 1920 x 1080. margin_px: from the screen edges. vitals_width_px: the hull / heat / battery plate (bottom left). ammo_width_px: the ammo plate (bottom right). hull_bar_px / scanner_bar_px / magazine_bar_px: bar heights. row_gap_px: between rows inside a plate. plate_gap_px: between a plate and the line above it. boss_gap_px: the power-up plate sits this far under a showing boss bar. value_gap_px: between a caption and its values on one row.",
+  "layout": {
+    "margin_px": 24.0,
+    "vitals_width_px": 300.0,
+    "ammo_width_px": 210.0,
+    "hull_bar_px": 14.0,
+    "scanner_bar_px": 8.0,
+    "magazine_bar_px": 6.0,
+    "row_gap_px": 4.0,
+    "plate_gap_px": 6.0,
+    "boss_gap_px": 10.0,
+    "value_gap_px": 10.0
+  },
+  "_look_doc": "HUD behaviour that is look, not rules. battery_low_fraction: the battery bar turns amber at or below it (the hull uses view.json health_bar_low_fraction). low_blink_hz: a low hull bar and a hot scanner bar pulse this fast; low_blink_min_alpha: their faintest. new_power_up_s: a power-up that just started shows bright for this long, then settles to amber. damage_arrow_outline_px: the dark edge round each hit-direction wedge. beacon_fill_alpha: the faint fill inside a Survey beacon's diamond on the sensor HUD (SensorHud); beacon_dot_px: the dot at its centre. beacon_line_px: the diamond's edge.",
+  "look": {
+    "battery_low_fraction": 0.25,
+    "low_blink_hz": 2.5,
+    "low_blink_min_alpha": 0.45,
+    "new_power_up_s": 1.5,
+    "damage_arrow_outline_px": 2.0,
+    "beacon_fill_alpha": 0.22,
+    "beacon_dot_px": 2.0,
+    "beacon_line_px": 2.0
   }
 }

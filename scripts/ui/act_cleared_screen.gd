@@ -10,17 +10,16 @@ extends CanvasLayer
 ##   It holds card_hold_s after Events.floor_entered, then fades over card_fade_s.
 ## It hides while the game is paused (the upgrade pick, the pause menu) and when the run ends.
 ## RunScene adds one in _ready, so every run scene has it. Sound: sound_cue fires for the audio agent.
+## Look (UiTheme, layout in data/screens.json act_cleared): the banner is a bracketed panel at the
+## top (act title, the boss line in danger red, the way-down line in amber); the card is the dim
+## backdrop with a bracketed panel holding the act title in display size and the next act in amber.
 
 signal sound_cue(cue: StringName)
 
 const DATA_FILE: String = "levels"
 const KEY: String = "act_screen."
 const ENEMIES_FILE: String = "enemies"
-const TITLE_SIZE: int = 40
-const LINE_SIZE: int = 24
-const TITLE_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
-const LINE_COLOR: Color = Color(0.55, 1.0, 0.65, 0.85)
-const BANNER_TOP_PX: float = 90.0
+const SCREENS_KEY: String = "act_cleared."
 const CUE_BANNER: StringName = &"act_cleared"
 const CUE_CARD: StringName = &"act_next"
 
@@ -33,7 +32,7 @@ var _banner: VBoxContainer
 var _banner_title: Label
 var _banner_boss: Label
 var _banner_line: Label
-var _card: ColorRect
+var _card: Control
 var _card_title: Label
 var _card_next: Label
 var _banner_fade_s: float = 0.0
@@ -45,6 +44,7 @@ func _ready() -> void:
 	layer = Data.integer(DATA_FILE, KEY + "canvas_layer")
 	_banner_fade_s = Data.num(DATA_FILE, KEY + "banner_fade_s")
 	_card_fade_s = Data.num(DATA_FILE, KEY + "card_fade_s")
+	UiTheme.ensure()
 	_build()
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.floor_transition_started.connect(_on_floor_transition_started)
@@ -163,43 +163,45 @@ func _text(key: String) -> String:
 
 
 func _build() -> void:
+	var gap: int = EndScreenKit.integer(SCREENS_KEY + "row_gap_px")
+	# The banner: a top-wide column that centres one bracketed panel.
 	_banner = VBoxContainer.new()
 	_banner.name = "Banner"
 	_banner.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_banner.offset_top = BANNER_TOP_PX
+	_banner.offset_top = EndScreenKit.num(SCREENS_KEY + "banner_top_px")
 	_banner.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.visible = false
 	add_child(_banner)
-	_banner_title = _make_label(TITLE_SIZE, TITLE_COLOR)
-	_banner.add_child(_banner_title)
-	_banner_boss = _make_label(LINE_SIZE, LINE_COLOR)
-	_banner.add_child(_banner_boss)
-	_banner_line = _make_label(LINE_SIZE, LINE_COLOR)
-	_banner.add_child(_banner_line)
+	var plate: PanelContainer = UiTheme.panel()
+	plate.name = "Panel"
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	plate.custom_minimum_size = Vector2(EndScreenKit.num(SCREENS_KEY + "banner_width_px"), 0.0)
+	_banner.add_child(plate)
+	var rows := EndScreenKit.column_box(gap)
+	plate.add_child(rows)
+	_banner_title = EndScreenKit.text_label("", UiTheme.TITLE_LABEL, false)
+	rows.add_child(_banner_title)
+	_banner_boss = EndScreenKit.text_label("", UiTheme.DANGER_LABEL)
+	EndScreenKit.enlarge(_banner_boss, "header", false)
+	rows.add_child(_banner_boss)
+	_banner_line = EndScreenKit.text_label("", UiTheme.ACCENT_LABEL)
+	rows.add_child(_banner_line)
 
-	_card = ColorRect.new()
-	_card.name = "Card"
-	_card.color = Color(0.0, 0.0, 0.0, Data.num(DATA_FILE, KEY + "card_backdrop_alpha"))
-	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The card: the backdrop and a centred bracketed panel.
+	_card = EndScreenKit.full_screen("Card", &"", EndScreenKit.num(SCREENS_KEY + "card_width_px"), gap)
 	_card.visible = false
 	add_child(_card)
-	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card.add_child(column)
-	_card_title = _make_label(TITLE_SIZE, TITLE_COLOR)
+	# levels.json card_backdrop_alpha keeps the say over how much of the floor shows through.
+	var backdrop := _card.get_node(^"Backdrop") as ColorRect
+	backdrop.color.a = Data.num(DATA_FILE, KEY + "card_backdrop_alpha")
+	var column: VBoxContainer = EndScreenKit.column_of(_card)
+	_card_title = EndScreenKit.text_label("", UiTheme.DISPLAY_LABEL)
 	column.add_child(_card_title)
-	_card_next = _make_label(LINE_SIZE, LINE_COLOR)
+	var rule := HSeparator.new()
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(rule)
+	_card_next = EndScreenKit.text_label("", UiTheme.ACCENT_LABEL)
+	EndScreenKit.enlarge(_card_next, "header", true)
 	column.add_child(_card_next)
-
-
-func _make_label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_color_override(&"font_color", color)
-	label.add_theme_font_size_override(&"font_size", font_size)
-	return label

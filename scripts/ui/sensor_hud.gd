@@ -17,7 +17,9 @@ extends CanvasLayer
 ## TopDownCamera adds this scene when data/view.json sensor_hud_enabled is on. When the player is
 ## dead the sensors are off and nothing is drawn.
 ## Look: data/view.json (sensor_*, hud_*, beacon_color). Colours come through SensorPalette and are
-## read again when the player picks another palette (Events.palette_changed).
+## read again when the player picks another palette (Events.palette_changed). Text uses the UI
+## theme's font (UiTheme) with a dark outline (data/ui.json font.hud_outline_px, colours.outline) so
+## it reads over bright points; beacon look: data/hud.json look.beacon_*.
 
 const GROUP: StringName = &"sensor_hud"
 const VIEW_FILE: String = "view"
@@ -34,6 +36,9 @@ const CORNERS: Array[Vector2] = [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector
 const TEXT_GAP_PX: float = 4.0
 const RHYTHMS_KEY: String = "blink_rhythms"
 const DEFAULT_RHYTHM: String = "default"
+const HUD_FILE: String = "hud"
+const UI_FILE: String = "ui"
+const HALF: float = 0.5
 
 ## What was drawn last frame, for tests: one entry per contact,
 ## {id, screen_pos, on_screen, distance, type, name, fake}.
@@ -51,6 +56,12 @@ var aim_bearing_deg: float = 0.0
 
 var _overlay: Control
 var _font: Font
+var _bold: Font
+var _outline_px: int
+var _outline_color: Color
+var _beacon_fill_alpha: float
+var _beacon_dot_px: float
+var _beacon_line_px: float
 var _font_size: int
 var _ring_step: float
 var _ring_count: int
@@ -82,7 +93,12 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_overlay = $Overlay
 	_overlay.draw.connect(_draw_overlay)
-	_font = ThemeDB.fallback_font
+	_font = UiTheme.font()
+	_bold = UiTheme.font(true)
+	_outline_px = Data.integer(UI_FILE, "font.hud_outline_px")
+	_beacon_fill_alpha = Data.num(HUD_FILE, "look.beacon_fill_alpha")
+	_beacon_dot_px = Data.num(HUD_FILE, "look.beacon_dot_px")
+	_beacon_line_px = Data.num(HUD_FILE, "look.beacon_line_px")
 	_font_size = Data.integer(VIEW_FILE, "sensor_font_size")
 	_ring_step = Data.num(VIEW_FILE, "sensor_ring_step_m")
 	_ring_count = Data.integer(VIEW_FILE, "sensor_ring_count")
@@ -112,6 +128,7 @@ func _read_colors() -> void:
 	_enemy_color = SensorPalette.color("enemy_color")
 	_ghost_color = SensorPalette.color("ghost_color")
 	_beacon_color = SensorPalette.color("beacon_color")
+	_outline_color = UiTheme.color("outline")
 
 
 func _on_palette_changed(_palette: String) -> void:
@@ -269,8 +286,7 @@ func _draw_rings(camera: Camera3D, centre: Vector3) -> void:
 		_overlay.draw_polyline(line, _ring_color, _ring_width, true)
 		ring_screen_radii[ring] = absf(_ground_screen(camera, centre, FULL_TURN_DEG * 0.25, radius).x - centre_px.x)
 		var label_at: Vector2 = _ground_screen(camera, centre, _ring_label_bearing, radius)
-		_overlay.draw_string(_font, label_at + Vector2(TEXT_GAP_PX, -TEXT_GAP_PX), RING_LABEL % roundi(radius),
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, _text_color)
+		_draw_text(_font, label_at + Vector2(TEXT_GAP_PX, -TEXT_GAP_PX), RING_LABEL % roundi(radius), _text_color)
 
 
 func _draw_heading(camera: Camera3D, centre: Vector3, player: Node3D) -> void:
@@ -292,8 +308,7 @@ func _draw_heading(camera: Camera3D, centre: Vector3, player: Node3D) -> void:
 	var tip: Vector2 = _ground_screen(camera, centre, aim_bearing_deg, radius)
 	var dir: Vector2 = (tip - centre_px).normalized()
 	_draw_arrow(tip, dir, _caret_px, _text_color)
-	_overlay.draw_string(_font, tip + dir * (_caret_px + TEXT_GAP_PX), BEARING_LABEL % roundi(aim_bearing_deg),
-		HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, _text_color)
+	_draw_text(_font, tip + dir * (_caret_px + TEXT_GAP_PX), BEARING_LABEL % roundi(aim_bearing_deg), _text_color)
 
 
 func _draw_markers() -> void:
@@ -323,7 +338,7 @@ func _draw_beacons() -> void:
 		var at: Vector2 = marker["screen_pos"]
 		if marker["on_screen"]:
 			_draw_diamond(at, _beacon_px, _beacon_color)
-			_draw_centred(str(marker["label"]), at + Vector2(0.0, _beacon_px + _font_size), _beacon_color)
+			_draw_centred(str(marker["label"]), at + Vector2(0.0, _beacon_px + _font_size), _beacon_color, _bold)
 		else:
 			var dir: Vector2 = (Vector2(marker["toward"]) - centre).normalized()
 			_draw_arrow(at, dir, _arrow_px, _beacon_color)
@@ -334,9 +349,15 @@ func _draw_beacons() -> void:
 ## A diamond outline (a square on its corner) of half-size `half` around `at`: beacons, which
 ## read apart from the square contact brackets by shape as well as colour.
 func _draw_diamond(at: Vector2, half: float, color: Color) -> void:
-	var outline := PackedVector2Array([at + Vector2(0.0, -half), at + Vector2(half, 0.0),
-		at + Vector2(0.0, half), at + Vector2(-half, 0.0), at + Vector2(0.0, -half)])
-	_overlay.draw_polyline(outline, color, _ring_width, true)
+	var corners := PackedVector2Array([at + Vector2(0.0, -half), at + Vector2(half, 0.0),
+		at + Vector2(0.0, half), at + Vector2(-half, 0.0)])
+	_overlay.draw_colored_polygon(corners, Color(color, color.a * _beacon_fill_alpha))
+	var outline := corners.duplicate()
+	outline.append(corners[0])
+	# A dark edge under the coloured one, so the diamond reads over bright points.
+	_overlay.draw_polyline(outline, _outline_color, _beacon_line_px + _outline_px * HALF, true)
+	_overlay.draw_polyline(outline, color, _beacon_line_px, true)
+	_overlay.draw_circle(at, _beacon_dot_px, color)
 
 
 func _draw_focus(camera: Camera3D) -> void:
@@ -356,7 +377,9 @@ func _draw_focus(camera: Camera3D) -> void:
 	color.a = float(reading["life"])
 	focus_text = FOCUS_LABEL % [str(reading["name"]), str(reading["type"]), float(reading["distance"])]
 	_draw_brackets(at, color)
-	_overlay.draw_multiline_string(_font, at + _focus_offset, focus_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, -1, color)
+	var outline := Color(_outline_color, _outline_color.a * color.a)
+	_overlay.draw_multiline_string_outline(_bold, at + _focus_offset, focus_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, -1, _outline_px, outline)
+	_overlay.draw_multiline_string(_bold, at + _focus_offset, focus_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, -1, color)
 
 
 func _draw_brackets(at: Vector2, color: Color) -> void:
@@ -377,6 +400,14 @@ func _draw_arrow(tip: Vector2, dir: Vector2, size: float, color: Color) -> void:
 	_overlay.draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), color)
 
 
-func _draw_centred(text: String, at: Vector2, color: Color) -> void:
-	var size: Vector2 = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size)
-	_overlay.draw_string(_font, at - Vector2(size.x * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, color)
+func _draw_centred(text: String, at: Vector2, color: Color, font: Font = null) -> void:
+	var f: Font = _font if font == null else font
+	var size: Vector2 = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size)
+	_draw_text(f, at - Vector2(size.x * 0.5, 0.0), text, color)
+
+
+## Text with a dark outline under it (as faint as the text, so fading labels fade whole).
+func _draw_text(font: Font, at: Vector2, text: String, color: Color) -> void:
+	var outline := Color(_outline_color, _outline_color.a * color.a)
+	_overlay.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, _outline_px, outline)
+	_overlay.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size, color)

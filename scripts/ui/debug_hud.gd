@@ -2,7 +2,9 @@ class_name DebugHud
 extends CanvasLayer
 ## Prototype overlay: FPS, frame times, live points, pulse state, battery and pulse cost.
 ## Finds the point cloud and the pulse emitter by group, so it works in any test scene.
-## Refresh rate: data/view.json hud_refresh_s.
+## Refresh rate: data/view.json hud_refresh_s. Look: the UI theme's outlined HUD text (UiTheme
+## HudLabel), so it uses the game's font and follows the sensor palette; the scene's old colour,
+## size and outline overrides are dropped here.
 
 const MS_PER_S: float = 1000.0
 const USEC_PER_MS: float = 1000.0
@@ -15,6 +17,12 @@ var _viewport_rid: RID
 
 
 func _ready() -> void:
+	UiTheme.ensure()
+	for color: StringName in [&"font_color", &"font_outline_color"]:
+		_label.remove_theme_color_override(color)
+	_label.remove_theme_constant_override(&"outline_size")
+	_label.remove_theme_font_size_override(&"font_size")
+	_label.theme_type_variation = UiTheme.HUD_LABEL
 	_refresh_s = Data.num("view", "hud_refresh_s")
 	_viewport_rid = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_viewport_rid, true)

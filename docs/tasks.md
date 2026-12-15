@@ -280,6 +280,17 @@ Contracts: `docs/contracts.md`.
 - [ ] **Rare engine crash at quit** (about 1 run in 500 under 8 runs at once, never seen in a normal suite run): "The caller thread can't call the function `propagate_notification()` on /root", then signal 11, exit 134. All checks have passed by then, and it also hits a run whose scene failed to load, so it is Godot 4.8's shutdown, not a test. Rerun the scene; report upstream if it shows up more (agent/endings-heat)
 - [x] **`test_grey_box` under load:** "the navigation mesh links room A to room B (0 path points)" (12 of 48 runs at 12 at once): the region and the map synced on worker threads after the test's settle frames. The test now syncs its own region and map on the main thread; 156 of 156 runs pass (agent/props-flakes, 2026-12-15)
 
+## UI art (agent/ui-art)
+- [x] Shared UI theme from `data/ui.json`, own CC0 font, logo and icon; palettes recolour every screen (`test_ui_theme`, 2026-12-15)
+- [x] In-run HUD: hull, heat or battery bars, ammo plate, power-ups, upgrade list, minimap frame, hit arrows, beacon markers, boss bar, death screen
+- [x] Title screen with animated logo, START / SETTINGS / QUIT; main scene; hub Esc returns to it (`test_ui_title`)
+- [x] Pause menu restyle on a shared `SettingsPanel`
+- [x] Upgrade pick cards and story banner, act-cleared, ending and run summary screens (`EndScreenKit`, `data/screens.json`)
+- [ ] Remove HUD colour keys nothing reads now: `view.json health_bar_color`, `health_bar_low_color`; `feedback.json heat_bar_color`, `heat_bar_hot_color`, `overheat_color`, `damage_indicator_color`; `mods.json hud_list.color`, `hud_list.font_size`; the boss bar colour keys in `enemies.json` (owners' call)
+- [ ] Hub screens through the theme: `hub_screen.gd` still sets its own colours and sizes (hub agent)
+- [ ] Title subtitle "LIDAR ROGUELIKE SHOOTER" is a placeholder (`data/title.json`)
+- [ ] Playtest every HUD size and position (`data/hud.json layout`, `look`); all placeholders
+
 ## Final look (2026-12-15, agent/visuals)
 
 - [x] Point-cloud look: fresh-dot flash, glow gain (enemies brighter), depth bias so dots sit on surfaces (`data/view.json`)
@@ -292,3 +303,4 @@ Contracts: `docs/contracts.md`.
 - [ ] Profile lit moments in a busy room on a normal gaming PC (`lit.max_reveal_meshes` caps copies at 220)
 - [ ] Real textures for lit surfaces once the prop and model agents land (the shader uses an albedo texture when a mesh has one)
 - [ ] A settings toggle or strength slider for post-processing (UI agent; reads `fx.json enabled` today)
+- [ ] The new 3-card upgrade pick (`upgrade_pick.gd`, `upgrade_card.gd`) keeps its own colours from `mods.json cards.colors`; move them onto `UiTheme` so the colour-blind palettes recolour it (agent/upgrade-cards or ui-art)

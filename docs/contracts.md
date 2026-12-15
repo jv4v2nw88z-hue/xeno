@@ -271,6 +271,17 @@ the first `PointCloud` in a scene when `data/fx.json enabled` is on. It changes 
 - Point shader (`shaders/point_common.gdshaderinc`) gained `fresh_flash_*`, `glow_gain`,
   `enemy_glow_gain`, `depth_bias_m`, set from `data/view.json`.
 
+## UI theme
+
+Every 2D screen uses the shared theme (`scripts/ui/ui_theme.gd`, class `UiTheme`; agent/ui-art). Call
+`UiTheme.ensure()` in `_ready`, then pick a theme type variation (`HudLabel`, `HudSmall`, `HudValue`,
+`BodyLabel`, `DimLabel`, `AccentLabel`, `DangerLabel`, `OkLabel`, `HeaderLabel`, `TitleLabel`, `DisplayLabel`;
+panels `HudPanel`, `BannerPanel`, `DangerPanel`; buttons `CardButton`, `AccentButton`). Colours by code come
+from `UiTheme.color(key)` and are re-read on `NOTIFICATION_THEME_CHANGED`. Helpers: `UiTheme.panel()`,
+`add_brackets()`, `backdrop()`, `UiBar`. Never hard-code a colour, font or font size in a screen.
+`SensorPalette.set_active()` calls `UiTheme.refresh()`. The main scene is the title screen;
+`GameState.return_to_title()` goes back to it.
+
 ## Data files
 
 The **shape** (file names, top-level sections) belongs to Agent 5. Inside its own sections an agent
@@ -292,8 +303,10 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/heat.json` | agent/endings-heat (new file) | Heat levels: per level `display_name`, `data_bonus`, `modifiers`; `modifier_names` for the hub |
 | `data/endings.json` | agent/endings-heat (new file) | Ending screen wording, `order`, per ending `title`, `lines`, `unlock`, `data_bonus` |
 | `data/hub.json`, `data/story.json` | agent/hub (new files) | Rooms, perks, hub UI; story logs, hints, hub lines. All placeholders |
+| `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording; HUD `layout` and `look` (agent/ui-art) |
+| `data/ui.json` | agent/ui-art (new file) | Shared theme: colours, palette overrides, font sizes, panel, slider, bar |
+| `data/screens.json`, `data/title.json`, `data/menus.json` | agent/ui-art (new files) | End screens, title screen, settings panel and pause menu layout |
 | `data/fx.json` | agent/visuals (new file) | Post-processing, environment glow and fog, lit moments, wave fronts, combat effects |
-| `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
 | `data/enemy_models.json` | agent/enemy-models (new file) | `EnemyAnimator` (move threshold, speed scale, blend) and `EnemyCorpse` (death snapshots) |
 | `data/loadout.json` | agent/act-loadout (new file) | The loadout screen between acts (`ui`, `text`, `characters.<id>` role, kit lines, portrait shape), the hub's RESUME RUN text (`hub`), `enabled`. `ui.theme_path` names the shared UI theme (agent/ui-art); used when the file exists |
 | `data/models.json` | agent/weapon-models (new file) | Character, weapon and scanner models: holding, IK, animation, lamp, character-select close-up, Okafor's body |
@@ -320,6 +333,7 @@ Every number lives in data and is read through `Data`. Constants that are not tu
 | 7 Minimap and objective line | `test_hud_` |
 | 8 Power-ups and upgrades | `test_upgrades_` |
 | 9 Act 1 boss | `test_boss_` |
+| agent/ui-art | `test_ui_` |
 | agent/visuals | `test_fx_` |
 | agent/act-loadout | `test_run_loadout`, `test_run_loadout_save` |
 | agent/weapon-models | `test_weapon_models` |
