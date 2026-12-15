@@ -180,3 +180,11 @@ date and reason.
 - [ ] **How far a gunshot lights the room.** Placeholder: 6 m for 0.12 s. Enough to glimpse a room, or does
       it make shooting a free flashlight?
 - [ ] **Death imprint length.** A dead enemy's outline stays 9 s as ghost points. Useful or clutter?
+
+## Found with outfits, skins and buffs (2026-12-15, agent/cosmetics-buffs)
+
+- [ ] **Prices.** Outfits 30 / 45 / 70, skins 25 / 40 / 60, buffs 10 to 15 for level 1 rising 1.6x a level. Against what a run earns, are cosmetics too cheap next to rooms and perks?
+- [ ] **Which buffs each character gets.** Placeholder picks (see `data/shop.json buffs`). Should buffs ever change how a character plays, not only numbers?
+- [ ] **Skins per weapon or per character.** Today a skin belongs to the weapon, so two characters with the same weapon would share it. Fine once weapons are found in runs?
+- [ ] **Unlocks.** Every outfit and skin is for sale from the start. Should some come from story logs, bosses, endings or heat levels instead?
+
