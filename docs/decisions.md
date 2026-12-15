@@ -1158,3 +1158,11 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 
 - **Decision:** `scenes/enemies/drifter.tscn` uses `assets/models/enemies/enemy_drifter_meshy.tscn` (the Meshy glb turned 180° to face -Z). `data/enemy_models.json models.drifter.use_meshy` set to false brings back the Blender Drifter without touching the scene. **Why:** the user asked to replace the placeholder; the flag keeps a way back. **Alternatives:** a separate scene per model.
 - **Decision:** clips `move_original` (hunched lurch) for move and `attack` (overhead swing, 0.875 s, fits the 0.7 s windup) for attack, set in `data/enemy_models.json animator.clip_choice.enemy_drifter_meshy`. **Why:** from the top-down camera the lurch reads as a zombie and `move` reads as a small shuffle; `attack_original` is a slower, weaker swipe. **Alternatives:** the other pair, one flag flip away. `death_blast` is not used yet.
+
+## 2026-12-15: Drifter blast death on 30% of kills (user request)
+
+- **Decision:** a killed Meshy Drifter's corpse plays `death_blast` (thrown back) instead of `death` at a 30% chance, set per model in `data/enemy_models.json corpse.death_variants` (clip and chance). The roll is random per kill, not tied to the weapon. **Why:** the user asked for "the drifter_blast clip ... instead of the default death animation 30% of the time". **Alternatives:** play it only on explosive kills.
+
+## 2026-12-15: Drifter strikes 50/50 with its two attack clips (user request)
+
+- **Decision:** each Meshy Drifter attack picks `attack` (overhead swing, 0.9 s) or `attack_original` (slower swipe, 1.5 s) by weight, 50/50, from `data/enemy_models.json animator.clip_mix` (per model, per state). **Why:** the user asked for the Drifter to "swap between the 2 different hit animations 50/50"; the model has two attack clips and one flinch, so "hit animations" read as its strikes. **Alternatives:** two flinch clips (only one exists).

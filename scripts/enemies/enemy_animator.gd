@@ -19,8 +19,10 @@ extends Node
 ##  - wake: when a boss wakes, before it walks.
 ## A flinch or a wake plays once through, then idle or move take over again.
 ## A model can map a state to another of its clips (data/enemy_models.json animator.clip_choice,
-## by the model scene's file name): the Meshy Drifter walks with move_original. `current` keeps
-## the state's own name.
+## by the model scene's file name): the Meshy Drifter walks with move_original. It can also mix
+## clips for a state by weight (animator.clip_mix), picked each time the state's clip starts: the
+## Meshy Drifter strikes with attack or attack_original 50/50. `current` keeps the state's own
+## name; `last_clip` is the model clip that started last.
 ## Tuning: data/enemy_models.json "animator".
 
 const DATA_FILE: String = "enemy_models"
@@ -38,6 +40,7 @@ const ATTACK_STATES: Array[Enemy.State] = [Enemy.State.WINDUP, Enemy.State.LUNGI
 var current: StringName = &""
 var attacks_played: int = 0
 var flinches_played: int = 0
+var last_clip: StringName = &""
 
 var _enemy: Enemy
 var _player: AnimationPlayer
@@ -57,6 +60,8 @@ var _last_health: float = 0.0
 var _signalled: bool = false
 ## State clip -> the model's clip that plays for it (animator.clip_choice).
 var _choice: Dictionary = {}
+## State clip -> {model clip: weight} (animator.clip_mix).
+var _mix: Dictionary = {}
 
 
 func _ready() -> void:
@@ -81,11 +86,14 @@ func bind_model() -> void:
 	var model := get_node_or_null(model_path) as Node3D
 	_player = find_player(model)
 	_choice = {}
+	_mix = {}
 	current = &""
-	if model != null:
-		var key: String = "animator.clip_choice." + model.scene_file_path.get_file().get_basename()
-		if not model.scene_file_path.is_empty() and Data.has_value(DATA_FILE, key):
-			_choice = Data.section(DATA_FILE, key)
+	if model != null and not model.scene_file_path.is_empty():
+		var model_name: String = model.scene_file_path.get_file().get_basename()
+		if Data.has_value(DATA_FILE, "animator.clip_choice." + model_name):
+			_choice = Data.section(DATA_FILE, "animator.clip_choice." + model_name)
+		if Data.has_value(DATA_FILE, "animator.clip_mix." + model_name):
+			_mix = Data.section(DATA_FILE, "animator.clip_mix." + model_name)
 	if _player != null:
 		_play(IDLE)
 
@@ -97,6 +105,25 @@ func clip_for(anim: StringName) -> StringName:
 		if _player != null and _player.has_animation(chosen):
 			return chosen
 	return anim
+
+
+## The clip that starts for state clip `anim` given a roll in [0, 1): a weighted pick from its
+## clip_mix (only clips the model has), else clip_for.
+func start_clip_for(anim: StringName, roll: float) -> StringName:
+	if _mix.has(String(anim)) and _player != null:
+		var weights: Dictionary = _mix[String(anim)]
+		var total: float = 0.0
+		for clip: String in weights:
+			if _player.has_animation(clip):
+				total += float(weights[clip])
+		var left: float = roll * total
+		for clip: String in weights:
+			if not _player.has_animation(clip):
+				continue
+			left -= float(weights[clip])
+			if left < 0.0:
+				return StringName(clip)
+	return clip_for(anim)
 
 
 ## The AnimationPlayer inside a model scene (null without one).
@@ -169,9 +196,9 @@ func _on_woke() -> void:
 
 ## Plays `anim` once through from the start; idle or move take over when it ends.
 func _play_once(anim: StringName) -> void:
-	_oneshot_left = _player.get_animation(clip_for(anim)).length
 	_player.speed_scale = 1.0
 	_play(anim, true)
+	_oneshot_left = _player.get_animation(last_clip).length
 
 
 func _play(anim: StringName, restart: bool = false) -> void:
@@ -180,4 +207,5 @@ func _play(anim: StringName, restart: bool = false) -> void:
 	current = anim
 	if restart:
 		_player.stop()
-	_player.play(clip_for(anim), _blend)
+	last_clip = start_clip_for(anim, randf())
+	_player.play(last_clip, _blend)

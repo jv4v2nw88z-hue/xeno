@@ -464,7 +464,9 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Meshy Drifter imported: `assets/models/enemies/enemy_drifter_meshy.glb` (Meshy Agent `zombie-enemy-animator-v3`: idle, move, attack, death, flinch, plus death_blast, move_original, attack_original); checked in `test_model_meshy_import` (agent/meshy-drifter)
 - [x] Swap `scenes/enemies/drifter.tscn` to the Meshy Drifter (`enemy_drifter_meshy.tscn`); clips `move_original` and `attack`; fallback flag `data/enemy_models.json models.drifter.use_meshy`
 - [x] Enemy lidar points land on the real model (skinned too) instead of the capsule; test `test_enemy_scan_shape`
-- [ ] Use the Meshy Drifter's `death_blast` clip (explosive kills)
+- [x] Meshy Drifter's `death_blast` clip plays instead of death on 30% of kills (`data/enemy_models.json corpse.death_variants`)
+- [x] Meshy Drifter strikes with `attack` or `attack_original` 50/50 (`data/enemy_models.json animator.clip_mix`)
+- [ ] Check by eye that the slower `attack_original` swipe still lines up with the Drifter's hit (wind-up 0.7 s, clip 1.5 s)
 - [ ] Swap the title Drifter to the full Meshy Drifter once the Meshy Agent finishes its enemy clips (P0.2: the red shell on a skinned mesh)
 - [ ] WARDEN-7's rifle: a grey cel-shaded M16, built in Blender and attached in code by a cloud agent (user's call, Dec 15). The Meshy Agent armed packs (v2 review: 0.79 m rifle, forearms still clip in 12 of 13 clips) are dropped; no more Meshy credits on the gun
 - [ ] Button hover and select sounds (after the horror audio lands)

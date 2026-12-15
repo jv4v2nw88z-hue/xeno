@@ -181,7 +181,9 @@ func _check_kill(enemy: Enemy) -> void:
 	check(_enemy_points() - points_before >= burst, "the corpse paints the body at once (%d points)"
 		% (_enemy_points() - points_before))
 	var player: AnimationPlayer = EnemyAnimator.find_player(corpse.model)
-	check(player != null and player.current_animation == &"death", "the corpse plays death")
+	# death, or the model's death variant some of the time (corpse.death_variants; test_anim_extras).
+	check(player != null and player.current_animation == corpse.clip and corpse.clip in [&"death", &"death_blast"],
+		"the corpse plays its death clip (%s)" % corpse.clip)
 	var length: float = player.get_animation(&"death").length if player != null else 0.0
 	var frames: int = ceili((length + Data.num("enemy_models", "corpse.linger_s")) * Engine.physics_ticks_per_second) + ANIM_FRAMES
 	var snapshots: int = Data.floats("enemy_models", "corpse.snapshot_at").size() + 1
