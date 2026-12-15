@@ -26,7 +26,8 @@ extends Node3D
 ## still). Acts 2 to 4, their bosses and the endings are placeholders. Not
 ## built yet: the safe room's mod pick between floors.
 ## start_floor: begin on a later floor (run_pump_halls_02/03/boss.tscn, for playtests).
-## At the start, the hub's rooms and perks are applied to the player (HubRules.apply_to_player).
+## At the start, the hub's rooms and perks are applied to the player (HubRules.apply_to_player),
+## then the shop's character buffs and the equipped outfit and weapon skin (ShopRules).
 
 ## A new floor is in place and the player stands on its PlayerSpawn.
 signal floor_loaded(floor_id: String)
@@ -113,6 +114,11 @@ func _ready() -> void:
 	# The hub's rooms and perks (docs/contracts.md "Meta progression"), once per run.
 	if player != null:
 		HubRules.apply_to_player(player, GameState.active_modifiers)
+		# The shop (docs/contracts.md "Cosmetics and buffs"): character buffs, then the equipped
+		# outfit and weapon skin.
+		var who: String = String(player.get("character_id")) if "character_id" in player else GameState.selected_character
+		ShopRules.apply_to_player(player, GameState.meta, who)
+		ShopRules.apply_look(player, GameState.meta, who)
 	Events.floor_entered.emit(current_floor_id())
 
 
