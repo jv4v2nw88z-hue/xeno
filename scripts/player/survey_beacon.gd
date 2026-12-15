@@ -10,6 +10,8 @@ extends Node3D
 ## long-lasting map) but it tags on its first hit: the beacon is how a scout spots enemies early.
 ## Tuning: data/characters.json "<character>.beacon_*". Sound: data/audio.json beacon_*.
 
+## Live beacons join this group; the sensor HUD marks each one on screen (or on the screen edge).
+const GROUP: StringName = &"survey_beacon"
 const DATA_FILE: String = "characters"
 const AUDIO_FILE: String = "audio"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
@@ -54,6 +56,7 @@ func setup(id: String) -> void:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	# The emitter reads data/pulse.json in its own _ready (which runs first); the beacon's own
 	# reach replaces that.
 	emitter.range_m = _range_m
