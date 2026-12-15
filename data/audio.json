@@ -21,6 +21,8 @@
   "drifter_death_volume_db": 2.0,
   "drifter_attack_volume_db": 3.0,
   "player_hurt_volume_db": -4.0,
+  "player_hurt_ines_varga_sound": "player_hurt_light",
+  "player_hurt_ines_varga_volume_db": -6.0,
   "pickup_volume_db": -6.0,
   "reload_volume_db": -6.0,
   "dry_fire_volume_db": -8.0,
@@ -37,6 +39,8 @@
   "footstep_warden_7_pitch_variation": 0.06,
 
   "dodge_volume_db": -6.0,
+  "dodge_ines_varga_sound": "dodge_light",
+  "dodge_ines_varga_volume_db": -12.0,
 
   "footstep_drifter_sound": "footstep_drifter",
   "footstep_drifter_volume_db": -4.0,
@@ -65,8 +69,10 @@
   "footstep_ines_varga_bus": "SFX",
   "footstep_ines_varga_positional": false,
   "footstep_ines_varga_pitch_variation": 0.08,
-  "ability_survey_beacon_sound": "pickup_decoy",
+  "ability_survey_beacon_sound": "beacon_drop",
   "ability_survey_beacon_volume_db": -6.0,
+  "ability_survey_beacon_pickup_sound": "beacon_pickup",
+  "ability_survey_beacon_pickup_volume_db": -8.0,
   "beacon_ping_sound": "beacon_ping",
   "beacon_ping_volume_db": -4.0,
   "beacon_ping_max_distance_m": 35.0
