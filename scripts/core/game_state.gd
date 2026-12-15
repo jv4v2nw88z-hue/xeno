@@ -11,6 +11,9 @@ extends Node
 ## end_run(true, ending_id): the ending's data_bonus is added, and the meta save records the win,
 ## the ending seen, the character it was cleared with and the highest heat cleared. The heat level
 ## (heat_level, HeatRules) scales the run's salvaged data by HeatRules.data_mult() at the end.
+## Paused runs (the loadout screen between acts): pause_run(save) writes a RunSave snapshot to
+## run_save_path and goes to the hub without ending the run; resume_run() takes it back (once) and
+## loads the run scene, which restores it (take_resume, RunSave.restore).
 ##
 ## Salvaged data (docs/06-progression.md; amounts in data/run.json "salvage", all placeholders):
 ## kills (by enemy type), floor objectives, finished floors and a cleared act earn it, times the
