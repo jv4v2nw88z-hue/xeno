@@ -33,8 +33,9 @@ extends Enemy
 ##     pools   red rings under and around the player, then hazard pools (BossHazard) that hurt
 ##             anyone standing in them every tick_s for lifetime_s.
 ## - Scan gimmick: armoured plates. Every hit does armour_damage_mult of its damage, unless a scan
-##   in `exposed_by` ("pulse", "focus"; both if left out) touched it in the last exposed_s (the
-##   health bar turns gold). The passive sweep doesn't count. pulse_answer: an attack it starts at
+##   in `exposed_by` ("pulse", "focus", "tracker"; all three if left out) touched it in the last
+##   exposed_s (the health bar turns gold). "tracker" is Okafor's motion tracker ping
+##   (on_tracker_hit), his only scan: he has no pulse or focus beam. The passive sweep doesn't count. pulse_answer: an attack it starts at
 ##   once when a pulse hits it between attacks (pulse_answer_cooldown_s apart).
 ## - Phase 2 below phase2.health_frac: faster walk, shorter wind-ups and recovers, more globs, adds
 ##   or pools (phase2.<attack>_count_add).
@@ -75,6 +76,7 @@ const ERUPT: StringName = &"erupt"
 const BURROW: StringName = &"burrow"
 const EXPOSE_PULSE: String = "pulse"
 const EXPOSE_FOCUS: String = "focus"
+const EXPOSE_TRACKER: String = "tracker"
 const ENEMY_SCENE: String = "res://scenes/enemies/%s.tscn"
 ## Physics layer 1 (world): what a burrowed boss still collides with.
 const WORLD_LAYER: int = 1
@@ -103,6 +105,7 @@ var pattern: Array[StringName] = []
 var phase2_pattern: Array[StringName] = []
 var exposed_by_pulse: bool = true
 var exposed_by_focus: bool = true
+var exposed_by_tracker: bool = true
 ## An attack started at once when a pulse hits it between attacks (&"" = none).
 var pulse_answer: StringName = &""
 var pulse_answer_cooldown: float = 0.0
@@ -183,6 +186,7 @@ func _ready() -> void:
 		var by: Array = section["exposed_by"]
 		exposed_by_pulse = by.has(EXPOSE_PULSE)
 		exposed_by_focus = by.has(EXPOSE_FOCUS)
+		exposed_by_tracker = by.has(EXPOSE_TRACKER)
 	if section.has("pulse_answer"):
 		pulse_answer = StringName(String(section["pulse_answer"]))
 		pulse_answer_cooldown = _num("pulse_answer_cooldown_s")
@@ -213,6 +217,18 @@ func on_focus_hit(world_pos: Vector3, origin: Vector3) -> void:
 		return
 	super(world_pos, origin)
 	if exposed_by_focus:
+		_expose()
+	else:
+		wake()
+
+
+## Okafor's motion tracker pinged it while it moved (MotionTracker): tagged like a pulse, and exposed
+## if "tracker" is in exposed_by. It is silent, so it never starts the pulse_answer.
+func on_tracker_hit(world_pos: Vector3, origin: Vector3) -> void:
+	if burrowed:
+		return
+	super.on_pulse_hit(world_pos, origin)
+	if exposed_by_tracker:
 		_expose()
 	else:
 		wake()

@@ -60,6 +60,7 @@ var run_state: RunState = RunState.NONE
 var run_time_s: float = 0.0
 var run_kills: int = 0
 var run_data: int = 0
+## Scans this run: lidar pulses (Events.pulse_emitted) and Okafor's tracker pings (Events.tracker_pinged).
 var run_pulses: int = 0
 var run_pickups: int = 0
 var run_damage: float = 0.0
@@ -94,6 +95,7 @@ func _ready() -> void:
 	Events.player_died.connect(_on_player_died)
 	Events.player_damaged.connect(_on_player_damaged)
 	Events.pulse_emitted.connect(_on_pulse_emitted)
+	Events.tracker_pinged.connect(_on_tracker_pinged)
 	Events.pickup_collected.connect(_on_pickup_collected)
 	Events.objective_completed.connect(_on_objective_completed)
 	Events.floor_completed.connect(_on_floor_completed)
@@ -440,6 +442,12 @@ func _on_player_damaged(amount: float, _health: float, _source: Vector3) -> void
 
 
 func _on_pulse_emitted(_origin: Vector3, _radius: float, _source: Node) -> void:
+	if run_state == RunState.RUNNING:
+		run_pulses += 1
+
+
+## Okafor's tracker pings count as his scans (his pulse key pings instead of pulsing).
+func _on_tracker_pinged(_origin: Vector3, _found: int, _source: Node) -> void:
 	if run_state == RunState.RUNNING:
 		run_pulses += 1
 

@@ -226,10 +226,19 @@ func _force(attack_name: StringName) -> void:
 func _check_exposure() -> void:
 	await _wait_idle()
 	_player.invulnerable_left = SAFE_S
-	var by: Array = Data.section(ENEMY_FILE, _key.trim_suffix(".")).get("exposed_by", [Boss.EXPOSE_PULSE, Boss.EXPOSE_FOCUS])
+	var by: Array = Data.section(ENEMY_FILE, _key.trim_suffix(".")).get("exposed_by", [Boss.EXPOSE_PULSE, Boss.EXPOSE_FOCUS, Boss.EXPOSE_TRACKER])
 	_boss.exposed_left = 0.0
 	_boss.on_focus_hit(_boss.global_position, _player.global_position)
 	check(_boss.is_exposed() == by.has(Boss.EXPOSE_FOCUS), "the focus beam %s it" % ("exposes" if by.has(Boss.EXPOSE_FOCUS) else "does not expose"))
+	_boss.exposed_left = 0.0
+	_boss.on_tracker_hit(_boss.global_position, _player.global_position)
+	check(_boss.is_exposed() == by.has(Boss.EXPOSE_TRACKER) and by.has(Boss.EXPOSE_TRACKER),
+		"Okafor's tracker ping exposes it (he has no pulse or focus beam)")
+	var bar := _boss.get_node("HealthBar") as BossHealthBar
+	_boss.exposed_left = 0.0
+	bar._process(0.0)
+	var hint_key: String = "hint_both" if by.has(Boss.EXPOSE_PULSE) and by.has(Boss.EXPOSE_FOCUS) else ("hint_pulse" if by.has(Boss.EXPOSE_PULSE) else "hint_focus")
+	check(bar.hint_text() == Data.text("hud", "boss_bar." + hint_key), "its bar's hint fits it: %s" % bar.hint_text())
 	_boss.exposed_left = 0.0
 	var started: int = _boss.attacks_started
 	var answer: String = Data.text(ENEMY_FILE, _key + "pulse_answer") if Data.has_value(ENEMY_FILE, _key + "pulse_answer") else ""

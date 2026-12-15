@@ -76,5 +76,19 @@
     "beacon_fill_alpha": 0.22,
     "beacon_dot_px": 2.0,
     "beacon_line_px": 2.0
+  },
+  "_boss_bar_doc": "The boss health bar's exposure cue (BossHealthBar; Brian, Dec 15, 2026: yes to showing when a boss is open to full damage). The caption reads caption_armoured, and caption_exposed while a scan has exposed it; then the fill and caption pulse at exposed_pulse_hz (faintest exposed_pulse_min_alpha), a thin strip under the bar counts the exposure down (timer_px high), and exposed_sound (a file in assets/audio/sfx/) plays when it opens (data/audio.json boss_exposed_volume_db / _pitch_scale). Under the bar a hint says how to break the armour for the boss's exposed_by and the player's scanner (hint_pulse, hint_focus, hint_both, hint_tracker), until the player has exposed it hint_until_exposes times. Placeholders.",
+  "boss_bar": {
+    "caption_armoured": "ARMOURED",
+    "caption_exposed": "EXPOSED",
+    "exposed_pulse_hz": 4.0,
+    "exposed_pulse_min_alpha": 0.6,
+    "timer_px": 4.0,
+    "exposed_sound": "beacon_ping",
+    "hint_pulse": "PULSE IT TO BREAK THE ARMOUR",
+    "hint_focus": "HOLD THE FOCUS BEAM ON IT TO BREAK THE ARMOUR",
+    "hint_both": "PULSE IT OR FOCUS ON IT TO BREAK THE ARMOUR",
+    "hint_tracker": "PING IT WHILE IT MOVES TO BREAK THE ARMOUR",
+    "hint_until_exposes": 3
   }
 }

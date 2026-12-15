@@ -114,7 +114,13 @@ func run_checks() -> void:
 	_noises.clear()
 	_pulses = 0
 	_tagged.clear()
+	var run_state: GameState.RunState = GameState.run_state
+	GameState.run_state = GameState.RunState.RUNNING
+	var scans_before: int = GameState.run_pulses
 	check(_player.try_pulse() and tracker.pings == 1, "the pulse key pings the tracker")
+	check(GameState.run_pulses == scans_before + 1, "the run counts the ping as a scan (SCANS on the summary)")
+	GameState.run_pulses = scans_before
+	GameState.run_state = run_state
 	check(tracker.last_found.has(mover) and _tagged.has(mover), "the walking Drifter shows (tagged), behind a wall")
 	check(not tracker.last_found.has(still) and not _tagged.has(still), "the still one shows nothing")
 	check(_noises.is_empty() and _pulses == 0, "the ping is silent: no noise, no pulse")

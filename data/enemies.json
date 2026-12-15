@@ -461,7 +461,7 @@
     }
   },
   "boss_act2": {
-    "_doc": "Act 2 boss (PLACEHOLDER design, invented for the playtest; docs/07-story-world.md says only that Crew quarters brings the first Mimics): every name, number and line here is a placeholder. A thin, fast thing that wears the crew's shapes. Pattern: lash (a swipe in a fan in front of it), blink (a red ring beside the player, then it is there and strikes), summon (Drifters out of the dark). Scan gimmick: only the focus beam exposes it (exposed_by); pulses wake it but its armour holds. Phase 2: it blinks more and calls more Drifters.",
+    "_doc": "Act 2 boss (PLACEHOLDER design, invented for the playtest; docs/07-story-world.md says only that Crew quarters brings the first Mimics): every name, number and line here is a placeholder. A thin, fast thing that wears the crew's shapes. Pattern: lash (a swipe in a fan in front of it), blink (a red ring beside the player, then it is there and strikes), summon (Drifters out of the dark). Scan gimmick: only the focus beam exposes it (exposed_by), or Okafor's tracker ping since he has no beam; pulses wake it but its armour holds. Phase 2: it blinks more and calls more Drifters.",
     "_placeholder": ["display_name", "wake_radius_m", "move_speed_mps", "max_health", "armour_damage_mult", "exposed_s", "exposed_by", "pattern", "phase2", "emp_damage", "voice", "health_bar", "defeat_burst_points", "lash", "blink", "summon"],
     "display_name": "THE HOST",
     "move_speed_mps": 3.2,
@@ -492,7 +492,7 @@
     "max_health": 900,
     "armour_damage_mult": 0.3,
     "exposed_s": 2.5,
-    "exposed_by": ["focus"],
+    "exposed_by": ["focus", "tracker"],
     "emp_damage": 150,
     "pattern": ["lash", "blink", "lash", "summon", "blink"],
     "lash": {
@@ -593,7 +593,7 @@
     "max_health": 1000,
     "armour_damage_mult": 0.3,
     "exposed_s": 3.0,
-    "exposed_by": ["pulse"],
+    "exposed_by": ["pulse", "tracker"],
     "emp_damage": 150,
     "pulse_answer": "nova",
     "pulse_answer_cooldown_s": 6.0,
