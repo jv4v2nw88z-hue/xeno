@@ -19,6 +19,8 @@ var _failures: PackedStringArray = PackedStringArray()
 ## Headless test runs never touch the player's real save (user://meta.json): each scene gets its own
 ## fresh meta file (named by project folder hash and scene), deleted when it finishes.
 const SCENE_META_PATTERN: String = "user://test_meta_%d_%s.json"
+## The same for the paused-run save (user://run_save.json).
+const SCENE_RUN_SAVE_PATTERN: String = "user://test_run_save_%d_%s.json"
 
 
 func _ready() -> void:
@@ -36,6 +38,8 @@ func _use_test_meta() -> void:
 	if FileAccess.file_exists(GameState.meta_path):
 		DirAccess.remove_absolute(GameState.meta_path)
 	GameState.load_meta()
+	GameState.run_save_path = SCENE_RUN_SAVE_PATTERN % [ProjectSettings.globalize_path("res://").hash(), scene_file_path.get_file().get_basename()]
+	GameState.discard_saved_run()
 
 
 func is_headless() -> bool:
@@ -72,6 +76,8 @@ func _run_headless() -> void:
 	print("RESULT %s: %d checks, %d failed" % [scene_file_path, _checks, _failures.size()])
 	if GameState.meta_path != GameState.DEFAULT_META_PATH and FileAccess.file_exists(GameState.meta_path):
 		DirAccess.remove_absolute(GameState.meta_path)
+	if GameState.run_save_path != GameState.DEFAULT_RUN_SAVE_PATH:
+		GameState.discard_saved_run()
 	await _stop_audio()
 	get_tree().quit(_failures.size())
 
