@@ -452,6 +452,10 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 
 - [x] `TitleStage`: WARDEN-7 in a kit-built pump hall, lights, camera drift, lidar sweep and pulse, hidden Drifter as red points; test `test_ui_title_stage`
 - [x] Menu on the left over a shade; logo flicker-in; focused button grows
-- [ ] Brian: make `Title_Idle`, the turbine, the tube light and the beacon in Meshy (no code needed)
+- [x] Meshy pieces in: `Title_Idle` on WARDEN-7 (text-to-motion on an API rig of his 10k mesh, keys rescaled to his centimetre rig), turbine, tube light, beacon, and the Meshy Drifter baked mid-shamble for its red points (`assets/models/props/meshy/`)
+- [x] A Meshy piece ignores `glow` and the brownout hide (only placeholders glow)
+- [ ] Check `Title_Idle` by eye in the running title (head scan reads? feet planted? rifle IK fights the clip's arms?)
+- [ ] Swap the title Drifter to the full Meshy Drifter once the Meshy Agent finishes its enemy clips (P0.2: the red shell on a skinned mesh)
+- [ ] WARDEN-7's rifle: a grey cel-shaded M16, built in Blender and attached in code by a cloud agent (user's call, Dec 15). The Meshy Agent armed packs (v2 review: 0.79 m rifle, forearms still clip in 12 of 13 clips) are dropped; no more Meshy credits on the gun
 - [ ] Button hover and select sounds (after the horror audio lands)
 - [ ] Tune the look on a real screen (light levels, point size, camera framing)
