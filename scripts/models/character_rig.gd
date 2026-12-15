@@ -114,6 +114,9 @@ var dead: bool = false
 var silhouette: bool = false
 ## On a display stand (the hub preview turns it about a point off its feet): moving never walks it.
 var on_stand: bool = false
+## Skinned mode: a clip the idle state plays instead of the idle clip, when the model has it (the
+## title stage's Title_Idle; docs/title-scene.md). Empty or missing: the idle clip, as before.
+var stand_clip: String = ""
 ## How much the rig is walking (0 still .. 1 full stride), smoothed; tests and the preview read it.
 var walk_amount: float = 0.0
 
@@ -360,6 +363,8 @@ func _play(state: String, blend: float) -> void:
 	if anim == null:
 		return
 	var clip: String = clip_for(state)
+	if state == ANIM_IDLE and not stand_clip.is_empty() and anim.has_animation(stand_clip):
+		clip = stand_clip
 	if anim.has_animation(clip):
 		anim.play(clip, blend)
 

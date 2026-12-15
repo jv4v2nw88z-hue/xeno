@@ -7,6 +7,10 @@ extends Control
 ## title in a bracketed panel; Back or ui_cancel closes it and saves to user://settings.json, the
 ## same file the pause menu writes) and QUIT. Keyboard and gamepad focus starts on START.
 ## Colours come from the theme, so a palette change (here or in the pause menu) recolours the screen.
+## With data/title.json stage.enabled (the default) the backdrop is the 3D title stage (TitleStage:
+## WARDEN-7 in a dark pump hall swept by his lidar, docs/title-scene.md) and the logo and menu sit on
+## the left over a dark shade; off, the flat backdrop (derelict room and point field) as before.
+## The logo flickers in on open (logo_reveal) and the focused button grows a little (layout.hover_*).
 ## Tuning: data/title.json. Layout of the settings rows: data/menus.json.
 
 signal settings_opened()
@@ -59,6 +63,8 @@ var _settings_layer: Control
 var _field: ColorRect
 var _logo_material: ShaderMaterial
 var _field_material: ShaderMaterial
+## The 3D backdrop, or null when data/title.json stage.enabled is false.
+var stage: TitleStage
 
 
 func _ready() -> void:
@@ -129,6 +135,8 @@ func _notification(what: int) -> void:
 
 ## The shaders take the theme's colours (they are not themed controls, so they follow by hand).
 func _apply_colors() -> void:
+	if _field_material == null:
+		return
 	_field_material.set_shader_parameter(&"dot_color", UiTheme.color("text"))
 	_field_material.set_shader_parameter(&"danger_color", UiTheme.color("danger"))
 
@@ -137,6 +145,23 @@ func _fade_in() -> void:
 	modulate.a = 0.0
 	var tween: Tween = create_tween()
 	tween.tween_property(self, ^"modulate:a", 1.0, Data.num(TITLE_FILE, "fade_in_s"))
+	_reveal_logo()
+
+
+## The logo flickers on like a failing sign: its alpha steps through logo_reveal.steps, one every
+## step_s, after delay_s.
+func _reveal_logo() -> void:
+	var steps: PackedFloat32Array = Data.floats(TITLE_FILE, "logo_reveal.steps")
+	if steps.is_empty():
+		return
+	logo.modulate.a = 0.0
+	var tween: Tween = create_tween()
+	tween.tween_interval(Data.num(TITLE_FILE, "logo_reveal.delay_s"))
+	var step_s: float = Data.num(TITLE_FILE, "logo_reveal.step_s")
+	for alpha: float in steps:
+		tween.tween_callback(func() -> void: logo.modulate.a = alpha)
+		tween.tween_interval(step_s)
+	tween.tween_callback(func() -> void: logo.modulate.a = 1.0)
 
 
 func _build() -> void:
@@ -146,12 +171,19 @@ func _build() -> void:
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
-	# The derelict control room with its CRTs and code rain, then the drifting lidar points over it.
-	var room := UiDerelictRoom.new()
-	room.name = "Room"
-	room.modulate.a = Data.num(TITLE_FILE, "room_alpha")
-	add_child(room)
-	_build_field()
+	if Data.flag(TITLE_FILE, "stage.enabled"):
+		# The 3D hall with WARDEN-7, and a dark band on the left so the menu reads over it.
+		stage = TitleStage.new()
+		stage.name = "Stage"
+		add_child(stage)
+		add_child(_build_shade())
+	else:
+		# The derelict control room with its CRTs and code rain, then the drifting lidar points over it.
+		var room := UiDerelictRoom.new()
+		room.name = "Room"
+		room.modulate.a = Data.num(TITLE_FILE, "room_alpha")
+		add_child(room)
+		_build_field()
 	var lines := UiScanlines.new()
 	lines.name = "Scanlines"
 	lines.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -174,11 +206,41 @@ func _build_field() -> void:
 	add_child(_field)
 
 
+## Black fading to clear across stage.shade_width_px from the left edge.
+func _build_shade() -> TextureRect:
+	var width: float = Data.num(TITLE_FILE, "stage.shade_width_px")
+	var fade: float = Data.num(TITLE_FILE, "stage.shade_fade_px")
+	var alpha: float = Data.num(TITLE_FILE, "stage.shade_alpha")
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.0, 0.0, 0.0, alpha))
+	gradient.set_color(1, Color(0.0, 0.0, 0.0, 0.0))
+	gradient.add_point(clampf((width - fade) / width, 0.0, 1.0), Color(0.0, 0.0, 0.0, alpha))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill_from = Vector2.ZERO
+	texture.fill_to = Vector2.RIGHT
+	var shade := TextureRect.new()
+	shade.name = "Shade"
+	shade.texture = texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	shade.offset_right = width
+	return shade
+
+
 func _build_column() -> void:
 	var center := CenterContainer.new()
 	center.name = "Center"
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if stage != null:
+		# Left of the hero: centred up and down in a band menu_left_px from the left edge.
+		center.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+		center.offset_left = Data.num(TITLE_FILE, "stage.menu_left_px")
+		center.offset_right = center.offset_left + Data.num(TITLE_FILE, "layout.logo_width_px")
+	else:
+		center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var column := VBoxContainer.new()
 	column.name = "Column"
@@ -309,9 +371,18 @@ func _menu_button(menu: VBoxContainer, node_name: String, text: String, action: 
 	button.mouse_entered.connect(func() -> void:
 		if button.focus_mode != Control.FOCUS_NONE:
 			button.grab_focus())
+	# The focused button grows a little from its centre (a nudge, not a layout change).
+	button.focus_entered.connect(_scale_button.bind(button, Data.num(TITLE_FILE, "layout.hover_scale")))
+	button.focus_exited.connect(_scale_button.bind(button, 1.0))
 	menu.add_child(button)
 	_menu_buttons.append(button)
 	return button
+
+
+func _scale_button(button: Button, to: float) -> void:
+	button.pivot_offset = button.size * 0.5
+	var tween: Tween = button.create_tween()
+	tween.tween_property(button, ^"scale", Vector2.ONE * to, Data.num(TITLE_FILE, "layout.hover_s"))
 
 
 ## While the settings are open the menu underneath is hidden (kept in the layout so nothing moves)
