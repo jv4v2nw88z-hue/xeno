@@ -179,6 +179,11 @@ func _force(attack_name: StringName) -> void:
 			check(_alive_adds() - adds_before == want, "summon: %d adds join the fight (%d)" % [want, _alive_adds() - adds_before])
 			var ids: Array = Data.section(ENEMY_FILE, _key + "summon")["enemies"]
 			check(_boss.summoned.all(func(e: Enemy) -> bool: return ids.has(String(e.enemy_type))), "summon: the adds are its summon.enemies %s" % [ids])
+			# An add that is freed drops out of the list (no error from the freed node).
+			var alive: int = _boss.alive_summons()
+			if alive > 0:
+				_boss.summoned[0].free()
+				check(_boss.alive_summons() == alive - 1, "summon: a freed add drops out of its adds")
 			# The adds wait (still alive) so the rest of the test is about the boss.
 			for add: Enemy in _boss.summoned:
 				add.process_mode = Node.PROCESS_MODE_DISABLED
@@ -309,13 +314,13 @@ func _clear_arena() -> void:
 	for group: StringName in [BossHazard.GROUP, BossProjectile.GROUP]:
 		for node: Node in get_tree().get_nodes_in_group(group):
 			node.queue_free()
+	_boss.alive_summons()
 	for add: Enemy in _boss.summoned:
-		if is_instance_valid(add) and not add.dead:
-			add.process_mode = Node.PROCESS_MODE_DISABLED
+		add.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _alive_adds() -> int:
-	return _boss.summoned.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and not e.dead).size()
+	return _boss.alive_summons()
 
 
 func _exit() -> ExitZone:

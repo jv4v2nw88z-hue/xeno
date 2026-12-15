@@ -569,9 +569,19 @@ func _blink() -> void:
 			_landed(&"blink")
 
 
+## Drops the adds that died or were freed from `summoned`; returns how many are left.
+func alive_summons() -> int:
+	# Untyped loop: a freed add can't go through a typed loop variable or lambda argument.
+	var alive: Array[Enemy] = []
+	for add: Variant in summoned:
+		if is_instance_valid(add) and not (add as Enemy).dead:
+			alive.append(add as Enemy)
+	summoned = alive
+	return summoned.size()
+
+
 func _summon() -> void:
-	summoned = summoned.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and not e.dead)
-	var room: int = _attack_int(&"summon", "max_alive") - summoned.size()
+	var room: int = _attack_int(&"summon", "max_alive") - alive_summons()
 	var count: int = mini(_count(&"summon"), room)
 	var ids: Array = Data.section(DATA_FILE, String(enemy_type) + ".summon")["enemies"]
 	var radius: float = _attack_num(&"summon", "radius_m")
@@ -760,9 +770,9 @@ func _die() -> void:
 			cloud.add_point(global_position + Vector3(cos(angle) * r, randf() * tag.outline_height_m, sin(angle) * r), PointCloud.PointType.ENEMY, death_burst_lifetime)
 	_cue(&"defeat")
 	if Data.has_value(DATA_FILE, _key + "summon.die_with_boss") and _flag("summon.die_with_boss"):
+		alive_summons()
 		for add: Enemy in summoned:
-			if is_instance_valid(add) and not add.dead:
-				add.on_emp(global_position)
+			add.on_emp(global_position)
 	summoned.clear()
 	# Dead before anyone hears of it, so the objective tracker already counts it out.
 	dead = true
