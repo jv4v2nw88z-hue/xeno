@@ -1004,3 +1004,36 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   lintel inside the close light got no light and drew solid black over the point cloud, against the
   rule that nothing black ever covers the grid. **Alternatives:** a minimum light level before a lit
   copy draws; keep lintels out of the reveal index; a lower close light.
+
+## 2026-12-15: Meshy AI workflow tools (agent/meshy-setup, user request)
+
+- **Decision:** Meshy models come in through repo-side tools only: `docs/meshy-workflow.md` (the
+  guide), `data/meshy.json` (budgets per file prefix, the shared 24-bone rig, API defaults),
+  `MeshyRules` + the import hook `scripts/models/meshy_import.gd`, the drop checker
+  `tools/godot/meshy_check.gd`, the Blender helper `tools/blender/meshy_prepare.py`,
+  `tools/meshy/apply_import_settings.py`, a standard-library REST client `tools/meshy/meshy_api.py`,
+  and the `meshy-import` skill. **Why:** the user asked for an easy Meshy workflow; repeatable scripts
+  work in every worktree and cloud session without extra installs. **Alternatives:** Meshy's own
+  Blender add-on, Godot plugin, MCP server and CLI (all official; listed as optional installs in the
+  guide, not installed without asking).
+- **Decision:** every Meshy character and clip uses WARDEN-7's rig (Meshy's mixamo template, 24
+  bones, no fingers); the checker, the Blender helper and the import hook refuse anything else.
+  Meshy makes whole-body clips only; aim, IK, recoil, fire and reload stay in code. **Why:** one rig
+  means `SkinnedPose`'s bone map and every clip work on every character. **Alternatives:** a rig per
+  character (bone maps per character in data); Meshy's finger rig (more bones, no use top-down).
+- **Decision:** raw downloads go in `assets/_incoming/`, git-ignored and skipped by Godot through a
+  committed `.gdignore`; only renamed, checked files go into `assets/models/`. **Why:** a known place
+  for agents to find drops, with no import noise or accidental commits of 40 MB files.
+  **Alternative:** a folder outside the repo (agents in worktrees can't see it).
+- **Decision:** the API key lives only in the `MESHY_API_KEY` user environment variable; tools read
+  it from there, never from a file, and `.gitignore` now catches `.env`, `*.key` and `*api_key*`
+  files. **Why:** keys must never reach the repo or the chat. **Alternative:** a git-ignored key file
+  (one mistake from a commit).
+- **Decision:** `MeshyRules` reads `data/meshy.json` itself and writes the unseen-layer rule out
+  instead of calling `Data` and `LevelRules`. **Why:** the import hook runs in the editor and the
+  checker as a `-s` script, where the game's autoloads are missing; `LevelRules`' dependencies use
+  `Data`. `test_model_meshy_import` checks the values agree. **Alternative:** make `Data` a tool
+  autoload (changes every editor session).
+- **Decision:** the import hook is not set on the two Meshy files already in the repo. **Why:** it
+  would change their import (and the rifle is over the gear budget, so every import would warn);
+  that is for whoever reworks them. **Alternative:** apply it now.

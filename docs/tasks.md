@@ -359,6 +359,24 @@ Contracts: `docs/contracts.md`.
 - [ ] Lidar puck, fire/reload/death clips, outfit paint mask, strafe clips (open-questions.md)
 - [ ] Rifle: a removable magazine and a lower-poly version (open-questions.md); marker positions are placeholders
 
+## Meshy AI workflow (2026-12-15, agent/meshy-setup)
+
+Guide: `docs/meshy-workflow.md`. Skill: `meshy-import`.
+
+- [x] `data/meshy.json`: budgets per prefix, the shared 24-bone rig, loop clips, Blender and API defaults
+- [x] Import hook `scripts/models/meshy_import.gd` on `MeshyRules` (layer rule, looping clips, warnings)
+- [x] Drop checker `tools/godot/meshy_check.gd` (works on files outside `res://`)
+- [x] Blender helper `tools/blender/meshy_prepare.py`: clip merge on the shared rig, renames, decimate, texture shrink, static scale/origin; tested headless on scratch copies of WARDEN-7 and the rifle
+- [x] `tools/meshy/apply_import_settings.py` and `tools/meshy/meshy_api.py` (REST v2, key from `MESHY_API_KEY`, `--dry-run`), offline tests in `tools/meshy/test_meshy_tools.py`
+- [x] `assets/_incoming/` drop folder (git-ignored, `.gdignore`); key-file patterns in `.gitignore`
+- [x] `test_model_meshy_import`
+- [ ] User: set `MESHY_API_KEY` as a Windows user environment variable (only for the API route)
+- [ ] User: decide on the optional installs (Meshy for Blender, Meshy for Godot, Meshy MCP for Claude Code, Meshy CLI)
+- [ ] Try the API on a real task: does `meshy_api.py list --type rig` show the web app's WARDEN-7 rig? (decides whether clips can be made through the API)
+- [ ] First new clips for WARDEN-7 (rifle-ready idle, strafes, walk back, hit, death) through `meshy_prepare.py`
+- [ ] `test_upgrades_new_mods` fails 3 ghost-trail checks on this branch and without its changes (from main at 32a2475; not touched here)
+- [ ] Run `apply_import_settings.py` on `char_warden_7_meshy.glb` and `wpn_assault_rifle_meshy.glb` when they are next reworked
+
 ## End-to-end playtest (2026-12-15, agent/e2e-playtest)
 
 Report: `docs/playtest/report-2026-12-15.md`. Bot: `tools/playtest/e2e_bot.tscn`.

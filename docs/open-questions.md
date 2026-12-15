@@ -260,6 +260,12 @@ date and reason.
 - [ ] **The Meshy rifle's magazine** is part of the one mesh, so the reload slides a borrowed spare in
       while the rifle's own stays put. Cut it out as its own piece in Blender?
 - [ ] **The Meshy rifle is 22k triangles** against the 2,000 gear budget (LODs are on). Decimate it?
+- [ ] **Meshy clips through the API or the web app?** The API animates only its own rig tasks; if the
+      web app's rig of WARDEN-7 is not one of them, his new clips are made in the web app and merged
+      with `tools/blender/meshy_prepare.py` (docs/meshy-workflow.md). Which do we use by default?
+- [ ] **The Meshy rifle file is 30,000 triangles** as `meshy_check.gd` counts it (the note above says
+      22k). `meshy_prepare.py --length-m 1.0` takes it to 2,000 in a test; is that look good enough, or
+      Remesh it in Meshy?
 - [ ] **Weapon skins on the Meshy rifle** tint the whole rifle (45% mix over the texture), and a glowing
       skin glows all of it. A paint mask?
 
