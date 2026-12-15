@@ -14,14 +14,16 @@
     "pity_kills": 6,
     "max_alive": 6
   },
-  "_boss_restock_doc": "Ammo on boss floors (BossAmmoRestock, scripts/pickups/boss_ammo_restock.gd; Brian, Dec 15, 2026: yes to boss ammo). While a boss is awake, first_delay_s after it wakes and then every interval_s, if the player's rounds in all (magazine plus reserve) are at or under below_fraction of their weapon's reserve_max, a pickup_id box drops distance_m from the player, away from the boss when it can (try_angles_deg from the away direction). One restock box at a time; the next waits interval_s after the last was taken. Placeholders, tuned with the end-to-end bot.",
+  "_boss_restock_doc": "Ammo on boss floors (BossAmmoRestock, scripts/pickups/boss_ammo_restock.gd; Brian, Dec 15, 2026: yes to boss ammo). While a boss is awake, first_delay_s after it wakes and then every interval_s, if the player's rounds in all (magazine plus reserve) are at or under below_fraction of their weapon's reserve_max, a pickup_id box drops distance_m from the player, away from the boss when it can (try_angles_deg from the away direction). One restock box at a time; the next waits interval_s after the last was taken. The box's floor must be within max_floor_step_m of the player's floor (no rocks or ledges); a box nobody takes for move_after_s is dropped again near the player. Placeholders, tuned with the end-to-end bot.",
   "boss_restock": {
     "enabled": true,
     "pickup_id": "ammo",
     "first_delay_s": 8.0,
     "interval_s": 14.0,
-    "below_fraction": 0.5,
+    "below_fraction": 0.25,
     "distance_m": 6.0,
+    "max_floor_step_m": 0.5,
+    "move_after_s": 12.0,
     "try_angles_deg": [0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]
   }
 }

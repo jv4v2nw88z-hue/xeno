@@ -18,6 +18,7 @@ const SAFE_S: float = 1000.0
 ## Short waits for the test, so it runs fast (the data values are checked first).
 const TEST_DELAY_S: float = 0.3
 const TEST_INTERVAL_S: float = 0.5
+const TEST_MOVE_S: float = 0.4
 ## Where the player stands from the boss for the check (metres on the ground).
 const PLAYER_OFFSET: Vector3 = Vector3(0.0, 0.0, 5.0)
 const LOW_MAGAZINE: int = 3
@@ -76,6 +77,17 @@ func run_checks() -> void:
 	check(absf(box.global_position.y - _player.global_position.y) < 1.0, "on the floor")
 	await wait_physics_frames(_frames(TEST_INTERVAL_S * 2.0))
 	check(_restock.restocks == 1, "only one restock box lies on the floor at a time")
+	check(is_equal_approx(_restock.move_after_s, Data.num(DATA_FILE, KEY + "move_after_s")), "it reads move_after_s")
+	_restock.box_age_s = 0.0
+	_restock.move_after_s = TEST_MOVE_S
+	await wait_physics_frames(_frames(TEST_MOVE_S * 1.5))
+	check(_restock.moves == 1 and _restock.restocks == 1 and _restock.current_box() != null and _restock.current_box() != box,
+		"a box nobody takes is dropped again near the player, not counted as a new one (moves %d, restocks %d)" % [_restock.moves, _restock.restocks])
+	box = _restock.current_box()
+	if box == null:
+		return
+	check(absf(box.global_position.y - _player.global_position.y) < 1.0, "the moved box is on the player's floor too")
+	_restock.move_after_s = SAFE_S
 
 	var reserve_before: int = _player.gun.reserve
 	check(box.try_collect(_player) and _player.gun.reserve == reserve_before + Data.integer("pickups", "ammo.amount"),
