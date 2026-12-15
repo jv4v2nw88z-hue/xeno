@@ -242,3 +242,12 @@ date and reason.
 - [ ] **Flare-lit rooms are a bit darker** now that the avatar lamp no longer adds to them. Raise flare
       energy, or is the darker look right?
 - [ ] **Hand-painted model textures and slime drips** as in the reference image, or keep flat colours?
+
+## Boss ammo (end-to-end playtest, Dec 15, 2026)
+
+- [ ] **How does a player restock during a boss fight?** Bosses have 900 to 1925 health (act
+      `enemy_health_mult` included) against 90 starting rifle rounds and a 180 reserve cap, and
+      armour cuts 70% unless exposed. The bot ran dry at 6% (Act 1) and 49% (Act 2). Options: ammo
+      crates in the arena on a timer, summons that always drop ammo, a refill on entering the boss
+      room, a melee or a weak infinite sidearm, or lower boss health. Should the act health step
+      apply to bosses at all?

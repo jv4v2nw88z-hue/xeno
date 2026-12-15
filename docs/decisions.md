@@ -966,3 +966,19 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 
 - **Decision:** the user's Meshy AI model of WARDEN-7 (rigged, Idle_02, Walking and Running) is stored as `assets/models/characters/char_warden_7_meshy.glb` through Git LFS, with default import settings (scale 1.0) and its three textures extracted by Godot. It is **not wired into the game yet**: the player still uses the code-animated rigid-part `char_warden_7.tscn`. **Why:** the request was to add the file; swapping the player model changes how the character is built and animated (skinned mesh and baked clips instead of rigid parts in code), which is a design change to flag, not make silently. **Alternatives:** replace `char_warden_7.tscn` now; convert it to a text scene like the other models.
 - **Licence:** Meshy gives CC BY 4.0 for free-plan output and ownership for paid-plan output; both fit the licence rule. The user made it on a paid plan, so the team owns it and no credit is needed. This is the first AI-generated model, which bears on the open question "Art source" in `docs/open-questions.md`.
+
+## 2026-12-15: Debug HUD hidden by default (end-to-end playtest)
+
+- **Decision:** the debug HUD (FPS, point counts, pulse state, key hints) starts hidden in every
+  scene (`data/view.json debug_hud_visible: false`); F3 (action `debug_overlay`) shows and hides it
+  together with the director overlay. **Why:** it covered the boss health bar and the safe room
+  message in every run, and the user wants the playtest to look like the finished game.
+  **Alternatives:** a separate key; hide it only in run scenes; move it to a corner.
+
+## 2026-12-15: Lit copies drop faces turned away from the light (end-to-end playtest)
+
+- **Decision:** `shaders/lit_reveal_common.gdshaderinc` discards wall, floor and prop faces whose
+  normal points away from the light; enemy flesh keeps its dark side. **Why:** the top of a doorway
+  lintel inside the close light got no light and drew solid black over the point cloud, against the
+  rule that nothing black ever covers the grid. **Alternatives:** a minimum light level before a lit
+  copy draws; keep lintels out of the reveal index; a lower close light.
