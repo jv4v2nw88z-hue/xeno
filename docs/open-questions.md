@@ -77,3 +77,9 @@ date and reason.
 - [ ] **Between floors.** The design puts a safe room and a mod pick between floors. Today the next floor
       loads at once.
 - [ ] **Minimap contents.** Pillar 1 says you only see what you scan. The minimap shows only the points you have scanned plus the objective marker (proposed), never the unscanned layout. Confirm in a playtest.
+  Built (agent/minimap, merged 2026-12-15): the map shows the point cloud's live dots, so walls fade after 30 s and the
+  map clears on a new floor. Two questions for the team:
+  - Should the map keep what you have scanned on this floor (a persistent, slowly fading map memory) instead of only
+    the live dots? That needs its own accumulation texture.
+  - Should the objective marker stay hidden until the objective has been scanned once (stricter pillar 1), or always
+    show (the request as written; built)?

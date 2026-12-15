@@ -11,9 +11,11 @@ extends CanvasLayer
 ## the blow came from (Events.player_damaged source_position), fading over damage_indicator_s.
 ## Look: data/view.json (hurt_flash_*, heal_flash_*, health_bar_*); new read-outs in
 ## data/feedback.json (heat_*, overheat_*).
+## Top right: the minimap and the objective line above it (Minimap; data/hud.json minimap_enabled).
 
 const VIEW_FILE: String = "view"
 const FEEDBACK_FILE: String = "feedback"
+const HUD_FILE: String = "hud"
 const HEAT_BAR_HEIGHT_PX: float = 8.0
 const BAR_SIZE: Vector2 = Vector2(260.0, 14.0)
 const MARGIN: Vector2 = Vector2(24.0, 24.0)
@@ -60,6 +62,7 @@ var _heat_color: Color
 var _heat_hot_color: Color
 var _heat_hot_fraction: float
 var _overheat_color: Color
+var _minimap: Minimap
 
 
 func _ready() -> void:
@@ -133,6 +136,11 @@ func _update_heat() -> void:
 	_heat_fill.color = _overheat_color if heat.is_overheated() else (_heat_hot_color if hot else _heat_color)
 	_heat_label.text = heat_text()
 	_heat_label.add_theme_color_override(&"font_color", _overheat_color if heat.is_overheated() else TEXT_COLOR)
+
+
+## The minimap (null when data/hud.json minimap_enabled is off).
+func minimap() -> Minimap:
+	return _minimap
 
 
 func is_death_shown() -> bool:
@@ -295,6 +303,13 @@ func _build() -> void:
 	_power.offset_bottom = MARGIN.y + FONT_SIZE * 2.0
 	_power.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_power)
+
+	# Top right is the one corner nothing else uses (debug HUD top left, power-ups top centre).
+	if Data.flag(HUD_FILE, "minimap_enabled"):
+		_minimap = Minimap.new()
+		_minimap.name = "Minimap"
+		_minimap.follow = _player
+		add_child(_minimap)
 
 	_arrows = DamageArrows.new()
 	_arrows.name = "DamageArrows"
