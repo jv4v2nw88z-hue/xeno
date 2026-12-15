@@ -24,6 +24,9 @@ const NEXT_FLOORS: Array[String] = ["pump_halls_02", "pump_halls_03", "pump_hall
 ## The boss floor has no stairs down, so the run swaps at once into Act 2's first floor.
 const NEW_ACT_FLOOR: String = "crew_quarters_01"
 const NEW_ACT: int = 2
+## No upgrade pick in this test: an open pick pauses the game, which would stop the next descent
+## (test_upgrades_run covers the picks).
+const NO_PICK_FLOORS: int = 999
 ## Physics frames for the deferred start of the descent and the stairs painting.
 const FLOOR_SWAP_FRAMES: int = 5
 ## Seconds past descent_s + old_floor_fade_s before a descent counts as stuck.
@@ -76,6 +79,9 @@ func run_checks() -> void:
 	check(director.threat > 0.0, "the director's threat meter rises with time on the floor (%.3f)" % director.threat)
 
 	# Floor to floor: 01 -> 02 -> 03 -> boss (data/levels.json), the same Player node throughout.
+	var upgrades := _run.get_node_or_null(^"Upgrades") as RunUpgrades
+	if upgrades != null:
+		upgrades.next_pick_at = NO_PICK_FLOORS
 	Events.floor_transition_started.connect(func(from_id: String, to_id: String) -> void:
 		_transitions.append(PackedStringArray([from_id, to_id])))
 	Events.floor_entered.connect(_on_floor_entered)
