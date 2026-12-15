@@ -20,6 +20,11 @@
 [ext_resource type="PackedScene" path="res://scenes/pickups/decoy.tscn" id="18_decoy"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mimic.tscn" id="19_mimic"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/listener.tscn" id="20_listener"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_lockers.tscn" id="21_kit_lockers"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_bunk.tscn" id="22_kit_bunk"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="23_kit_crate"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body.tscn" id="24_kit_crew_body"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_table.tscn" id="25_kit_table"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
 material = ExtResource("3_sensor_grid")
@@ -150,6 +155,71 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -34)
 
 [node name="ListenerCabin" parent="Enemies" instance=ExtResource("20_listener")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -61.5)
+
+[node name="Dressing" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="StartLockers1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.95, 0, -3.5)
+
+[node name="StartBunk1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_bunk") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.29, 0, -12)
+
+[node name="LockerLockers1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -8.95)
+
+[node name="LockerLockers2" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.6, 0, -9)
+
+[node name="ShowersBunk1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_bunk") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.71, 0, -3)
+
+[node name="ShowersCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 0, -2.75)
+
+[node name="ShowersCrewBody1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, -6)
+
+[node name="CorridorBunksLockers1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.6, 0, -20.5)
+
+[node name="BunksCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.25, 0, -24)
+
+[node name="BunksLockers1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.95, 0, -34.5)
+
+[node name="BunksTable1" parent="NavigationRegion3D/Dressing" instance=ExtResource("25_kit_table") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1, 0, -29)
+
+[node name="BunkWestCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -36.9)
+
+[node name="BunkWestLockers1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.05, 0, -29.5)
+
+[node name="CorridorNWBunk1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_bunk") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.94, 0, -48.5)
+
+[node name="CorridorNELockers1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.4, 0, -48.5)
+
+[node name="LoungeBunk1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_bunk") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.29, 0, -57.25)
+
+[node name="LoungeCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.25, 0, -68)
+
+[node name="LoungeTable1" parent="NavigationRegion3D/Dressing" instance=ExtResource("25_kit_table") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -63)
+
+[node name="CabinLockers1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17, 0, -57.05)
+
+[node name="CabinLockers2" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.05, 0, -57)
+
+[node name="CorridorExitCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.9, 0, -76)
 
 [node name="Spawns" type="Node3D" parent="."]
 
