@@ -2,7 +2,8 @@ class_name Listener
 extends Enemy
 ## Listener (docs/05-enemies-director.md): blind and deaf to everything but pulses; it charges the
 ## source. It tests whether you choose silence over sight.
-## - It hears only Events.pulse_emitted (within the pulse's noise radius x hearing_radius_mult),
+## - It hears only Events.pulse_emitted (within the pulse's noise radius x hearing_radius_mult, cut
+##   to x hearing_occluded_mult through a wall, Enemy.can_hear),
 ##   and a Decoy's ping (hears_decoys), which pings like a pulse. Gunshots and other noises
 ##   (hears_noise off) and silent scans (the Floodlight: scan_started with no pulse_emitted) don't
 ##   reach it. The passive sweep doesn't wake it either (reacts_to_sweep off).
@@ -46,7 +47,7 @@ func _build_voice() -> EnemyVoice:
 
 
 func _on_pulse_emitted(origin: Vector3, noise_radius: float, _source: Node) -> void:
-	if dead or global_position.distance_to(origin) > noise_radius * hearing_mult:
+	if dead or not can_hear(origin, noise_radius):
 		return
 	if _alert(origin):
 		heard_count += 1

@@ -18,7 +18,7 @@ Existing (in the code before the vertical slice):
 | Signal | Arguments | Emitted by |
 | --- | --- | --- |
 | `pulse_emitted` | `origin: Vector3, noise_radius: float, source: Node` | `PulseEmitter` (loud pulses) |
-| `noise_made` | `origin: Vector3, radius: float, source: Node` | Gun, pulse, decoy; anything enemies can hear |
+| `noise_made` | `origin: Vector3, radius: float, source: Node` | Gun, pulse, decoy, footsteps (`Footsteps`), dodge, objectives; anything enemies can hear (see **Noise and hearing** below) |
 | `scan_started` | `origin: Vector3, source: Node` | Any scan wave, loud or silent (Floodlight) |
 | `enemy_tagged` | `enemy: Node3D, distance: float` | A pulse touched an enemy |
 | `enemy_killed` | `enemy: Node3D, position: Vector3` | Enemy, just before it is freed |
@@ -93,6 +93,21 @@ On enemies (Agent 2 implements, the caller owns the call site):
 | `on_focus_hit(world_pos: Vector3, origin: Vector3)` | `FocusBeam` (Agent 1, new) | The focus beam is on it (each tick) |
 | `on_emp(origin: Vector3)` | `PowerUps` (Agent 3) | An EMP went off in range |
 | `take_damage(amount: float, hit_pos: Vector3, from: Vector3)` | `Gun` (Agent 3) | A shot hit it |
+
+**Noise and hearing** (2026-12-15, Agent 2, for the user's "enemies hear me from across the map").
+`Events.noise_made` is the one hook for anything enemies can hear; no other signal or call is needed.
+- **Emit:** `Events.noise_made.emit(origin, radius_m, source)` once per noisy event, at the spot it
+  happened (the floor is fine; enemies lift the origin 0.5 m for the wall check). `radius_m` comes
+  from data. `source` is the node that made it (the director rate-limits per source).
+- **Footsteps:** the player's steps already go through `Footsteps` (`scripts/audio/footsteps.gd`):
+  one `noise_made` per step at `characters.json <id>.footstep_noise_radius_m`, none for enemy
+  presets. Whoever changes footstep **sounds** keeps that call and that data key; a sound playing
+  is never a noise by itself, so new sounds (ambience, groans, echoes) must not emit `noise_made`.
+- **Hearing (Agent 2):** an enemy hears a noise within `radius x <type>.hearing_radius_mult`, cut to
+  `x <type>.hearing_occluded_mult` when a world collider (layer 1) is between the noise and its
+  chest. `Enemy.can_hear(origin, radius) -> bool` answers that for any caller.
+- **Losing the player:** an enemy that reaches a clue and finds nothing is in `Enemy.State.SEARCHING`
+  for `<type>.search_s`, then `IDLE`. Music or audio may read `state` (no signal; poll at most per frame).
 
 Every enemy also exposes `enemy_type: StringName` (`&"drifter"`, `&"stalker"`, `&"mimic"`,
 `&"listener"`) and `display_name: String`. The focus beam shows them, and the music uses

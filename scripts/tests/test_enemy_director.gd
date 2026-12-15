@@ -97,12 +97,18 @@ func run_checks() -> void:
 	await wait_physics_frames(swarm_frames)
 	var swarm: Array[Enemy] = _of_type(&"swarm")
 	check(swarm.size() == swarm_count, "the Swarm pours in: %d of swarm_count %d" % [swarm.size(), swarm_count])
-	check(not swarm.is_empty() and swarm[0].state == Enemy.State.INVESTIGATING
-		and _flat(swarm[0].target_position).distance_to(_flat(_player.global_position)) < TARGET_TOLERANCE_M,
-		"each Swarm heads straight for the player")
+	# Each heads for roughly where the player is: its pack goal (beside, or ahead of, the player) off
+	# by at most retarget_error_max_m, snapped to the navigation mesh.
+	var near_enough: float = _num("swarm.pack.flank_offset_m") + _num("swarm.retarget_error_max_m") \
+		+ _player.move_speed * _num("swarm.pack.intercept_lead_max_s") + TARGET_TOLERANCE_M
+	var all_coming: bool = not swarm.is_empty()
+	for one: Enemy in swarm:
+		all_coming = all_coming and one.state == Enemy.State.INVESTIGATING \
+			and _flat(one.target_position).distance_to(_flat(_player.global_position)) < near_enough
+	check(all_coming, "each Swarm heads for roughly where the player is (within %.1f m)" % near_enough)
 	var shell := swarm[0] as Swarm
-	shell.take_damage(Data.num("weapons", "assault_rifle.damage") * 2.0, shell.global_position, _player.global_position)
-	check(shell.dead, "a Swarm dies to two rifle hits")
+	shell.take_damage(Data.num("weapons", "assault_rifle.damage"), shell.global_position, _player.global_position)
+	check(shell.dead, "a Swarm dies to one rifle hit")
 	var drifter_count: int = _of_type(&"drifter").size()
 	_player.emitter.cooldown_left = 0.0
 	_director.drifter_cooldown_left = 0.0

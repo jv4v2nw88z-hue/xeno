@@ -7,6 +7,14 @@ extends CharacterBody3D
 ##   zero it bursts into red dots, cries out and is freed (Events.enemy_killed). on_emp() kills.
 ## - Hearing: Events.noise_made within noise radius x hearing_radius_mult (if hears_noise; a Decoy's
 ##   ping if hears_decoys) sends it to where the noise started, not to where the player is now.
+##   Walls muffle: with a world collider between the noise and its chest it hears only within
+##   radius x hearing_radius_mult x hearing_occluded_mult.
+## - Searching: when it reaches a clue (a noise, or where it last saw the player) and finds nothing,
+##   it searches around it (search_radius_m) for search_s, walking at search_speed_mult, then gives
+##   up and stands idle. That is how the player hides: break the line of sight, keep quiet, wait.
+## - Packs: with a "pack" section (PackTactics) it rolls a role (straight, flank, cut off), weaves,
+##   walks at its own speed and keeps apart from other enemies, so a crowd doesn't come single file.
+##   Only while another enemy is within pack.pack_radius_m: alone, it comes straight.
 ## - Scans: on_pulse_hit / on_focus_hit tag it red (PulseTag child) and fire Events.enemy_tagged;
 ##   on_pulse_hit_untagged is a pulse hit that may not tag yet (tag_after_pulses): same reaction,
 ##   no red. on_sweep_hit lets the passive sweep give the player away (if reacts_to_sweep). Every
@@ -21,7 +29,8 @@ extends CharacterBody3D
 
 ## Every enemy type's states in one list, so the director and the debug overlay can read any enemy.
 ## Each type uses only some of them.
-enum State { IDLE, INVESTIGATING, CHASING, WINDUP, RECOVERING, FROZEN, LUNGING, DISGUISED, CHARGING }
+## SEARCHING is last so the older values keep their numbers.
+enum State { IDLE, INVESTIGATING, CHASING, WINDUP, RECOVERING, FROZEN, LUNGING, DISGUISED, CHARGING, SEARCHING }
 
 const ENEMY_GROUP: StringName = &"enemy"
 const DATA_FILE: String = "enemies"
@@ -29,6 +38,8 @@ const MIN_STEER_M: float = 0.05
 ## Line-of-sight checks run between chests at this height. Only the world (layer 1) blocks them.
 const CHEST_HEIGHT_M: float = 1.0
 const SIGHT_MASK: int = 1 << 0
+## Noise occlusion rays start this far above the noise origin (footsteps start on the floor).
+const NOISE_RAY_LIFT_M: float = 0.5
 
 ## Which enemy this is (&"drifter", &"stalker", &"mimic", &"listener", &"swarm"): also its
 ## section in data/enemies.json. Set by each subclass in _init().
@@ -41,6 +52,12 @@ var acceleration: float
 var turn_speed_rad: float
 var arrive_distance: float
 var hearing_mult: float
+## Hearing through a wall: the radius is cut to this fraction (1 = walls don't matter).
+var hearing_occluded_mult: float = 1.0
+## Seconds it searches around a clue that led nowhere, how far around it, and how fast (x speed).
+var search_s: float = 0.0
+var search_radius: float = 0.0
+var search_speed_mult: float = 1.0
 var hears_noise: bool
 var hears_decoys: bool
 var max_health: float
@@ -86,6 +103,16 @@ var attacks_interrupted: int = 0
 var sweep_alerts: int = 0
 ## Scans (pulse, sweep, focus) that touched it.
 var scans_seen: int = 0
+## Noises it would have heard in the open but a wall muffled (tests, debug).
+var noises_muffled: int = 0
+## Searches started, and searches that ran out without finding the player (tests, debug).
+var searches_started: int = 0
+var searches_given_up: int = 0
+## Seconds of search left, and where the search is centred.
+var search_left: float = 0.0
+var search_centre: Vector3 = Vector3.ZERO
+## How it closes in as one of a crowd (its own role, weave and speed; disabled without data).
+var pack: PackTactics
 
 var nav: EnemyNavigator
 var voice: EnemyVoice
@@ -96,6 +123,11 @@ var _gravity: float
 var _state_left: float = 0.0
 var _player: Player
 var _sight_query: PhysicsRayQueryParameters3D
+## Seconds since it was made: the clock for its weave.
+var _alive_time: float = 0.0
+## Positions of the other enemies within pack_radius_m, and the physics frame they were read on.
+var _mates: PackedVector3Array = PackedVector3Array()
+var _mates_frame: int = -1
 
 @onready var tag: PulseTag = $PulseTag
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
@@ -105,6 +137,7 @@ func _ready() -> void:
 	add_to_group(ENEMY_GROUP)
 	_key = String(enemy_type) + "."
 	_load_tuning()
+	pack = PackTactics.from_data(DATA_FILE, _key)
 	_sight_query = PhysicsRayQueryParameters3D.new()
 	_sight_query.collision_mask = SIGHT_MASK
 	health = max_health
@@ -195,6 +228,7 @@ func can_sense(target: Player) -> bool:
 # --- Frame ---
 
 func _physics_process(delta: float) -> void:
+	_alive_time += delta
 	var desired: Vector3 = _think(delta)
 	if stagger_left > 0.0:
 		stagger_left = maxf(stagger_left - delta, 0.0)
@@ -223,6 +257,8 @@ func _think(delta: float) -> Vector3:
 			return _investigate_velocity()
 		State.CHASING:
 			return _chase_velocity()
+		State.SEARCHING:
+			return _search_velocity(delta)
 		State.WINDUP, State.RECOVERING:
 			_tick_attack(delta)
 	return Vector3.ZERO
@@ -239,9 +275,9 @@ func _build_voice() -> EnemyVoice:
 	return null
 
 
-## Speed for walking and chasing right now.
+## Speed for walking and chasing right now (its own pace in a pack).
 func _speed() -> float:
-	return move_speed
+	return move_speed * pack.speed_factor if in_pack() else move_speed
 
 
 ## Busy with the player: a new clue doesn't pull it away.
@@ -249,9 +285,9 @@ func _is_busy() -> bool:
 	return state == State.CHASING or state == State.WINDUP or state == State.RECOVERING
 
 
-## Reached the clue it was walking to.
+## Reached the clue it was walking to and found nothing there: search around it, then give up.
 func _arrived() -> void:
-	state = State.IDLE
+	start_search(target_position)
 
 
 ## After the swing it lurches after wherever you went, so a dodge buys time, not escape.
@@ -290,6 +326,15 @@ func _load_tuning() -> void:
 	strike_shell_points = _int("strike_shell_points")
 	strike_shell_lifetime = _num("strike_shell_lifetime_s")
 	reacts_to_sweep = _flag("reacts_to_sweep")
+	hearing_occluded_mult = _optional("hearing_occluded_mult", 1.0)
+	search_s = _optional("search_s", 0.0)
+	search_radius = _optional("search_radius_m", 0.0)
+	search_speed_mult = _optional("search_speed_mult", 1.0)
+
+
+## A tuning number this type may leave out (then `fallback`).
+func _optional(key: String, fallback: float) -> float:
+	return _num(key) if Data.has_value(DATA_FILE, _key + key) else fallback
 
 
 func _num(key: String) -> float:
@@ -319,10 +364,76 @@ func _scanned_by(origin: Vector3) -> void:
 func _on_noise_made(origin: Vector3, noise_radius: float, source: Node) -> void:
 	if dead or not _hears(source):
 		return
-	if global_position.distance_to(origin) > noise_radius * hearing_mult:
+	if not can_hear(origin, noise_radius):
 		return
 	if _alert(origin):
 		heard_count += 1
+
+
+## True if a noise of `noise_radius` at `origin` reaches it: within radius x hearing_radius_mult in
+## the open, or radius x hearing_radius_mult x hearing_occluded_mult through a wall.
+func can_hear(origin: Vector3, noise_radius: float) -> bool:
+	var reach: float = noise_radius * hearing_mult
+	var distance: float = global_position.distance_to(origin)
+	if distance > reach:
+		return false
+	if hearing_occluded_mult >= 1.0 or distance <= reach * hearing_occluded_mult:
+		return true
+	if _noise_blocked(origin):
+		noises_muffled += 1
+		return false
+	return true
+
+
+## True if a world collider lies between the noise and its chest.
+func _noise_blocked(origin: Vector3) -> bool:
+	_sight_query.from = origin + Vector3.UP * NOISE_RAY_LIFT_M
+	_sight_query.to = global_position + Vector3.UP * CHEST_HEIGHT_M
+	return not get_world_3d().direct_space_state.intersect_ray(_sight_query).is_empty()
+
+
+## Starts searching around `centre` for search_s (idle at once if this type doesn't search).
+func start_search(centre: Vector3) -> void:
+	if search_s <= 0.0 or search_radius <= 0.0:
+		state = State.IDLE
+		return
+	state = State.SEARCHING
+	search_left = search_s
+	search_centre = centre
+	searches_started += 1
+	_next_search_point()
+
+
+## A fresh spot to check, within search_radius_m of the search centre, on the navigation mesh.
+func _next_search_point() -> void:
+	var angle: float = randf() * TAU
+	var offset := Vector3(cos(angle), 0.0, sin(angle)) * search_radius * sqrt(randf())
+	_go_to(_on_navmesh(search_centre + offset))
+
+
+## Walks from spot to spot until the search runs out, then gives up.
+func _search_velocity(delta: float) -> Vector3:
+	search_left -= delta
+	if search_left <= 0.0:
+		state = State.IDLE
+		searches_given_up += 1
+		return Vector3.ZERO
+	if _flat_distance_to(target_position) <= arrive_distance:
+		_next_search_point()
+		return Vector3.ZERO
+	var next: Variant = nav.next_point(target_position)
+	if next == null:
+		_next_search_point()
+		return Vector3.ZERO
+	return _steer(next as Vector3, _speed() * search_speed_mult)
+
+
+## The nearest point on the navigation mesh (or `pos` itself before the map has synced).
+func _on_navmesh(pos: Vector3) -> Vector3:
+	var map: RID = _agent.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(map) <= 0:
+		return pos
+	return NavigationServer3D.map_get_closest_point(map, pos)
 
 
 ## Whether it listens to noises from `source` at all.
@@ -396,7 +507,12 @@ func _chase_velocity() -> Vector3:
 		if stagger_left <= 0.0:
 			_start_windup()
 		return Vector3.ZERO
-	return to_player.normalized() * _speed()
+	if not in_pack():
+		return to_player.normalized() * _speed()
+	var player: Player = _get_player()
+	var player_velocity: Vector3 = player.velocity if player != null else Vector3.ZERO
+	var goal: Vector3 = pack.goal(target_position, player_velocity, global_position, _speed())
+	return _pack_velocity(goal - global_position, to_player.length())
 
 
 ## Walks the navigation path to target_position; _arrived() when there.
@@ -408,7 +524,42 @@ func _investigate_velocity() -> Vector3:
 	if next == null:
 		_arrived()
 		return Vector3.ZERO
+	if in_pack():
+		return _pack_velocity((next as Vector3) - global_position, _flat_distance_to(target_position))
 	return _steer(next as Vector3, _speed())
+
+
+## Ground velocity along `forward` at its speed, with its weave and a step away from close mates.
+func _pack_velocity(forward: Vector3, distance_to_goal: float) -> Vector3:
+	var speed: float = _speed()
+	var move: Vector3 = pack.weave(forward, speed, _alive_time, distance_to_goal)
+	if move == Vector3.ZERO:
+		return move
+	var push: Vector3 = pack.separation(global_position, pack_mates())
+	if push == Vector3.ZERO:
+		return move
+	return (move / speed + push).normalized() * speed
+
+
+## True if it has pack tactics and another enemy is within pack_radius_m.
+func in_pack() -> bool:
+	return pack.enabled and not pack_mates().is_empty()
+
+
+## Where the other live enemies within pack_radius_m stand (read once per physics frame).
+func pack_mates() -> PackedVector3Array:
+	var frame: int = Engine.get_physics_frames()
+	if frame == _mates_frame:
+		return _mates
+	_mates_frame = frame
+	_mates = PackedVector3Array()
+	if not pack.enabled:
+		return _mates
+	for node: Node in get_tree().get_nodes_in_group(ENEMY_GROUP):
+		var other := node as Enemy
+		if other != null and other != self and not other.dead and other.global_position.distance_to(global_position) <= pack.pack_radius:
+			_mates.append(other.global_position)
+	return _mates
 
 
 ## Ground velocity at `speed` towards `point`, or zero if it is right there.

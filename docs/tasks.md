@@ -125,6 +125,11 @@ Contracts: `docs/contracts.md`.
 - [x] Make `test_drifter` deterministic (Drifter on a pulse bin centre); one outline per pulse fixed
 - [x] Drifter footsteps, growl cooldown, PulseTag label in the palette colour (hidden under the sensor HUD)
 - [x] Own sounds for Stalker, Mimic, Listener, Swarm, and the Mimic reveal
+- [x] Fewer bullets to kill, health by body size (Swarm one hit) (2026-12-15, user request)
+- [x] Hearing muffled by walls, director sends fewer Drifters, slower surge (2026-12-15, user request)
+- [x] Search then give up when the player hides (`SEARCHING`) (2026-12-15, user request)
+- [x] Pack tactics for Drifters and Swarm: flank, cut off, weave, spacing (2026-12-15, user request)
+- [ ] Playtest the new hearing, search and pack numbers (all placeholders)
 - [ ] Sponge (roadmap)
 
 ## Agent 3: Player, combat and audio
