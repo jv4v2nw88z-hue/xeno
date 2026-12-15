@@ -112,6 +112,16 @@ def generator_parts():
     ]
 
 
+def terminal_parts():
+    # Data terminal: a cabinet, a desk ledge on the 0.9 m ray height and an upright screen on the
+    # 1.5 m one, all facing -Z, where a floor puts the "extract a log" interact point.
+    return [
+        box((0, 0.55, 0.1), (1.2, 1.1, 0.6)),
+        box((0, 0.9, -0.35), (1.2, 0.1, 0.3)),
+        box((0, 1.5, 0.25), (1.0, 0.7, 0.1)),
+    ]
+
+
 # name: (footprint cells (x, z), parts). Footprint is the cells the piece fills on the grid; long
 # pieces on a grid line have a z footprint of 0.
 PIECES = {
@@ -127,6 +137,7 @@ PIECES = {
     "barrel": ((1, 1), [cyl((0, 0.5, 0), 0.4, 1.0)]),
     "water_tank": ((2, 2), tank_parts()),
     "generator": ((2, 1), generator_parts()),
+    "terminal": ((1, 1), terminal_parts()),
 }
 
 
@@ -165,6 +176,8 @@ OBJECTIVE_DIR = "scenes/levels/objectives"
 OBJECTIVE_RES = "res://" + OBJECTIVE_DIR
 DOOR_SLAB_T = 0.2
 EXIT_ZONE_SIZE = (4.0, 3.0, 4.0)
+KEYCARD_CASE = (0.5, 0.5, 0.3)
+PICKUP_LAYER_BIT = 1 << 3  # physics layer 4, pickups
 
 
 def build_locked_exit():
@@ -197,7 +210,23 @@ def build_interact_point():
     return s
 
 
-OBJECTIVES = {"locked_exit": build_locked_exit, "exit_zone": build_exit_zone, "interact_point": build_interact_point}
+def build_keycard():
+    # A card reader on a short post: physics layer 4 and group "pickup" like Agent 3's pickups, so
+    # the pulse paints it in the pickup colour; the case reaches the 0.3 m ray height.
+    s = Scene()
+    s.node("Keycard", "StaticBody3D", props=[
+        ("collision_layer", str(PICKUP_LAYER_BIT)),
+        ("collision_mask", "0"),
+        ("script", s.ext("Script", "res://scripts/levels/keycard.gd")),
+    ], groups=("pickup",))
+    center = xform((0, KEYCARD_CASE[1] / 2, 0))
+    s.node("CollisionShape3D", "CollisionShape3D", ".", [("transform", center), ("shape", box_shape(s, KEYCARD_CASE))])
+    s.node("Body", "MeshInstance3D", ".", mesh_props(black_box(s, KEYCARD_CASE), center))
+    return s
+
+
+OBJECTIVES = {"locked_exit": build_locked_exit, "exit_zone": build_exit_zone, "interact_point": build_interact_point,
+              "keycard": build_keycard}
 
 
 def objective_path(name):

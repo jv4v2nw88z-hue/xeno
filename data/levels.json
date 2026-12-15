@@ -1,6 +1,14 @@
 {
   "_doc": "Levels (Agent 4): the floor list, floor objectives, interact points and locked exits (docs/02-core-loop.md: each floor has an objective; the exit opens when it is done). Keys in _placeholder are prototype guesses, not design.",
-  "_placeholder": ["interact.radius_m", "interact.hold_s", "objectives.restore_power.noise_radius_m", "locked_exit.open_s"],
+  "_placeholder": [
+    "interact.radius_m",
+    "interact.hold_s",
+    "objectives.restore_power.noise_radius_m",
+    "locked_exit.open_s",
+    "objectives.find_keycard.collect_radius_m",
+    "objectives.extract_log.hold_s",
+    "objectives.extract_log.noise_radius_m"
+  ],
   "interact": {
     "_doc": "Stand within radius_m of an interact point and hold interact (E / A) for hold_s. 0 = instant.",
     "radius_m": 1.4,
@@ -14,6 +22,19 @@
       "progress": "RESTORING POWER  %d%%",
       "done": "POWER RESTORED",
       "noise_radius_m": 30.0
+    },
+    "find_keycard": {
+      "_doc": "Pump halls 2: a card reader somewhere on the floor; walk over it to take the card (quietly). Painted like a pickup.",
+      "display_name": "KEYCARD",
+      "collect_radius_m": 0.8
+    },
+    "extract_log": {
+      "_doc": "Pump halls 3: copy a log off a terminal. A longer hold than interact.hold_s, and the terminal's chatter is a noise every enemy within noise_radius_m hears.",
+      "prompt": "HOLD [E]  EXTRACT LOG",
+      "progress": "EXTRACTING LOG  %d%%",
+      "done": "LOG EXTRACTED",
+      "hold_s": 4.0,
+      "noise_radius_m": 18.0
     }
   },
   "locked_exit": {
@@ -21,14 +42,31 @@
     "open_s": 1.5,
     "sink_m": 2.6
   },
-  "_floors_doc": "floors: every hand-built floor, keyed by id. act and floor number from docs/02-core-loop.md (3 floors per act); objective is a key of objectives; scene is the floor scene (root script FloorLevel).",
+  "_floors_doc": "floors: every hand-built floor, keyed by id. act and floor number from docs/02-core-loop.md (3 floors per act); objective is a key of objectives; scene is the floor scene (root script FloorLevel); next is the floor that follows this one (\"\" = the act ends here). FloorLevel.next_floor_id() and FloorLevel.scene_path() read them.",
   "floors": {
     "pump_halls_01": {
       "display_name": "PUMP HALLS 1",
       "act": 1,
       "floor": 1,
       "scene": "res://scenes/levels/pump_halls_01.tscn",
-      "objective": "restore_power"
+      "objective": "restore_power",
+      "next": "pump_halls_02"
+    },
+    "pump_halls_02": {
+      "display_name": "PUMP HALLS 2",
+      "act": 1,
+      "floor": 2,
+      "scene": "res://scenes/levels/pump_halls_02.tscn",
+      "objective": "find_keycard",
+      "next": "pump_halls_03"
+    },
+    "pump_halls_03": {
+      "display_name": "PUMP HALLS 3",
+      "act": 1,
+      "floor": 3,
+      "scene": "res://scenes/levels/pump_halls_03.tscn",
+      "objective": "extract_log",
+      "next": ""
     }
   }
 }
