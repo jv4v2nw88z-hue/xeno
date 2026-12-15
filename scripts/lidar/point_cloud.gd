@@ -207,10 +207,9 @@ static func make_mesh(use_points: bool) -> Mesh:
 
 
 ## A point material with every look value from data/view.json, in palette `palette` (empty: the
-## active one, view.json "palette"; see SensorPalette).
+## active one, which it then follows when the player changes it; see SensorPalette).
 static func make_material(use_points: bool, palette: String = "") -> ShaderMaterial:
-	if palette.is_empty():
-		palette = SensorPalette.active()
+	var follows_active: bool = palette.is_empty()
 	var mat := ShaderMaterial.new()
 	mat.shader = POINTS_SHADER if use_points else QUAD_SHADER
 	if use_points:
@@ -221,8 +220,15 @@ static func make_material(use_points: bool, palette: String = "") -> ShaderMater
 	mat.set_shader_parameter(&"size_variation", Data.num(VIEW_FILE, "point_size_variation"))
 	mat.set_shader_parameter(&"fade_power", Data.num(VIEW_FILE, "point_fade_power"))
 	mat.set_shader_parameter(&"far_distance", Data.num(VIEW_FILE, "wall_color_far_distance_m"))
-	for key: String in PALETTE_UNIFORMS:
-		mat.set_shader_parameter(StringName(key), SensorPalette.color_in(palette, key))
+	if follows_active:
+		# Recoloured when the player picks another palette (pause menu).
+		var uniforms: Dictionary = {}
+		for key: String in PALETTE_UNIFORMS:
+			uniforms[key] = key
+		SensorPalette.follow(mat, uniforms)
+	else:
+		for key: String in PALETTE_UNIFORMS:
+			mat.set_shader_parameter(StringName(key), SensorPalette.color_in(palette, key))
 	mat.set_shader_parameter(&"enemy_blink_period", Data.num(VIEW_FILE, "enemy_blink_period_s"))
 	mat.set_shader_parameter(&"enemy_blink_duty", Data.num(VIEW_FILE, "enemy_blink_duty"))
 	mat.set_shader_parameter(&"enemy_blink_min", Data.num(VIEW_FILE, "enemy_blink_min"))

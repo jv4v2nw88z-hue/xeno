@@ -88,7 +88,7 @@ are found.
       the scene
 - [ ] Show which side a hit came from (`Events.player_damaged` already carries the position)
 - [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free
-- [ ] Inputs `focus_beam`, `ability`, `interact` and `pause` are mapped but do nothing yet
+- [x] Inputs `focus_beam`, `ability`, `interact` and `pause`: all four work (focus beam on RMB, the character's ability on Q, objectives and the hub on E, the pause menu on Esc); checked 2026-12-15, nothing left to build
 - [ ] **Flaky engine warning.** Once in 8 headless runs of `test_passive_sweep`, Godot 4.8's Jolt
       printed "job system exceeded the maximum number of jobs. This should not happen. Please
       report this." It is inside the engine, not our code, and did not repeat in 6 reruns. If it
@@ -111,7 +111,7 @@ Contracts: `docs/contracts.md`.
 - [x] Ray-cost profile (three Drifters, two Decoys, Floodlight); peaks cut from about 6 ms to 2 ms (interleaved slots, ray budget)
 - [x] Amber door points (group `door`)
 - [x] Thin targets: stratified ray heights (Stalker at 20 m: 73% -> 100%)
-- [ ] Palette as a player setting (pause menu)
+- [x] Palette as a player setting: COLOURS row in the pause menu, saved in `user://settings.json` (`test_ui_palette`, agent/polish)
 - [x] Per-character pulse rules (Ines Varga): range, density, lifetime, tag from the 2nd pulse
 
 ## Agent 2: Enemies and director
@@ -167,7 +167,7 @@ Contracts: `docs/contracts.md`.
 - [x] Stairs between floors: stairwell rooms, floors 01-03 end at a down staircase and 02-03 begin at arrival stairs (`test_level_rooms`, `test_level_floor`)
 - [x] The descent: next floor stacked below, the player walks down (step bob, lean), stairwells painted, old floor fades and is freed, then `floor_entered` (`test_run_floor`)
 - [x] HUD objective line: the floor's objective on screen, with a minimap and objective marker (Agent 7, `test_hud_minimap`)
-- [ ] On-screen marker for live survey beacons (Agent 3)
+- [x] On-screen marker for live survey beacons: diamond and seconds left, edge arrow when off screen (`test_hud_beacon_marker`, agent/polish)
 - [x] Upgrade pick between floors: every 2 to 5 cleared floors, cap of 5 (Agent 8, `test_upgrades_run`)
 - [ ] Safe room between floors
 - [x] Blender export pipeline scripts and import hook (checked end to end with Blender 5.3.1)
@@ -194,8 +194,9 @@ Contracts: `docs/contracts.md`.
 - [ ] Playtest every upgrade value; all placeholders
 
 ## Found during the slice (cross-agent)
-- [ ] Floor grid colours (`assets/materials/sensor_grid.tres`, Agent 4) don't follow the colour-blind palette (Agent 1)
-- [ ] Room-entered hook: call `Abilities.reset_recharge()` on entering a new room, then drop `ability_recharge_s` (Agents 3 and 4)
+- [x] Floor grid colours follow the palette: `view.json grid_line_color`, `grid_major_line_color` per palette (`test_ui_palette`, agent/polish)
+- [x] Room-entered hook: `RoomTracker` emits `Events.room_entered`; a first visit to a room (not corridors, junctions or stairwells) calls `Abilities.reset_recharge()`; `ability_recharge_s` is gone (`test_level_room_tracker`, agent/polish)
+- [ ] Playtest "once per room": which room kinds recharge (`data/levels.json rooms.recharge_on_entry`, placeholder)
 - [ ] Music survives scene changes and plays in the hub: move `MusicDirector` out of the player scene (Agents 3 and 5)
 - [ ] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4)
 - [x] A boss joins group `boss` (and exposes `dead` or leaves the tree when killed) so the minimap and line switch to "KILL THE BOSS" (Agents 2 and 7; done by Agent 9, 2026-12-15)

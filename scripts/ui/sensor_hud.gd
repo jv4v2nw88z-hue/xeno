@@ -7,7 +7,8 @@ extends CanvasLayer
 ## Fake blips from the director (Events.fake_blip, via SensorContacts) draw exactly like real ones.
 ## A last-seen ghost on screen (LastSeenGhosts) gets a dim "NAME?" label that fades with it.
 ## While the focus beam (FocusBeam) is on an enemy, a readout beside it shows its name, type and
-## distance.
+## distance. Each live Survey beacon (group "survey_beacon") gets a diamond and "BEACON" with the
+## seconds it has left; one off screen gets an edge arrow with its distance, like a contact.
 ## Readability without colour: contact markers blink in a rhythm per enemy type
 ## (view.json blink_rhythms), so a Stalker's fast flicker reads apart from a Drifter's slow beat.
 ##
@@ -15,7 +16,8 @@ extends CanvasLayer
 ## points. Everything is a few hundred projected vertices a frame, never a loop over points.
 ## TopDownCamera adds this scene when data/view.json sensor_hud_enabled is on. When the player is
 ## dead the sensors are off and nothing is drawn.
-## Look: data/view.json (sensor_*, hud_*). Colours come through SensorPalette.
+## Look: data/view.json (sensor_*, hud_*, beacon_color). Colours come through SensorPalette and are
+## read again when the player picks another palette (Events.palette_changed).
 
 const GROUP: StringName = &"sensor_hud"
 const VIEW_FILE: String = "view"
@@ -24,6 +26,7 @@ const RING_LABEL: String = "%d m"
 const DISTANCE_LABEL: String = "%d m"
 const BEARING_LABEL: String = "%03d°"
 const GHOST_LABEL: String = "%s?"
+const BEACON_LABEL: String = "BEACON %d s"
 const FOCUS_LABEL: String = "%s\nTYPE %s\n%.1f m"
 const FULL_TURN_DEG: float = 360.0
 ## Contacts and arrows are drawn in this order of corners: top-left, top-right, bottom-right, bottom-left.
@@ -37,6 +40,8 @@ const DEFAULT_RHYTHM: String = "default"
 var markers: Array[Dictionary] = []
 ## Last-seen ghosts on screen last frame, for tests: {id, screen_pos, name, life}.
 var ghost_markers: Array[Dictionary] = []
+## Survey beacons last frame, for tests: {beacon, screen_pos, on_screen, distance, label}.
+var beacon_markers: Array[Dictionary] = []
 ## The focus readout drawn last frame ("" when none), for tests.
 var focus_text: String = ""
 ## Screen radius (px, horizontal) of each range ring last frame, for tests.
@@ -66,6 +71,8 @@ var _ring_color: Color
 var _text_color: Color
 var _enemy_color: Color
 var _ghost_color: Color
+var _beacon_color: Color
+var _beacon_px: float
 var _focus_offset: Vector2
 var _blink_min_alpha: float
 var _clock: float = 0.0
@@ -92,12 +99,40 @@ func _ready() -> void:
 	_bracket_px = Data.num(VIEW_FILE, "sensor_bracket_px")
 	_bracket_arm_px = Data.num(VIEW_FILE, "sensor_bracket_arm_px")
 	_marker_height = Data.num(VIEW_FILE, "sensor_marker_height_m")
+	_beacon_px = Data.num(VIEW_FILE, "sensor_beacon_px")
+	_read_colors()
+	Events.palette_changed.connect(_on_palette_changed)
+	_blink_min_alpha = Data.num(VIEW_FILE, "blink_min_alpha")
+	_focus_offset = Vector2(Data.num(VIEW_FILE, "sensor_focus_offset_px"), -Data.num(VIEW_FILE, "sensor_focus_offset_px"))
+
+
+func _read_colors() -> void:
 	_ring_color = SensorPalette.color("hud_ring_color")
 	_text_color = SensorPalette.color("hud_text_color")
 	_enemy_color = SensorPalette.color("enemy_color")
 	_ghost_color = SensorPalette.color("ghost_color")
-	_blink_min_alpha = Data.num(VIEW_FILE, "blink_min_alpha")
-	_focus_offset = Vector2(Data.num(VIEW_FILE, "sensor_focus_offset_px"), -Data.num(VIEW_FILE, "sensor_focus_offset_px"))
+	_beacon_color = SensorPalette.color("beacon_color")
+
+
+func _on_palette_changed(_palette: String) -> void:
+	_read_colors()
+
+
+## The colour drawn for `key` ("enemy_color", "beacon_color", ...) right now, for tests.
+func drawn_color(key: String) -> Color:
+	match key:
+		"hud_ring_color":
+			return _ring_color
+		"hud_text_color":
+			return _text_color
+		"enemy_color":
+			return _enemy_color
+		"ghost_color":
+			return _ghost_color
+		"beacon_color":
+			return _beacon_color
+	push_error("SensorHud: no drawn colour %s" % key)
+	return Color.BLACK
 
 
 func _process(delta: float) -> void:
@@ -160,11 +195,13 @@ func _inner_rect() -> Rect2:
 func _update_markers() -> void:
 	markers.clear()
 	ghost_markers.clear()
+	beacon_markers.clear()
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var player: Node3D = _player()
 	if camera == null or not _sensors_on(player):
 		return
 	var inner: Rect2 = _inner_rect()
+	_update_beacons(camera, player, inner)
 	var ghosts := get_tree().get_first_node_in_group(LastSeenGhosts.GROUP) as LastSeenGhosts
 	if ghosts != null:
 		for ghost: Dictionary in ghosts.ghosts():
@@ -187,6 +224,21 @@ func _update_markers() -> void:
 			"life": tracker.life_fraction(contact), "toward": screen})
 
 
+func _update_beacons(camera: Camera3D, player: Node3D, inner: Rect2) -> void:
+	var from: Vector3 = player.global_position
+	for node: Node in get_tree().get_nodes_in_group(SurveyBeacon.GROUP):
+		var beacon := node as SurveyBeacon
+		if beacon == null or beacon.is_queued_for_deletion():
+			continue
+		var pos: Vector3 = beacon.global_position
+		var world: Vector3 = pos + Vector3.UP * _marker_height
+		var screen: Vector2 = camera.unproject_position(world)
+		var on_screen: bool = not camera.is_position_behind(world) and inner.has_point(screen)
+		beacon_markers.append({"beacon": beacon, "screen_pos": screen if on_screen else edge_point(inner, screen),
+			"on_screen": on_screen, "distance": Vector2(pos.x - from.x, pos.z - from.z).length(),
+			"label": BEACON_LABEL % ceili(maxf(beacon.lifetime_left, 0.0)), "toward": screen})
+
+
 func _draw_overlay() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var player: Node3D = _player()
@@ -195,6 +247,7 @@ func _draw_overlay() -> void:
 	var centre: Vector3 = player.get_global_transform_interpolated().origin
 	_draw_rings(camera, centre)
 	_draw_heading(camera, centre, player)
+	_draw_beacons()
 	_draw_markers()
 	_draw_focus(camera)
 
@@ -262,6 +315,28 @@ func _draw_markers() -> void:
 			_draw_arrow(at, dir, _arrow_px, color)
 			var label_at: Vector2 = at - dir * (_arrow_px + _font_size)
 			_draw_centred(DISTANCE_LABEL % roundi(float(marker["distance"])), label_at, color)
+
+
+func _draw_beacons() -> void:
+	var centre: Vector2 = _inner_rect().get_center()
+	for marker: Dictionary in beacon_markers:
+		var at: Vector2 = marker["screen_pos"]
+		if marker["on_screen"]:
+			_draw_diamond(at, _beacon_px, _beacon_color)
+			_draw_centred(str(marker["label"]), at + Vector2(0.0, _beacon_px + _font_size), _beacon_color)
+		else:
+			var dir: Vector2 = (Vector2(marker["toward"]) - centre).normalized()
+			_draw_arrow(at, dir, _arrow_px, _beacon_color)
+			var label_at: Vector2 = at - dir * (_arrow_px + _font_size)
+			_draw_centred(DISTANCE_LABEL % roundi(float(marker["distance"])), label_at, _beacon_color)
+
+
+## A diamond outline (a square on its corner) of half-size `half` around `at`: beacons, which
+## read apart from the square contact brackets by shape as well as colour.
+func _draw_diamond(at: Vector2, half: float, color: Color) -> void:
+	var outline := PackedVector2Array([at + Vector2(0.0, -half), at + Vector2(half, 0.0),
+		at + Vector2(0.0, half), at + Vector2(-half, 0.0), at + Vector2(0.0, -half)])
+	_overlay.draw_polyline(outline, color, _ring_width, true)
 
 
 func _draw_focus(camera: Camera3D) -> void:

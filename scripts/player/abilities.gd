@@ -3,13 +3,15 @@ extends Node
 ## The character's ability on the "ability" input (Q / LB), picked by data/characters.json
 ## "<character>.ability" (docs/04-characters.md):
 ##   overclock (WARDEN-7): the next overclock_pulses pulses cost no heat and cool down in only
-##     overclock_pulse_cooldown_s. They must be used within overclock_window_s.
+##     overclock_pulse_cooldown_s. They must be used within overclock_window_s. Once per room.
 ##   survey_beacon (Ines Varga): drops a SurveyBeacon where she stands; it pulses on its own and
-##     draws enemies to it. She carries beacon_carry of them; each one used comes back after
-##     ability_recharge_s. Standing within beacon_pickup_radius_m of a live beacon, the same input
-##     picks it back up (the beacon comes back at once, no recharge).
-## The design says "once per room"; until rooms exist it recharges in ability_recharge_s
-## (reset_recharge() is the hook for room changes: it also refills the beacons).
+##     draws enemies to it. She carries beacon_carry of them; used ones come back in the next new
+##     room. Standing within beacon_pickup_radius_m of a live beacon, the same input picks it back
+##     up (the beacon comes back at once).
+## "Once per room" (docs/04-characters.md): there is no timer. A RoomTracker child watches the
+## player; walking into a room for the first time on a floor (one whose kind recharges, data/
+## levels.json rooms.recharge_on_entry) calls reset_recharge(), which makes Overclock ready and
+## refills the beacons. A scene without rooms (tests, the grey box) never recharges.
 ## Child of the Player; the player calls setup() once its character is known.
 
 signal ability_used(kind: String)
@@ -22,13 +24,16 @@ const SURVEY_BEACON: String = "survey_beacon"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 const AUDIO_FILE: String = "audio"
 const SFX_BUS: StringName = &"SFX"
+const NEXT_ROOM_TEXT: String = "NEXT ROOM"
 
 ## Which ability this character has ("" for none).
 var kind: String = ""
-var recharge_s: float = 0.0
-## Seconds until the ability can be used again.
-var recharge_left: float = 0.0
+## Overclock was used in this room; it is ready again in the next new room.
+var spent: bool = false
 var uses: int = 0
+## Times a new room made the ability ready again.
+var room_recharges: int = 0
+var room_tracker: RoomTracker
 
 ## Overclock state.
 var overclock_active: bool = false
@@ -57,7 +62,6 @@ func setup(player: Player) -> void:
 	_player = player
 	var key: String = player.character_id + "."
 	kind = Data.text(DATA_FILE, key + "ability")
-	recharge_s = Data.num(DATA_FILE, key + "ability_recharge_s")
 	if kind == OVERCLOCK:
 		overclock_pulses = Data.integer(DATA_FILE, key + "overclock_pulses")
 		overclock_cooldown_s = Data.num(DATA_FILE, key + "overclock_pulse_cooldown_s")
@@ -80,12 +84,17 @@ func setup(player: Player) -> void:
 		_pickup_audio.stream = load(SOUND_PATH % Data.text(AUDIO_FILE, "ability_%s_pickup_sound" % kind)) as AudioStream
 		_pickup_audio.volume_db = Data.num(AUDIO_FILE, "ability_%s_pickup_volume_db" % kind)
 	add_child(_pickup_audio)
+	room_tracker = RoomTracker.new()
+	room_tracker.name = "RoomTracker"
+	room_tracker.setup(player)
+	room_tracker.room_entered.connect(_on_room_entered)
+	add_child(room_tracker)
 
 
 func is_ready() -> bool:
 	if kind == SURVEY_BEACON:
 		return beacons_left > 0 or nearby_beacon() != null
-	return not kind.is_empty() and recharge_left <= 0.0 and not is_active()
+	return not kind.is_empty() and not spent and not is_active()
 
 
 func is_active() -> bool:
@@ -109,8 +118,8 @@ func try_use() -> bool:
 	if not used:
 		return false
 	uses += 1
-	if kind != SURVEY_BEACON or recharge_left <= 0.0:
-		recharge_left = recharge_s
+	if kind == OVERCLOCK:
+		spent = true
 	if _audio.stream != null:
 		_audio.play()
 	ability_used.emit(kind)
@@ -119,7 +128,7 @@ func try_use() -> bool:
 
 ## A new room: the ability is ready again ("once per room").
 func reset_recharge() -> void:
-	recharge_left = 0.0
+	spent = false
 	beacons_left = beacon_carry
 
 
@@ -138,9 +147,9 @@ func nearby_beacon() -> SurveyBeacon:
 	return null
 
 
-## "OVERCLOCK READY [Q]", "OVERCLOCK x3" while running, "OVERCLOCK 42" while recharging.
+## "OVERCLOCK READY [Q]", "OVERCLOCK x3" while running, "OVERCLOCK NEXT ROOM" once used.
 ## Survey beacon: "SURVEY BEACON [Q] x2" (beacons left), "PICK UP BEACON [Q]" beside one of hers,
-## "SURVEY BEACON x0 32" while the next one comes back.
+## "SURVEY BEACON x0 NEXT ROOM" with none left.
 func status_text() -> String:
 	if kind.is_empty():
 		return ""
@@ -150,11 +159,11 @@ func status_text() -> String:
 			return "PICK UP BEACON [Q]"
 		if beacons_left > 0:
 			return "%s [Q] x%d" % [label, beacons_left]
-		return "%s x0 %d" % [label, ceili(recharge_left)]
+		return "%s x0 %s" % [label, NEXT_ROOM_TEXT]
 	if overclock_active:
 		return "%s x%d" % [label, _player.heat.free_pulses if _player.heat != null else 0]
-	if recharge_left > 0.0:
-		return "%s %d" % [label, ceili(recharge_left)]
+	if spent:
+		return "%s %s" % [label, NEXT_ROOM_TEXT]
 	return "%s READY [Q]" % label
 
 
@@ -165,21 +174,14 @@ func _physics_process(delta: float) -> void:
 		if _window_left <= 0.0 or heat == null or heat.free_pulses <= 0:
 			_end_overclock()
 	elif kind == SURVEY_BEACON:
-		_tick_beacons(delta)
-	elif recharge_left > 0.0:
-		recharge_left = maxf(recharge_left - delta, 0.0)
+		_forget_dead_beacons()
 
 
-## A used beacon comes back every ability_recharge_s until she carries beacon_carry again.
-func _tick_beacons(delta: float) -> void:
-	_forget_dead_beacons()
-	if beacons_left >= beacon_carry:
-		recharge_left = 0.0
+func _on_room_entered(room: RoomModule, first_visit: bool) -> void:
+	if not first_visit or kind.is_empty() or not RoomTracker.recharges(room):
 		return
-	recharge_left -= delta
-	if recharge_left <= 0.0:
-		beacons_left += 1
-		recharge_left = recharge_s if beacons_left < beacon_carry else 0.0
+	reset_recharge()
+	room_recharges += 1
 
 
 func _start_overclock() -> bool:
@@ -222,8 +224,6 @@ func _pick_up(beacon: SurveyBeacon) -> bool:
 	live_beacons.erase(beacon)
 	beacon.queue_free()
 	beacons_left = mini(beacons_left + 1, beacon_carry)
-	if beacons_left >= beacon_carry:
-		recharge_left = 0.0
 	beacons_picked_up += 1
 	if _pickup_audio.stream != null:
 		_pickup_audio.play()

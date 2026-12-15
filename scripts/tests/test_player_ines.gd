@@ -3,7 +3,8 @@ extends XenoTestScene
 ## The hub can pick her; her pulse rules (densest, longest-lasting map, tags only from the second
 ## sweep) are data; she moves lighter and quicker than WARDEN-7, and her steps, dodge and nail gun are
 ## quiet. The Survey beacon: she carries beacon_carry, each pulses on its own and draws enemies to
-## it, she can pick one back up, and a used one comes back after ability_recharge_s.
+## it, she can pick one back up, and used ones come back in the next new room (reset_recharge;
+## this scene has no rooms, so the test calls it).
 ## Play (F6): you are Ines. Q drops a beacon (x2); stand on one and Q picks it back up.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -20,7 +21,6 @@ const DRIFTER_OFFSET: Vector3 = Vector3(12.0, 0.0, 0.0)
 ## She steps this far from a beacon to be out of pick-up reach.
 const STEP_AWAY: Vector3 = Vector3(0.0, 0.0, 4.0)
 const DROP_TOLERANCE_M: float = 0.1
-const SHORT_RECHARGE_S: float = 0.5
 
 var _player: Player
 var _noises: int = 0
@@ -123,7 +123,7 @@ func run_checks() -> void:
 	var second: SurveyBeacon = abilities.last_beacon
 	_player.global_position = drop_at + STEP_AWAY * 2.0
 	await wait_physics_frames(SPARE_FRAMES)
-	check(not abilities.is_ready() and abilities.status_text().begins_with("SURVEY BEACON x0"),
+	check(not abilities.is_ready() and abilities.status_text() == "SURVEY BEACON x0 NEXT ROOM",
 		"with none left and none in reach the ability waits (%s)" % abilities.status_text())
 
 	# Picking one back up.
@@ -141,10 +141,10 @@ func run_checks() -> void:
 	await wait_physics_frames(ceili(second.lifetime_left * Engine.physics_ticks_per_second) + SPARE_FRAMES)
 	check(not is_instance_valid(second), "and dies after beacon_lifetime_s (%.0f s)" % Data.num(CHARACTERS, INES + ".beacon_lifetime_s"))
 
-	# A used beacon comes back after the recharge.
-	abilities.recharge_left = SHORT_RECHARGE_S
-	await wait_physics_frames(ceili(SHORT_RECHARGE_S * Engine.physics_ticks_per_second) + SPARE_FRAMES)
-	check(abilities.beacons_left == carry, "a used beacon comes back after ability_recharge_s (%d of %d)" % [abilities.beacons_left, carry])
+	# Used beacons come back in the next new room, not on a timer.
+	check(abilities.beacons_left == 1, "time alone brings no beacon back (%d)" % abilities.beacons_left)
+	abilities.reset_recharge()
+	check(abilities.beacons_left == carry, "a new room (reset_recharge) refills her beacons (%d of %d)" % [abilities.beacons_left, carry])
 	await _quiet_down()
 
 

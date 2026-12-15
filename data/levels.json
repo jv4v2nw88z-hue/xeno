@@ -1,6 +1,7 @@
 {
   "_doc": "Levels (Agent 4): the floor list, floor objectives, interact points and locked exits (docs/02-core-loop.md: each floor has an objective; the exit opens when it is done). Keys in _placeholder are prototype guesses, not design.",
   "_placeholder": [
+    "rooms.recharge_on_entry",
     "interact.radius_m",
     "interact.hold_s",
     "objectives.restore_power.noise_radius_m",
@@ -16,6 +17,19 @@
     "acts.* (every key: names, difficulty multipliers)",
     "floors.crew_quarters_* / survey_labs_* / cavern_* (every key)"
   ],
+  "rooms": {
+    "_doc": "Rooms the player walks into (RoomTracker). recharge_on_entry: per room kind, whether walking into a room of that kind for the first time on a floor makes a once-per-room ability ready again (Abilities.reset_recharge). A kind not listed counts as a room. Corridors, junctions and stairwells don't count, so the ability can't be refilled by walking a corridor.",
+    "recharge_on_entry": {
+      "small": true,
+      "medium": true,
+      "large": true,
+      "safe": true,
+      "corridor": false,
+      "junction": false,
+      "stairs_down": false,
+      "stairs_up": false
+    }
+  },
   "interact": {
     "_doc": "Stand within radius_m of an interact point and hold interact (E / A) for hold_s. 0 = instant.",
     "radius_m": 1.4,

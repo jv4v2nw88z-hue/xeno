@@ -61,7 +61,7 @@ State summary (2026-12-14, Ines Varga's full kit):
 - [ ] Unlock: Ines is selectable from the start; "after the first act boss" waits for progression (open question below).
 - [ ] Music in the hub and between scenes: if the music should survive scene changes, it needs to move out of the player scene (Agent 5: run scene or an autoload).
 - [ ] Ambience bus is unused: no room tone yet.
-- [ ] Rooms: call `Abilities.reset_recharge()` when the player enters a new room (Agent 4/5 room events), then drop `ability_recharge_s`.
+- [x] Rooms: `RoomTracker` calls `Abilities.reset_recharge()` on a first visit to a room; `ability_recharge_s` dropped (agent/polish, 2026-12-15).
 
 ## Requests to Agent 5
 - Copy the two new rows under "Asset licences" below into `docs/asset-licences.md` (all synthesized by `tools/gen_sfx.py`, CC0).

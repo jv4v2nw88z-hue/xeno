@@ -1,7 +1,9 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The pause menu ("pause": Esc / Start). Pauses the game and offers: Resume, a volume slider per
-## audio bus (Master, Music, SFX, Enemies, Ambience), the screen-shake strength, and Back to hub.
+## audio bus (Master, Music, SFX, Enemies, Ambience), the screen-shake strength, the sensor
+## colour palette (default or a colour-blind one; applies at once, the floor grid included), and
+## Back to hub.
 ## Volumes apply at once; everything is saved to settings_path (user://settings.json) when the menu
 ## closes or goes back to the hub. On load it applies the saved volumes. Runs while the tree is
 ## paused (PROCESS_MODE_ALWAYS). Lives in the player scene (scenes/ui/pause_menu.tscn).
@@ -12,7 +14,7 @@ signal closed()
 
 const PAUSE_ACTION: StringName = &"pause"
 const MENU_LAYER: int = 50
-const PANEL_SIZE: Vector2 = Vector2(420.0, 470.0)
+const PANEL_SIZE: Vector2 = Vector2(420.0, 510.0)
 const ROW_GAP_PX: int = 8
 const LABEL_WIDTH_PX: float = 130.0
 const SLIDER_STEP: float = 0.05
@@ -21,6 +23,7 @@ const TITLE_FONT_SIZE: int = 32
 const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
 const DIM_COLOR: Color = Color(0.0, 0.0, 0.0, 0.7)
 const SHAKE_LABEL: String = "SHAKE"
+const PALETTE_LABEL: String = "COLOURS"
 
 ## Where settings are read and written. Tests use their own file.
 @export var settings_path: String = PauseSettings.DEFAULT_PATH
@@ -29,6 +32,8 @@ var settings: Dictionary = {}
 ## The sliders by bus name, and the shake slider (tests drive them).
 var volume_sliders: Dictionary[String, HSlider] = {}
 var shake_slider: HSlider
+## The palette picker; item i is SensorPalette.names()[i].
+var palette_option: OptionButton
 var resume_button: Button
 var hub_button: Button
 
@@ -89,6 +94,22 @@ func reload_settings() -> void:
 	for bus: String in volume_sliders:
 		volume_sliders[bus].set_value_no_signal(settings[PauseSettings.VOLUMES_KEY][bus])
 	shake_slider.set_value_no_signal(settings[PauseSettings.SHAKE_KEY])
+	palette_option.select(SensorPalette.names().find(settings[PauseSettings.PALETTE_KEY]))
+
+
+## Picks palette `palette` (a SensorPalette name), as the COLOURS row does.
+func choose_palette(palette: String) -> void:
+	var index: int = SensorPalette.names().find(palette)
+	if index < 0:
+		push_warning("PauseMenu: no palette named %s" % palette)
+		return
+	palette_option.select(index)
+	_on_palette_selected(index)
+
+
+## "red_green" -> "RED-GREEN".
+static func palette_label(palette: String) -> String:
+	return palette.replace("_", "-").to_upper()
 
 
 func _on_volume_changed(value: float, bus: String) -> void:
@@ -98,6 +119,12 @@ func _on_volume_changed(value: float, bus: String) -> void:
 
 func _on_shake_changed(value: float) -> void:
 	settings[PauseSettings.SHAKE_KEY] = value
+
+
+func _on_palette_selected(index: int) -> void:
+	var palette: String = SensorPalette.names()[index]
+	settings[PauseSettings.PALETTE_KEY] = palette
+	SensorPalette.set_active(palette)
 
 
 func _build() -> void:
@@ -135,6 +162,7 @@ func _build() -> void:
 	shake_slider = _slider_row(rows, SHAKE_LABEL, settings[PauseSettings.SHAKE_KEY])
 	shake_slider.name = "ShakeStrength"
 	shake_slider.value_changed.connect(_on_shake_changed)
+	palette_option = _palette_row(rows)
 	hub_button = _button("BACK TO HUB", back_to_hub)
 	rows.add_child(hub_button)
 
@@ -154,6 +182,24 @@ func _slider_row(rows: VBoxContainer, text: String, value: float) -> HSlider:
 	row.add_child(slider)
 	rows.add_child(row)
 	return slider
+
+
+func _palette_row(rows: VBoxContainer) -> OptionButton:
+	var row := HBoxContainer.new()
+	var label := _label(PALETTE_LABEL, FONT_SIZE)
+	label.custom_minimum_size.x = LABEL_WIDTH_PX
+	row.add_child(label)
+	var option := OptionButton.new()
+	option.name = "Palette"
+	option.add_theme_font_size_override(&"font_size", FONT_SIZE)
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for palette: String in SensorPalette.names():
+		option.add_item(palette_label(palette))
+	option.select(SensorPalette.names().find(settings[PauseSettings.PALETTE_KEY]))
+	option.item_selected.connect(_on_palette_selected)
+	row.add_child(option)
+	rows.add_child(row)
+	return option
 
 
 func _button(text: String, action: Callable) -> Button:

@@ -44,7 +44,9 @@ run yet** (no Godot on the machine they were written on). Start with "First run"
 | Show the grey box (debug) | F1 | — |
 | Focus beam, ability, interact, pause | RMB, Q, E, Esc | LT, LB, A, Start |
 
-Focus beam, ability, interact and pause are mapped but not built yet.
+The ability (Overclock, or Ines's Survey beacon) is once per room: it is ready again when you walk
+into a room you haven't been in on this floor (not a corridor or stairwell). The pause menu has the
+volumes, screen shake and the sensor colours (default or a colour-blind palette).
 
 ## Test scenes
 

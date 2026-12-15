@@ -1,6 +1,6 @@
 {
   "_doc": "Camera and sensor-view look (docs/08-art-audio.md). Colours are hex strings. Camera numbers are prototype guesses.",
-  "_placeholder": ["camera_lookahead_max_m", "camera_lookahead_mouse_full_frac", "camera_lookahead_speed", "camera_pulse_zoom_mult", "camera_pulse_zoom_out_speed", "camera_pulse_zoom_back_speed", "camera_pulse_zoom_hold_s", "camera_shake_max_offset_m", "camera_shake_frequency_hz"],
+  "_placeholder": ["camera_lookahead_max_m", "camera_lookahead_mouse_full_frac", "camera_lookahead_speed", "camera_pulse_zoom_mult", "camera_pulse_zoom_out_speed", "camera_pulse_zoom_back_speed", "camera_pulse_zoom_hold_s", "camera_shake_max_offset_m", "camera_shake_frequency_hz", "grid_line_color", "grid_major_line_color", "beacon_color", "sensor_beacon_px", "palettes.red_green.grid_line_color", "palettes.red_green.grid_major_line_color", "palettes.red_green.beacon_color", "palettes.blue_yellow.grid_line_color", "palettes.blue_yellow.grid_major_line_color", "palettes.blue_yellow.beacon_color"],
   "camera_pitch_deg": 65.0,
   "camera_distance_m": 34.0,
   "camera_fov_deg": 45.0,
@@ -33,6 +33,7 @@
   "sensor_edge_margin_px": 40.0,
   "sensor_arrow_px": 16.0,
   "sensor_bracket_px": 22.0,
+  "sensor_beacon_px": 10.0,
   "sensor_bracket_arm_px": 8.0,
   "sensor_marker_height_m": 0.9,
   "sensor_focus_offset_px": 28.0,
@@ -52,6 +53,9 @@
   "pickup_color": "#ffb020",
   "ghost_color": "#8a2a20",
   "door_color": "#d08a10",
+  "beacon_color": "#40e0ff",
+  "grid_line_color": "#051a0a",
+  "grid_major_line_color": "#0a3314",
   "door_dash_height_frac": 0.4,
   "reveal_color": "#2a302b",
   "palette": "default",
@@ -65,6 +69,9 @@
       "pickup_color": "#f0e442",
       "ghost_color": "#7a3c12",
       "door_color": "#a08060",
+      "beacon_color": "#cc79a7",
+      "grid_line_color": "#050d1c",
+      "grid_major_line_color": "#0b1d3a",
       "sweep_color": "#2f74c8",
       "focus_beam_color": "#2f74c8",
       "hud_ring_color": "#4f8ee060",
@@ -77,7 +84,10 @@
       "enemy_color": "#ff2a1a",
       "pickup_color": "#ff8fd0",
       "ghost_color": "#7a1d16",
-      "door_color": "#c0c000"
+      "door_color": "#c0c000",
+      "beacon_color": "#40c0ff",
+      "grid_line_color": "#04170f",
+      "grid_major_line_color": "#08301f"
     }
   },
   "enemy_blink_period_s": 0.8,

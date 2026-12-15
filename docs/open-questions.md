@@ -114,3 +114,15 @@ date and reason.
 - [ ] **Should kills drop power-ups** (Overcharge, Floodlight, Decoy, EMP) as well as ammo, battery and medkits? Today they don't.
 - [ ] **Sponge reveal.** Light, the focus beam and gunfire show it today. Is gunfire right as a stand-in for "flares and fire", and should the Sponge be immune to the EMP?
 - [ ] **Sponge at the director.** One at 90 s, then every 120 s, one at a time. Should it only come on later floors?
+
+## Found with the polish pass (agent/polish)
+
+- [ ] **Which rooms count for "once per room".** Placeholder: small, medium, large and safe rooms recharge the
+      ability on the first visit each floor; corridors, junctions and stairwells don't (`data/levels.json
+      rooms.recharge_on_entry`). Should the safe room count? Should a big floor's corridors?
+- [ ] **Ines's beacons on a new room.** A new room refills her to `beacon_carry` even while her old beacons are
+      still out pinging, so she can have up to four live at once. Should a new room only return the ones she has
+      lost?
+- [ ] **Scenes without rooms.** In the grey box and the test scenes an ability is used once and never comes back.
+      Fine for tests; the grey box is no longer in the run.
+

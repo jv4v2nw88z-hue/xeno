@@ -114,3 +114,11 @@ signal floor_transition_started(from_id: String, to_id: String)
 ## The player is on a floor and in control: at run start and at the bottom of each descent (RunScene emits).
 @warning_ignore("unused_signal")
 signal floor_entered(floor_id: String)
+## The player picked another sensor palette (pause menu; SensorPalette.set_active emits). Anything
+## that caches a palette colour reads it again.
+@warning_ignore("unused_signal")
+signal palette_changed(palette: String)
+## The player walked into a room of the floor (RoomTracker emits). `first_visit` is true the first
+## time this floor; "once per room" abilities recharge then.
+@warning_ignore("unused_signal")
+signal room_entered(room: Node3D, first_visit: bool)
