@@ -41,8 +41,6 @@ const KIND_BUFF: String = "buff"
 const WEAPONS_FILE: String = "weapons"
 ## Tabs whose rows depend on the chosen character (the cursor goes back to the top on a change).
 const CHARACTER_TABS: Array[Tab] = [Tab.PERKS, Tab.OUTFITS, Tab.SKINS, Tab.BUFFS]
-## Distance from the screen's right edge to the look preview (layout, not tuning).
-const PREVIEW_MARGIN_PX: float = 48.0
 const CURSOR: String = "> "
 const NO_CURSOR: String = "  "
 
@@ -57,8 +55,12 @@ var _stats: Label
 var _line: Label
 var _character: Label
 var _heat: Label
-var _tabs: Label
+var _tabs: HBoxContainer
+var _actions: VBoxContainer
 var _list: VBoxContainer
+var _body_panel: PanelContainer
+var _pool_plate: PanelContainer
+var _pool: Label
 var _detail: Label
 var _message: Label
 var _look: Label
@@ -68,71 +70,144 @@ var preview: HubLookPreview
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiTheme.ensure()
 	GameState.load_meta()
-	var back := ColorRect.new()
-	back.color = Color.BLACK
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(back)
+	# The derelict control room (rusted walls, CRTs, code rain) behind everything, then scan lines.
+	add_child(UiDerelictRoom.new())
+	var lines := UiScanlines.new()
+	lines.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(lines)
+	var width: float = _ui("column_width_px")
 	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	column.name = "Column"
+	column.anchor_left = _ui("column_center")
+	column.anchor_right = column.anchor_left
+	column.anchor_bottom = 1.0
+	column.offset_left = -width * 0.5
+	column.offset_right = width * 0.5
+	column.offset_top = _ui("column_top_px")
+	column.offset_bottom = -_ui("column_bottom_px")
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override(&"separation", int(_ui("gap_px")))
 	add_child(column)
-	var font: int = Data.integer(HUB_FILE, UI_KEY + "font_size")
-	var small: int = Data.integer(HUB_FILE, UI_KEY + "small_font_size")
-	column.add_child(_make_label("XENO", Data.integer(HUB_FILE, UI_KEY + "title_size")))
-	column.add_child(_make_label("HUB", font))
-	_line = _make_label("", small, "dim_color")
+
+	# The logo in its rusted frame, with HUB under it.
+	var logo_frame: PanelContainer = UiTheme.panel()
+	logo_frame.name = "LogoFrame"
+	logo_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var logo_box := VBoxContainer.new()
+	logo_box.add_theme_constant_override(&"separation", 0)
+	logo_box.add_child(UiLogo.new(_ui("logo_width_px")))
+	logo_box.add_child(_make_label("HUB", UiTheme.TITLE_LABEL))
+	logo_frame.add_child(logo_box)
+	column.add_child(logo_frame)
+	_line = _make_label("", UiTheme.DIM_LABEL)
 	_line.name = "Line"
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_line)
-	_stats = _make_label("", font)
+
+	_stats = _make_label("", UiTheme.BODY_LABEL)
 	_stats.name = "Stats"
-	column.add_child(_stats)
-	_character = _make_label("", font)
+	column.add_child(_framed(_stats))
+	var who := VBoxContainer.new()
+	_character = _make_label("", UiTheme.HEADER_LABEL)
 	_character.name = "Character"
-	column.add_child(_character)
-	_look = _make_label("", small, "dim_color")
+	who.add_child(_character)
+	_look = _make_label("", UiTheme.DIM_LABEL)
 	_look.name = "Look"
-	column.add_child(_look)
-	_heat = _make_label(heat_text(), small)
+	who.add_child(_look)
+	who.add_child(HSeparator.new())
+	_heat = _make_label(heat_text(), UiTheme.BODY_LABEL)
 	_heat.name = "Heat"
-	column.add_child(_heat)
-	_tabs = _make_label("", font)
+	who.add_child(_heat)
+	column.add_child(_framed(who))
+
+	# The tab bar on a slim plate: the current tab bright in brackets.
+	var tab_plate: PanelContainer = UiTheme.plate()
+	_tabs = HBoxContainer.new()
 	_tabs.name = "Tabs"
-	column.add_child(_tabs)
+	for tab_name: String in TAB_NAMES:
+		var tab := _make_label(tab_name, UiTheme.BODY_LABEL)
+		tab.name = tab_name
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_tabs.add_child(tab)
+	tab_plate.add_child(_tabs)
+	column.add_child(tab_plate)
+
+	# START RUN / RESUME RUN as big hazard-striped plates, then the tab's other rows in a panel.
+	_actions = VBoxContainer.new()
+	_actions.name = "Actions"
+	column.add_child(_actions)
+	var body := VBoxContainer.new()
 	_list = VBoxContainer.new()
 	_list.name = "List"
-	column.add_child(_list)
-	_detail = _make_label("", small, "dim_color")
+	_list.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	body.add_child(_list)
+	_detail = _make_label("", UiTheme.DIM_LABEL)
 	_detail.name = "Detail"
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail.custom_minimum_size.x = Data.num(HUB_FILE, UI_KEY + "detail_width_px")
+	_detail.custom_minimum_size.x = _ui("detail_width_px")
 	_detail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(_detail)
-	_message = _make_label("", small, "cursor_color")
+	body.add_child(_detail)
+	_message = _make_label("", UiTheme.ACCENT_LABEL)
 	_message.name = "Message"
-	column.add_child(_message)
-	column.add_child(_make_label(
-		"\nW / S: choose   E / Enter: start, build, buy, wear, read   Tab: next tab   A / D: character   Space: start a run   Esc: title",
-		small, "dim_color"))
+	body.add_child(_message)
+	_body_panel = _framed(body)
+	column.add_child(_body_panel)
+	# The locked-upgrades strip (BASE only).
+	_pool_plate = UiTheme.panel(UiTheme.HAZARD_PANEL, false)
+	_pool_plate.name = "PoolPlate"
+	_pool_plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_pool = _make_label("", UiTheme.ACCENT_LABEL)
+	_pool.name = "Pool"
+	_pool.add_theme_color_override(&"font_color", UiTheme.color("hazard"))
+	_pool_plate.add_child(_pool)
+	column.add_child(_pool_plate)
+
+	# The key hints on a plate along the bottom edge.
+	var hints: PanelContainer = UiTheme.plate()
+	hints.name = "Hints"
+	hints.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	hints.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hints.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hints.offset_bottom = -_ui("hints_bottom_px")
+	hints.add_child(_make_label(
+		"W / S: choose   E / Enter: start, build, buy, wear, read   Tab: next tab   A / D: character   Space: start a run   Esc: title",
+		UiTheme.DIM_LABEL))
+	add_child(hints)
+
+	# The character in a glowing glass capsule, on the right.
 	preview = HubLookPreview.new()
 	preview.name = "LookPreview"
 	add_child(preview)
-	# Pinned to the middle of the right edge.
 	var box: Vector2 = preview.custom_minimum_size
-	preview.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	preview.offset_left = -box.x - PREVIEW_MARGIN_PX
-	preview.offset_right = -PREVIEW_MARGIN_PX
+	preview.anchor_left = _ui("preview_center")
+	preview.anchor_right = preview.anchor_left
+	preview.anchor_top = 0.5
+	preview.anchor_bottom = 0.5
+	preview.offset_left = -box.x * 0.5
+	preview.offset_right = box.x * 0.5
 	preview.offset_top = -box.y * 0.5
 	preview.offset_bottom = box.y * 0.5
 	refresh()
 
 
+func _ui(key: String) -> float:
+	return Data.num(HUB_FILE, UI_KEY + key)
+
+
+## `content` inside a rusted grunge panel as wide as the column.
+func _framed(content: Control) -> PanelContainer:
+	var out: PanelContainer = UiTheme.panel()
+	out.add_child(content)
+	return out
+
+
 func stats_text() -> String:
 	var meta: Dictionary = GameState.meta
 	return "\n".join([
-		"",
-		"RUNS %d   BEST TIME %s   KILLS %d" % [meta["runs"], GameState.format_time(meta["best_time_s"]), meta["total_kills"]],
-		"SALVAGED DATA %d" % meta["data_banked"],
+		"RUNS %d   |   BEST TIME %s   |   KILLS %d" % [meta["runs"], GameState.format_time(meta["best_time_s"]), meta["total_kills"]],
+		"SALVAGED DATA: %d" % meta["data_banked"],
 	])
 
 
@@ -200,7 +275,7 @@ func select_heat(step: int) -> int:
 
 
 func heat_text() -> String:
-	var lines := PackedStringArray(["\nHEAT  < %s >" % HeatRules.display_name()])
+	var lines := PackedStringArray(["HEAT  < %s >" % HeatRules.display_name()])
 	var mods: PackedStringArray = HeatRules.describe()
 	if not mods.is_empty():
 		lines.append_array(mods)
@@ -209,7 +284,7 @@ func heat_text() -> String:
 
 
 func character_text() -> String:
-	return "\nCHARACTER  < %s >" % character_name()
+	return "CHARACTER  < %s >" % character_name()
 
 
 func character_name() -> String:
@@ -227,10 +302,10 @@ func look_text() -> String:
 	var worn: Dictionary = ShopRules.look(meta, character)
 	var parts := PackedStringArray()
 	if not (worn["outfit"] as Dictionary).is_empty():
-		parts.append("OUTFIT %s" % String(worn["outfit"]["name"]).to_upper())
+		parts.append("OUTFIT: %s" % String(worn["outfit"]["name"]).to_upper())
 	if not (worn["skin"] as Dictionary).is_empty():
 		parts.append("%s: %s" % [_weapon_name(ShopRules.weapon_of(character)), String(worn["skin"]["name"]).to_upper()])
-	var lines := PackedStringArray(["   ".join(parts)])
+	var lines := PackedStringArray(["   |   ".join(parts)])
 	var buffs: PackedStringArray = ShopRules.describe_buffs(meta, character)
 	if not buffs.is_empty():
 		lines.append("   ".join(buffs))
@@ -403,20 +478,24 @@ func _activate_look(kind: String, id: String) -> bool:
 	return bought
 
 
+## The upgrades still locked out of the run's pool (shown on BASE under the list).
+func pool_text() -> String:
+	var locked: PackedStringArray = HubRules.locked_mods(GameState.meta)
+	return "ALL UPGRADES UNLOCKED" if locked.is_empty() else "LOCKED UPGRADES: " + ", ".join(locked).to_upper().replace("_", " ")
+
+
 func detail_text() -> String:
 	var row: Dictionary = selected()
 	var meta: Dictionary = GameState.meta
 	match current_tab:
 		Tab.BASE:
-			var locked: PackedStringArray = HubRules.locked_mods(meta)
-			var pool: String = "ALL UPGRADES UNLOCKED" if locked.is_empty() else "LOCKED UPGRADES: " + ", ".join(locked).to_upper().replace("_", " ")
 			if not row.is_empty() and row["kind"] == KIND_RESUME:
 				return _resume_detail()
 			if not row.is_empty() and row["kind"] == KIND_HEAT:
 				return "E / Enter: raise the heat for the next run (harder, more salvaged data); after the top level it goes back to none."
 			if row.is_empty() or row["kind"] == KIND_START:
-				return "Start a run as the character above. Salvaged data comes from kills, objectives and floors.\n" + pool
-			return String(HubRules.room(row["id"])["description"]) + "\n" + pool
+				return "Start a run as the character above. Salvaged data comes from kills, objectives and floors."
+			return String(HubRules.room(row["id"])["description"])
 		Tab.PERKS:
 			if row.is_empty():
 				return "This character has no perks yet."
@@ -464,24 +543,49 @@ func refresh() -> void:
 	_look.text = look_text()
 	if preview != null:
 		preview.refresh()
-	var tabs := PackedStringArray()
-	for i: int in TAB_NAMES.size():
-		tabs.append("[ %s ]" % TAB_NAMES[i] if i == int(current_tab) else "  %s  " % TAB_NAMES[i])
-	_tabs.text = "\n" + "   ".join(tabs)
-	for child: Node in _list.get_children():
-		_list.remove_child(child)
-		child.queue_free()
+	for i: int in _tabs.get_child_count():
+		var tab := _tabs.get_child(i) as Label
+		var chosen: bool = i == int(current_tab)
+		tab.text = "[ %s ]" % TAB_NAMES[i] if chosen else TAB_NAMES[i]
+		tab.theme_type_variation = UiTheme.HEADER_LABEL if chosen else UiTheme.BODY_LABEL
+	for holder: Node in [_actions, _list]:
+		for child: Node in holder.get_children():
+			holder.remove_child(child)
+			child.queue_free()
 	var rows: Array[Dictionary] = items()
 	cursor = clampi(cursor, 0, maxi(rows.size() - 1, 0))
 	if rows.is_empty():
-		_list.add_child(_make_label("(nothing here yet)", Data.integer(HUB_FILE, UI_KEY + "font_size"), "dim_color"))
+		_list.add_child(_make_label("(nothing here yet)", UiTheme.DIM_LABEL))
 	for i: int in rows.size():
 		var row: Dictionary = rows[i]
-		var label := _make_label((CURSOR if i == cursor else NO_CURSOR) + row_text(row),
-			Data.integer(HUB_FILE, UI_KEY + "font_size"), _row_color(row, i == cursor))
-		_list.add_child(label)
+		var chosen: bool = i == cursor
+		var text: String = (CURSOR if chosen else NO_CURSOR) + row_text(row)
+		var kind: String = String(row["kind"])
+		if kind == KIND_START or kind == KIND_RESUME:
+			# A big hazard-striped plate that glows while chosen.
+			var plate: PanelContainer = UiTheme.panel(UiTheme.HAZARD_LIT_PANEL if chosen else UiTheme.HAZARD_PANEL, false)
+			plate.name = kind.capitalize()
+			var label := _make_label(text.strip_edges(), UiTheme.TITLE_LABEL if chosen else UiTheme.HEADER_LABEL)
+			label.add_theme_color_override(&"font_color", UiTheme.color(_row_color(row, chosen)))
+			plate.add_child(label)
+			_actions.add_child(plate)
+			continue
+		var line := _make_label(text, UiTheme.BODY_LABEL)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		line.add_theme_color_override(&"font_color", UiTheme.color(_row_color(row, chosen)))
+		_list.add_child(line)
+	_actions.visible = _actions.get_child_count() > 0
 	_detail.text = detail_text()
 	_message.text = last_message
+	_message.visible = not last_message.is_empty()
+	_pool.text = pool_text()
+	_pool.add_theme_color_override(&"font_color", UiTheme.color("hazard"))
+	_pool_plate.visible = current_tab == Tab.BASE
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED and is_node_ready():
+		refresh()
 
 
 func row_text(row: Dictionary) -> String:
@@ -537,30 +641,31 @@ func row_text(row: Dictionary) -> String:
 	return id
 
 
+## The theme colour key (data/ui.json) of a row: bright when chosen, dim when done, hazard when locked.
 func _row_color(row: Dictionary, chosen: bool) -> String:
 	if chosen:
-		return "cursor_color"
+		return "text_bright"
 	if String(row["kind"]) == KIND_RESUME:
-		return "cursor_color"
+		return "text_bright"
 	var meta: Dictionary = GameState.meta
 	match String(row["kind"]):
 		KIND_ROOM:
-			return "dim_color" if HubRules.owns_room(meta, row["id"]) else "text_color"
+			return "text_dim" if HubRules.owns_room(meta, row["id"]) else "text"
 		KIND_PERK:
 			if HubRules.owns_perk(meta, GameState.selected_character, row["id"]):
-				return "dim_color"
+				return "text_dim"
 			if not HubRules.perk_reachable(meta, GameState.selected_character, row["id"]):
-				return "locked_color"
+				return "hazard"
 		KIND_OUTFIT:
 			if ShopRules.equipped_outfit(meta, GameState.selected_character) == row["id"]:
-				return "dim_color"
+				return "text_dim"
 		KIND_SKIN:
 			if ShopRules.equipped_skin(meta, ShopRules.weapon_of(GameState.selected_character)) == row["id"]:
-				return "dim_color"
+				return "text_dim"
 		KIND_BUFF:
 			if ShopRules.next_cost(meta, GameState.selected_character, row["id"]) < 0:
-				return "dim_color"
-	return "text_color"
+				return "text_dim"
+	return "text"
 
 
 func _resume_detail() -> String:
@@ -586,10 +691,7 @@ func _room_name(id: String) -> String:
 	return String(HubRules.room(id)["name"])
 
 
-func _make_label(text: String, font_size: int, color_key: String = "text_color") -> Label:
-	var label := Label.new()
-	label.text = text
+func _make_label(text: String, variation: StringName) -> Label:
+	var label: Label = UiTheme.label(text, variation)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override(&"font_color", Data.color(HUB_FILE, UI_KEY + color_key))
-	label.add_theme_font_size_override(&"font_size", font_size)
 	return label

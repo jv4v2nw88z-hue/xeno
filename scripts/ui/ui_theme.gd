@@ -45,6 +45,10 @@ const BANNER_PANEL: StringName = &"BannerPanel"
 const DANGER_PANEL: StringName = &"DangerPanel"
 ## A slim plate (plate()): less padding than a panel.
 const PLATE_PANEL: StringName = &"PlatePanel"
+## Hazard-striped plates (UiGrungeArt.hazard_plate): HazardPanel dim (warning strips), HazardLitPanel
+## glowing (the chosen START RUN row).
+const HAZARD_PANEL: StringName = &"HazardPanel"
+const HAZARD_LIT_PANEL: StringName = &"HazardLitPanel"
 const CARD_BUTTON: StringName = &"CardButton"
 const ACCENT_BUTTON: StringName = &"AccentButton"
 
@@ -267,6 +271,10 @@ static func _panels(t: Theme) -> void:
 	t.set_type_variation(PLATE_PANEL, &"PanelContainer")
 	var plate_pad: float = num("grunge.plate.frame_px") + hud_pad
 	t.set_stylebox(&"panel", PLATE_PANEL, _box(color("panel"), Color(0, 0, 0, 0), 0, Vector2(plate_pad * 1.5, plate_pad)))
+	t.set_type_variation(HAZARD_PANEL, &"PanelContainer")
+	t.set_stylebox(&"panel", HAZARD_PANEL, UiGrungeArt.hazard_plate(color("panel"), color("border"), Vector2(pad, hud_pad)))
+	t.set_type_variation(HAZARD_LIT_PANEL, &"PanelContainer")
+	t.set_stylebox(&"panel", HAZARD_LIT_PANEL, UiGrungeArt.hazard_plate(color("slime_dark"), color("slime"), Vector2(pad, hud_pad * 1.5)))
 	t.set_type_variation(BANNER_PANEL, &"PanelContainer")
 	var banner := _box(color("panel"), color("border"), border_px, Vector2(pad, hud_pad * 1.5))
 	banner.border_width_left = bar_px
