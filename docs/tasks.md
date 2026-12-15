@@ -97,8 +97,8 @@ are found.
       printed "job system exceeded the maximum number of jobs. This should not happen. Please
       report this." It is inside the engine, not our code, and did not repeat in 6 reruns. If it
       comes back, check for a Jolt job-limit setting or report it upstream
-- [ ] Camera smoothing above 60 Hz: the camera follows in the physics step; try physics
-      interpolation once the stress test shows it doesn't cost the point cloud anything
+- [x] Camera smoothing above 60 Hz: physics interpolation (already on) smooths it; `test_lidar_camera_smoothing`
+      runs physics at 30 Hz and checks the camera moves every rendered frame in even steps (agent/levels-camera)
 - [x] Battery pickups (`battery.tscn`, spawn fill and kill drops; regen stays on for now behind `pulse.json` `battery_regen_enabled`, with `battery_regen_cap_pct`)
 
 # Vertical slice (phase 2): five-agent run
@@ -177,7 +177,7 @@ Contracts: `docs/contracts.md`.
 - [ ] Boss sounds for the new attacks: `sound_cue` fires lash, blink, summon, nova, beam, burrow, erupt and pools (and `_windup` for each); the act screen fires `act_cleared` and `act_next` (audio agent)
 - [ ] The Deep's burrow hides it from the lidar too (no points while under, only its trail); check the trail reads well
 - [ ] Act names, objectives, wording and difficulty numbers for Acts 2 to 4 are placeholders (marked `placeholder: true`)
-- [ ] The cavern uses the station room kit; it needs organic rooms
+- [x] The cavern uses the station room kit; it needs organic rooms: five rock-lined cave rooms (`cave_small`, `cave_medium`, `cave_large`, `cave_corridor`, `cave_junction`, `tools/gen_rooms.py`), sealed sockets use `kit_rock_wall`, `cave_large` has a ledge with a ramp; all three cavern floors use them (`test_level_rooms`, agent/levels-camera, placeholders)
 - [x] Endings after Act 4: a choice at the core (two open, a locked third), placeholder lines, then the run ends as cleared with credit (`test_run_ending`, agent/endings-heat)
 - [x] Heat levels 0 to 5, picked in the hub with up / down, placeholder modifiers in `data/heat.json` (`test_core_heat`, agent/endings-heat)
 - [ ] Write the endings (lines, the third ending and its real unlock) and the real heat list; all placeholder
@@ -221,7 +221,8 @@ Contracts: `docs/contracts.md`.
 - [x] Room-entered hook: `RoomTracker` emits `Events.room_entered`; a first visit to a room (not corridors, junctions or stairwells) calls `Abilities.reset_recharge()`; `ability_recharge_s` is gone (`test_level_room_tracker`, agent/polish)
 - [ ] Playtest "once per room": which room kinds recharge (`data/levels.json rooms.recharge_on_entry`, placeholder)
 - [ ] Music survives scene changes and plays in the hub: move `MusicDirector` out of the player scene (Agents 3 and 5)
-- [ ] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4)
+- [x] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4). Rays now climb tilted floors and ray heights are measured from the ground under the player (`data/pulse.json ground_*`, `test_lidar_ramp`, agent/levels-camera)
+- [ ] Raised floors, left over: rays stay high when the player walks off a ledge (heights come from the ground where the pulse starts); a high ray doesn't climb a low ramp; no floor grid on the ledge top; passive sweep and focus beam don't follow the ground
 - [x] A boss joins group `boss` (and exposes `dead` or leaves the tree when killed) so the minimap and line switch to "KILL THE BOSS" (Agents 2 and 7; done by Agent 9, 2026-12-15)
 - [x] Act 1 boss (placeholder): THE FOREMAN on its own floor after Pump halls 3 (`pump_halls_boss`), slam / charge / spit, armour that a scan exposes, phase 2, health bar, ACT CLEARED on its death; `test_boss_fight` (Agent 9)
 - [ ] Boss sounds: hook `Boss.sound_cue(cue, position)` to real sounds and music (audio agent)

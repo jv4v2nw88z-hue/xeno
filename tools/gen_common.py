@@ -147,6 +147,36 @@ def black_prism(scene, size, left_to_right):
         ("left_to_right", f(left_to_right)), ("size", v3(size))])
 
 
+def black_rock_mesh(scene, taper, segments):
+    # A unit rock: a low-poly tapered cylinder, 1 m tall and 1 m in radius at its foot; the node's
+    # transform scales it to the rock (see rock_points). Only the F1 debug view draws it.
+    return scene.sub("CylinderMesh", [
+        ("material", scene.ext("StandardMaterial3D", BLACK_MATERIAL)),
+        ("top_radius", f(taper)), ("bottom_radius", "1"), ("height", "1"),
+        ("radial_segments", str(segments)), ("rings", "0")])
+
+
+def rock_points(rng, radii, height, taper, yaw_deg, segments, jitter):
+    """Points of a rough rock's convex hull, origin at its foot: a ring of `segments` points at
+    y 0 (radius radii (x, z)) and a smaller one (taper of it) at `height`, each point pushed in or
+    out by up to `jitter` of its radius and turned yaw_deg about Y. rng: a seeded random.Random."""
+    basis = rot_y(yaw_deg)
+    points = []
+    for y, scale in ((0.0, 1.0), (height, taper)):
+        for i in range(segments):
+            a = 2 * math.pi * (i + rng.uniform(-0.2, 0.2)) / segments
+            k = scale * (1.0 + rng.uniform(-jitter, jitter))
+            local = (math.cos(a) * radii[0] * k, y, math.sin(a) * radii[1] * k)
+            points.append(tuple(snap(c) for c in mat_vec(basis, local)))
+    return points
+
+
+def rock_mesh_xform(pos, radii, height, yaw_deg):
+    # Places black_rock_mesh (centred on its middle) over a rock from rock_points at pos.
+    scale = ((radii[0], 0, 0), (0, height, 0), (0, 0, radii[1]))
+    return xform((pos[0], pos[1] + height / 2, pos[2]), mat_mul(rot_y(yaw_deg), scale))
+
+
 def box_shape(scene, size):
     return scene.sub("BoxShape3D", [("size", v3(size))])
 

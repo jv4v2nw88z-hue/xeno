@@ -15,7 +15,8 @@ extends Camera3D
 ##     h_offset/v_offset in _process, so it never fights the follow or physics interpolation.
 ## Smoothness above 60 Hz: the camera moves in the physics step. With data/view.json
 ## physics_interpolation on, the scene tree interpolates every physics body and this camera between
-## physics frames (see docs/agents/1-lidar.md).
+## physics frames (see docs/agents/1-lidar.md), so on a screen faster than the physics rate it
+## still moves every rendered frame, in even steps (test_lidar_camera_smoothing).
 ##
 ## It never draws render layer 2, "unseen": the black stand-in geometry (walls, props, pickups,
 ## enemy bodies) that only exists to be scanned. Drawn black, it would still cut holes in the floor

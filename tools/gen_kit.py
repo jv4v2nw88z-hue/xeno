@@ -14,10 +14,12 @@
 # - metadata/footprint_cells is the piece's size in cells (x, z), for the future generator.
 import json
 import os
+import random
 import sys
 
-from gen_common import (IDENTITY, Scene, black_box, black_cylinder, black_prism, box_shape,
-                        convex_shape, cylinder_shape, mesh_props, rot_x, rot_y, rot_z, v2i, v3, xform)
+from gen_common import (IDENTITY, Scene, black_box, black_cylinder, black_prism, black_rock_mesh, box_shape,
+                        convex_shape, cylinder_shape, mesh_props, rock_mesh_xform, rock_points, rot_x, rot_y,
+                        rot_z, v2i, v3, xform)
 
 KIT_DIR = "scenes/levels/kit"
 KIT_RES = "res://" + KIT_DIR
@@ -122,6 +124,54 @@ def stairs_parts():
     return parts
 
 
+# Rough rock (cavern rooms, tools/gen_rooms.py): a tapered hull with ROCK_SEGMENTS sides whose
+# points wobble by up to ROCK_JITTER of the radius. Its sides stay steep (normal.y well under the
+# pulse's ground_normal_min_y), so the pulse paints rock as wall, never climbs it. Placeholder shapes.
+ROCK_SEGMENTS = 6
+ROCK_JITTER = 0.18
+ROCK_TAPER = 0.6
+
+
+def rock(rng, pos, radii, height, taper=ROCK_TAPER, yaw=None):
+    yaw = rng.uniform(0, 360) if yaw is None else yaw
+    points = rock_points(rng, radii, height, taper, yaw, ROCK_SEGMENTS, ROCK_JITTER)
+    return ("rock", pos, radii, height, taper, yaw, points)
+
+
+# Rocks against a wall turn at most this far from it, so they keep to their cell.
+ROCK_WALL_YAW = 12
+# A wall rock stops this far short of the wall's far face; one too deep shrinks by ROCK_SHRINK.
+ROCK_WALL_BACK_M = 0.05
+ROCK_SHRINK = 0.85
+
+
+def rock_against(rng, x, protrusion, radii, height, taper=ROCK_TAPER):
+    """A rock against the room side (+Z) of a wall on the local X axis at x: its hull reaches
+    exactly `protrusion` past the wall face and never through the wall's far face (a rock too deep
+    for that is made thinner until it fits)."""
+    face = WALL_T / 2
+    while True:
+        part = rock(rng, (0, 0, 0), radii, height, taper, rng.uniform(-ROCK_WALL_YAW, ROCK_WALL_YAW))
+        zs = [p[2] for p in part[6]]
+        z = face + protrusion - max(zs)
+        if z + min(zs) > -face + ROCK_WALL_BACK_M:
+            return (part[0], (x, 0, z)) + part[2:]
+        radii = (radii[0], radii[1] * ROCK_SHRINK)
+
+
+ROCK_WALL_PROTRUSION_M = 0.3
+
+
+def rock_wall_parts():
+    # A wall cell for the cavern: the plain wall (so a sealed cave doorway is as closed as any
+    # other) with two rocks against its room side, ROCK_WALL_PROTRUSION_M proud of the wall face.
+    rng = random.Random(7)
+    parts = wall_parts()
+    for x, rx, rz, h in ((-0.45, 0.5, 0.24, 2.8), (0.5, 0.4, 0.22, 2.3)):
+        parts.append(rock_against(rng, x, ROCK_WALL_PROTRUSION_M, (rx, rz), h))
+    return parts
+
+
 def tank_parts():
     # Blue water tank (Pump halls): a square plinth under a round tank, so the low rays paint a
     # square and the higher ones a circle, plus an outlet pipe.
@@ -165,6 +215,7 @@ PIECES = {
     "pipe_run": ((1, 0), pipe_parts()),
     "railing": ((1, 0), railing_parts()),
     "ramp": ((1, 2), ramp_parts()),
+    "rock_wall": ((1, 0), rock_wall_parts()),
     "crate": ((1, 1), [box((0, 0.5, 0), (1.0, 1.0, 1.0))]),
     "barrel": ((1, 1), [cyl((0, 0.5, 0), 0.4, 1.0)]),
     "water_tank": ((2, 2), tank_parts()),
@@ -172,6 +223,14 @@ PIECES = {
     "terminal": ((1, 1), terminal_parts()),
     "stairs": (STAIRS_CELLS, stairs_parts()),
 }
+
+
+def add_rock(s, parent, i, part):
+    # A ("rock", pos, radii, height, taper, yaw, points) part: hull collider and low-poly mesh.
+    _, pos, radii, height, taper, yaw, points = part
+    s.node("Shape%d" % i, "CollisionShape3D", parent, [("transform", xform(pos)), ("shape", convex_shape(s, points))])
+    s.node("Mesh%d" % i, "MeshInstance3D", parent,
+           mesh_props(black_rock_mesh(s, taper, ROCK_SEGMENTS), rock_mesh_xform(pos, radii, height, yaw)))
 
 
 def piece_path(name):
@@ -196,6 +255,9 @@ def build_piece(name, footprint, parts):
             shape, mesh = box_shape(s, size), black_box(s, size)
         elif kind == "cyl":
             shape, mesh = cylinder_shape(s, *size), black_cylinder(s, *size)
+        elif kind == "rock":
+            add_rock(s, ".", i, part)
+            continue
         else:  # ramp: convex wedge collider in piece space, prism mesh turned into place
             s.node("Shape%d" % i, "CollisionShape3D", ".", [("shape", convex_shape(s, part[4]))])
             s.node("Mesh%d" % i, "MeshInstance3D", ".", mesh_props(black_prism(s, size, 0), xform(center, basis)))
