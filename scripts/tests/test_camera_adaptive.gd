@@ -25,6 +25,13 @@ const PITCH_EPSILON_DEG: float = 0.5
 ## The target must stay inside this fraction of the screen from each edge, at the fullest lean.
 const SCREEN_MARGIN_FRAC: float = 0.15
 const SHOT_LENGTH_M: float = 10.0
+## A lean far past any cap, to check the screen limit cuts it back.
+const HUGE_LEAN_M: float = 100.0
+const FRAC_EPSILON: float = 0.01
+## Where the aim-lean check puts the cursor, as a fraction of the screen size from the top left.
+const CURSOR_FRAC := Vector2(0.85, 0.2)
+## How far the aim-lean check moves the camera, to show the lean does not depend on where it is.
+const CAMERA_NUDGE := Vector3(5.0, 0.0, -3.0)
 
 
 class FakeGun extends Node:
@@ -76,6 +83,9 @@ func run_checks() -> void:
 	check(absf(_pitch_deg() - Data.num("view", "camera_adaptive_pitch_deg")) < PITCH_EPSILON_DEG,
 		"the adaptive view is angled at camera_adaptive_pitch_deg (%.1f)" % _pitch_deg())
 	check(_camera.basis.x.is_equal_approx(Vector3.RIGHT), "the camera never turns: screen right is world +X")
+	check(absf(_camera.fov - Data.num("view", "camera_adaptive_fov_deg")) < PITCH_EPSILON_DEG,
+		"the adaptive view uses the wide camera_adaptive_fov_deg lens (%.1f)" % _camera.fov)
+	_check_aim_lean()
 
 	# Open floor, nothing near.
 	await wait_physics_frames(SETTLE_FRAMES)
@@ -136,6 +146,11 @@ func run_checks() -> void:
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var inner := Rect2(size * SCREEN_MARGIN_FRAC, size * (1.0 - 2.0 * SCREEN_MARGIN_FRAC))
 	check(inner.has_point(screen), "at the fullest lean the target stays well inside the screen (%s of %s)" % [screen, size])
+	var max_frac: float = Data.num("view", "camera_player_screen_max_frac")
+	var capped: Vector2 = _camera.target_screen_frac(_camera.cap_to_screen(Vector3(HUGE_LEAN_M, 0.0, HUGE_LEAN_M)))
+	check(absf(capped.x) <= max_frac + FRAC_EPSILON and absf(capped.y) <= max_frac + FRAC_EPSILON,
+		"a huge lean is cut back until the target is within camera_player_screen_max_frac (%s)" % capped)
+	check(_camera.target_screen_frac(Vector3.ZERO).length() < FRAC_EPSILON, "with no lean the target is in the middle")
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	var arrows := PlayerHud.DamageArrows.new()
@@ -178,6 +193,8 @@ func run_checks() -> void:
 	_camera.set_mode(TopDownCamera.Mode.FIXED)
 	check(absf(_pitch_deg() - Data.num("view", "camera_pitch_deg")) < PITCH_EPSILON_DEG,
 		"fixed mode goes back to camera_pitch_deg (%.1f)" % _pitch_deg())
+	check(absf(_camera.fov - Data.num("view", "camera_fov_deg")) < PITCH_EPSILON_DEG,
+		"and to camera_fov_deg (%.1f)" % _camera.fov)
 	_target.speed = WALK_SPEED
 	await wait_physics_frames(SETTLE_FRAMES)
 	check(_camera.move_lead == Vector3.ZERO and _camera.frame_offset == Vector3.ZERO, "fixed mode: no walk lead, no threat framing")
@@ -186,6 +203,26 @@ func run_checks() -> void:
 	check(_camera.kick == Vector2.ZERO, "fixed mode: shots do not kick the view")
 	_target.speed = 0.0
 	_camera.set_mode(TopDownCamera.Mode.ADAPTIVE)
+
+
+## The mouse aim lean: none with the cursor in the middle, towards the cursor (right and up the
+## screen is +X and -Z) by camera_aim_lean_frac of its ground offset, and the same wherever the
+## camera stands (so it cannot feed back on itself).
+func _check_aim_lean() -> void:
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	check(_camera.aim_lean_at(size * 0.5).length() < TOLERANCE_M, "a cursor in the middle of the screen leans nowhere")
+	var cursor: Vector2 = size * CURSOR_FRAC
+	var lean: Vector3 = _camera.aim_lean_at(cursor)
+	check(lean.x > 0.0 and lean.z < 0.0, "a cursor up and right leans the view up and right (%s)" % lean)
+	var height: float = _target.global_position.y
+	var ground: Vector3 = (_camera.ground_point(cursor, height) as Vector3) - (_camera.ground_point(size * 0.5, height) as Vector3)
+	check(lean.distance_to(ground * Data.num("view", "camera_aim_lean_frac")) < TOLERANCE_M,
+		"by camera_aim_lean_frac of the cursor's ground offset from the screen centre")
+	var start: Vector3 = _camera.global_position
+	_camera.global_position = start + CAMERA_NUDGE
+	var moved: Vector3 = _camera.aim_lean_at(cursor)
+	_camera.global_position = start
+	check(moved.distance_to(lean) < TOLERANCE_M, "and the same wherever the camera stands (%s vs %s)" % [moved, lean])
 
 
 ## Camera pitch below the horizon, in degrees.

@@ -3,20 +3,28 @@ extends Camera3D
 ## Steep top-down camera, like Dead Ops Arcade. It follows a target but never rotates, so screen
 ## up is always world -Z. Tuning: data/view.json (camera_*). Two modes (view.json camera_mode,
 ## overridden by user://settings.json "camera_mode"):
-##   - "adaptive" (default): the twin-stick action camera Brian asked for (the "Defender" template's
-##     adaptive tracking camera). A critically damped follow (camera_smooth_time_s), a lead towards
+##   - "adaptive" (default): the twin-stick action camera Brian asked for, framed like the Fab
+##     "Defender" template's screenshots (docs/agents/camera-fab.md): close in (about 24 x 14 m on
+##     the ground, camera_adaptive_distance_m with a wide camera_adaptive_fov_deg) at
+##     camera_adaptive_pitch_deg, and with the mouse it leans towards the cursor's spot on the
+##     ground (camera_aim_lean_frac of its offset from the screen centre), so the player and the
+##     cursor sit either side of the middle, never letting the player past
+##     camera_player_screen_max_frac of the half-screen. A critically damped follow (camera_smooth_time_s), a lead towards
 ##     where you walk (camera_move_lead_*) on top of the aim lean, a nudge that keeps scanned
 ##     (tagged) threats in frame (camera_threat_*), a zoom that pulls out for tagged threats, a boss
 ##     and open rooms and pushes in in corridors (camera_threat_zoom_*, camera_boss_*,
 ##     camera_space_*), and a kick and tiny shake on every shot (camera_fire_*) and kill
 ##     (camera_kill_*). Untagged enemies never move the camera: you only see what you scan.
-##   - "fixed": the first camera, unchanged: camera_pitch_deg, exponential follow, aim lean and
-##     pulse zoom only.
+##   - "fixed": the first camera, unchanged: camera_pitch_deg, camera_distance_m, camera_fov_deg,
+##     exponential follow, aim lean and pulse zoom only (about 47 x 26 m).
 ##
-## Framing (docs/open-questions.md "Camera framing": the view is about 47 x 26 m, a pulse 60 m):
-##   - Aim look-ahead: the camera leans towards where you aim, up to camera_lookahead_max_m. With
-##     the mouse it leans by how far the cursor sits from the screen centre (not from the player,
-##     which would feed back on itself as the camera moves); with the right stick, by the stick.
+## Framing (docs/open-questions.md "Camera framing"; a pulse is 60 m across):
+##   - Aim look-ahead: the camera leans towards where you aim. In fixed mode, up to
+##     camera_lookahead_max_m by how far the cursor sits from the screen centre; in adaptive mode,
+##     by camera_aim_lean_frac of the cursor's ground offset from the screen centre's ground point.
+##     Both measure from the screen centre, not from the player, which would feed back on itself
+##     as the camera moves. With the right stick, by the stick (camera_lookahead_max_m fixed,
+##     camera_adaptive_lookahead_max_m adaptive).
 ##     No lean until the first mouse move or stick push, so headless runs stay centred.
 ##   - Pulse zoom: while the target's own loud pulse is travelling, the camera pulls back to
 ##     camera_pulse_zoom_mult of its distance, holds a moment after the wave ends, then returns.
@@ -58,6 +66,8 @@ const KICK_EPSILON_M: float = 0.001
 const DEFAULT_SHAKE_SETTING: float = 1.0
 ## The second shake axis runs at this ratio of the first, so the motion never repeats as a line.
 const SHAKE_AXIS_RATIO: float = 1.37
+## Halvings used to shorten a lean that would push the target past the screen limit.
+const SCREEN_CAP_STEPS: int = 12
 const SENSOR_HUD_SCENE: PackedScene = preload("res://scenes/ui/sensor_hud.tscn")
 
 ## Node to follow. Empty: the first node in the "player" group.
@@ -94,6 +104,11 @@ var kick: Vector2 = Vector2.ZERO
 var _target: Node3D
 var _offset: Vector3
 var _look_max: float
+var _adaptive_look_max: float
+var _aim_lean_frac: float
+var _player_screen_max: float
+var _fixed_shake_max_offset: float
+var _adaptive_shake_max_offset: float
 var _look_mouse_full: float
 var _look_speed: float
 var _look_deadzone: float
@@ -169,7 +184,8 @@ func _ready() -> void:
 	_zoom_out_speed = Data.num(DATA_FILE, "camera_pulse_zoom_out_speed")
 	_zoom_back_speed = Data.num(DATA_FILE, "camera_pulse_zoom_back_speed")
 	_zoom_hold_s = Data.num(DATA_FILE, "camera_pulse_zoom_hold_s")
-	_shake_max_offset = Data.num(DATA_FILE, "camera_shake_max_offset_m")
+	_fixed_shake_max_offset = Data.num(DATA_FILE, "camera_shake_max_offset_m")
+	_shake_max_offset = _fixed_shake_max_offset
 	_shake_frequency = Data.num(DATA_FILE, "camera_shake_frequency_hz")
 	_read_adaptive_tuning()
 	if Data.flag(DATA_FILE, "physics_interpolation"):
@@ -232,6 +248,10 @@ func set_mode(new_mode: Mode) -> void:
 	mode = new_mode
 	var pitch_key: String = "camera_pitch_deg" if mode == Mode.FIXED else "camera_adaptive_pitch_deg"
 	var distance_key: String = "camera_distance_m" if mode == Mode.FIXED else "camera_adaptive_distance_m"
+	var fov_key: String = "camera_fov_deg" if mode == Mode.FIXED else "camera_adaptive_fov_deg"
+	fov = Data.num(DATA_FILE, fov_key)
+	_shake_max_offset = _fixed_shake_max_offset if mode == Mode.FIXED else _adaptive_shake_max_offset
+	look_offset = Vector3.ZERO
 	var pitch: float = deg_to_rad(Data.num(DATA_FILE, pitch_key))
 	var distance: float = Data.num(DATA_FILE, distance_key)
 	_offset = Vector3(0.0, sin(pitch) * distance, cos(pitch) * distance)
@@ -283,12 +303,47 @@ func smooth_damp(current_pos: Vector3, goal: Vector3, delta: float) -> Vector3:
 	return goal + (change + temp) * decay
 
 
-## The whole lean in adaptive mode (aim, walk and threat framing), capped at camera_lean_max_m so
-## the target never leaves the middle of the screen. In fixed mode, the aim lean alone.
+## The whole lean in adaptive mode (aim, walk and threat framing), capped at camera_lean_max_m and
+## shortened until the target sits within camera_player_screen_max_frac of the half-screen from the
+## centre on both axes. In fixed mode, the aim lean alone.
 func total_lean() -> Vector3:
 	if mode == Mode.FIXED:
 		return look_offset
-	return (look_offset + move_lead + frame_offset).limit_length(_lean_max)
+	return cap_to_screen((look_offset + move_lead + frame_offset).limit_length(_lean_max))
+
+
+## Where the target would show with the camera leaned by `lean` at the current zoom, as a fraction
+## of the half-screen from the centre (x right, y up; 1 = the screen edge). Pure maths on the camera
+## basis and FOV, so it works for any lean, not just the current position.
+func target_screen_frac(lean: Vector3) -> Vector2:
+	var rel: Vector3 = basis.inverse() * (-lean - _offset * zoom)
+	var depth: float = -rel.z
+	if depth <= 0.0:
+		return Vector2(INF, INF)
+	var half_v: float = tan(deg_to_rad(fov) * 0.5)
+	var size: Vector2 = get_viewport().get_visible_rect().size if is_inside_tree() else Vector2.ZERO
+	var aspect: float = size.x / size.y if size.y > 0.0 else 1.0
+	return Vector2(rel.x / depth / (half_v * aspect), rel.y / depth / half_v)
+
+
+## `lean` shortened (same direction) until the target stays within camera_player_screen_max_frac.
+func cap_to_screen(lean: Vector3) -> Vector3:
+	if _player_screen_max <= 0.0 or _fits_screen(lean):
+		return lean
+	var lo: float = 0.0
+	var hi: float = 1.0
+	for i: int in SCREEN_CAP_STEPS:
+		var mid: float = (lo + hi) * 0.5
+		if _fits_screen(lean * mid):
+			lo = mid
+		else:
+			hi = mid
+	return lean * lo
+
+
+func _fits_screen(lean: Vector3) -> bool:
+	var frac: Vector2 = target_screen_frac(lean)
+	return absf(frac.x) <= _player_screen_max and absf(frac.y) <= _player_screen_max
 
 
 ## Where the camera would sit with no smoothing: the target, plus the lean and the zoom.
@@ -363,9 +418,42 @@ func _stick() -> Vector2:
 
 
 func _update_look(delta: float) -> void:
-	var input: Vector2 = look_input()
-	var goal := Vector3(input.x, 0.0, input.y) * _look_max
+	var goal: Vector3
+	if mode == Mode.ADAPTIVE and not _has_look_override and look_source == LookSource.MOUSE:
+		goal = mouse_aim_lean()
+	else:
+		var input: Vector2 = look_input()
+		var max_m: float = _look_max if mode == Mode.FIXED else _adaptive_look_max
+		goal = Vector3(input.x, 0.0, input.y) * max_m
 	look_offset = look_offset.lerp(goal, 1.0 - exp(-_look_speed * delta))
+
+
+## Adaptive mode, mouse: camera_aim_lean_frac of the cursor's spot on the ground (at the target's
+## height) less the screen centre's spot. Both rays come from the same camera, so the result does
+## not change as the camera moves and cannot feed back on itself.
+func mouse_aim_lean() -> Vector3:
+	return aim_lean_at(get_viewport().get_mouse_position())
+
+
+## The adaptive aim lean for a cursor at `screen_pos` (see mouse_aim_lean).
+func aim_lean_at(screen_pos: Vector2) -> Vector3:
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	if size.y <= 0.0 or _target == null or not is_instance_valid(_target):
+		return Vector3.ZERO
+	var height: float = _target.global_position.y
+	var at_mouse: Variant = ground_point(screen_pos, height)
+	var at_centre: Variant = ground_point(size * 0.5, height)
+	if at_mouse == null or at_centre == null:
+		return Vector3.ZERO
+	var offset: Vector3 = (at_mouse as Vector3) - (at_centre as Vector3)
+	offset.y = 0.0
+	return offset * _aim_lean_frac
+
+
+## The point where the view ray through `screen_pos` meets the level plane at `height`, or null.
+func ground_point(screen_pos: Vector2, height: float) -> Variant:
+	var plane := Plane(Vector3.UP, height)
+	return plane.intersects_ray(project_ray_origin(screen_pos), project_ray_normal(screen_pos))
 
 
 func _update_zoom(delta: float) -> void:
@@ -497,6 +585,10 @@ func kick_from_shot(from: Vector3, to: Vector3) -> void:
 
 func _read_adaptive_tuning() -> void:
 	_smooth_time = Data.num(DATA_FILE, "camera_smooth_time_s")
+	_adaptive_look_max = Data.num(DATA_FILE, "camera_adaptive_lookahead_max_m")
+	_aim_lean_frac = Data.num(DATA_FILE, "camera_aim_lean_frac")
+	_player_screen_max = Data.num(DATA_FILE, "camera_player_screen_max_frac")
+	_adaptive_shake_max_offset = Data.num(DATA_FILE, "camera_adaptive_shake_max_offset_m")
 	_move_lead_s = Data.num(DATA_FILE, "camera_move_lead_s")
 	_move_lead_max = Data.num(DATA_FILE, "camera_move_lead_max_m")
 	_move_lead_speed = Data.num(DATA_FILE, "camera_move_lead_speed")
