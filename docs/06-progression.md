@@ -8,7 +8,11 @@ Losing a run costs your build, not your progress.
 - **Scanner mods** (the main build choice): every 2 to 5 cleared floors you pick a new mod or raise one
   you hold, from 3 cards. You hold at most 5. Longer range, faster wave, quick recharge, long memory,
   wide sweep, echo (a free second pulse), ricochet (pulses bounce off walls), heatmap (dots coloured by
-  enemy proximity), ghost trail (tagged enemies leave a path). Listed in [`data/mods.json`](../data/mods.json).
+  enemy proximity), ghost trail (tagged enemies leave a path). Alongside them, stat boosts for the
+  weapon and the body: more damage, faster reload, faster fire, a tighter lens (pulse and sweep range),
+  faster movement, more health. Each upgrade has a rarity (common, rare, prototype): rarer ones are
+  offered less often and are stronger or stranger. The pick is three animated cards, dealt face down
+  and turned over, in the lidar HUD look. Listed in [`data/mods.json`](../data/mods.json).
 - **Story upgrades:** now and then the story gives a free, permanent upgrade that doesn't count towards
   the 5. The first floor gives the auto scanner (a short, quiet scan around you every few seconds).
 - **Weapons:** found in lockers and dropped by elites. Ammo is scarce and weapon-specific.

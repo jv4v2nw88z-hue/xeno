@@ -214,6 +214,10 @@ Contracts: `docs/contracts.md`.
 - [x] Build ricochet, heatmap and ghost trail (placeholder levels in `mods.json`; `test_upgrades_new_mods`)
 - [x] HUD list of held upgrades and their levels (`UpgradeListHud`, `mods.json` `hud_list`; placeholder layout)
 - [x] More story grants after floor 1 (placeholder beats: Pump halls boss gives ghost trail, Crew quarters 3 heatmap, Survey labs 3 ricochet)
+- [x] Animated 3-card pick: cards deal in face down, flip, lift and glow on hover or focus, rare ones shine, prototype ones shed points, the chosen card flies to the HUD list (`UpgradeCard`, `mods.json cards`; `test_upgrades_cards`, agent/upgrade-cards, 2026-12-15)
+- [x] Stat-boost upgrades: hollow points (+15% damage), quick hands (reload), hair trigger (fire rate), focused lens (+10% pulse and sweep range), light feet (move speed), plated suit (max health), dead eye (prototype damage); rarities common / rare / prototype weight the offers (`mods.json rarities`, placeholders)
+- [ ] Playtest the card animation timings and rarity weights (`mods.json cards`, `rarities`; all placeholders)
+- [ ] Card sounds reuse existing effects (`mods.json cards.sounds`); give them their own deal / flip / pick sounds when the audio lands
 - [ ] Replace the placeholder story grant beats and choices with real ones (`mods.json` `story.grants`)
 - [ ] Dress and light the safe room properly (it reuses the generator's plain safe room)
 - [ ] Decide battery regen vs pickups only (see `open-questions.md`)
