@@ -637,6 +637,7 @@ Agent 9 (`docs/agents/9-boss.md`). Every number, name and line below is a placeh
 - **Scream and stun.** One pulse at twice her range past the cooldown, a 45 m noise, and every enemy within
   10 m is stunned for 3 s through the new `Enemy.on_stun(seconds)` (stands still, wind-up cancelled; bosses
   and the dead ignore it). *Why:* "a huge pulse that stuns nearby enemies"; a big noise is the cost.
+- **Flare gun and Scream are once per room,** like Overclock (the polish pass's `RoomTracker`): no timer. *Why:* "once per room" is the rule for abilities now; a timer would be a second rule.
 - **Heartbeat.** At or below 35 % health her heart is a 6 m noise every 1.2 s, faster as health drops.
 - **Unlocks as data rules, saved apart.** `characters.json <id>.unlock`: `start`, `bosses_defeated` (count),
   `item_found` (pickup id and floor). A `CharacterUnlockTracker` on the player records boss kills and
