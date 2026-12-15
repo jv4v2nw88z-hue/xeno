@@ -789,3 +789,22 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   "every run tells part of the story" and it shows where the kill was. *Alternative:* none, just the burst.
 - **Hooked up from `PointCloud`, not the camera.** *Why:* the camera is being reworked by agent/camera;
   every lidar scene has a point cloud.
+
+## Loadout screen and paused runs (agent/act-loadout, 2026-12-15)
+
+- **The loadout screen opens before the stairs, not after.** It pauses on the boss floor once its exit is
+  reached; CONTINUE then plays the descent and the ACT N CLEARED card as before. *Why:* a save then picks up
+  cleanly at the next act's first PlayerSpawn, and the existing descent and card are kept. *Alternatives:*
+  open it at the foot of the stairs (the save would have to resume mid-floor); replace the act card (loses
+  agent/bosses-2-4's work).
+- **What a paused run keeps:** the character, heat level, health, weapon and ammo, battery or scanner heat,
+  decoys, every picked and story upgrade with levels, the pick counters and the RNG state, and the run's
+  stats (data held, kills, time). Not kept: pickups on the floor, Ines's beacons (they refill per room), a
+  story banner that was showing. *Why:* everything the loadout screen shows, so what you see is what comes
+  back. *Alternative:* a full scene save (much bigger, breaks as scenes change).
+- **One saved run, used up on resume.** Resuming deletes the file, so quitting again needs a new save
+  between acts. *Why:* no save-scumming a bad act. *Alternative:* keep the save until the run ends.
+- **A new run over a saved one asks first, then drops it (its data is lost).** *Why:* simplest; listed in
+  docs/open-questions.md. *Alternative:* bank the saved run's data as if it had ended.
+- **Permanent upgrades on the screen are the story upgrades (kept between runs), the hub's built rooms and
+  the character's owned perks.** *Why:* those are the upgrades that outlast a run today.
