@@ -193,9 +193,12 @@ Contracts: `docs/contracts.md`.
 - [x] Blender export pipeline scripts and import hook (checked end to end with Blender 5.3.1)
 - [x] Model the generator and water tank over the block-outs (`tools/blender/build_pump_hall_props.py`, Blender 5.3.1 as the `bpy` module): more detailed colliders for the pulse (tank on legs with a ladder, stepped generator with radiator fan, alternator and fuel tank), placeholder Blender models drawn by the kit pieces as text meshes in `assets/models/props/` (agent/props-flakes)
 - [x] Placeholder props for Acts 2 to 4 in the kit, modelled the same way: `lockers`, `bunk` (crew quarters), `lab_bench`, `server_racks` (survey labs), `boulder` (two of the cave rooms' rock hulls), `stalagmite` (cavern); checked in `test_level_kit` (agent/props-flakes)
-- [ ] Place the Acts 2 to 4 props in rooms (per-act room dressing in `tools/gen_rooms.py` / `tools/gen_acts_2_4.py`; left to the rooms' owner after agent/levels-camera lands)
+- [x] Five more kit props the docs call for, modelled in Blender: `pump` (pump halls), `table` (crew mess), `crew_body` (a placeholder body, no story snapshot yet), `lidar_rig` (survey team's rig, labs and caves), `specimen_tank` (survey labs) (agent/props-flakes)
+- [x] Dress every act's rooms (`tools/gen_dressing.py`, called by every floor generator): each act's props on its floors, against walls or free-standing, at most two crew bodies a floor, a lane (1.8 m) clear round everything, never in front of a door or a spawn, never hiding another prop from the pulse; stairwells, safe rooms and the boss room left bare. `test_level_dressing` checks every floor: props per room, every prop hit by a pulse ray, every spawn reachable (agent/props-flakes)
+- [ ] Crew bodies as story props: the bodies of `docs/07-story-world.md` (what a scan of them reveals) aren't built; the placed bodies are only shapes for the pulse
+- [ ] Small cave rooms and corridors stay nearly bare (rock walls leave no lane); hand-placed cave props if the playtest wants more
 - [ ] Replace the placeholder prop models with real art (all eight in `assets/models/props/` are block-outs with bevels and a few details)
-- [ ] CC0 lit-moment art test (pick Kenney Factory Kit): the cloud can't reach kenney.nl, Poly Haven or Blender's site, so the download needs Brian's PC; the list is in `docs/agents/props-flakes.md`
+- [ ] CC0 lit-moment art test (pick Kenney Factory Kit): the cloud can't reach kenney.nl, Poly Haven or Blender's site, so the download needs Brian's PC; the list is in `docs/agents/props-flakes.md`. Folders with steps are ready (`assets/models/kenney_factory/`, `assets/models/quaternius_scifi/`, `assets/textures/diamond_plate/`), and `tools/glb_to_mesh.gd --swaps tools/model_swaps.json` fits a downloaded `.glb` to a kit piece in place of its Blender model
 - [x] `test_level_kit` deterministic (pieces on pulse bin centres)
 
 ## Agent 5: Integration

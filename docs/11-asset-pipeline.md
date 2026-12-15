@@ -100,3 +100,18 @@ per part) and exports a checked `.glb` each; the second keeps each drawn mesh as
 git-ignored. Re-run all three after changing a piece's parts in `tools/gen_kit.py`.
 
 CC0 lit-moment shortlist (pick: Kenney Factory Kit) and the import test steps: `docs/agents/4-levels.md`.
+
+## Swapping in a downloaded model (CC0 packs)
+
+A kit piece's drawn model can come from a pack instead of the Blender placeholder. The piece's
+colliders, which the pulse paints, never change, so a swap changes how a prop looks under light, not
+how it reads or plays.
+
+1. Copy the pack's `.glb` into its folder (`assets/models/kenney_factory/`, `assets/models/quaternius_scifi/`),
+   check the licence says CC0, and log it in `asset-licences.md`.
+2. Add `{"piece": "<kit piece>", "glb": "res://...", "node": "<mesh node, optional>", "yaw_deg": 0}`
+   to `tools/model_swaps.json` (turn it so its back faces -Z).
+3. `godot --headless --path . -s tools/glb_to_mesh.gd -- --swaps tools/model_swaps.json` scales the model
+   (same on every axis) into the piece's collider footprint, on the floor, and saves it as
+   `assets/models/props/prop_<piece>.tres` without its materials.
+4. `python3 -B tools/gen_kit.py`, then the test suite.

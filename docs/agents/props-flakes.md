@@ -3,7 +3,8 @@
 Branch `agent/props-flakes`. Tasks: the `test_grey_box` navigation flake, the Jolt warning in
 `test_passive_sweep`, the Pump halls generator and water tank over the block-outs, then (the user's
 "use public assets and render the rest in Blender") props for the other acts and the CC0 art test.
-State: built and tested. Every model is a placeholder.
+Then (the user's "a fully playable playtest that looks as close as it can to the finished game") set
+dressing on every act's floors. State: built and tested. Every model is a placeholder.
 
 ## Done
 
@@ -21,7 +22,19 @@ State: built and tested. Every model is a placeholder.
 - Pipeline: Blender 5.3.1 as the PyPI `bpy` module (blender.org is blocked from the cloud),
   `build_pump_hall_props.py --all --export-dir`, `tools/glb_to_mesh.gd` (glb to text mesh, no LFS).
   Steps in `docs/11-asset-pipeline.md`.
-- `test_level_kit` checks every Blender mesh is drawn by its piece; it pulses all 20 pieces.
+- `test_level_kit` checks every Blender mesh is drawn by its piece; it pulses every piece.
+- Five more kit props with Blender models: `pump`, `table`, `crew_body`, `lidar_rig`, `specimen_tank`.
+- Set dressing on all 13 act floors (`tools/gen_dressing.py`, called by every floor generator): 16 to 37
+  props a floor, from each act's list (pump halls: pumps, crates, barrels, lockers; crew quarters:
+  lockers, bunks, mess tables; survey labs: benches, racks, specimen tanks, lidar rigs; cavern:
+  stalagmites, boulders, abandoned rigs and crates), at most two crew bodies a floor. Rules: a 1.8 m
+  lane round everything, wall pieces side by side along a wall only, never in front of doors or spawns,
+  stairwells, safe rooms and the boss room bare. `test_level_dressing` checks every floor (props per
+  room, a pulse ray reads every prop, every spawn reachable).
+- Swap points for the CC0 packs: `assets/models/kenney_factory/`, `assets/models/quaternius_scifi/`,
+  `assets/textures/diamond_plate/` (a README each with the steps), `tools/model_swaps.json` and
+  `glb_to_mesh.gd --swaps` (fits a downloaded model to a kit piece's collider footprint as that piece's
+  drawn model; the colliders stay).
 
 ## Assets the cloud couldn't download (for a session on Brian's PC)
 
@@ -36,9 +49,14 @@ folder outside the repo, check the licence file says CC0, then copy the pieces i
 | Quaternius Modular Sci-Fi MegaKit (free part), only if the Factory Kit has no walls | https://quaternius.com/packs/modularscifimegakit.html | CC0 | `assets/models/quaternius_scifi/` | Walls, doors, columns for the lit layer |
 
 Add a row per file to `docs/asset-licences.md` before committing, and commit `.glb` files through Git LFS
-(`.gitattributes` already routes them).
+(`.gitattributes` already routes them). Then list each model against a kit piece in
+`tools/model_swaps.json` and run:
+
+    godot --headless --path . -s tools/glb_to_mesh.gd -- --swaps tools/model_swaps.json
+    python3 -B tools/gen_kit.py
+    tools/run_tests.ps1
 
 ## Next
 
-- Place the Acts 2 to 4 props in rooms (per-act dressing).
+- Crew bodies as story props (what a scan of them reveals); small cave rooms stay nearly bare.
 - Real art over the eight placeholder models; the lit layer that would draw them (roadmap).
