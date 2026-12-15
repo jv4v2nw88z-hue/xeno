@@ -1,5 +1,6 @@
 extends XenoTestScene
-## Test: camera framing. Aim look-ahead (capped), the zoom-out while the player's own pulse travels
+## Test: the fixed camera (view.json camera_mode "fixed"; the adaptive one is test_camera_adaptive).
+## Aim look-ahead (capped), the zoom-out while the player's own pulse travels
 ## (not for silent scans), screen shake from Events.camera_shake_requested, physics interpolation.
 ## Play (F6): move the mouse towards a screen edge and the view leans that way; Space pulses and
 ## the view pulls back while the wave runs. WASD moves.
@@ -24,6 +25,7 @@ func setup() -> void:
 
 
 func run_checks() -> void:
+	_camera.set_mode(TopDownCamera.Mode.FIXED)
 	await wait_physics_frames(SETTLE_FRAMES)
 	var max_lean: float = Data.num("view", "camera_lookahead_max_m")
 	var zoom_mult: float = Data.num("view", "camera_pulse_zoom_mult")

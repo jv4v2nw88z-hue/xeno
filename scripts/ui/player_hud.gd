@@ -340,13 +340,15 @@ func _make_label(font_size: int) -> Label:
 	return label
 
 
-## Red wedges on a ring around the screen centre, one per recent hit, pointing at its source.
+## Red wedges on a ring around the player, one per recent hit, pointing at its source.
 ## The camera looks down -Z with +X to the right (docs: screen up is world -Z), so a world
-## direction (x, z) on the ground is the screen direction (x, y).
+## direction (x, z) on the ground is the screen direction (x, y). The ring sits on the player's
+## spot on screen, not the screen centre: the adaptive camera leans away from the player.
 class DamageArrows:
 	extends Control
 
 	const FEEDBACK_FILE: String = "feedback"
+	const PLAYER_GROUP: StringName = &"player"
 	## A source closer than this to the player (on the ground) has no direction to show.
 	const MIN_DISTANCE_M: float = 0.05
 
@@ -386,12 +388,20 @@ class DamageArrows:
 		_hits = _hits.filter(func(hit: Array) -> bool: return float(hit[1]) > 0.0)
 		queue_redraw()
 
+	## Where the ring is drawn: the player's spot on screen, or the middle when there is none.
+	func centre() -> Vector2:
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node3D
+		if camera == null or player == null or camera.is_position_behind(player.global_position):
+			return size * 0.5
+		return camera.unproject_position(player.global_position) - get_global_rect().position
+
 	func _draw() -> void:
-		var centre: Vector2 = size * 0.5
+		var mid: Vector2 = centre()
 		for hit: Array in _hits:
 			var dir: Vector2 = hit[0]
 			var side := Vector2(-dir.y, dir.x) * _width * 0.5
-			var base: Vector2 = centre + dir * _radius
-			var tip: Vector2 = centre + dir * (_radius + _length)
+			var base: Vector2 = mid + dir * _radius
+			var tip: Vector2 = mid + dir * (_radius + _length)
 			var alpha: float = clampf(float(hit[1]) / _lifetime, 0.0, 1.0) if _lifetime > 0.0 else 0.0
 			draw_colored_polygon(PackedVector2Array([base - side, tip, base + side]), Color(_color, _color.a * alpha))

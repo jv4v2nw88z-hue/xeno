@@ -60,6 +60,13 @@ date and reason.
 
 - [ ] **Camera framing** (above): Agent 1 proposes lean toward aim + short pull-back while a pulse travels +
       edge arrows, accepting that a 30 m pulse's outer ring runs off screen. Confirm in a playtest.
+- [ ] **Adaptive camera and "you only see what you scan"** (agent/camera, 2026-12-15). Only tagged enemies
+      move or zoom the camera, but two of its inputs are not scanned: the room-size zoom measures real walls
+      with rays (so the zoom hints at the shape of unscanned space), and a boss within 40 m pulls the view out
+      untagged. Keep both, base the room zoom on scanned points only, or turn them off
+      (`camera_space_zoom_enabled`, a tag check for the boss)?
+- [ ] **Adaptive camera pitch.** The adaptive camera looks down at 60 degrees (the first camera 65) to read more
+      like an angled action camera. Keep 60, go back to 65, or let the player pick?
 - [ ] **WARDEN-7 heat numbers** (`warden_7.heat_*`, placeholders), and whether a battery case vents heat for a
       heat character (prototype: yes, 40 heat).
 - [ ] **Stalker and the passive sweep.** The sweep freezes a Stalker within 6 m, which then always lunges.

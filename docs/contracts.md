@@ -325,6 +325,10 @@ Ownership rulings (when two agents need the same file):
 - **Screen shake:** the camera is Agent 1's. Agent 3 emits `camera_shake_requested`; Agent 1 makes the
   camera shake. The strength setting is saved by Agent 3's pause menu in `user://settings.json` under
   `"shake_strength"`; the camera reads it from there.
+- **Camera mode setting** (2026-12-15): `user://settings.json "camera_mode"` (`"adaptive"` or `"fixed"`)
+  overrides `data/view.json camera_mode`; a pause-menu toggle may write it (not built yet). The camera
+  connects itself to its target's `gun.shot_fired(from, to, hit_enemy)` for the firing kick and to
+  `Events.enemy_killed` for the kill shake; nothing else has to call it.
 - **WARDEN-7 heat:** Agent 3's node, Agent 1's emitter, joined by the `scanner_power` interface above.
 - **FocusBeam on `player.tscn`:** Agent 1 builds the node; Agent 3 adds it to `player.tscn`.
 - **Mimic disguise:** done entirely in Agent 2's code through the `disguised` group.
