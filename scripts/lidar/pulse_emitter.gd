@@ -54,6 +54,17 @@ extends Node3D
 ## closer the enemy, so a wall glows where something stands near it.
 ## Battery regeneration (pulse.json battery_regen_enabled, battery_regen_cap_pct): the prototype's
 ## slow refill, off to rely on battery pickups only; it never refills past the cap.
+## Raised floors (pulse.json ground_*, docs/decisions.md): ray heights are measured from the ground
+## under the emitter (found within ground_probe_m below it on the pulse's first physics frame), not
+## from the emitter. A slot ray that meets ground rising under it (a world surface whose normal.y is
+## at least ground_normal_min_y: a ramp, not a wall) paints a dot there and climbs: it carries on
+## from that spot at its own height above the spot, so a ramp reads as dots up its slope and the
+## walls on a ledge are still found. A ray climbs in steps of its own height, so the low ray ends a
+## little under its height above a ledge and the high rays, which pass over a low ramp, keep theirs
+## measured from the floor below (placeholder, good enough for a 0.5 m ledge). At most ground_max_climbs
+## climbs a ray; ground hits queue no jitter. Jitter rays start where their slot's last climb was,
+## at that slot's height. A ray going down (off a ledge) keeps its height: the lower floor is seen
+## from higher up, which a 0.5 m ledge doesn't hide anything from.
 ## Tuning: data/pulse.json.
 
 signal pulse_started(origin: Vector3)
@@ -92,6 +103,15 @@ const MIN_RAY_HEIGHT_M: float = 0.05
 const BOUNCE_LIFT_M: float = 0.02
 ## Normals or bounce directions shorter than this on the floor plane (squared) don't bounce.
 const BOUNCE_MIN_NORMAL_SQ: float = 0.0001
+## Physics layer 1, world: the only thing a ray climbs over or the ground probe stands on.
+const WORLD_MASK: int = 1 << 0
+## The ground probe starts this far above the emitter, so ground level with its feet is found.
+const GROUND_PROBE_LIFT_M: float = 0.1
+## A level ray can meet a flat top only by grazing its edge (a crate exactly at a ray's height):
+## that is a plain hit, as before. Only a tilted surface (normal.y below this) is rising ground.
+const FLAT_NORMAL_Y: float = 0.999
+## Floats per queued jitter ray: angle, ray height (world y), floor y, start distance, reach.
+const JITTER_STRIDE: int = 5
 
 ## Spend battery on each pulse. Off for stress tests and beacons.
 @export var uses_battery: bool = true
@@ -132,6 +152,13 @@ var pulse_jitter_per_hit: int = 0
 var pulse_tag_after: int = RULE_DEFAULT_TAG_AFTER
 ## pulse.json stratify_heights (see the class notes); a test may switch it to compare.
 var stratify_heights: bool = true
+## pulse.json ground_follow (see the class notes); a test may switch it to compare.
+var ground_follow: bool = true
+## Dots the active (or last) pulse painted on rising ground (a ramp), one per climb. They are
+## part of pulse_points (tests, debug).
+var ground_points: int = 0
+## Ground height the active (or last) pulse measured its ray heights from.
+var pulse_ground_y: float = 0.0
 
 var _angle_bins: int
 var _heights: PackedFloat32Array
@@ -144,6 +171,11 @@ var _overlap: float
 var _echo_sectors: int
 var _echo_min_hits: int
 var _echo_delay_mult: float
+var _ground_min_normal_y: float
+var _ground_max_climbs: int
+var _ground_probe: float
+## The pulse has started but its ground is not found yet (needs the physics step).
+var _ground_pending: bool = false
 var _sector_hits: PackedInt32Array = PackedInt32Array()
 var _sector_sum: PackedVector3Array = PackedVector3Array()
 
@@ -157,9 +189,15 @@ var _slot_bin: PackedInt32Array = PackedInt32Array()
 var _slot_stratum: PackedInt32Array = PackedInt32Array()
 var _slot_height: PackedFloat32Array = PackedFloat32Array()
 var _slot_checked: PackedFloat32Array = PackedFloat32Array()
+## Per slot, this pulse: world y of its ray, the ground y under it, where its current segment
+## began (the last climb, 0 before any) and how many times it has climbed.
+var _slot_ray_y: PackedFloat32Array = PackedFloat32Array()
+var _slot_floor_y: PackedFloat32Array = PackedFloat32Array()
+var _slot_start: PackedFloat32Array = PackedFloat32Array()
+var _slot_climbs: PackedInt32Array = PackedInt32Array()
 var _open_slots: int = 0
 var _slot_cursor: int = 0
-## Pending jitter rays as (angle, height, distance) triplets.
+## Pending jitter rays, JITTER_STRIDE floats each (see the constant).
 var _jitter_queue: PackedFloat32Array = PackedFloat32Array()
 var _jitter_head: int = 0
 var _query: PhysicsRayQueryParameters3D
@@ -280,6 +318,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var start_usec: int = Time.get_ticks_usec()
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if _ground_pending:
+		_settle_ground(space)
 	_elapsed += delta
 	front_m = minf(wave_speed * _elapsed, pulse_range_m)
 	var allowance: int = shared_allowance()
@@ -318,6 +358,10 @@ func _load_tuning() -> void:
 	_echo_sectors = Data.integer(DATA_FILE, "echo_sectors")
 	_echo_min_hits = Data.integer(DATA_FILE, "echo_min_hits")
 	_echo_delay_mult = Data.num(DATA_FILE, "echo_delay_mult")
+	ground_follow = Data.flag(DATA_FILE, "ground_follow")
+	_ground_min_normal_y = Data.num(DATA_FILE, "ground_normal_min_y")
+	_ground_max_climbs = Data.integer(DATA_FILE, "ground_max_climbs")
+	_ground_probe = Data.num(DATA_FILE, "ground_probe_m")
 
 
 func _build_slots() -> void:
@@ -330,6 +374,10 @@ func _build_slots() -> void:
 	_slot_height.resize(slot_count)
 	_slot_checked.resize(slot_count)
 	_slot_checked.fill(CLOSED)
+	_slot_ray_y.resize(slot_count)
+	_slot_floor_y.resize(slot_count)
+	_slot_start.resize(slot_count)
+	_slot_climbs.resize(slot_count)
 	# Interleave: with a budget of a third of the slots, the walk visits bins 0, 3, 6, ... first.
 	var stride: int = maxi(ceili(float(slot_count) / float(maxi(_max_slot_rays, 1))), 1)
 	var slot: int = 0
@@ -361,6 +409,11 @@ func _start_pulse() -> void:
 		_slot_angles[slot] = angle
 		_slot_dirs[slot] = Vector3(cos(angle), 0.0, sin(angle))
 	_slot_checked.fill(0.0)
+	_slot_start.fill(0.0)
+	_slot_climbs.fill(0)
+	_set_ground(_origin.y)
+	_ground_pending = ground_follow
+	ground_points = 0
 	_open_slots = _slot_checked.size()
 	_slot_cursor = 0
 	_jitter_queue.clear()
@@ -468,7 +521,7 @@ func _advance_slots(space: PhysicsDirectSpaceState3D, budget: int) -> int:
 			continue
 		cast += 1
 		var dir: Vector3 = _slot_dirs[slot]
-		var base: Vector3 = _origin + Vector3(0.0, _slot_height[slot], 0.0)
+		var base := Vector3(_origin.x, _slot_ray_y[slot], _origin.z)
 		var hit: Dictionary = _cast(space, base + dir * maxf(checked - _overlap, 0.0), base + dir * front_m)
 		if hit.is_empty():
 			if front_m >= pulse_range_m:
@@ -476,13 +529,16 @@ func _advance_slots(space: PhysicsDirectSpaceState3D, budget: int) -> int:
 			else:
 				_slot_checked[slot] = front_m
 			continue
+		var hit_pos: Vector3 = hit["position"]
+		var along: float = Vector2(hit_pos.x - _origin.x, hit_pos.z - _origin.z).length()
+		if _is_rising_ground(hit) and _slot_climbs[slot] < _ground_max_climbs:
+			_climb(slot, hit, along)
+			continue
 		_close_slot(slot)
 		_record_hit(hit)
-		var hit_pos: Vector3 = hit["position"]
-		var travelled: float = base.distance_to(hit_pos)
-		_queue_jitter(_slot_angles[slot], _slot_height[slot], travelled)
+		_queue_jitter(slot, along)
 		if ricochet_bounces > 0:
-			_queue_bounce(hit, dir, travelled, (pulse_range_m - travelled) * ricochet_range_mult, ricochet_bounces)
+			_queue_bounce(hit, dir, along, (pulse_range_m - along) * ricochet_range_mult, ricochet_bounces)
 	return cast
 
 
@@ -592,31 +648,88 @@ func heat_at(pos: Vector3) -> float:
 	return 1.0 - best / heatmap_radius_m
 
 
+## True if `hit` is ground rising under a ray (a ramp), not a wall: a world surface facing up.
+func _is_rising_ground(hit: Dictionary) -> bool:
+	if not ground_follow:
+		return false
+	var normal: Vector3 = hit["normal"]
+	if normal.y < _ground_min_normal_y or normal.y > FLAT_NORMAL_Y:
+		return false
+	var collider: Object = hit["collider"]
+	if collider is Node:
+		var node := collider as Node
+		if node.is_in_group(ENEMY_GROUP) or node.is_in_group(PICKUP_GROUP) or node.is_in_group(ABSORBER_GROUP):
+			return false
+	return true
+
+
+## The slot's ray met rising ground (`hit`, `along` metres out): a dot there, and the ray
+## carries on from that spot at its own height above the new ground.
+func _climb(slot: int, hit: Dictionary, along: float) -> void:
+	var hit_pos: Vector3 = hit["position"]
+	pulse_points += 1
+	ground_points += 1
+	_add_point(hit_pos, PointCloud.surface_type(hit["collider"]))
+	_slot_climbs[slot] += 1
+	_slot_floor_y[slot] = hit_pos.y
+	_slot_ray_y[slot] = hit_pos.y + _slot_height[slot]
+	_slot_start[slot] = along
+	_slot_checked[slot] = along
+	if along >= pulse_range_m:
+		_close_slot(slot)
+
+
+## Ray heights for every slot from ground at `ground_y`.
+func _set_ground(ground_y: float) -> void:
+	pulse_ground_y = ground_y
+	for slot: int in _slot_ray_y.size():
+		_slot_floor_y[slot] = ground_y
+		_slot_ray_y[slot] = ground_y + _slot_height[slot]
+
+
+## Finds the ground under the emitter (within ground_probe_m below it) on the pulse's first physics
+## frame and measures the ray heights from it. No ground there: from the emitter, as before.
+func _settle_ground(space: PhysicsDirectSpaceState3D) -> void:
+	_ground_pending = false
+	var query := PhysicsRayQueryParameters3D.create(_origin + Vector3.UP * GROUND_PROBE_LIFT_M,
+		_origin + Vector3.DOWN * _ground_probe, WORLD_MASK)
+	var hit: Dictionary = space.intersect_ray(query)
+	if hit.is_empty() or (hit["normal"] as Vector3).y < _ground_min_normal_y:
+		return
+	_set_ground((hit["position"] as Vector3).y)
+
+
 func _close_slot(slot: int) -> void:
 	_slot_checked[slot] = CLOSED
 	_open_slots -= 1
 
 
-func _queue_jitter(angle: float, height: float, distance: float) -> void:
+func _queue_jitter(slot: int, distance: float) -> void:
 	for _n: int in pulse_jitter_per_hit:
-		_jitter_queue.append(angle)
-		_jitter_queue.append(height)
+		_jitter_queue.append(_slot_angles[slot])
+		_jitter_queue.append(_slot_ray_y[slot])
+		_jitter_queue.append(_slot_floor_y[slot])
+		_jitter_queue.append(_slot_start[slot])
 		_jitter_queue.append(distance)
 
 
-## Casts queued jitter rays from the pulse origin, each at a random angle inside its bin and a
-## random height near its slot, reaching a little past the hit that spawned it.
+## Casts queued jitter rays from the pulse origin (or from where their slot last climbed), each at
+## a random angle inside its bin and a random height near its slot, reaching a little past the hit
+## that spawned it.
 func _cast_jitter(space: PhysicsDirectSpaceState3D, budget: int) -> int:
 	var half_bin: float = PI / float(_angle_bins)
 	var cast: int = 0
 	while _jitter_head < _jitter_queue.size() and cast < budget:
 		var angle: float = _jitter_queue[_jitter_head] + randf_range(-half_bin, half_bin)
-		var height: float = maxf(_jitter_queue[_jitter_head + 1] + randf_range(-_height_jitter, _height_jitter), MIN_RAY_HEIGHT_M)
-		var reach: float = _jitter_queue[_jitter_head + 2] + _jitter_reach
-		_jitter_head += 3
+		var floor_y: float = _jitter_queue[_jitter_head + 2]
+		var height: float = maxf(_jitter_queue[_jitter_head + 1] + randf_range(-_height_jitter, _height_jitter), floor_y + MIN_RAY_HEIGHT_M)
+		var start: float = _jitter_queue[_jitter_head + 3]
+		var reach: float = _jitter_queue[_jitter_head + 4] + _jitter_reach
+		_jitter_head += JITTER_STRIDE
 		cast += 1
-		var base: Vector3 = _origin + Vector3(0.0, height, 0.0)
-		var hit: Dictionary = _cast(space, base, base + Vector3(cos(angle), 0.0, sin(angle)) * reach)
+		var dir := Vector3(cos(angle), 0.0, sin(angle))
+		var base := Vector3(_origin.x, height, _origin.z)
+		var hit: Dictionary = _cast(space, base + dir * start, base + dir * reach)
 		if not hit.is_empty():
 			_record_hit(hit)
 	if _jitter_head >= _jitter_queue.size():
