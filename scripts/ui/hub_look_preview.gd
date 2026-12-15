@@ -27,6 +27,8 @@ const GUN_SIDE_FRACTION: float = 0.7
 const GUN_HEIGHT_FRACTION: float = 0.6
 const GUN_FORWARD_FRACTION: float = 0.4
 const CHARACTERS_FILE: String = "characters"
+## The turn's centre lies this fraction of the way from the body to the muzzle (framing, not tuning).
+const TURN_CENTRE_FRACTION: float = 0.5
 ## Meta on the rig: the character it was built for.
 const SHOWN_META: StringName = &"shown_character"
 
@@ -154,9 +156,14 @@ func _show_model() -> void:
 		rig = CharacterRig.new()
 		rig.name = "Rig"
 		rig.set_meta(SHOWN_META, character)
+		rig.on_stand = true
 		pivot.add_child(rig)
 		var weapon: String = Data.text(CHARACTERS_FILE, character + ".starting_weapon")
 		rig.build(PlayerAvatar._rig_id(character), weapon, CharacterRig._vec(Data.floats(CharacterRig.DATA_FILE, "default_mount_m")))
+		# Turn about the middle of body and weapon together, so a long barrel held out in front
+		# stays inside the glass (halfway between the muzzle and the back of the body).
+		var muzzle_z: float = rig.rest_muzzle_position().z
+		rig.position.z = -(muzzle_z + Data.num(SHOP_FILE, KEY + "body_radius_m")) * TURN_CENTRE_FRACTION if muzzle_z < 0.0 else 0.0
 	rig.wear_look(ShopRules.look(GameState.meta, character))
 	rig.set_silhouette(not CharacterUnlocks.is_unlocked(character))
 	_drop_ink_outlines()

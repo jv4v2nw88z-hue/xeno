@@ -99,6 +99,8 @@ var kick: Node3D
 var dead: bool = false
 ## Silhouette mode (character select, locked): every mesh drawn in one flat colour.
 var silhouette: bool = false
+## On a display stand (the hub preview turns it about a point off its feet): moving never walks it.
+var on_stand: bool = false
 ## How much the rig is walking (0 still .. 1 full stride), smoothed; tests and the preview read it.
 var walk_amount: float = 0.0
 
@@ -162,7 +164,8 @@ func build(id: String, weapon: String, mount_position: Vector3) -> void:
 		_build_rigid(key)
 	mount = Node3D.new()
 	mount.name = "Mount"
-	mount_raise = Data.num(DATA_FILE, key + "mount_raise_m")
+	# A skinned model holds its weapon in its own stance (its arms and shoulders differ).
+	mount_raise = Data.num(DATA_FILE, _skin_key("mount_raise_m") if skinned and Data.has_value(DATA_FILE, _skin_key("mount_raise_m")) else key + "mount_raise_m")
 	mount.position = mount_position + Vector3.UP * mount_raise
 	add_child(mount)
 	kick = Node3D.new()
@@ -269,6 +272,8 @@ func _build_skinned() -> void:
 	pose.pole = _pole
 	pose.palm_m = Data.num(DATA_FILE, _skin_key("palm_m"))
 	pose.shoulder_reach_m = Data.num(DATA_FILE, _skin_key("shoulder_reach_m"))
+	pose.grip_radius_m = Data.num(DATA_FILE, _skin_key("grip_radius_m"))
+	pose.palm_roll_deg = Data.num(DATA_FILE, _skin_key("palm_roll_deg"))
 	pose.setup(self, skeleton, Data.section(DATA_FILE, _skin_key("bones")))
 	skeleton.add_child(pose)
 	anim_state = ""
@@ -351,7 +356,7 @@ func set_weapon(id: String) -> void:
 	# Muzzle on the gun line; the right-hand grip grip_forward_m in front of the mount.
 	var muzzle_at: Vector3 = _in_weapon_space(muzzle)
 	var grip_at: Vector3 = _in_weapon_space(grip)
-	weapon.position = Vector3(-muzzle_at.x, -muzzle_at.y, -Data.num(DATA_FILE, key + "grip_forward_m") - grip_at.z)
+	weapon.position = Vector3(-muzzle_at.x, -muzzle_at.y, -grip_forward() - grip_at.z)
 	key = weapon_look_key()
 	_mag_hidden_at_rest = Data.flag(DATA_FILE, key + "mag_hidden_at_rest") if Data.has_value(DATA_FILE, key + "mag_hidden_at_rest") else false
 	if mag != null:
@@ -368,6 +373,14 @@ func set_weapon(id: String) -> void:
 		set_silhouette(true)
 	ToonStyle.toonify_meshes(meshes())
 	play_equip()
+
+
+## How far in front of the mount the right hand's grip is held: the skinned model's own stance
+## (skinned.grip_forward_m) if it has one, else the weapon's grip_forward_m.
+func grip_forward() -> float:
+	if skinned and Data.has_value(DATA_FILE, _skin_key("grip_forward_m")):
+		return Data.num(DATA_FILE, _skin_key("grip_forward_m"))
+	return Data.num(DATA_FILE, weapon_key("grip_forward_m"))
 
 
 ## Whether weapon `id` is drawn with its Meshy model: its use_meshy switch is on and the model file
@@ -423,6 +436,13 @@ func _build_meshy_weapon(id: String) -> Node3D:
 		root.add_child(from)
 	rigid.free()
 	return root
+
+
+## Where the muzzle is at rest (rig space): no kick, reload or equip.
+func rest_muzzle_position() -> Vector3:
+	if mount == null or weapon == null or muzzle == null:
+		return Vector3.ZERO
+	return mount.position + weapon.position + _in_weapon_space(muzzle)
 
 
 ## A marker's position in the weapon model's own space.
@@ -605,6 +625,23 @@ func left_hand_target() -> Variant:
 	return null
 
 
+## How hand `side` holds the weapon, for a skinned model (SkinnedPose turns the hand to it): the way
+## its knuckles point and its palm faces (global), from the held model's grip_<side>_knuckles and
+## grip_<side>_palm (weapon space; data/models.json). Empty when the weapon doesn't say, or the hand
+## isn't on the weapon (dead, the scanner, a free hand).
+func hand_dirs(side: String) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if dead or weapon == null or (side == "L" and left_hand != LEFT_WEAPON):
+		return out
+	var key: String = weapon_look_key() + "grip_" + side.to_lower() + "_"
+	if not Data.has_value(DATA_FILE, key + "knuckles") or not Data.has_value(DATA_FILE, key + "palm"):
+		return out
+	var basis_: Basis = weapon.global_basis.orthonormalized()
+	out.append(basis_ * _vec(Data.floats(DATA_FILE, key + "knuckles")).normalized())
+	out.append(basis_ * _vec(Data.floats(DATA_FILE, key + "palm")).normalized())
+	return out
+
+
 func right_hand_target() -> Variant:
 	if dead or weapon == null:
 		return null
@@ -663,7 +700,7 @@ func _update_walk(delta: float) -> void:
 	_last_position = pos
 	_has_last_position = true
 	var target: float = clampf(speed / Data.num(DATA_FILE, "walk_full_speed_mps"), 0.0, 1.0)
-	if dead:
+	if dead or on_stand:
 		target = 0.0
 		speed = 0.0
 		forward = 0.0

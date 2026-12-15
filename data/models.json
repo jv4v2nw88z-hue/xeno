@@ -45,7 +45,14 @@
     "meshy.grip_r_m",
     "meshy.mag_m",
     "meshy.skin_tint_mix",
-    "meshy.metallic"
+    "meshy.metallic",
+    "skinned.mount_raise_m",
+    "skinned.grip_forward_m",
+    "skinned.grip_radius_m",
+    "meshy.grip_r_knuckles",
+    "meshy.grip_r_palm",
+    "meshy.grip_l_knuckles",
+    "meshy.grip_l_palm"
   ],
   "light_energy": 2.2,
   "light_range_m": 7.0,
@@ -86,7 +93,7 @@
       "model": "res://assets/models/characters/char_warden_7.tscn",
       "use_skinned": true,
       "skinned": {
-        "_doc": "The Meshy AI model (agent/meshy-warden), used while use_skinned is true; false brings back the rigid model above. Clips from the model's own AnimationPlayer play idle/walk/run (picked by the smoothed ground speed, sped up to it); SkinnedPose turns the torso (torso_twist_deg) and reaches the arms to the weapon's grips. outfit_primary: the materials an outfit tints, mixed over the texture by outfit_tint_mix; metallic and roughness are set on them (the world has no reflections, so the texture's full metal reads black).",
+        "_doc": "The Meshy AI model (agent/meshy-warden), used while use_skinned is true; false brings back the rigid model above. Clips from the model's own AnimationPlayer play idle/walk/run (picked by the smoothed ground speed, sped up to it); SkinnedPose turns the torso (torso_twist_deg) and reaches the arms to the weapon's grips. outfit_primary: the materials an outfit tints, mixed over the texture by outfit_tint_mix; metallic and roughness are set on them (the world has no reflections, so the texture's full metal reads black). The rifle stance (agent/warden-grip): mount_raise_m and grip_forward_m replace the character's and the weapon's (the right hand's grip that far ahead of the gun line, raised that far; the muzzle stays over the gun line). Where the held weapon gives grip_<side>_knuckles / grip_<side>_palm, each hand bone is turned to them and the arm reaches so the palm, grip_radius_m off the grip's centre, closes on it; palm_roll_deg turns the palm axis found from the rest pose (palms facing the thighs).",
         "model": "res://assets/models/characters/char_warden_7_meshy.glb",
         "height_m": 2.0,
         "yaw_deg": 180,
@@ -124,7 +131,11 @@
           "upper_arm_R": "mixamorig_RightArm",
           "forearm_R": "mixamorig_RightForeArm",
           "hand_R": "mixamorig_RightHand"
-        }
+        },
+        "mount_raise_m": 0.28,
+        "grip_forward_m": 0.15,
+        "grip_radius_m": 0.03,
+        "palm_roll_deg": 0.0
       },
       "left_hand": "weapon",
       "torso_twist_deg": 36,
@@ -209,7 +220,7 @@
       "model": "res://assets/models/weapons/wpn_assault_rifle.tscn",
       "use_meshy": true,
       "meshy": {
-        "_doc": "The user's Meshy AI rifle (agent/meshy-warden), used while use_meshy is true; false brings back the rigid model above, which also lends its muzzle flash and the spare magazine the reload slides in. The mesh is turned yaw_deg so its barrel (-X in the file) points -Z and scaled to length_m; markers are in weapon space, metres. skin_primary: the materials a weapon skin tints, mixed over the texture by skin_tint_mix.",
+        "_doc": "The user's Meshy AI rifle (agent/meshy-warden), used while use_meshy is true; false brings back the rigid model above, which also lends its muzzle flash and the spare magazine the reload slides in. The mesh is turned yaw_deg so its barrel (-X in the file) points -Z and scaled to length_m; markers are in weapon space, metres. skin_primary: the materials a weapon skin tints, mixed over the texture by skin_tint_mix. grip_r_knuckles / grip_r_palm, grip_l_knuckles / grip_l_palm: how a skinned character's hands hold it (weapon space: the way the knuckles point and the palm faces; the right hand round the pistol grip, palm to the left, the left under the handguard, palm up).",
         "model": "res://assets/models/weapons/wpn_assault_rifle_meshy.glb",
         "length_m": 1.0,
         "yaw_deg": -90,
@@ -225,8 +236,8 @@
         ],
         "grip_l_m": [
           0.0,
-          0.0,
-          -0.184
+          0.03,
+          -0.15
         ],
         "mag_m": [
           0.0,
@@ -239,7 +250,27 @@
         "skin_primary": [
           "material_0"
         ],
-        "skin_tint_mix": 0.45
+        "skin_tint_mix": 0.45,
+        "grip_r_knuckles": [
+          0.0,
+          0.2,
+          -1.0
+        ],
+        "grip_r_palm": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "grip_l_knuckles": [
+          0.6,
+          0.0,
+          -0.8
+        ],
+        "grip_l_palm": [
+          0.25,
+          1.0,
+          0.0
+        ]
       },
       "kick_back_m": 0.05,
       "kick_pitch_deg": 5.0,

@@ -359,6 +359,16 @@ Contracts: `docs/contracts.md`.
 - [ ] Lidar puck, fire/reload/death clips, outfit paint mask, strafe clips (open-questions.md)
 - [ ] Rifle: a removable magazine and a lower-poly version (open-questions.md); marker positions are placeholders
 
+## WARDEN-7 holds the rifle properly (2026-12-15, agent/warden-grip)
+
+- [x] Hands turned onto the grips: the right hand round the pistol grip, the left under the handguard (`SkinnedPose`, `grip_<side>_knuckles` / `grip_<side>_palm` in `data/models.json`)
+- [x] Rifle stance for the skinned model (`skinned.mount_raise_m`, `skinned.grip_forward_m`): level at the upper chest, stock by the right shoulder, barrel forward over the gun line
+- [x] Hub capsule turns about the middle of body and rifle (the muzzle no longer pokes through the glass) and no longer plays the walk while it turns (`CharacterRig.on_stand`)
+- [x] `test_model_skinned`: barrel along his facing, hands turned and on the markers, no torso vertex inside the rifle in idle, walk and run
+- [ ] Hands are fixed fists (the model has no finger bones); a grip pose would need finger bones from Meshy/Mixamo
+- [ ] Look at the stance in a real run: the stance and hand numbers are placeholders
+- [ ] `test_upgrades_new_mods` fails 3 ghost-trail checks (trail stops after follow_s, second tagged enemy, freed enemy dropped) on main at 32a2475 too, before this change
+
 ## End-to-end playtest (2026-12-15, agent/e2e-playtest)
 
 Report: `docs/playtest/report-2026-12-15.md`. Bot: `tools/playtest/e2e_bot.tscn`.

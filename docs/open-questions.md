@@ -260,6 +260,7 @@ date and reason.
 - [ ] **The Meshy rifle's magazine** is part of the one mesh, so the reload slides a borrowed spare in
       while the rifle's own stays put. Cut it out as its own piece in Blender?
 - [ ] **The Meshy rifle is 22k triangles** against the 2,000 gear budget (LODs are on). Decimate it?
+- [ ] **Finger bones for a real grip** (agent/warden-grip). The hands are now turned onto the rifle's grips, but the Meshy rig has no finger bones, so each hand is the mesh's own half-closed fist. Re-rig with finger bones (Mixamo) for a closed grip pose, or is the fist fine at play size?
 - [ ] **Weapon skins on the Meshy rifle** tint the whole rifle (45% mix over the texture), and a glowing
       skin glows all of it. A paint mask?
 

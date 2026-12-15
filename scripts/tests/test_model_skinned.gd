@@ -10,6 +10,9 @@ extends XenoTestScene
 ## The rifle is the user's Meshy rifle (weapons.assault_rifle.meshy): a real rifle's length, barrel
 ## to -Z, its muzzle (tracer, flash and gunshot light) at the barrel, cel-shaded on the same layers,
 ## a weapon skin tints it; use_meshy false brings back the rigid rifle.
+## The hold (agent/warden-grip): the barrel points the way he faces, the right hand is turned onto
+## the pistol grip and the left onto the handguard, and in idle, walk and run no part of his torso
+## (the skinned mesh, posed on the CPU from the bones) is inside the rifle.
 ## Play (F6): WARDEN-7 stands in the light. WASD walks, left mouse fires, R reloads, Space pulses.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -41,6 +44,18 @@ const MUZZLE_TIP_TOLERANCE_M: float = 0.06
 const GEAR_TEXTURE_LIMIT_PX: int = 1024
 const SEEN_LAYER: int = 1
 const AVATAR_LAYER: int = 4
+## How far the barrel may point off his facing (degrees), and how much the rifle's box is shrunk
+## before the torso is checked against it (the stock may rest against the chest plate).
+const BARREL_TOLERANCE_DEG: float = 3.0
+const RIFLE_CONTACT_M: float = 0.01
+## Bones whose skin counts as the torso (the arms and hands may touch the rifle; that is the hold).
+const TORSO_BONES: PackedStringArray = ["mixamorig_Spine", "mixamorig_Spine1", "mixamorig_Spine2", "mixamorig_Neck",
+	"mixamorig_LeftShoulder", "mixamorig_RightShoulder", "mixamorig_Head"]
+## How long each pose is watched for the torso check, and how often it is sampled.
+const POSE_FRAMES: int = 60
+const POSE_SAMPLE_EVERY: int = 6
+## How many of the torso's vertices may sit inside the rifle's box (none).
+const TORSO_HITS_MAX: int = 0
 
 var _player: Player
 
@@ -66,6 +81,8 @@ func run_checks() -> void:
 	await _check_hands(rig)
 	_check_clips(rig)
 	await _check_rifle(rig)
+	_check_barrel(rig)
+	await _check_no_clipping(rig)
 	await _check_outfit(rig)
 	await _check_death(rig)
 	_player.queue_free()
@@ -146,6 +163,7 @@ func _check_hands(rig: CharacterRig) -> void:
 func _check_grips(rig: CharacterRig, when: String) -> void:
 	var right: Vector3 = rig.right_hand_target()
 	var left: Vector3 = rig.left_hand_target()
+	check(rig.pose.hand_turned("R") and rig.pose.hand_turned("L"), "both hands are turned onto the grips %s" % when)
 	check(rig.hand_position("R").distance_to(right) < HAND_TOLERANCE_M and rig.hand_position("L").distance_to(left) < HAND_TOLERANCE_M,
 		"both hands hold the rifle %s (%.3f, %.3f m)" % [when, rig.hand_position("R").distance_to(right), rig.hand_position("L").distance_to(left)])
 
@@ -244,6 +262,85 @@ func _check_rifle(rig: CharacterRig) -> void:
 	check(shown != null and shown.albedo_texture == own.albedo_texture and shown.albedo_color.is_equal_approx(own.albedo_color.lerp(Color.html(String(skin["primary"])), mix)),
 		"a weapon skin tints the rifle (mix %.2f)" % mix)
 	rig.wear_look({})
+
+
+## The barrel points the way he faces (the rifle at rest, settled after the shot and the reload).
+func _check_barrel(rig: CharacterRig) -> void:
+	var barrel: Vector3 = (rig.muzzle.global_position - (rig.weapon.find_child("GripR", true, false) as Node3D).global_position)
+	barrel.y = 0.0
+	var facing: Vector3 = -rig.global_basis.z
+	facing.y = 0.0
+	var off: float = rad_to_deg(barrel.angle_to(facing))
+	var along: float = rad_to_deg((-rig.weapon.global_basis.z).angle_to(-rig.global_basis.z))
+	check(off < BARREL_TOLERANCE_DEG and along < BARREL_TOLERANCE_DEG,
+		"the barrel points the way he faces (%.1f deg off, rifle axis %.1f deg)" % [off, along])
+
+
+## Idle, walk and run: no torso vertex (skinned on the CPU from the posed bones) inside the rifle.
+func _check_no_clipping(rig: CharacterRig) -> void:
+	rig.pose.keep_bones = true
+	var start: Vector3 = _player.global_position
+	var forward: Vector3 = -rig.global_basis.z.normalized()
+	for gait: Array in [["idle", 0.0], ["walk", WALK_MPS], ["run", RUN_MPS]]:
+		var worst: int = 0
+		for i: int in POSE_FRAMES:
+			await get_tree().process_frame
+			_player.global_position += forward * float(gait[1]) * get_process_delta_time()
+			if i % POSE_SAMPLE_EVERY == POSE_SAMPLE_EVERY - 1:
+				worst = maxi(worst, _torso_in_rifle(rig))
+		check(worst <= TORSO_HITS_MAX, "%s: the rifle stays clear of his torso (%d vertices inside, %s)" % [gait[0], worst, rig.anim_state])
+	rig.pose.keep_bones = false
+	_player.global_position = start
+	await get_tree().process_frame
+
+
+## How many torso vertices are inside the rifle's box now (rig space).
+func _torso_in_rifle(rig: CharacterRig) -> int:
+	var sk: Skeleton3D = rig.skeleton
+	if rig.pose.posed_bones.size() != sk.get_bone_count():
+		return -1
+	var to_rig: Transform3D = rig.global_transform.affine_inverse()
+	var gun := (rig.weapon.get_node(CharacterRig.BODY_NODE) as Node3D).find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var box: AABB = (to_rig * gun.global_transform) * gun.get_aabb()
+	box = box.grow(-RIFLE_CONTACT_M)
+	var torso: Dictionary = {}
+	for name_: String in TORSO_BONES:
+		torso[sk.find_bone(name_)] = true
+	var hits: int = 0
+	var skel_to_rig: Transform3D = to_rig * sk.global_transform
+	for node: Node in rig.model.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.skin == null:
+			continue
+		var binds: Array[Transform3D] = []
+		var bind_bone: PackedInt32Array = []
+		for b: int in mi.skin.get_bind_count():
+			var bone: int = mi.skin.get_bind_bone(b)
+			if bone < 0:
+				bone = sk.find_bone(mi.skin.get_bind_name(b))
+			bind_bone.append(bone)
+			binds.append(rig.pose.posed_bones[bone] * mi.skin.get_bind_pose(b))
+		for surface: int in mi.mesh.get_surface_count():
+			var arrays: Array = mi.mesh.surface_get_arrays(surface)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			var per: int = bones.size() / verts.size()
+			for v: int in verts.size():
+				var top: int = 0
+				for k: int in per:
+					if weights[v * per + k] > weights[v * per + top]:
+						top = k
+				if not torso.has(bind_bone[bones[v * per + top]]):
+					continue
+				var at := Vector3.ZERO
+				for k: int in per:
+					var w: float = weights[v * per + k]
+					if w > 0.0:
+						at += (binds[bones[v * per + k]] * verts[v]) * w
+				if box.has_point(skel_to_rig * at):
+					hits += 1
+	return hits
 
 
 ## use_skinned false: the rigid, code-animated model is back.
