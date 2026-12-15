@@ -880,3 +880,29 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   docs/open-questions.md. *Alternative:* bank the saved run's data as if it had ended.
 - **Permanent upgrades on the screen are the story upgrades (kept between runs), the hub's built rooms and
   the character's owned perks.** *Why:* those are the upgrades that outlast a run today.
+## 2026-12-15: The upgrade cards (agent/upgrade-cards, the user's "3 cards with full animations" request)
+
+- **The pick is three drawn cards, not a scene.** `UpgradeCard` is a `Button` that draws its own face
+  (grid, dotted point-line border, rarity brackets and glow, a drawn icon per category) and the screen
+  tweens its state: deal from below face down, flip one by one, lift on hover or focus, punch and fly to
+  the HUD list. *Why:* no textures or fonts to import (LFS pushes fail from the cloud), it matches the
+  lidar HUD, and a Button keeps mouse, keyboard and controller working for free. *Alternatives:* a
+  `.tscn` card with `AnimationPlayer` (nicer to edit in the editor, but every look number would live
+  outside `data/`); a 3D card in the world (doesn't read on a top-down camera).
+- **Input waits for the deal.** Presses before every card is face up do nothing, so a held fire button
+  or a mashed key can't pick blind (Hades and Balatro both do this). `choose()` from code doesn't wait.
+- **The game resumes the moment you pick**; the cards finish leaving over it. *Why:* the old screen
+  unpaused at once and the run tests rely on it; it also keeps the pace. Logged as an open question.
+- **Rarity is per upgrade** (common, rare, prototype), weighting how often it is offered, with the
+  weighted draw (Efraimidis-Spirakis keys) so a seeded run repeats. *Why:* simplest that gives the
+  Vampire Survivors / Balatro feel without changing the level system. *Alternative:* Hades-style rarity
+  rolled per offer that scales the effect (open question).
+- **Stat boosts multiply as ratios.** Gun damage, reload and fire interval go through
+  `Gun.set_upgrade_mults()` (kept when the weapon changes); move speed and max health change by the
+  ratio to what was applied last, so hub and character modifiers (and the cosmetics buffs being built
+  beside this) stack instead of being reset. A max health raise heals what it adds.
+- **Scanner range +10% is a new upgrade (focused lens, pulse and sweep), not a change to longer range**
+  (+15% pulse only), so existing tests and tuning stay. *Alternative:* retune longer range to +10%.
+- **No reroll**; the docs only have Skip (open question).
+- **Card sounds reuse existing effects** (`cards.sounds`: echo, beacon ping, decoy ping, battery
+  pickup) until the audio work lands, since new `.wav` files need LFS.

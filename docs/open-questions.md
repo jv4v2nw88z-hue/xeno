@@ -197,4 +197,15 @@ date and reason.
 - [ ] **Which buffs each character gets.** Placeholder picks (see `data/shop.json buffs`). Should buffs ever change how a character plays, not only numbers?
 - [ ] **Skins per weapon or per character.** Today a skin belongs to the weapon, so two characters with the same weapon would share it. Fine once weapons are found in runs?
 - [ ] **Unlocks.** Every outfit and skin is for sale from the start. Should some come from story logs, bosses, endings or heat levels instead?
+## Found with the upgrade cards (2026-12-15, agent/upgrade-cards)
 
+- [ ] **Reroll?** Hades and Brotato let you reroll a pick, usually for a cost. The docs don't have one, so
+      there is only Skip. Add a reroll (paid with scrap or salvaged data, or once per floor)?
+- [ ] **Rarity per upgrade or per roll.** Now each upgrade has one fixed rarity (Vampire Survivors style).
+      Hades rolls the rarity on each offer, so the same boon can come up stronger. Which do we want?
+- [ ] **Rarity weights.** Placeholder: common 1.0, rare 0.55, prototype 0.25. Should heat levels or a
+      hub room raise the odds of rare cards?
+- [ ] **Stat-boost sizes.** Placeholder: damage +15/30/50%, reload -15/28/40%, fire rate +10/20/30%, lens
+      +10/20/30% range, move +8/16/25%, health +15/30/50%, dead eye +35/60/90% damage with a slower reload.
+- [ ] **Should the game wait for the card to land?** Now it resumes the moment you pick and the cards
+      finish leaving over the game (0.5 s). Hades-style would hold the pause until they're gone.
