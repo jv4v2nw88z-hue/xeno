@@ -22,6 +22,8 @@ const WEDGE_SHADER: Shader = preload("res://shaders/sweep_wedge.gdshader")
 ## Physics layers the sweep sees: 1 world, 3 enemies. Pickups (4) stay hidden.
 const RAY_MASK: int = (1 << 0) | (1 << 2)
 const ENEMY_GROUP: StringName = &"enemy"
+## The sweep is a loud scan's little sister: an absorber (the Sponge) soaks it up too, no dot.
+const ABSORBER_GROUP: StringName = PulseEmitter.ABSORBER_GROUP
 const SWEEP_HIT_METHOD: StringName = &"on_sweep_hit"
 ## Wedge mesh resolution: one triangle per this many degrees of trail.
 const WEDGE_STEP_DEG: float = 2.0
@@ -45,6 +47,8 @@ var last_frame_rays: int = 0
 var last_frame_usec: int = 0
 var rays_cast: int = 0
 var points_written: int = 0
+## Rays an absorber (the Sponge) soaked up (tests, debug).
+var absorbed_points: int = 0
 
 var _step: float
 var _next_ray_angle: float = 0.0
@@ -130,8 +134,12 @@ func _cast_rays_up_to(target: float) -> int:
 
 
 ## A wall hit is one dot. An enemy hit is a dot plus, once per pass, the enemy's whole body.
+## An absorber (the Sponge) is nothing at all.
 ## Returns the number of points written.
 func _paint_hit(pos: Vector3, collider: Object) -> int:
+	if collider is Node and (collider as Node).is_in_group(ABSORBER_GROUP):
+		absorbed_points += 1
+		return 0
 	if collider is Node and (collider as Node).is_in_group(ENEMY_GROUP):
 		_point_cloud.add_point(pos, PointCloud.PointType.ENEMY, dot_lifetime)
 		var tag := (collider as Node).get_node_or_null(^"PulseTag") as PulseTag

@@ -85,6 +85,18 @@ func run_checks() -> void:
 	check(_of_type(&"stalker").size() == 1 and _director.stalker_cap() == Data.integer("enemies", "director.stalker_max_start"),
 		"early on the cap is stalker_max_start: no second Stalker")
 
+	# A Sponge comes later still, one at a time.
+	check(_of_type(&"sponge").is_empty() and _director.next_sponge_left > 0.0, "the first Sponge waits for sponge.spawn.first_s")
+	_director.next_sponge_left = 0.0
+	await wait_physics_frames(2)
+	check(_of_type(&"sponge").size() == 1, "when the sponge timer runs out a Sponge spawns")
+	_director.next_sponge_left = 0.0
+	await wait_physics_frames(2)
+	check(_of_type(&"sponge").size() == Data.integer("enemies", "sponge.spawn.max_alive"), "no more than sponge.spawn.max_alive at once")
+	for sponge: Enemy in _of_type(&"sponge"):
+		sponge.on_emp(sponge.global_position)
+	await wait_physics_frames(1)
+
 	# The peak: a surge pours in the Swarm.
 	for drifter: Enemy in _of_type(&"drifter"):
 		drifter.on_emp(drifter.global_position)
