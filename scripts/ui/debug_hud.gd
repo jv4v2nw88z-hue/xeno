@@ -5,9 +5,11 @@ extends CanvasLayer
 ## Refresh rate: data/view.json hud_refresh_s. Look: the UI theme's outlined HUD text (UiTheme
 ## HudLabel), so it uses the game's font and follows the sensor palette; the scene's old colour,
 ## size and outline overrides are dropped here.
+## Hidden at the start unless data/view.json debug_hud_visible; F3 (action debug_overlay) toggles it.
 
 const MS_PER_S: float = 1000.0
 const USEC_PER_MS: float = 1000.0
+const TOGGLE_ACTION: StringName = &"debug_overlay"
 
 var _refresh_s: float
 var _timer: float = 0.0
@@ -26,9 +28,17 @@ func _ready() -> void:
 	_refresh_s = Data.num("view", "hud_refresh_s")
 	_viewport_rid = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_viewport_rid, true)
+	visible = Data.flag("view", "debug_hud_visible")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(TOGGLE_ACTION):
+		visible = not visible
 
 
 func _process(delta: float) -> void:
+	if not visible:
+		return
 	_timer -= delta
 	if _timer > 0.0:
 		return

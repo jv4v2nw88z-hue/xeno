@@ -71,6 +71,12 @@ void fragment() {
 	if (edge < hash13(floor(v_world * 18.0))) {
 		discard;
 	}
+	// A wall, floor or prop face turned away from the light gets none of it and would draw black
+	// over the grid (playtest 2026-12-15: the top of a doorway lintel just above the player's
+	// close light covered the stairwell). Only enemy flesh keeps its dark side.
+	if (flesh < 0.5 && dot(v_world_normal, light_pos - v_world) <= 0.0) {
+		discard;
+	}
 	vec3 n = abs(v_world_normal);
 	float grime = noise3(v_world * grime_scale * 4.0) * 0.6 + noise3(v_world * grime_scale * 15.0) * 0.4;
 	vec3 albedo;

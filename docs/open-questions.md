@@ -263,3 +263,12 @@ date and reason.
 - [ ] **Weapon skins on the Meshy rifle** tint the whole rifle (45% mix over the texture), and a glowing
       skin glows all of it. A paint mask?
 
+
+## Boss ammo (end-to-end playtest, Dec 15, 2026)
+
+- [ ] **How does a player restock during a boss fight?** Bosses have 900 to 1925 health (act
+      `enemy_health_mult` included) against 90 starting rifle rounds and a 180 reserve cap, and
+      armour cuts 70% unless exposed. The bot ran dry at 6% (Act 1) and 49% (Act 2). Options: ammo
+      crates in the arena on a timer, summons that always drop ammo, a refill on entering the boss
+      room, a melee or a weak infinite sidearm, or lower boss health. Should the act health step
+      apply to bosses at all?

@@ -358,3 +358,23 @@ Contracts: `docs/contracts.md`.
 - [x] Combat flash and gunshot light start at the held model's muzzle
 - [ ] Lidar puck, fire/reload/death clips, outfit paint mask, strafe clips (open-questions.md)
 - [ ] Rifle: a removable magazine and a lower-poly version (open-questions.md); marker positions are placeholders
+
+## End-to-end playtest (2026-12-15, agent/e2e-playtest)
+
+Report: `docs/playtest/report-2026-12-15.md`. Bot: `tools/playtest/e2e_bot.tscn`.
+
+- [x] End-to-end bot that plays title, hub, every floor, bosses, save and resume, ending, death and summary
+- [x] Fixed: ghost trail cast a freed enemy every frame (203,215 script errors in one run)
+- [x] Fixed: kill drops raised script errors once a drop was picked up
+- [x] Fixed: debug HUD covered the boss bar and the safe room message (now hidden, F3 shows it)
+- [x] Fixed: black band over the grid at doorways inside the close light
+- [ ] **Boss ammo:** bosses outlast the ammo a player can carry (Acts 2 to 4 can't be finished from 90 rounds); add a restock on boss floors (see open-questions.md)
+- [ ] Act 1 boss kills fresh characters in under 45 s in bot runs; check with a human playtest
+- [ ] Show when a boss is exposed (bar or outline flash) so the focus beam and pulse tricks are learnable
+- [ ] Okafor's summary says PULSES 0: count tracker pings or label the line by scanner
+- [ ] Hide the safe room message when an upgrade pick opens over it
+- [ ] Move the "0° FRONT" compass label clear of the range ring labels
+- [ ] Keep code rain off the title's subtitle
+- [ ] Cavern 01 beacon: bot stood on the spot but outside the interact area; check by hand
+- [ ] Bot gets stuck on some Survey Labs and Cavern ramps (bot steering, not the game)
+- [ ] Run the bot before each merge to main (god, seed 1, `max_floors=4`)

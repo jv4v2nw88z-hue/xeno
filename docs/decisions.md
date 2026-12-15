@@ -988,3 +988,19 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** the combat flash and the gunshot light now start at the held model's muzzle (the tracer's start) instead of the Gun node. **Why:** the user asked for the flash, tracers and gunshot light to come from the barrel; the Gun node is 0.85 m behind and 0.22 m below it. Shots still start at the Gun node.
 - **Decision:** cel look, layers and skins as for the body: toonified in place, on the seen and avatar layers, metallic 0.35 and roughness 0.6, weapon skins mixed 45% over the texture (`skin_tint_mix`; emission glows the whole rifle). Textures limited on import to 1024 px (colour) and 512 px (normal, metal/roughness), VRAM-compressed; the 22k triangles are kept, with the importer's LODs. **Why:** one instance, about 30 px long in play. **Alternative:** decimate in Blender to the 2,000-triangle gear budget (open question).
 
+
+## 2026-12-15: Debug HUD hidden by default (end-to-end playtest)
+
+- **Decision:** the debug HUD (FPS, point counts, pulse state, key hints) starts hidden in every
+  scene (`data/view.json debug_hud_visible: false`); F3 (action `debug_overlay`) shows and hides it
+  together with the director overlay. **Why:** it covered the boss health bar and the safe room
+  message in every run, and the user wants the playtest to look like the finished game.
+  **Alternatives:** a separate key; hide it only in run scenes; move it to a corner.
+
+## 2026-12-15: Lit copies drop faces turned away from the light (end-to-end playtest)
+
+- **Decision:** `shaders/lit_reveal_common.gdshaderinc` discards wall, floor and prop faces whose
+  normal points away from the light; enemy flesh keeps its dark side. **Why:** the top of a doorway
+  lintel inside the close light got no light and drew solid black over the point cloud, against the
+  rule that nothing black ever covers the grid. **Alternatives:** a minimum light level before a lit
+  copy draws; keep lintels out of the reveal index; a lower close light.

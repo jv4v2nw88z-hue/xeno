@@ -58,8 +58,13 @@ func _physics_process(delta: float) -> void:
 		_cloud = get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
 	for id: int in _followed.keys():
 		var entry: Array = _followed[id]
-		var enemy := entry[0] as Node3D
-		if enemy == null or not is_instance_valid(enemy) or not enemy.is_inside_tree() or not enemy.is_in_group(ENEMY_GROUP):
+		# Check the raw entry before casting: "as" on a freed (killed) enemy is a script error.
+		var raw: Variant = entry[0]
+		if not is_instance_valid(raw):
+			_followed.erase(id)
+			continue
+		var enemy := raw as Node3D
+		if enemy == null or not enemy.is_inside_tree() or not enemy.is_in_group(ENEMY_GROUP):
 			_followed.erase(id)
 			continue
 		entry[1] = float(entry[1]) - delta
