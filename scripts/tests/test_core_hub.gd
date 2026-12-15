@@ -240,6 +240,16 @@ func _check_input_and_feedback() -> void:
 	check(not ShopRules.owns_outfit(meta, character, tried) and _hub.last_message.begins_with("NEED"), "a click on the row tries to buy it")
 	_hub.select_tab(HubScreen.Tab.BASE)
 	check(_hub.preview.worn()["outfit"]["id"] == ShopRules.equipped_outfit(meta, character), "off LOCKER the pod shows what's worn")
+
+	# Phase 4: the camera moves toward the pod on LOCKER and back elsewhere; slime lives in the lab.
+	if _hub.preview.room_mode:
+		_hub.select_tab(HubScreen.Tab.LOCKER)
+		check(_hub.preview.view == Data.text("hub", "ui.tab_views.LOCKER"), "LOCKER moves the lab camera to its view")
+		_hub.select_tab(HubScreen.Tab.BASE)
+		check(_hub.preview.view == HubLookPreview.HUB_VIEW, "BASE moves it back to the hub view")
+		var slime := _hub.preview.slime
+		check(slime != null and slime.puddle_count == Data.list("lab", "slime.puddles").size()
+			and slime.drip_count == Data.list("lab", "slime.drips").size(), "the slime puddles and drips are in the lab")
 	GameState.scene_changes_enabled = true
 
 

@@ -63,8 +63,11 @@
     "lab_room": true,
     "new_dot_px": 8,
     "confirm_spend_data": 50,
+    "tab_views": { "LOCKER": "hub_locker" },
+    "default_view": "hub",
+    "camera_move_s": 0.6,
     "hints": {
-      "_doc": "The key hints along the bottom (HubScreen.hints_text). They follow the last input device: keys (keyboard and mouse) or pad. order: the hints shown, left to right. words: what each does; activate takes the tab's verb from verbs. new_dot_px: the amber dot on a tab with something new (an unread log, a room, perk or buff you can afford). confirm_spend_data: a purchase costing this much data or more asks once (press again to spend); placeholder, costs are placeholders too.",
+      "_doc": "The key hints along the bottom (HubScreen.hints_text). They follow the last input device: keys (keyboard and mouse) or pad. order: the hints shown, left to right. words: what each does; activate takes the tab's verb from verbs. new_dot_px: the amber dot on a tab with something new (an unread log, a room, perk or buff you can afford). confirm_spend_data: a purchase costing this much data or more asks once (press again to spend); placeholder, costs are placeholders too. tab_views: the lab camera view (data/lab.json views) per tab, default_view for the rest; camera_move_s: how long the camera takes to move between them.",
       "order": ["activate", "tabs", "character", "heat", "start"],
       "keys": { "activate": "E", "tabs": "TAB", "character": "A / D", "heat": "Z / X", "start": "SPACE" },
       "pad": { "activate": "(A)", "tabs": "LB / RB", "character": "LT / RT", "heat": "D-PAD L / R", "start": "START" },

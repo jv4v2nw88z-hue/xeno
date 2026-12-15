@@ -51,6 +51,8 @@ const ARROW_NEXT: String = ">"
 ## Trigger axes act once per pull: below this they count as let go (a fraction of full travel).
 const AXIS_PRESSED: float = 0.5
 const HINTS_KEY: String = "ui.hints."
+## The zones that flicker on when the hub opens, in order (node names).
+const FLICKER_ORDER: PackedStringArray = ["TopBar", "Terminal", "Dock", "CharacterPlate", "Hints"]
 ## Colour roles (data/ui.json colour keys) of a row's state cell.
 const ROLE_COST: String = "accent"
 const ROLE_NEW: String = "accent"
@@ -116,6 +118,7 @@ func _ready() -> void:
 	_build_plate()
 	_build_hints()
 	confirm_spend_data = int(_ui("confirm_spend_data"))
+	_flicker_on.call_deferred()
 	if not in_lab:
 		# The character in a glowing glass capsule, on the right.
 		preview = HubLookPreview.new()
@@ -543,6 +546,27 @@ func select_tab(tab: Tab) -> void:
 	confirm_new_run = false
 	_confirm_spend = ""
 	refresh()
+	if preview != null:
+		preview.move_to_view(tab_view(tab), _ui("camera_move_s"))
+	if _scroll != null:
+		UiTerminalPanel.flicker(_scroll, "tab_flicker_alphas")
+
+
+## The lab camera view (data/lab.json views) for `tab`: data/hub.json ui.tab_views, else default_view.
+func tab_view(tab: Tab) -> String:
+	var key: String = UI_KEY + "tab_views." + TAB_NAMES[int(tab)]
+	return Data.text(HUB_FILE, key) if Data.has_value(HUB_FILE, key) else Data.text(HUB_FILE, UI_KEY + "default_view")
+
+
+## The hub opens like a CRT powering on: each zone flickers on, one after another.
+func _flicker_on() -> void:
+	var stagger: float = UiTerminalPanel.num("flicker_stagger_s")
+	var order: int = 0
+	for zone: String in FLICKER_ORDER:
+		var control := find_child(zone, true, false) as Control
+		if control != null:
+			UiTerminalPanel.flicker(control, "flicker_alphas", stagger * float(order))
+			order += 1
 
 
 func next_tab(step: int) -> void:

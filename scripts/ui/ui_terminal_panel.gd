@@ -117,3 +117,22 @@ class _InkEdge extends Control:
 		draw_rect(Rect2(Vector2(r.position.x, r.end.y - ink), Vector2(r.size.x, ink)), color)
 		draw_rect(Rect2(r.position, Vector2(ink, r.size.y)), color)
 		draw_rect(Rect2(Vector2(r.end.x - ink, r.position.y), Vector2(ink, r.size.y)), color)
+
+
+## Flickers `control` on like a CRT: its alpha steps through `alphas_key` (data/ui.json terminal),
+## flicker_step_s a step, after `delay_s`. Returns the tween (null if `control` isn't in a tree).
+static func flicker(control: Control, alphas_key: String, delay_s: float = 0.0) -> Tween:
+	if not control.is_inside_tree():
+		return null
+	var alphas: PackedFloat32Array = Data.floats(DATA_FILE, SECTION + alphas_key)
+	var step: float = num("flicker_step_s")
+	control.modulate.a = alphas[0] if not alphas.is_empty() else 1.0
+	var tween: Tween = control.create_tween()
+	if delay_s > 0.0:
+		tween.tween_interval(delay_s)
+	for alpha: float in alphas:
+		tween.tween_property(control, "modulate:a", alpha, 0.0)
+		tween.tween_interval(step)
+	tween.tween_property(control, "modulate:a", 1.0, 0.0)
+	return tween
+
