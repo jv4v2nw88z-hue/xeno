@@ -1,0 +1,158 @@
+class_name UpgradeRules
+extends RefCounted
+## The rules of the in-run build (docs/06-progression.md), as plain functions on data/mods.json, so
+## they don't depend on scenes. A build is a Dictionary of upgrade id -> level (1 = first level)
+## plus the ids the story gave (they never count towards picks.max_held).
+##   offers(): what a pick shows: new upgrades while fewer than max_held picked ones are held, and
+##     the next level of any held upgrade below its top level, at least one of each when both exist.
+##   roll_interval(): how many cleared floors until the next pick (picks.interval_floors_min..max).
+##   level_effect() / stat_mult(): what a level does.
+## RunUpgrades holds the build and applies it; UpgradePickScreen shows the offers.
+
+const DATA_FILE: String = "mods"
+const MODS: String = "mods"
+## Keys of an offer.
+const OFFER_ID: String = "id"
+const OFFER_LEVEL: String = "level"
+const OFFER_NEW: String = "is_new"
+const LEVEL_TEXT: String = "text"
+const NO_MULT: float = 1.0
+
+
+static func ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: String in Data.section(DATA_FILE, MODS):
+		out.append(id)
+	return out
+
+
+static func exists(id: String) -> bool:
+	return Data.section(DATA_FILE, MODS).has(id)
+
+
+## Built and offered at all (built: false upgrades are listed but not in the game yet).
+static func is_built(id: String) -> bool:
+	return exists(id) and bool(_mod(id).get("built", false))
+
+
+static func is_story_only(id: String) -> bool:
+	return bool(_mod(id).get("story_only", false))
+
+
+static func display_name(id: String) -> String:
+	return str(_mod(id).get("name", id))
+
+
+static func description(id: String) -> String:
+	return str(_mod(id).get("description", ""))
+
+
+static func max_level(id: String) -> int:
+	return (_mod(id).get("levels", []) as Array).size()
+
+
+## The effect object of `level` (1-based), or {} past the top level.
+static func level_effect(id: String, level: int) -> Dictionary:
+	var levels: Array = _mod(id).get("levels", [])
+	if level < 1 or level > levels.size():
+		return {}
+	return levels[level - 1]
+
+
+static func level_text(id: String, level: int) -> String:
+	return str(level_effect(id, level).get(LEVEL_TEXT, ""))
+
+
+## A number from the effect of `id` at `level`, or `fallback` if that level doesn't set it.
+static func level_value(id: String, level: int, key: String, fallback: float) -> float:
+	return float(level_effect(id, level).get(key, fallback))
+
+
+## Upgrades the player picked (story ones don't count).
+static func picked_count(levels: Dictionary, story: PackedStringArray) -> int:
+	var count: int = 0
+	for id: String in levels:
+		if not story.has(id):
+			count += 1
+	return count
+
+
+## The product of `key` over every held upgrade's current level (1.0 when none sets it).
+static func stat_mult(levels: Dictionary, key: String) -> float:
+	var mult: float = NO_MULT
+	for id: String in levels:
+		mult *= level_value(id, int(levels[id]), key, NO_MULT)
+	return mult
+
+
+## Floors to clear until the next pick.
+static func roll_interval(rng: RandomNumberGenerator) -> int:
+	var low: int = Data.integer(DATA_FILE, "picks.interval_floors_min")
+	var high: int = maxi(Data.integer(DATA_FILE, "picks.interval_floors_max"), low)
+	return rng.randi_range(low, high)
+
+
+## Up to picks.choices offers for a build. Each offer is {id, level (the level it would give), is_new}.
+## New upgrades are offered only while picked_count < picks.max_held; upgrades of held ones (story
+## ones too) only below their top level. When both kinds exist, at least one of each is offered.
+static func offers(levels: Dictionary, story: PackedStringArray, rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var choices: int = Data.integer(DATA_FILE, "picks.choices")
+	var fresh: Array[Dictionary] = []
+	var raises: Array[Dictionary] = []
+	var room: bool = picked_count(levels, story) < Data.integer(DATA_FILE, "picks.max_held")
+	for id: String in ids():
+		if not is_built(id):
+			continue
+		if levels.has(id):
+			var level: int = int(levels[id])
+			if level < max_level(id):
+				raises.append({OFFER_ID: id, OFFER_LEVEL: level + 1, OFFER_NEW: false})
+		elif room and not is_story_only(id):
+			fresh.append({OFFER_ID: id, OFFER_LEVEL: 1, OFFER_NEW: true})
+	_shuffle(fresh, rng)
+	_shuffle(raises, rng)
+	var out: Array[Dictionary] = []
+	if choices <= 0:
+		return out
+	# One of each kind first, so "new or upgrade" is always a real choice when both exist.
+	if not fresh.is_empty():
+		out.append(fresh.pop_front())
+	if not raises.is_empty() and out.size() < choices:
+		out.append(raises.pop_front())
+	var rest: Array[Dictionary] = fresh + raises
+	_shuffle(rest, rng)
+	while out.size() < choices and not rest.is_empty():
+		out.append(rest.pop_front())
+	return out
+
+
+## The story upgrade finishing `floor_id` gives ("" if none).
+static func story_grant(floor_id: String) -> String:
+	var grants: Dictionary = Data.section(DATA_FILE, "story.grants")
+	if not grants.has(floor_id):
+		return ""
+	return str((grants[floor_id] as Dictionary).get("mod", ""))
+
+
+static func story_text(floor_id: String) -> String:
+	var grants: Dictionary = Data.section(DATA_FILE, "story.grants")
+	return str((grants.get(floor_id, {}) as Dictionary).get("text", ""))
+
+
+static func story_title(floor_id: String) -> String:
+	var grants: Dictionary = Data.section(DATA_FILE, "story.grants")
+	return str((grants.get(floor_id, {}) as Dictionary).get("title", ""))
+
+
+static func _mod(id: String) -> Dictionary:
+	var mods: Dictionary = Data.section(DATA_FILE, MODS)
+	return mods.get(id, {})
+
+
+## Fisher-Yates with the given generator, so a seeded run offers the same picks.
+static func _shuffle(list: Array[Dictionary], rng: RandomNumberGenerator) -> void:
+	for i: int in range(list.size() - 1, 0, -1):
+		var j: int = rng.randi_range(0, i)
+		var swap: Dictionary = list[i]
+		list[i] = list[j]
+		list[j] = swap

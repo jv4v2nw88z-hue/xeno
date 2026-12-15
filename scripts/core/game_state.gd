@@ -16,6 +16,8 @@ const RUN_SCENE: String = "res://scenes/run/run_pump_halls_01.tscn"
 const DEFAULT_META_PATH: String = "user://meta.json"
 const DEFAULT_CHARACTER: String = "warden_7"
 const META_KEYS: PackedStringArray = ["runs", "data_banked", "best_time_s", "total_kills"]
+## Story upgrades unlocked for good (RunUpgrades, data/mods.json story): a list of upgrade ids.
+const META_STORY_UPGRADES: String = "story_upgrades"
 
 var debug_reveal: bool = false
 
@@ -35,7 +37,7 @@ var run_floors: int = 0
 ## The summary of the run that ended last (Events.run_ended).
 var last_summary: Dictionary = {}
 
-## Progress kept between runs: runs, data_banked, best_time_s, total_kills.
+## Progress kept between runs: runs, data_banked, best_time_s, total_kills, story_upgrades.
 var meta: Dictionary = {}
 var meta_path: String = DEFAULT_META_PATH
 ## Tests turn this off: start_run() / return_to_hub() then only record the scene they asked for.
@@ -123,7 +125,7 @@ func return_to_hub() -> void:
 
 
 func load_meta() -> void:
-	meta = {"runs": 0, "data_banked": 0, "best_time_s": 0.0, "total_kills": 0}
+	meta = {"runs": 0, "data_banked": 0, "best_time_s": 0.0, "total_kills": 0, META_STORY_UPGRADES: []}
 	if not FileAccess.file_exists(meta_path):
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(meta_path))
@@ -134,6 +136,9 @@ func load_meta() -> void:
 		var value: Variant = (parsed as Dictionary).get(key)
 		if value is float or value is int:
 			meta[key] = value
+	var story: Variant = (parsed as Dictionary).get(META_STORY_UPGRADES)
+	if story is Array:
+		meta[META_STORY_UPGRADES] = (story as Array).filter(func(id: Variant) -> bool: return id is String)
 
 
 func save_meta() -> void:
