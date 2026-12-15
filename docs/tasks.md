@@ -354,10 +354,14 @@ Report: `docs/playtest/report-2026-12-15.md`. Bot: `tools/playtest/e2e_bot.tscn`
 - [x] Fixed: kill drops raised script errors once a drop was picked up
 - [x] Fixed: debug HUD covered the boss bar and the safe room message (now hidden, F3 shows it)
 - [x] Fixed: black band over the grid at doorways inside the close light
-- [ ] **Boss ammo:** bosses outlast the ammo a player can carry (Acts 2 to 4 can't be finished from 90 rounds); add a restock on boss floors (see open-questions.md)
-- [ ] Act 1 boss kills fresh characters in under 45 s in bot runs; check with a human playtest
-- [ ] Show when a boss is exposed (bar or outline flash) so the focus beam and pulse tricks are learnable
-- [ ] Okafor's summary says PULSES 0: count tracker pings or label the line by scanner
+- [x] **Boss ammo:** bosses outlasted the ammo a player can carry. Done Dec 15: starting ammo and ammo boxes doubled, and an ammo restock on boss floors (`BossAmmoRestock`, `data/drops.json boss_restock`, test `test_boss_ammo_restock`)
+- [x] Act 1 boss softened (later first attack, longer wind-ups, less damage); still worth a human playtest
+- [x] Boss bar shows ARMOURED / EXPOSED, pulses and counts the exposure down, plays a cue, and hints how to break the armour (`data/hud.json boss_bar`)
+- [x] Okafor's tracker pings count as scans (summary line SCANS); his ping also exposes bosses, since he has no pulse or focus beam
+- [x] Low-ammo warning: LOW AMMO blinks red with one magazine or less left in all, and a low click plays once (`data/weapons.json low_ammo`)
+- [x] Fixed: a freed boss add made every later summon raise script errors (Acts 2 to 4)
+- [ ] Acts 2 to 4 bosses kill fresh bot characters with the boss mostly above half: needs a human playtest (see open-questions.md)
+- [ ] Enemy bodies can pin the player in a corridor (THE DEEP plus adds); decide on dodge-through or a wider arena
 - [ ] Hide the safe room message when an upgrade pick opens over it
 - [ ] Move the "0° FRONT" compass label clear of the range ring labels
 - [ ] Keep code rain off the title's subtitle
