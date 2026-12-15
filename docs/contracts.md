@@ -164,6 +164,7 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/feedback.json` | Agent 3 (new file) | Hit-stop, shake strengths, damage-direction indicator |
 | `data/levels.json` | Agent 4 (new file) | Objective and interact numbers, floor list |
 | `data/run.json`, `data/mods.json` | Agent 5 | |
+| `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
 
 Every number lives in data and is read through `Data`. Constants that are not tuning are named
 `const` at the top of the script.
@@ -183,6 +184,7 @@ Every number lives in data and is read through `Data`. Constants that are not tu
 | 3 Player | `test_player_` |
 | 4 Levels | `test_level_` |
 | 5 Integration | `test_core_`, `test_run` |
+| 7 Minimap and objective line | `test_hud_` |
 
 Existing tests keep their names; their owners are the owners of the system they test.
 

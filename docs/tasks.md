@@ -146,7 +146,7 @@ Contracts: `docs/contracts.md`.
 - [x] Floors 2 and 3 of the Pump halls (find a keycard; extract a log)
 - [x] Floor to floor in a run: 01 -> 02 -> 03, then the act is cleared
 - [ ] Point cloud clear() on a floor change (Agent 1; RunScene already calls it)
-- [ ] HUD objective line: the floor's objective on screen (Agent 3)
+- [x] HUD objective line: the floor's objective on screen, with a minimap and objective marker (Agent 7, `test_hud_minimap`)
 - [ ] On-screen marker for live survey beacons (Agent 3)
 - [ ] Safe room and mod pick between floors
 - [x] Blender export pipeline scripts and import hook (checked end to end with Blender 5.3.1)
@@ -168,3 +168,6 @@ Contracts: `docs/contracts.md`.
 - [ ] Room-entered hook: call `Abilities.reset_recharge()` on entering a new room, then drop `ability_recharge_s` (Agents 3 and 4)
 - [ ] Music survives scene changes and plays in the hub: move `MusicDirector` out of the player scene (Agents 3 and 5)
 - [ ] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4)
+- [ ] A boss joins group `boss` (and exposes `dead` or leaves the tree when killed) so the minimap and line switch to "KILL THE BOSS" (Agents 2 and 7)
+- [ ] Last-seen ghosts on the minimap, if playtests want them (Agents 1 and 7)
+- [ ] Playtest the minimap radius (24 m), size (220 px) and dot size; all placeholders (Agent 7)
