@@ -321,4 +321,4 @@ date and reason.
 
 ## Less green around the player (Dec 15, 2026)
 
-- [ ] **Pulse wave-front ring and floor grid.** The radar wedge, range rings and heading ring are now hidden (`data/view.json`). Still on: the glowing ring that runs out with each pulse (`fx.json wave_front`) and the faint green floor grid. Hide those too for an even darker screen, or keep them as the pulse's feedback and the sense of floor?
+- [x] **Pulse wave-front ring and floor grid.** Answered Dec 15: keep both (user: "push as is"). The radar wedge, range rings and heading ring are now hidden (`data/view.json`). Still on: the glowing ring that runs out with each pulse (`fx.json wave_front`) and the faint green floor grid. Hide those too for an even darker screen, or keep them as the pulse's feedback and the sense of floor?

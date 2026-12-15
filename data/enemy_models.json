@@ -1,13 +1,25 @@
 {
   "_doc": "Enemy and boss models (assets/models/enemies/, built by tools/blender/build_enemy_models.py): how EnemyAnimator picks animations and how EnemyCorpse paints a kill. Visuals only.",
   "_placeholder": ["animator", "corpse"],
+  "models": {
+    "_doc": "Which model each enemy type wears (Enemy._apply_model_choice): meshy while use_meshy is on, else fallback (the Blender-built model). Flip use_meshy to false to bring the old model back. Types without an entry keep their scene's Model.",
+    "drifter": {
+      "use_meshy": true,
+      "meshy": "res://assets/models/enemies/enemy_drifter_meshy.tscn",
+      "fallback": "res://assets/models/enemies/enemy_drifter.tscn"
+    }
+  },
   "animator": {
     "move_threshold_mps": 0.25,
     "move_speed_scale_min": 0.5,
     "move_speed_scale_max": 1.8,
     "blend_s": 0.15,
     "_doc_extras": "Optional clips, played only when the model has them (docs/meshy-prompts/): flinch on a hit (not during an attack; at most once per flinch_cooldown_s), wake when a boss wakes, and a boss's own clip per attack (slam, charge, spit, lash, blink, summon, beam, nova, burrow, erupt, pools) in place of attack.",
-    "flinch_cooldown_s": 0.6
+    "flinch_cooldown_s": 0.6,
+    "clip_choice": {
+      "_doc": "Per model scene (file name without .tscn): state clip -> the model's clip that plays for it, used only when the model has it. The Meshy Drifter has two of each: move (a small shuffle) and move_original (a hunched lurch, reads better from above), attack (an overhead swing over 0.9 s, fits the 0.7 s wind-up) and attack_original (a slower swipe over 1.5 s).",
+      "enemy_drifter_meshy": { "move": "move_original", "attack": "attack" }
+    }
   },
   "corpse": {
     "snapshot_at": [0.35, 0.7, 1.0],

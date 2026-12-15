@@ -26,8 +26,12 @@
   "stratify_heights": true,
   "shared_rays_per_frame": 400,
   "segment_overlap_m": 0.05,
-  "tag_max_points": 384,
+  "tag_max_points": 1536,
   "tag_outline_points": 160,
+  "_tag_model_doc": "With an enemy model (PulseTag model_path), a pulse's full-body shell has tag_outline_points_per_m2 points per square metre of the model's surface, between _min and _max (tag_outline_points is the capsule fallback). Ray hits snap onto that posed surface.",
+  "tag_outline_points_per_m2": 120.0,
+  "tag_outline_points_min": 160,
+  "tag_outline_points_max": 700,
 
   "_ground_doc": "Raised floors (ramps, ledges). A pulse ray that meets ground rising under it (a surface whose normal.y >= ground_normal_min_y: a ramp, not a wall) paints a dot there and climbs: it carries on from that spot at its own height above the new ground, up to ground_max_climbs times a ray. At pulse start the ray heights are measured from the ground found within ground_probe_m below the emitter (else from the emitter). All ground_* numbers are placeholders. A ray over raised ground (group raised_ground: a ramp, a ledge) looks down every ground_drop_step_m and drops to ground at least ground_drop_min_m lower (within ground_drop_probe_m below its ground). The passive sweep and the focus beam follow the same rules (scripts/lidar/ground_ray.gd).",
   "ground_follow": true,
