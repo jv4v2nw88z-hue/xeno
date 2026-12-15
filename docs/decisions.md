@@ -690,3 +690,24 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 
 - **Decision:** `XenoTestScene._stop_audio` now disables the whole tree before it stops the sounds, and stops every player again in each drain round. *Why:* in 1,000 runs with random timing and seeds, `test_drifter`'s checks never failed; the failures were "2 ObjectDB instances were leaked at exit" (the Drifter's moan playback). A Drifter's voice could start a new moan during the three drain frames, after its player was stopped, and the quit leaked it. The same leak hit other scenes with sound (`test_hud_minimap`, `test_passive_sweep`). *Alternatives:* a longer drain (slower, still racy); freeing the scene before quitting.
 
+## 2026-12-15: Gameplay gaps, placeholders (agent/gameplay-gaps, the user's "placeholders everywhere" request)
+- **The safe room is the end-of-floor safe room the generator already builds,** made a rest stop: the
+  first visit per floor lights it (a silent free pulse, long-lived dots), heals to 60 %, adds a magazine,
+  tops the battery to 60 %, vents heat, and hosts the pick if one falls due on this floor. *Why:*
+  `docs/02-core-loop.md` puts the pick in the safe room; reusing the existing room keeps floor and
+  RunScene code (other agents) untouched. A pick still opens after the stairs if the player skips the
+  room. *Alternatives:* a separate safe-room scene between floors (a new floor transition); a pause screen.
+- **Ricochet:** wall hits send a reflected ray on (flattened to the floor plane), with the wave, for
+  the rest of the range times `bounce_range_mult`; bounce dots are plain wall dots and echo nothing.
+  *Why:* "pulse bounces once off walls, revealing around corners". *Alternative:* bounce off everything.
+- **Heatmap:** wall dots within `heat_radius_m` of an enemy (positions at pulse start) are tinted
+  orange, warmer when closer; no point is moved or added. *Why:* "nearby walls are tinted by enemy
+  proximity". *Alternative:* a separate heat overlay layer.
+- **Ghost trail:** a tag starts a trail of dim ghost dots at the enemy's feet for `follow_s`.
+- **Story grants after floor 1:** Pump halls boss gives ghost trail, Crew quarters 3 heatmap, Survey
+  labs 3 ricochet, each with a "PLACEHOLDER BEAT." line. *Why:* `docs/07-story-world.md` has no beats
+  that name upgrades; one per act end or late floor spreads them out. *Alternative:* no more grants.
+- **Battery:** regen stays on by default (playtest), now behind `battery_regen_enabled` with a cap;
+  battery pickups were already in. *Why:* the 2026-12-14 regen decision stands until the playtest.
+- **Hit direction and last-seen ghosts** were already built (damage arrows, `LastSeenGhosts`); only the
+  task lines were open.
