@@ -1018,3 +1018,7 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** boss adds are tracked through an untyped loop (`Boss.alive_summons()`). **Why:** a
   freed add made every later summon raise script errors on Acts 2 to 4 (found by the bot).
   **Alternatives:** remove adds from the list on their death signal.
+
+## 2026-12-15: Meshy remake plan (user request)
+
+- **Decision:** a ranked plan of which visual assets to remake in Meshy, in `docs/meshy-remake-plan.md`. Top five: the three other playable characters, the Drifter and THE FOREMAN. Walls, floors, UI, the lidar look and VFX stay out of Meshy. No assets were changed. **Why:** the player sees models big only in the hub capsule and small inside light in runs, so characters (always lit, seen big in the hub) and the most common enemy and first boss give the most for the credits; props show only as points in the dark and their textures are dropped by the swap tool today. **Alternatives:** remake everything at once (credits spent on things seen as dots); keep the procedural models (they read as placeholders next to the Meshy WARDEN-7).

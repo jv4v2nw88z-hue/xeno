@@ -368,3 +368,16 @@ Report: `docs/playtest/report-2026-12-15.md`. Bot: `tools/playtest/e2e_bot.tscn`
 - [ ] Cavern 01 beacon: bot stood on the spot but outside the interact area; check by hand
 - [ ] Bot gets stuck on some Survey Labs and Cavern ramps (bot steering, not the game)
 - [ ] Run the bot before each merge to main (god, seed 1, `max_floors=4`)
+
+## Meshy remake plan (2026-12-15, agent/meshy-audit)
+
+Plan: [meshy-remake-plan.md](meshy-remake-plan.md). Every visual asset the player sees, with a verdict.
+
+- [x] Audit every visual asset the player sees; verdict, prompt, rig, clips and budget per Meshy candidate
+- [ ] P0: land the skinned-character path and grip fix from `agent/meshy-warden` / `agent/warden-grip` on main, with the Meshy rifle
+- [ ] P0: `ModelShell` shells for skinned enemies (`bake_mesh_from_current_skeleton_pose()`), or cut Meshy enemies into rigid parts
+- [ ] P0: WARDEN-7 Meshy textures down to 2048 px; Meshy rifle remeshed to about 3,000 tris
+- [ ] P0: decide whether lit props keep a Meshy model's texture (open-questions.md)
+- [ ] P1 in Meshy: Ines Varga, Sgt. Okafor, Subject 9, Drifter, THE FOREMAN
+- [ ] P2 in Meshy: nail gun, pump shotgun, bolt pistol, scanner, Stalker, Mimic with lockers, THE HOST, THE ARRAY, crate, barrel, crew body
+- [ ] P3 in Meshy: Listener, THE DEEP, the other props, the pickups, the capsule plinth

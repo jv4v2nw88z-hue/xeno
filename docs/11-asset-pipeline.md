@@ -13,6 +13,11 @@ the rules so assets come in clean when they do. Every third-party asset is logge
 | [Poly Haven](https://polyhaven.com) | PBR textures (diamond plate, concrete, rust), HDRIs, some models | CC0 | For the lit layer |
 | [Mixamo](https://www.mixamo.com) | Auto-rigging and humanoid animations | Adobe terms: free, royalty-free use inside a game, no redistribution of raw files | **Not** MIT/CC0/CC-BY, so it breaks the `CLAUDE.md` licence rule as written. Listed in [open-questions.md](open-questions.md); don't import until decided. |
 
+## Meshy AI (paid plan)
+
+Brian's Meshy output is owned by the team. Which assets are worth remaking in Meshy, with prompts,
+rigs, clips and budgets, and the code fixes needed first: [meshy-remake-plan.md](meshy-remake-plan.md).
+
 ## Blender + Claude via MCP
 
 - Blender is the one tool for modelling, clean-up and export.

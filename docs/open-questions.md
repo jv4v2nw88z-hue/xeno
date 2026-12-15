@@ -267,3 +267,8 @@ date and reason.
 - [ ] **Enemy bodies can pin the player.** In THE DEEP's corridor the bot was boxed in by the boss
       and its adds and could not move at all, even with no damage. Should the player pass through
       (or push) enemies during a dodge, or should THE DEEP's arena be wider?
+
+## Found with the Meshy remake plan (Dec 15, 2026)
+
+- [ ] **Lit props: keep a Meshy model's own texture?** `tools/glb_to_mesh.gd` saves prop meshes without materials, and the lit shader paints its own rust and plate, so a Meshy prop only changes shape. Keep its texture in the lit copy (closer to the model, less uniform with the walls), or stay shape-only? See `docs/meshy-remake-plan.md`.
+- [ ] **Boss looks before Meshy.** The Meshy boss prompts follow the placeholder descriptions; confirm each boss's look (see "Bosses for Acts 2 to 4") before spending credits on it.
