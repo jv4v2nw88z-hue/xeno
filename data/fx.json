@@ -1,6 +1,6 @@
 {
   "_doc": "Visual effects (docs/08-art-audio.md): post-processing, glow and fog, lit moments (flares, Floodlight, safe room, muzzle), wave fronts, hit and death effects. Read by scripts/fx/. Colours are hex strings. Owner: agent/visuals.",
-  "_placeholder": ["post", "environment", "lit", "wave_front", "combat"],
+  "_placeholder": ["post", "environment", "lit", "wave_front", "combat", "toon", "lit.player"],
   "enabled": true,
 
   "post": {
@@ -74,7 +74,34 @@
     "flare": {"color": "#ff4a2a", "energy": 6.0, "radius_mult": 1.1, "hold_s": 1.6, "fade_in_s": 0.12, "fade_out_s": 1.4, "flicker": 0.35, "flicker_hz": 11.0, "shadows": true, "reveal": true, "core_size_m": 0.35},
     "floodlight": {"color": "#dff6ff", "energy": 3.5, "radius_mult": 1.0, "hold_s": 1.2, "fade_in_s": 0.25, "fade_out_s": 1.0, "flicker": 0.05, "flicker_hz": 4.0, "shadows": true, "reveal": true, "core_size_m": 0.0},
     "safe_room": {"color": "#ffd9a0", "energy": 4.0, "radius_mult": 1.0, "hold_s": 9.0, "fade_in_s": 1.2, "fade_out_s": 3.0, "flicker": 0.08, "flicker_hz": 2.5, "shadows": true, "reveal": true, "core_size_m": 0.0},
-    "muzzle": {"color": "#ffcf80", "energy": 9.0, "radius_m": 6.0, "hold_s": 0.0, "fade_in_s": 0.0, "fade_out_s": 0.08, "flicker": 0.0, "flicker_hz": 0.0, "shadows": false, "reveal": true, "core_size_m": 0.0}
+    "muzzle": {"color": "#ffcf80", "energy": 9.0, "radius_m": 6.0, "hold_s": 0.0, "fade_in_s": 0.0, "fade_out_s": 0.08, "flicker": 0.0, "flicker_hz": 0.0, "shadows": false, "reveal": true, "core_size_m": 0.0},
+    "player": {"_doc": "The player's own close light (scripts/fx/player_light.gd): a small warm pool around the character, so a monster that gets this close is seen as a lit model. It makes no noise (docs/open-questions.md). radius_m is the reveal radius from the light (edge_dither_m its own soft edge), which sits height_m above the feet; the lit floor disc is a little smaller. floor_pool: it brings its own patch of lit floor, since floors are the sensor grid with nothing to copy.", "enabled": true, "color": "#ffd7a8", "energy": 4.0, "radius_m": 2.4, "edge_dither_m": 0.45, "floor_pool": true, "height_m": 1.2, "hold_s": 0.5, "fade_in_s": 0.8, "fade_out_s": 0.5, "flicker": 0.22, "flicker_hz": 6.5, "dropout_chance_per_s": 0.12, "dropout_s": 0.09, "dropout_level": 0.25, "shadows": false, "reveal": true, "core_size_m": 0.0}
+  },
+
+  "toon": {
+    "_doc": "Cel-shaded look for everything drawn lit (docs/08-art-audio.md, 'Cel-shaded lit layer'): lit copies use shaders/lit_reveal_toon.gdshader (bands, rim, hard highlight, hatching, grunge) and an ink outline pass (shaders/lit_outline.gdshader); character, weapon and scanner models get the engine's toon diffuse and specular, a rim and an ink outline (scripts/fx/toon_style.gd). enabled false: the smooth look from before. The point cloud is never touched.",
+    "enabled": true,
+    "bands": 3.0,
+    "softness": 0.08,
+    "gain": 1.6,
+    "rim_amount": 0.3,
+    "rim_width": 0.3,
+    "rim_color": "#9effc4",
+    "spec_size": 0.05,
+    "spec_strength": 0.35,
+    "hatch_amount": 0.45,
+    "hatch_scale": 9.0,
+    "grunge_amount": 0.12,
+    "grunge_scale": 7.0,
+    "ink_color": "#050807",
+    "outline_width_m": 0.035,
+    "outline_flesh": true,
+    "outline_props": true,
+    "outline_env": false,
+    "enemy_model_color_mix": 0.35,
+    "model_rim": 0.35,
+    "model_rim_tint": 0.6,
+    "model_outline_width_m": 0.02
   },
 
   "wave_front": {

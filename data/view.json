@@ -1,6 +1,6 @@
 {
   "_doc": "Camera and sensor-view look (docs/08-art-audio.md). Colours are hex strings. Camera numbers are prototype guesses. camera_mode: \"adaptive\" (smooth follow, movement and aim lead, threat framing, dynamic zoom, firing kick) or \"fixed\" (the first fixed camera: camera_pitch_deg, camera_follow_speed, aim lean and pulse zoom only); user://settings.json \"camera_mode\" overrides it.",
-  "_placeholder": ["point_fresh_flash_s", "point_fresh_flash_boost", "point_glow_gain", "enemy_point_glow_gain", "point_depth_bias_m", "heat_color", "camera_lookahead_max_m", "camera_lookahead_mouse_full_frac", "camera_lookahead_speed", "camera_pulse_zoom_mult", "camera_pulse_zoom_out_speed", "camera_pulse_zoom_back_speed", "camera_pulse_zoom_hold_s", "camera_shake_max_offset_m", "camera_shake_frequency_hz", "camera_adaptive_pitch_deg", "camera_adaptive_distance_m", "camera_adaptive_fov_deg", "camera_adaptive_lookahead_max_m", "camera_aim_lean_frac", "camera_player_screen_max_frac", "camera_adaptive_shake_max_offset_m", "camera_smooth_time_s", "camera_move_lead_s", "camera_move_lead_max_m", "camera_move_lead_speed", "camera_lean_max_m", "camera_threat_radius_m", "camera_threat_frame_weight", "camera_threat_frame_max_m", "camera_threat_frame_speed", "camera_threat_zoom_per_enemy", "camera_threat_zoom_max", "camera_boss_radius_m", "camera_boss_zoom", "camera_space_probe_m", "camera_space_probe_rays", "camera_space_probe_height_m", "camera_space_tight_m", "camera_space_open_m", "camera_space_tight_zoom", "camera_space_open_zoom", "camera_sense_s", "camera_zoom_min", "camera_zoom_max", "camera_zoom_total_max", "camera_zoom_out_speed", "camera_zoom_in_speed", "camera_fire_shake_strength", "camera_fire_shake_s", "camera_fire_kick_m", "camera_fire_kick_return_speed", "camera_kill_shake_strength", "camera_kill_shake_s", "camera_kill_shake_radius_m", "grid_line_color", "grid_major_line_color", "beacon_color", "sensor_beacon_px", "palettes.red_green.grid_line_color", "palettes.red_green.grid_major_line_color", "palettes.red_green.beacon_color", "palettes.blue_yellow.grid_line_color", "palettes.blue_yellow.grid_major_line_color", "palettes.blue_yellow.beacon_color"],
+  "_placeholder": ["point_fresh_flash_s", "point_fresh_flash_boost", "point_glow_gain", "enemy_point_glow_gain", "point_depth_bias_m", "heat_color", "camera_lookahead_max_m", "camera_lookahead_mouse_full_frac", "camera_lookahead_speed", "camera_pulse_zoom_mult", "camera_pulse_zoom_out_speed", "camera_pulse_zoom_back_speed", "camera_pulse_zoom_hold_s", "camera_shake_max_offset_m", "camera_shake_frequency_hz", "camera_adaptive_pitch_deg", "camera_adaptive_distance_m", "camera_adaptive_fov_deg", "camera_adaptive_lookahead_max_m", "camera_aim_lean_frac", "camera_player_screen_max_frac", "camera_adaptive_shake_max_offset_m", "camera_smooth_time_s", "camera_move_lead_s", "camera_move_lead_max_m", "camera_move_lead_speed", "camera_lean_max_m", "camera_threat_radius_m", "camera_threat_frame_weight", "camera_threat_frame_max_m", "camera_threat_frame_speed", "camera_threat_zoom_per_enemy", "camera_threat_zoom_max", "camera_boss_radius_m", "camera_boss_zoom", "camera_space_probe_m", "camera_space_probe_rays", "camera_space_probe_height_m", "camera_space_tight_m", "camera_space_open_m", "camera_space_tight_zoom", "camera_space_open_zoom", "camera_sense_s", "camera_zoom_min", "camera_zoom_max", "camera_zoom_total_max", "camera_zoom_out_speed", "camera_zoom_in_speed", "camera_fire_shake_strength", "camera_fire_shake_s", "camera_fire_kick_m", "camera_fire_kick_return_speed", "camera_kill_shake_strength", "camera_kill_shake_s", "camera_kill_shake_radius_m", "camera_zones", "death_cam", "grid_line_color", "grid_major_line_color", "beacon_color", "sensor_beacon_px", "palettes.red_green.grid_line_color", "palettes.red_green.grid_major_line_color", "palettes.red_green.beacon_color", "palettes.blue_yellow.grid_line_color", "palettes.blue_yellow.grid_major_line_color", "palettes.blue_yellow.beacon_color"],
   "camera_pitch_deg": 65.0,
   "camera_distance_m": 34.0,
   "camera_fov_deg": 45.0,
@@ -61,6 +61,31 @@
   "camera_kill_shake_strength": 0.25,
   "camera_kill_shake_s": 0.2,
   "camera_kill_shake_radius_m": 15.0,
+
+  "camera_zones_enabled": true,
+  "camera_zones": {
+    "_doc": "Camera zones (docs/references/defender-fab.md, after Defender's BP_CameraVolume): while the player stands in one, its profile takes over the adaptive camera's framing, blending in over blend_in_s and back over blend_out_s (seconds, smoothstep). A zone is a CameraZone node (scripts/player/camera_zone.gd, any profile), a room holding a live boss (boss_profile), or a room whose room_kind is in room_kinds. Profile keys, all optional (left out = the normal adaptive value): zoom (replaces the adaptive zoom; the pulse zoom still multiplies it), aim_lean_mult (0 = no lean towards the cursor or stick), pitch_deg, corridor_lead_m (lean this far along the zone's long side, towards where you aim or walk), blend_in_s, blend_out_s. Adaptive mode only; camera_zones_enabled off turns them all off. Every number is a placeholder.",
+    "blend_in_s": 0.6,
+    "blend_out_s": 0.8,
+    "lead_flip_m": 0.5,
+    "boss_profile": "boss_arena",
+    "room_kinds": {"safe": "safe_room", "corridor": "corridor", "cave_corridor": "corridor"},
+    "profiles": {
+      "boss_arena": {"zoom": 1.3},
+      "safe_room": {"zoom": 0.85, "aim_lean_mult": 0.0, "pitch_deg": 64.0},
+      "corridor": {"zoom": 0.95, "aim_lean_mult": 0.6, "corridor_lead_m": 3.0}
+    }
+  },
+
+  "death_cam_enabled": true,
+  "death_cam": {
+    "_doc": "Slow-motion death (docs/references/defender-fab.md): when the player dies, the game runs at time_scale for duration_s of real time while the camera pushes in to zoom (times its distance, both camera modes) and slides focus_frac of the way towards whatever last hurt the player (if it is within killer_max_m). Any key, button or click skips to the end. The death screen's dim waits for it. Every number is a placeholder.",
+    "time_scale": 0.25,
+    "duration_s": 1.2,
+    "zoom": 0.75,
+    "focus_frac": 0.5,
+    "killer_max_m": 12.0
+  },
 
   "sensor_hud_enabled": true,
   "sensor_ring_step_m": 5.0,

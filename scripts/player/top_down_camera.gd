@@ -36,6 +36,11 @@ extends Camera3D
 ## physics frames (see docs/agents/1-lidar.md), so on a screen faster than the physics rate it
 ## still moves every rendered frame, in even steps (test_lidar_camera_smoothing).
 ##
+## Camera zones (adaptive mode; CameraZones, data/view.json camera_zones): in a boss's room, a
+## safe room, a corridor or a hand-placed CameraZone, that zone's profile takes over the zoom, aim
+## lean, pitch and a lead along the corridor, blending in and out. Death (both modes; DeathCam,
+## data/view.json death_cam): the game slows and the camera pushes in towards the killer.
+##
 ## It never draws render layer 2, "unseen": the black stand-in geometry (walls, props, pickups,
 ## enemy bodies) that only exists to be scanned. Drawn black, it would still cut holes in the floor
 ## grid and give its shape away. The F1 debug reveal draws it again.
@@ -100,6 +105,10 @@ var boss_near: bool = false
 var space_m: float = 0.0
 ## Screen-space recoil from the last shot (x = right, y = up), in metres; fades back to zero.
 var kick: Vector2 = Vector2.ZERO
+## Adaptive mode: camera zones (boss room, safe room, corridor, CameraZone nodes).
+var zones: CameraZones
+## The slow-motion death camera (a child node).
+var death_cam: DeathCam
 
 var _target: Node3D
 var _offset: Vector3
@@ -170,6 +179,10 @@ var _zooming_emitter: PulseEmitter
 ## Tests set a look input here instead of moving the mouse or stick.
 var _look_override: Vector2 = Vector2.ZERO
 var _has_look_override: bool = false
+## The mode's own pitch (degrees) and distance; zones may tilt the pitch.
+var _base_pitch_deg: float = 0.0
+var _distance_m: float = 0.0
+var _pitch_now_deg: float = 0.0
 
 
 func _ready() -> void:
@@ -188,6 +201,10 @@ func _ready() -> void:
 	_shake_max_offset = _fixed_shake_max_offset
 	_shake_frequency = Data.num(DATA_FILE, "camera_shake_frequency_hz")
 	_read_adaptive_tuning()
+	zones = CameraZones.new()
+	death_cam = DeathCam.new()
+	death_cam.name = "DeathCam"
+	add_child(death_cam)
 	if Data.flag(DATA_FILE, "physics_interpolation"):
 		get_tree().physics_interpolation = true
 	# Run after the player has moved this physics frame.
@@ -222,6 +239,7 @@ func _physics_process(delta: float) -> void:
 	_update_look(delta)
 	_update_zoom(delta)
 	if mode == Mode.FIXED:
+		zoom = pulse_zoom * death_cam.zoom_mult()
 		global_position = global_position.lerp(goal_position(), 1.0 - exp(-follow_speed * delta))
 		return
 	_update_move_lead(delta)
@@ -232,7 +250,9 @@ func _physics_process(delta: float) -> void:
 	frame_offset = frame_offset.lerp(_frame_goal, 1.0 - exp(-_frame_speed * delta))
 	var zoom_speed: float = _adaptive_out_speed if _adaptive_zoom_goal > adaptive_zoom else _adaptive_in_speed
 	adaptive_zoom = lerpf(adaptive_zoom, _adaptive_zoom_goal, 1.0 - exp(-zoom_speed * delta))
-	zoom = minf(adaptive_zoom * pulse_zoom, _zoom_total_max)
+	zones.update(delta)
+	_apply_pitch(zones.pitch_for(_base_pitch_deg))
+	zoom = minf(zones.zoom_for(adaptive_zoom) * pulse_zoom, _zoom_total_max) * death_cam.zoom_mult()
 	global_position = smooth_damp(global_position, goal_position(), delta)
 
 
@@ -252,10 +272,10 @@ func set_mode(new_mode: Mode) -> void:
 	fov = Data.num(DATA_FILE, fov_key)
 	_shake_max_offset = _fixed_shake_max_offset if mode == Mode.FIXED else _adaptive_shake_max_offset
 	look_offset = Vector3.ZERO
-	var pitch: float = deg_to_rad(Data.num(DATA_FILE, pitch_key))
-	var distance: float = Data.num(DATA_FILE, distance_key)
-	_offset = Vector3(0.0, sin(pitch) * distance, cos(pitch) * distance)
-	basis = Basis.looking_at(-_offset, Vector3.UP)
+	_base_pitch_deg = Data.num(DATA_FILE, pitch_key)
+	_distance_m = Data.num(DATA_FILE, distance_key)
+	_pitch_now_deg = NAN
+	_apply_pitch(_base_pitch_deg)
 	move_lead = Vector3.ZERO
 	frame_offset = Vector3.ZERO
 	_frame_goal = Vector3.ZERO
@@ -265,11 +285,15 @@ func set_mode(new_mode: Mode) -> void:
 	_follow_velocity = Vector3.ZERO
 	_has_last_target_pos = false
 	_sense_left = 0.0
+	zones = CameraZones.new()
 	if mode == Mode.ADAPTIVE and _target != null:
 		_sense()
+		# A new mode snaps straight to its framing, zone included (no blend).
+		zones.progress = 1.0
 		adaptive_zoom = _adaptive_zoom_goal
 		frame_offset = _frame_goal
-		zoom = minf(adaptive_zoom * pulse_zoom, _zoom_total_max)
+		_apply_pitch(zones.pitch_for(_base_pitch_deg))
+		zoom = minf(zones.zoom_for(adaptive_zoom) * pulse_zoom, _zoom_total_max)
 	_snap_to_target()
 
 
@@ -307,9 +331,26 @@ func smooth_damp(current_pos: Vector3, goal: Vector3, delta: float) -> Vector3:
 ## shortened until the target sits within camera_player_screen_max_frac of the half-screen from the
 ## centre on both axes. In fixed mode, the aim lean alone.
 func total_lean() -> Vector3:
+	var lean: Vector3
 	if mode == Mode.FIXED:
-		return look_offset
-	return cap_to_screen((look_offset + move_lead + frame_offset).limit_length(_lean_max))
+		lean = look_offset
+	else:
+		var aim: Vector3 = look_offset * zones.lean_mult()
+		var walk: Vector3 = aim + move_lead
+		lean = cap_to_screen((walk + frame_offset + zones.lead(walk)).limit_length(_lean_max))
+	if death_cam == null or death_cam.weight() <= 0.0:
+		return lean
+	return cap_to_screen(lean.lerp(death_cam.focus_offset(), death_cam.weight()))
+
+
+## Tilts the camera to `pitch_deg` (degrees down from level) at the mode's distance.
+func _apply_pitch(pitch_deg: float) -> void:
+	if is_equal_approx(pitch_deg, _pitch_now_deg):
+		return
+	_pitch_now_deg = pitch_deg
+	var pitch: float = deg_to_rad(pitch_deg)
+	_offset = Vector3(0.0, sin(pitch) * _distance_m, cos(pitch) * _distance_m)
+	basis = Basis.looking_at(-_offset, Vector3.UP)
 
 
 ## Where the target would show with the camera leaned by `lean` at the current zoom, as a fraction
@@ -521,6 +562,7 @@ func _sense() -> void:
 	if boss_near:
 		goal += _boss_zoom
 	_adaptive_zoom_goal = clampf(goal, _zoom_min, _zoom_max)
+	zones.set_zone(zones.pick(get_tree(), centre))
 
 
 ## Zoom for a mean free distance `free_m` around the target: camera_space_tight_zoom at

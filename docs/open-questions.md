@@ -213,3 +213,32 @@ date and reason.
       +10/20/30% range, move +8/16/25%, health +15/30/50%, dead eye +35/60/90% damage with a slower reload.
 - [ ] **Should the game wait for the card to land?** Now it resumes the moment you pick and the cards
       finish leaving over the game (0.5 s). Hades-style would hold the pause until they're gone.
+
+## Found with the Defender research (2026-12-15, agent/fab-research)
+
+- [x] **Camera volumes?** Brian: yes (built as camera zones). Defender lets a level take over the camera in a box (boss arena, safe room,
+      corridor) with blend in and out times. Xeno only zooms by itself (space and boss zoom). Add authored
+      volumes? Suggested start: blend in 0.6 s, out 0.8 s, boss zoom 1.3, safe room 0.85 with no aim lean.
+- [x] **Slow-motion death cam?** Brian: yes (built). Defender slows time on death. Suggested start: time scale 0.25 for 1.2 s,
+      zoom in to 0.75 between the player and the killer, skip on any button.
+- [ ] **Gamepad aim assist?** Defender added gamepad targeting logic. Xeno's stick aim has none. Add a small
+      cone that bends aim toward a tagged enemy, or keep aim raw?
+- [ ] **Camera zone numbers.** Placeholders: blend in 0.6 s, out 0.8 s; boss room zoom 1.3; safe room
+      zoom 0.85, no aim lean, 64 degrees; corridors zoom 0.95, aim lean 0.6, 3 m lead. Should rooms
+      other than corridors and safe rooms get profiles (large halls, stairs)?
+- [ ] **Death cam numbers.** Placeholders: 0.25 speed for 1.2 s, push in to 0.75, half way to the
+      killer. Long enough to see the monster in the player's light, or does it delay the summary too much?
+
+## Cel-shaded lit layer and close light (Dec 15, 2026)
+
+- [ ] **Does the close light give the player away?** Now it makes no noise and enemies don't see it. Should
+      it count as a small light for enemy hearing or sight, or draw some enemies (moths to a flame)?
+- [ ] **Is the close light tied to the battery?** Now it is always on. It could drain battery, dim as the
+      battery runs low, or be switched off to hide.
+- [ ] **Close light size.** Placeholder 2.4 m reach, 1.2 m high, flicker 0.22, a dip about once in 8 s.
+- [ ] **Toon bands and outline width.** Placeholder 3 bands, 0.035 m ink on lit copies, 0.02 m on rigs.
+      Two bands would be closer to the reference key art.
+- [ ] **Outlines on walls?** Off now to keep rooms calm.
+- [ ] **Flare-lit rooms are a bit darker** now that the avatar lamp no longer adds to them. Raise flare
+      energy, or is the darker look right?
+- [ ] **Hand-painted model textures and slime drips** as in the reference image, or keep flat colours?

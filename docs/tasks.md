@@ -306,3 +306,26 @@ Contracts: `docs/contracts.md`.
 - [ ] Real textures for lit surfaces once the prop and model agents land (the shader uses an albedo texture when a mesh has one)
 - [ ] A settings toggle or strength slider for post-processing (UI agent; reads `fx.json enabled` today)
 - [ ] The new 3-card upgrade pick (`upgrade_pick.gd`, `upgrade_card.gd`) keeps its own colours from `mods.json cards.colors`; move them onto `UiTheme` so the colour-blind palettes recolour it (agent/upgrade-cards or ui-art)
+
+## Defender research (2026-12-15, agent/fab-research)
+
+- [x] Research the Fab "Defender" template (docs, forum, roadmap, videos): `docs/references/defender-fab.md`
+- [x] Camera zones: boss room, safe room, corridor and hand-placed `CameraZone`, with blends (`view.json camera_zones`, `test_camera_zones`)
+- [x] Slow-motion death cam (`view.json death_cam`, `test_camera_death`)
+- [ ] Decide on gamepad aim assist (docs/open-questions.md)
+- [ ] Look at the zone and death cam numbers on a real screen (all placeholders)
+- [ ] Settings toggles for camera zones and the death cam (today `view.json` switches only)
+- [ ] Playtest the 12 m camera against a 16 to 18 m middle ground
+
+## Cel-shaded lit layer and close light (2026-12-15, agent/toon-light)
+
+- [x] Art style written up: cel-shaded lit layer beside the lidar look (`docs/08-art-audio.md`)
+- [x] Toon lit copies: three bands, rim, wet-flesh highlight, hatching, grunge, ink outlines (`shaders/lit_reveal_toon.gdshader`, `fx.json toon`)
+- [x] Toon character rigs: built-in toon shading, rim, ink outline (`ToonStyle.toonify_meshes`)
+- [x] Avatar lamp moved to render layer 3 so it no longer lights the lit copies
+- [x] The player's close light with floor pool and flicker (`PlayerLight`, `fx.json lit.player`)
+- [x] `test_fx_toon` (keys: U frees the drifters)
+- [ ] Look at the bands, outlines and close light on a real screen; every `toon` and `lit.player` number is a placeholder
+- [ ] Decide the close light's noise and battery rules (open-questions.md)
+- [ ] A toon toggle in the settings menu (menu agent; reads `fx.json toon.enabled` today)
+- [ ] Hand-painted textures and smooth-normal exports for the cel look (asset agents)

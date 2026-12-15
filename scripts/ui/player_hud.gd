@@ -276,7 +276,24 @@ func _on_player_died(_position: Vector3) -> void:
 	_death.text = RUN_DEATH_TEXT if in_run else DEATH_TITLE
 	_death_hint.visible = not in_run
 	_death.visible = true
+	# The dim waits for the slow-motion death camera, so you see what got you.
+	_show_death_backdrop.call_deferred()
+
+
+## Dims the screen behind SIGNAL LOST, once a running death camera (DeathCam) has finished.
+func _show_death_backdrop() -> void:
+	for node: Node in get_tree().get_nodes_in_group(DeathCam.GROUP):
+		var cam := node as DeathCam
+		if cam != null and cam.running:
+			if not Events.death_cam_ended.is_connected(_on_death_cam_ended):
+				Events.death_cam_ended.connect(_on_death_cam_ended, CONNECT_ONE_SHOT)
+			return
 	_death_backdrop.visible = true
+
+
+func _on_death_cam_ended() -> void:
+	if _death.visible:
+		_death_backdrop.visible = true
 
 
 func _on_palette_changed(_palette: String) -> void:

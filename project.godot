@@ -560,6 +560,7 @@ decoy={
 
 3d_render/layer_1="seen"
 3d_render/layer_2="unseen"
+3d_render/layer_3="avatar"
 3d_physics/layer_1="world"
 3d_physics/layer_2="player"
 3d_physics/layer_3="enemies"
