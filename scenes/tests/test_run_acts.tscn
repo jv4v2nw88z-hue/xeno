@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/test_run_acts.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/run/run_survey_labs_01.tscn" id="2_run"]
+
+[node name="TestRunActs" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="Run" parent="." instance=ExtResource("2_run")]

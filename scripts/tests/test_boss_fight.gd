@@ -1,7 +1,7 @@
 extends XenoTestScene
 ## Test: the Act 1 boss fight (Boss, BossProjectile, BossHealthBar, BossFloor) on the boss floor
 ## (scenes/levels/pump_halls_boss.tscn, made by tools/gen_pump_halls_boss.py).
-## - The floor follows Pump halls 3, is the act's last, has no exit and holds one boss in group
+## - The floor follows Pump halls 3, is Act 1's last (Act 2 follows), has no exit and holds one boss in group
 ##   `boss` with a `dead` property; the objective is kill_boss.
 ## - The boss sleeps until the player comes within wake_radius_m; the health bar shows from then.
 ## - Its pattern: a slam (ring telegraph, hits in a radius, shakes the camera, makes a noise), a
@@ -71,7 +71,8 @@ func run_checks() -> void:
 
 func _check_floor() -> void:
 	check(FloorLevel.next_floor_id("pump_halls_03") == BOSS_FLOOR_ID, "data/levels.json: the boss floor follows Pump halls 3")
-	check(FloorLevel.next_floor_id(BOSS_FLOOR_ID) == "", "the boss floor is the act's last")
+	check(ActRules.is_last_floor_of_act(BOSS_FLOOR_ID) and ActRules.act_of(FloorLevel.next_floor_id(BOSS_FLOOR_ID)) == 2,
+		"the boss floor is Act 1's last, and Act 2 follows it")
 	check(_floor.floor_id == BOSS_FLOOR_ID and _floor.objective_id == "kill_boss", "its objective is kill_boss")
 	check(_floor.find_children("*", "ExitZone", true, false).is_empty(), "it has no exit to walk to")
 	var bosses: Array[Node] = get_tree().get_nodes_in_group(&"boss")
