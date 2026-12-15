@@ -120,7 +120,10 @@ date and reason.
 - [ ] **Bosses for Acts 2 to 4.** Placeholders since agent/bosses-2-4: THE HOST (Act 2, only the focus beam exposes it), THE ARRAY (Act 3, only a pulse exposes it, and it answers pulses with a nova), THE DEEP (Act 4, burrows out of reach). Who are they really, what do they look like, and should each one's exposure rule stay?
 - [ ] **The act-cleared screen.** A banner and a card on the stairs today, with placeholder lines. Should it show story, stats or a choice instead?
 - [ ] **The run's last floor.** Cavern 3 has stairs down that lead nowhere; the run ends 2.5 s after THE DEEP dies. Keep the stairs (for an ending scene) or drop them?
-- [ ] **Between acts.** Straight down the stairs today. Should the hub, a safe room or a story beat sit between acts?
+- [ ] **Between acts.** Since agent/act-loadout: a loadout screen (inventory-style) with CONTINUE or SAVE AND RETURN TO HUB, then the stairs. Should a safe room or a story beat sit there too?
+- [ ] **A saved run and a new one.** Starting a new run over a saved one drops it and its salvaged data (after a warning). Should that data be banked instead, or should several saved runs be allowed?
+- [ ] **Resume once.** Resuming deletes the save, so a run can only be paused once per act break. Keep it that way?
+- [ ] **Pause mid-floor.** Should a run also be saveable from the pause menu in the middle of a floor?
 - [ ] **The cavern's look.** Organic rooms, a different grid colour, or the same kit? (Placeholder since agent/levels-camera:
       rock-lined rooms on the station layouts, same grid colour, station doorways.)
 - [ ] **The end of Act 4.** Which ending plays, and is a cleared run saved as a win in the meta save?
