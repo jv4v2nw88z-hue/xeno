@@ -90,6 +90,10 @@ are found.
 - [x] Hub: the upgrade picks (`UpgradeRules.offers`, `RunUpgrades.open_pick`) skip `HubRules.locked_mods(meta)`, so Echo and Long memory are offered only once the workshop is built (`test_core_hub`)
 - [ ] Hub: map memory (docs/06-progression.md) is not built
 - [ ] Hub: show "+N DATA" in the run HUD on `Events.data_salvaged` (Agent 3's `PlayerHud`)
+- [x] Shop: outfits per character, skins per weapon and per-character percentage buffs (levels, rising cost) bought with salvaged data in the hub's OUTFITS, SKINS and BUFFS tabs; saved; worn in the hub preview and in runs; buffs applied when a run starts (`ShopRules`, `data/shop.json`, `test_shop_rules`, `test_shop_hub`, `test_shop_run`)
+- [ ] Shop: real outfit and skin looks once the character and weapon models land (models join groups `cosmetic_outfit` / `cosmetic_weapon`, contracts "Cosmetics and buffs")
+- [ ] Shop: real prices, percentages and names after a playtest (`data/shop.json`; questions in `open-questions.md`)
+- [ ] Shop: the between-acts loadout screen can list buffs with `ShopRules.describe_buffs` (agent/act-loadout)
 - [x] Show which side a hit came from (`PlayerHud` damage arrows, `test_player_hit_feedback`)
 - [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free
 - [x] Inputs `focus_beam`, `ability`, `interact` and `pause`: all four work (focus beam on RMB, the character's ability on Q, objectives and the hub on E, the pause menu on Esc); checked 2026-12-15, nothing left to build
@@ -108,6 +112,9 @@ Contracts: `docs/contracts.md`.
 
 ## Agent 1: Lidar and sensor view
 - [x] Camera framing: aim look-ahead, zoom-out while a pulse travels, physics interpolation
+- [x] Adaptive camera, like the "Defender" twin-stick template Brian linked (agent/camera, 2026-12-15): critically damped follow, lead towards where you walk on top of the aim lean, nudge towards tagged threats, zoom out for tagged threats, a boss and open rooms, zoom in in corridors, kick and tiny shake on every shot, shake on a kill nearby, 60 degree pitch; every number a placeholder in `data/view.json camera_*`; `camera_mode: "fixed"` (or `user://settings.json "camera_mode"`) brings back the first camera (`test_camera_adaptive`)
+- [ ] Playtest the adaptive camera's feel: smooth time, lead lengths, zoom range, pitch (60 vs 65), kick size (Agent 1)
+- [ ] A "Camera: adaptive / fixed" choice in the pause menu, saved as `user://settings.json "camera_mode"`; the camera already reads it (pause menu owner)
 - [x] Sensor HUD: range rings, heading marker, off-screen arrows
 - [x] Last-seen ghosts
 - [x] Focus beam
@@ -138,6 +145,12 @@ Contracts: `docs/contracts.md`.
 - [x] Sponge: soaks up pulses and the sweep, shown by light, the focus beam and gunfire; director sends one late (`scenes/tests/test_enemy_sponge.tscn`) (2026-12-15)
 - [ ] Sponge sounds: it reuses the Drifter voice pitched down (`enemies.json sponge.voice`); swap in its own
 - [ ] Sponge and flares: the design says flares and fire show it; flares don't exist yet, so gunfire lights it for a moment
+- [x] Final-look models for every enemy and boss (Drifter, Stalker, Mimic, Listener, Swarm, Sponge, THE FOREMAN, THE HOST, THE ARRAY, THE DEEP) with idle, move, attack and death, built in Blender (`tools/blender/build_enemy_models.py`, our own CC0 work), saved as text scenes in `assets/models/enemies/` (agent/enemy-models, 2026-12-15)
+- [x] Scans draw each enemy's model in its current pose instead of the capsule (`ModelShell`, `PulseTag.model_path`); `EnemyAnimator` plays the animation for the enemy's state; a kill leaves an `EnemyCorpse` that paints the body falling (`scenes/tests/test_enemy_models.tscn`)
+- [ ] Playtest how the shaped shells read at a distance and in a pack; tune `data/enemy_models.json` (all placeholders) and `outline_points`
+- [ ] Swap in third-party CC0 creature models if the playtest wants more detail (Quaternius, Kenney: their sites were unreachable from the cloud computer; see `docs/agents/enemy-models.md`)
+- [ ] Hit reactions and a burrow animation for THE DEEP (the models have no flinch; the Deep's model stays standing while burrowed, unseen and unscanned)
+- [ ] The death imprint ghost (`CombatFx._imprint`) still uses the capsule shell; `tag.body_points()` would give it the model's shape (agent/visuals owns the file)
 
 ## Agent 3: Player, combat and audio
 - [x] WARDEN-7 heat
@@ -172,6 +185,10 @@ Contracts: `docs/contracts.md`.
 - [x] Real bosses for Acts 2 to 4 (placeholders): THE HOST (crew_quarters_03: lash, blink, summons Drifters; only the focus beam exposes it), THE ARRAY (survey_labs_03: sweeping beam, bullet nova, answers pulses, summons a swarm; only a pulse exposes it), THE DEEP (cavern_03: burrows, erupts, pools, nova, summons); `test_boss_act2/3/4` (agent/bosses-2-4)
 - [x] Every boss floor has a locked exit and stairs down: the boss's death opens the exit and the descent into the next act plays like any floor (the run's last floor still ends on the boss's death)
 - [x] Act-cleared screen between acts (`ActClearedScreen`): a banner on the boss's death and a card on the stairs into the next act; `test_act_cleared_screen`
+- [x] Loadout screen between acts (`LoadoutScreen`, agent/act-loadout): character portrait and stats, unique kit, permanent upgrades (story, hub rooms, perks), the run's upgrades in 5 slots with levels and the empty ones; CONTINUE TO ACT N or SAVE AND RETURN TO HUB (`test_run_loadout`)
+- [x] Paused runs: the save between acts (`RunSave`, `GameState.pause_run`), RESUME RUN in the hub, the run picks up on the next act's first floor with everything kept (`test_run_loadout_save`)
+- [ ] Loadout screen art: real portraits per character (today a dotted silhouette), the shared UI theme (agent/ui-art), sounds for open and choose
+- [ ] Pause and save in the middle of a floor too (today only between acts)
 - [x] Run scenes that start on each boss floor: `run_crew_quarters_03`, `run_survey_labs_03`, `run_cavern_03`
 - [ ] Tune and redesign the Acts 2 to 4 bosses after a playtest: names, looks, attacks, numbers and act-screen lines are placeholders
 - [ ] Boss sounds for the new attacks: `sound_cue` fires lash, blink, summon, nova, beam, burrow, erupt and pools (and `_windup` for each); the act screen fires `act_cleared` and `act_next` (audio agent)
@@ -228,7 +245,9 @@ Contracts: `docs/contracts.md`.
 - [ ] Playtest "once per room": which room kinds recharge (`data/levels.json rooms.recharge_on_entry`, placeholder)
 - [ ] Music survives scene changes and plays in the hub: move `MusicDirector` out of the player scene (Agents 3 and 5)
 - [x] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4). Rays now climb tilted floors and ray heights are measured from the ground under the player (`data/pulse.json ground_*`, `test_lidar_ramp`, agent/levels-camera)
-- [ ] Raised floors, left over: rays stay high when the player walks off a ledge (heights come from the ground where the pulse starts); a high ray doesn't climb a low ramp; no floor grid on the ledge top; passive sweep and focus beam don't follow the ground
+- [x] Raised floors, left over: rays drop back down off a ledge or down a ramp (raised ground looks down, `ground_drop_*`), the ledge top and the ramp carry their own floor grid, and the passive sweep and focus beam follow the ground too (`GroundRay`, `test_lidar_ramp`, agent/levels-camera)
+- [ ] Raised floors: a high ray still passes over a low ramp and keeps its height from the floor below (fine for a 0.5 m ledge; check taller ledges in a playtest)
+- [x] Cave doorways: `kit_rock_doorway` (the station doorway's walls and lintel, rocks in place of the jambs) in every cave room's socket (`test_level_rooms`)
 - [x] A boss joins group `boss` (and exposes `dead` or leaves the tree when killed) so the minimap and line switch to "KILL THE BOSS" (Agents 2 and 7; done by Agent 9, 2026-12-15)
 - [x] Act 1 boss (placeholder): THE FOREMAN on its own floor after Pump halls 3 (`pump_halls_boss`), slam / charge / spit, armour that a scan exposes, phase 2, health bar, ACT CLEARED on its death; `test_boss_fight` (Agent 9)
 - [ ] Boss sounds: hook `Boss.sound_cue(cue, position)` to real sounds and music (audio agent)
@@ -244,3 +263,16 @@ Contracts: `docs/contracts.md`.
 - [x] **Rare exit leak** ("ObjectDB instances leaked at exit"): a Drifter could start a new moan while `XenoTestScene._stop_audio` drained; it now disables the tree first (agent/endings-heat). This was the last `test_drifter` flake
 - [ ] **Rare engine crash at quit** (about 1 run in 500 under 8 runs at once, never seen in a normal suite run): "The caller thread can't call the function `propagate_notification()` on /root", then signal 11, exit 134. All checks have passed by then, and it also hits a run whose scene failed to load, so it is Godot 4.8's shutdown, not a test. Rerun the scene; report upstream if it shows up more (agent/endings-heat)
 - [x] **`test_grey_box` under load:** "the navigation mesh links room A to room B (0 path points)" (12 of 48 runs at 12 at once): the region and the map synced on worker threads after the test's settle frames. The test now syncs its own region and map on the main thread; 156 of 156 runs pass (agent/props-flakes, 2026-12-15)
+
+## Final look (2026-12-15, agent/visuals)
+
+- [x] Point-cloud look: fresh-dot flash, glow gain (enemies brighter), depth bias so dots sit on surfaces (`data/view.json`)
+- [x] Post-processing: grade, vignette, grain, scanlines, hit split and glitch, EMP glitch, low-health pulse (`data/fx.json post`)
+- [x] Glow and volumetric fog on each floor's environment (`fx.json environment`)
+- [x] Lit moments: flares, Floodlight, safe room and gunfire show the real room in light (`fx.json lit`)
+- [x] Scan wave-front rings; muzzle flash, hit sparks, death burst and ring, death imprint, boss-death shake (`fx.json wave_front`, `combat`)
+- [x] `test_fx_visuals`
+- [ ] Look at it on a real screen: every `fx.json` number is a placeholder (grain, scanlines, glow, fog, light colours)
+- [ ] Profile lit moments in a busy room on a normal gaming PC (`lit.max_reveal_meshes` caps copies at 220)
+- [ ] Real textures for lit surfaces once the prop and model agents land (the shader uses an albedo texture when a mesh has one)
+- [ ] A settings toggle or strength slider for post-processing (UI agent; reads `fx.json enabled` today)

@@ -13,13 +13,14 @@
 #   shapes whose outline reads as a dot cloud (steps, gaps, round vs square), not one big box.
 # - metadata/footprint_cells is the piece's size in cells (x, z), for the future generator.
 import json
+import math
 import os
 import random
 import sys
 
-from gen_common import (IDENTITY, Scene, black_box, black_cylinder, black_prism, black_rock_mesh, box_shape,
-                        convex_shape, cylinder_shape, mat_mul, mat_vec, mesh_props, rock_mesh_xform, rock_points,
-                        rot_x, rot_y, rot_z, v2i, v3, xform)
+from gen_common import (GRID_MATERIAL, IDENTITY, Scene, black_box, black_cylinder, black_prism, black_rock_mesh,
+                        box_shape, convex_shape, cylinder_shape, mat_mul, mat_vec, mesh_props, rock_mesh_xform,
+                        rock_points, rot_x, rot_y, rot_z, v2, v2i, v3, xform)
 
 KIT_DIR = "scenes/levels/kit"
 KIT_RES = "res://" + KIT_DIR
@@ -102,7 +103,14 @@ def ramp_parts():
     rise, run, width = 0.5, 4.0, 2.0
     hw, hr = width / 2, run / 2
     points = [(-hw, 0, hr), (hw, 0, hr), (-hw, 0, -hr), (hw, 0, -hr), (-hw, rise, -hr), (hw, rise, -hr)]
-    return [("ramp", (0, rise / 2, 0), (run, rise, width), rot_y(-90), points)]
+    slope = math.degrees(math.atan2(rise, run))
+    grid = ("grid", (0, rise / 2 + RAMP_GRID_LIFT_M, 0), (width, math.hypot(run, rise)), rot_x(slope))
+    return [("ramp", (0, rise / 2, 0), (run, rise, width), rot_y(-90), points), grid]
+
+
+# The ramp's slope carries its own floor grid (the floor's grid stays at y 0), this far above the
+# slope so it never fights the floor grid at the foot.
+RAMP_GRID_LIFT_M = 0.02
 
 
 def stairs_parts():
@@ -160,6 +168,29 @@ def rock_against(rng, x, protrusion, radii, height, taper=ROCK_TAPER):
 
 
 ROCK_WALL_PROTRUSION_M = 0.3
+
+# A cave doorway: the station doorway's walls (run up to the opening) and lintel, with rocks in
+# place of its jambs, against
+# the room side (+Z) only (the room on the far side dresses its own side). Rocks stay at least
+# ROCK_DOOR_CLEAR_M from the doorway's middle, so the 2 m opening stays clear (gen_rooms.py checks).
+ROCK_DOOR_CLEAR_M = 1.1
+ROCK_DOOR_ROCKS = ((1.55, 0.3, 0.3, 2.7, 0.4), (1.72, 0.22, 0.22, 2.2, 0.25))  # x, rx, rz, height, protrusion
+
+
+def rock_doorway_parts():
+    rng = random.Random(11)
+    half = CELL_M * DOOR_CELLS / 2
+    side = half - DOOR_CLEAR_M / 2
+    lintel_h = WALL_H - DOOR_HEAD_M
+    parts = [box((0, DOOR_HEAD_M + lintel_h / 2, 0), (DOOR_CLEAR_M, lintel_h, WALL_T))]
+    for sign in (-1, 1):
+        parts.append(box((sign * (half - side / 2), WALL_H / 2, 0), (side, WALL_H, WALL_T)))
+    for sign in (-1, 1):
+        for x, rx, rz, h, out in ROCK_DOOR_ROCKS:
+            part = rock_against(rng, sign * x, out, (rx, rz), h)
+            assert min(abs(p[0] + part[1][0]) for p in part[6]) >= ROCK_DOOR_CLEAR_M, "rock in the doorway"
+            parts.append(part)
+    return parts
 
 
 def rock_wall_parts():
@@ -352,6 +383,7 @@ PIECES = {
     "railing": ((1, 0), railing_parts()),
     "ramp": ((1, 2), ramp_parts()),
     "rock_wall": ((1, 0), rock_wall_parts()),
+    "rock_doorway": ((DOOR_CELLS, 0), rock_doorway_parts()),
     "crate": ((1, 1), [box((0, 0.5, 0), (1.0, 1.0, 1.0))]),
     "barrel": ((1, 1), [cyl((0, 0.5, 0), 0.4, 1.0)]),
     "water_tank": ((2, 2), tank_parts()),
@@ -403,6 +435,12 @@ def model_path(name):
     return path if os.path.exists(path) else None
 
 
+# Pieces a scan ray stands on above the floor: they join GroundRay.RAISED_GROUP, so rays over them
+# look down for lower ground (scripts/lidar/ground_ray.gd).
+RAISED_GROUP = "raised_ground"
+RAISED_PIECES = ("ramp",)
+
+
 def build_piece(name, footprint, parts):
     s = Scene()
     model = model_path(name)
@@ -411,7 +449,7 @@ def build_piece(name, footprint, parts):
         ("collision_mask", "0"),
         ("metadata/kit_piece", '"%s"' % name),
         ("metadata/footprint_cells", v2i(footprint)),
-    ])
+    ], groups=[RAISED_GROUP] if name in RAISED_PIECES else None)
     for i, part in enumerate(parts):
         kind, center, size, basis = part[:4]
         if kind == "box":
@@ -420,6 +458,10 @@ def build_piece(name, footprint, parts):
             shape, mesh = cylinder_shape(s, *size), (black_cylinder(s, *size) if model is None else None)
         elif kind == "rock":
             add_rock(s, ".", i, part, draw=model is None)
+            continue
+        elif kind == "grid":  # a floor grid on a walkable slope (seen layer, no collider)
+            mesh = s.sub("PlaneMesh", [("material", s.ext("ShaderMaterial", GRID_MATERIAL)), ("size", v2(size))])
+            s.node("Grid%d" % i, "MeshInstance3D", ".", [("transform", xform(center, basis)), ("cast_shadow", "0"), ("mesh", mesh)])
             continue
         else:  # ramp: convex wedge collider in piece space, prism mesh turned into place
             s.node("Shape%d" % i, "CollisionShape3D", ".", [("shape", convex_shape(s, part[4]))])

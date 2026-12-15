@@ -742,6 +742,19 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   rendered frame in even steps, and that turning interpolation off leaves half the frames still. *Why:* it
   already does the job, so no camera code changed. *Alternative:* follow the target in `_process` (would
   duplicate interpolation and jitter against the interpolated player).
+- **Rays drop back down; sweep and beam follow the ground (2026-12-15, agent/levels-camera, follow-up).** A ray
+  over raised ground (group `raised_ground`: the kit ramp and the cave ledge) looks down every
+  `ground_drop_step_m` and drops to ground at least `ground_drop_min_m` lower. Only raised ground looks down, so
+  a pulse on a flat floor casts no extra rays. The rules live in `GroundRay`, shared by the pulse, the passive
+  sweep and the focus beam. *Why:* from a ledge the low rays missed low things on the floor below; the sweep and
+  beam stopped on ramps. *Alternatives:* look down from every ray everywhere (about a third more rays on every
+  floor); slant the low rays downwards (misses the walls on the ledge itself).
+- **Floor grid on raised ground.** The cave ledge has its own grid plane on its top, and the kit ramp carries one
+  on its slope. *Why:* the floor's single grid plane stays at y 0, so the ledge read as a hole in the floor.
+- **Cave doorways.** `kit_rock_doorway`: the station doorway's walls (run up to the opening) and lintel with rocks
+  in place of the jambs, on the room side only, kept 1.1 m from the doorway's middle so the 2 m opening stays
+  clear. Every cave socket uses it. *Why:* the station door frames were the last steel in the caves.
+  *Alternative:* irregular openings (would need new socket and clearance rules on every floor).
 
 
 ## 2026-12-15: The grey-box navigation flake, and prop models as text meshes (agent/props-flakes)
@@ -767,3 +780,103 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   the colliders never change. *Why:* the pulse paints the colliders, which are tuned for the ray
   heights, so new art can't change how a room reads or plays. *Alternative:* swap the whole kit piece
   for the pack's model with its own collision (would retune every piece).
+
+## 2026-12-15: The final look (agent/visuals, the user's "looks as close as it can to the finished game" request)
+
+- **Real light shows the real room, through copies.** A flare, the Floodlight, the safe room and each
+  gunshot light an `OmniLight3D` and draw lit copies of the black stand-ins (render layer 2) on layer 1,
+  with a shader that cuts them off at the light's reach (dithered edge). *Why:* `docs/09-tech.md` step 6
+  ("light mask"); the stand-ins stay on layer 2 so nothing black ever covers the grid, and the lit
+  surface ends where the light ends, so the dark default holds. *Alternatives:* switch the camera's
+  cull mask to show layer 2 inside lights (would show black everywhere else); a screen-space mask
+  pass (more GPU, harder to keep the edge crisp).
+- **Lights found by emitter node name** (`fx.json lit.emitter_kinds`), not by a flag on
+  `PulseEmitter`. *Why:* no other agent's code had to change. *Alternative:* a `light_source` export on
+  `PulseEmitter` (cleaner, but touches every light's owner).
+- **Procedural surfaces until real textures land:** diamond-plate floors, painted panels with rust
+  streaks on walls, wet flesh on enemies, all in `shaders/lit_reveal.gdshader`. *Why:* no texture art
+  yet and the Kenney kit download needs a person; numbers are placeholders in `fx.json lit`.
+- **Post-processing is one canvas shader under the HUD** (layer 0): grade, vignette, grain, rolling
+  scanlines, chromatic split on hits, band glitch on hits and EMP, red edge at low health. *Why:* one
+  pass is cheap and keeps HUD text crisp. *Alternative:* `CompositorEffect` (more setup, same look).
+- **Glow and volumetric fog on the environment** at runtime, again on each floor. *Why:* the dots
+  bloom softly and lights get a haze; the background stays black. Fog density is low so far dots stay
+  readable.
+- **Death imprint:** a dead enemy leaves its `PulseTag` shell as ghost points for 9 s. *Why:*
+  "every run tells part of the story" and it shows where the kill was. *Alternative:* none, just the burst.
+- **Hooked up from `PointCloud`, not the camera.** *Why:* the camera is being reworked by agent/camera;
+  every lidar scene has a point cloud.
+
+
+## 2026-12-15: Outfits, weapon skins and character buffs in the hub shop (agent/cosmetics-buffs, the user's request)
+- **The run's money buys looks and small buffs.** The user asked that the money from each run buy player outfits, weapon skins and permanent smaller percentage buffs unique to each character. Salvaged data (the hub's one currency) pays for all three, in three new hub tabs, OUTFITS, SKINS and BUFFS, next to BASE, PERKS and LOGS. Rules in `ShopRules`, data in `data/shop.json`, saved in `user://meta.json`. Four outfits per character, four skins per starting weapon, three buffs per character, each buff five levels at +2 to +5 % a level with a cost that grows 1.6x a level. Every name, price, colour and percentage is a placeholder. *Why:* one currency keeps the hub simple and makes every run pay toward something. *Alternatives:* a second currency for cosmetics (more to balance and explain); buffs as more perk tree nodes (perks are one-off buys; the user asked for small percentage steps).
+- **Outfits and skins are colour and material variants.** Primary and accent colour, metallic, roughness and emission, put on copies of the existing meshes' materials (groups `cosmetic_outfit` and `cosmetic_weapon`, see `contracts.md`), so the character and weapon models coming from agent/weapon-models wear them without new code. *Why:* no models yet; data-only looks. *Alternatives:* separate meshes per outfit (needs the models first); decals (need UVs).
+- **Dark outfits stay visible.** The run draws the player flat on black, so a flat colour darker than `readability.min_value` is raised to it. *Why:* Blackout and Void would hide the player. *Alternative:* a rim light or outline around the player (visuals agent's area).
+- **Buffs are multipliers on the stats each character already has**, applied once when a run starts after the rooms and perks: Warden-7 cooling, overclock window and health; Ines speed, reload and salvage; Okafor shotgun damage, tracker range and shell reserve; Subject 9 echo interval, dodge recharge and fire rate. *Why:* every stat already exists, so no other system changed. *Alternatives:* buffs that add new rules (needs design).
+- **Character select shows the look.** A turning stand-in (capsule, visor, gun) in the equipped outfit and skin beside the hub menu, and a line naming the outfit, skin and bought buffs. *Why:* the user wants the playtest to look close to finished. *Alternative:* the real player scene in a viewport (too heavy: it brings the HUD, audio and pause menu).
+
+
+## 2026-12-15: An adaptive top-down camera (agent/camera, Brian: "look and move like" the Fab "Defender" template)
+
+- **Decision:** `TopDownCamera` gets an `adaptive` mode, now the default, and keeps the first camera as `fixed`
+  (`data/view.json camera_mode`, overridden by `user://settings.json "camera_mode"`). Adaptive adds a critically
+  damped follow (`camera_smooth_time_s`), a lead towards where you walk (`camera_move_lead_*`) on top of the aim
+  lean, a nudge towards tagged threats (`camera_threat_frame_*`), a zoom that pulls out for tagged threats, a boss
+  and open space and pushes in in corridors (`camera_threat_zoom_*`, `camera_boss_*`, `camera_space_*`, 8 level
+  rays from the player 5 times a second), a cap on the whole lean (`camera_lean_max_m`), a recoil kick and tiny
+  shake on every shot (`camera_fire_*`) and a shake on a kill nearby (`camera_kill_*`), at a 60 degree pitch.
+  Every number is a placeholder. *Why:* the Fab listing says only "adaptive camera" that "can track and follow
+  the player", with no settings, so this follows how twin-stick action templates of that kind usually frame the
+  player. *Alternatives:* tune the old camera only (no framing or room zoom); a spring arm with collision (no use
+  top-down); framing every enemy (would show enemies you have not scanned).
+- **Decision:** only tagged enemies (their `PulseTag.is_tagged()`, `camera_threat_tagged_only`) move or zoom the
+  camera. *Why:* pillar 1; the camera must not give away an unseen enemy. Bosses count untagged and the room
+  zoom reads real walls: both are in `open-questions.md`.
+- **Decision:** the hit-direction ring (`PlayerHud.DamageArrows`) is drawn around the player's spot on screen,
+  not the screen centre. *Why:* the adaptive camera leans up to 8 m away from the player. One small change in
+  `player_hud.gd`; the arrows' directions are unchanged.
+
+## 2026-12-15: Enemy and boss models (agent/enemy-models, the user's "looks as close as it can to the finished game" request)
+
+- **Our own Blender models, not downloaded packs.** Every enemy and boss is built by
+  `tools/blender/build_enemy_models.py` (Blender 5.3.1 run as the `bpy` Python module) from simple
+  shapes, after `docs/05-enemies-director.md` and `docs/07-story-world.md`. *Why:* the CC0 sites
+  (quaternius.com, kenney.nl, polyhaven.com, opengameart.org, ambientcg.com) and blender.org were
+  refused (403) from the cloud computer. *Alternative:* wait for downloads on the dev PC; the models
+  can be swapped later without code changes.
+- **Rigid parts, not skinned meshes.** One mesh per body part, animated by node transforms. *Why:*
+  a pose is then just the parts' transforms, so the scan can sample the posed body cheaply in
+  GDScript with no CPU skinning. *Alternative:* an armature with skinning, sampled from a baked mesh.
+- **Text scenes, not .glb.** The importer (`tools/godot/import_enemy_models.gd`) turns the .glb into
+  `assets/models/enemies/*.tscn` with meshes and animations built in. *Why:* `*.glb` is in Git LFS and
+  pushes to the LFS server were refused for the audio agent; the scenes total about 1.6 MB.
+  *Alternative:* .glb in LFS once LFS pushes work.
+- **The scan draws the model, the camera never does.** The models stay on render layer 2; the
+  pulse, sweep, strike and Sponge shells sample the model's surface as posed (`ModelShell`). *Why:*
+  pillar 1, you only see what you scan; this makes each enemy's shape and motion readable in the
+  points. *Alternative:* draw the models lit for a moment on a hit.
+- **The model is centred over the hitbox.** The importer shifts each model so its rest footprint sits
+  on the collision capsule. *Why:* where the points show is where shots land.
+- **Deaths as a falling corpse.** The enemy is still freed at once; a copy of its model plays
+  "death" and paints red snapshots of the fall (`EnemyCorpse`, `data/enemy_models.json corpse`).
+  *Why:* keeps kill timing, events and tests as they were. *Alternative:* keep the enemy alive
+  until its death animation ends.
+
+## Loadout screen and paused runs (agent/act-loadout, 2026-12-15)
+
+- **The loadout screen opens before the stairs, not after.** It pauses on the boss floor once its exit is
+  reached; CONTINUE then plays the descent and the ACT N CLEARED card as before. *Why:* a save then picks up
+  cleanly at the next act's first PlayerSpawn, and the existing descent and card are kept. *Alternatives:*
+  open it at the foot of the stairs (the save would have to resume mid-floor); replace the act card (loses
+  agent/bosses-2-4's work).
+- **What a paused run keeps:** the character, heat level, health, weapon and ammo, battery or scanner heat,
+  decoys, every picked and story upgrade with levels, the pick counters and the RNG state, and the run's
+  stats (data held, kills, time). Not kept: pickups on the floor, Ines's beacons (they refill per room), a
+  story banner that was showing. *Why:* everything the loadout screen shows, so what you see is what comes
+  back. *Alternative:* a full scene save (much bigger, breaks as scenes change).
+- **One saved run, used up on resume.** Resuming deletes the file, so quitting again needs a new save
+  between acts. *Why:* no save-scumming a bad act. *Alternative:* keep the save until the run ends.
+- **A new run over a saved one asks first, then drops it (its data is lost).** *Why:* simplest; listed in
+  docs/open-questions.md. *Alternative:* bank the saved run's data as if it had ended.
+- **Permanent upgrades on the screen are the story upgrades (kept between runs), the hub's built rooms and
+  the character's owned perks.** *Why:* those are the upgrades that outlast a run today.

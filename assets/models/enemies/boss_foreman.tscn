@@ -1,0 +1,1015 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n4o4n"]
+resource_name = "suit"
+cull_mode = 2
+albedo_color = Color(0.7014107, 0.50638646, 0.29337206, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rpfuy"]
+resource_name = "metal"
+cull_mode = 2
+albedo_color = Color(0.60124344, 0.60971165, 0.6180314, 1)
+metallic = 0.85
+roughness = 0.45
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_pdwsh"]
+resource_name = "boss_foreman_pelvis"
+_surfaces = [{
+"aabb": AABB(-0.45, -0.2, -0.3, 0.9, 0.4, 0.6),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("AgALAAUAAgAIAAsABgAVAAkABgASABUAFAARABcAFAAOABEADAADAA8ADAAAAAMABwANABMABwABAA0AFgAEAAoAFgAQAAQA"),
+"material": SubResource("StandardMaterial3D_n4o4n"),
+"name": "suit",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAAP///78AAAAA/////wAAAAD///+/AAD//////78AAP///////wAA//////+/AAAAAAAA//8AAAAAAAD//wAAAAAAAP+/AAD//wAA//8AAP//AAD//wAA//8AAP+///8AAP///7///wAA////////AAD//////////////7////////////////////////8AAAAA/////wAAAAD/////AAAAAP///////wAA////////AAD///////8AAP///3//f/9//z//f////3//f/9//7//f////z//v/9//z//f////z//v/9//7//f////3//f/9//z//v/9//3//f/9//7//v/9//z//v/9//z//v/9//z//v/9//7//v/9/")
+}, {
+"aabb": AABB(-0.5, 0.14999993, -0.33, 1, 0.099999994, 0.66),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("AgALAAUAAgAIAAsABgAVAAkABgASABUAFAARABcAFAAOABEADAADAA8ADAAAAAMABwANABMABwABAA0AFgAEAAoAFgAQAAQA"),
+"material": SubResource("StandardMaterial3D_rpfuy"),
+"name": "metal",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAAP///78AAAAA/////wAAAAD///+/AAD//////78AAP///////wAA//////+/AAAAAAAA//8AAAAAAAD//wAAAAAAAP+/AAD//wAA//8AAP//AAD//wAA//8AAP+///8AAP///7///wAA////////AAD//////////////7////////////////////////8AAAAA/////wAAAAD/////AAAAAP///////wAA////////AAD///////8AAP///3//f/9//z//f////3//f/9//7//f////z//v/9//z//f////z//v/9//7//f////3//f/9//z//v/9//3//f/9//7//v/9//z//v/9//z//v/9//z//v/9//7//v/9/")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_67six"]
+resource_name = "suit_dark"
+cull_mode = 2
+albedo_color = Color(0.38109186, 0.39588127, 0.4100209, 1)
+roughness = 0.9
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_r3gfb"]
+resource_name = "boss_foreman_leg_l"
+_surfaces = [{
+"aabb": AABB(-0.26999998, -1.3, -0.4, 0.48548818, 1.3282813, 0.6),
+"format": 34896613383,
+"index_count": 84,
+"index_data": PackedByteArray("LAAvADQALAACAC8AAwAIAAQAAwAGAAgAJgAqACgAJgApACoAGgAfABwAGgAdAB8ABQALAAcABQAJAAsAIQAnACMAIQAlACcACgAPAAwACgANAA8ADgAUABAADgASABQALgAAADEALgABAAAAFwAbABgAFwAZABsAEQAWABMAEQAVABYAHgAkACAAHgAiACQANQAyADcANQAwADIAKwA2AC0AKwAzADYA"),
+"material": SubResource("StandardMaterial3D_n4o4n"),
+"name": "suit",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 56,
+"vertex_data": PackedByteArray("AACwIv///78AAAAA////vwAAAAD///////8K92qZJ/vd0OKDb4Yn+1TQCvt0XSz6VNAK+3RdJ/uyp1aHplIs+rKnVoemUif7BnrA/rlOLPoGesD+uU7g7CldiortRSz6KV2Kiu1F4OyjL///2XXg7KMv///ZdePI6hydi7dn4OzqHJ2Lt2fjyL4cDP7pu6qqvhwM/um748iZDO+JOqSqqpkM74k6pOPIaUwM+t/3qqrENXuGAtiqqrtu44nY4SrUu25wGq7/KtTYsQSJb8sq1NixBIlvy4r7Tbl3GcfmKtRNuXcZx+aK+6XN6IZUlYr7pc3ohlSVb/wx2CAXqaqK+zHYIBepqm/82LHNhDpf/PjYsc2EOl9v/E25yRSMbvz4TbnJFIxub/y7bu2D0Ej8+Ltu7YPQSHDxu27RE6VV/Pi7btETpVVw8Z4rzYQ6X3DxKSTJFIxucPEAAAAAAAD//wAAAAAAAP//AACwIgAA//923QAA////v3bdAAD/////dt0AAP////923bAi////v3bdsCL/////dt0AAAAA//923QAAAAD//3bdAAAAAP//dt2wIgAA//923bAiAAD///9//3//f/9//3//P+3HgG/tx4BvJ8PRSe3HgG8nw9FJ7ceAbyfD0Ul9WfvKJ8PRSX1Z+8p9WfvKlHxC831Z+8qUfELzAnHk1pR8QvMCceTWlHxC8wJx5NYCceTWJJeheSSXoXkkl6F5aLMygCSXoXloszKAaLMygD3JH3poszKAPckfeqHEZFM9yR96ocRkUz3JH3qhxGRTLFGvyaHEZFMsUa/JLFGvySxRr8n/P/+//3//P/8//7//f/9//3//P/+//3//f/9//7//f/8//7//f/8//7//f/8//7//v/9/")
+}, {
+"aabb": AABB(-0.26, -1.1921464, -0.23610345, 0.4754882, 1.2204278, 0.45159164),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("DQAVAA8ADQASABUABwADAAUAAwAUABsAFAALAA4ACwAHAAkABwAUAAMAFAAHAAsAEQAZABMAEQAXABkAGAACABoAGAABAAIAFgAEAAAABAAIAAYACAAMAAoADAAWABAAFgAIAAQACAAWAAwAHAAfAB0AHAAeAB8A"),
+"material": SubResource("StandardMaterial3D_67six"),
+"name": "suit_dark",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 32,
+"vertex_data": PackedByteArray("//9A9uxuxf///0D27G6A/d/P6ni0VYD938/qeLRVtPpTz5r6Qh/F/9alrHznELT6NHej/q8Lxf+8WSmAAAC0+kEr//+rP8X/JBhUgeQstPr2F+D9wpzF/3sHgH9KfbT6okiG+Wzsxf+iSIb5bOxOuIMxvnsXwrT6gzG+exfCTrjBoHz1///F/8GgfPX//+DZwaB89f//TriefUF4/tLg2Z59QXj+0rT6nn1BeP7STri07CH0A8zF/7TsIfQDzODZtOwh9APMgP02vxV3Gabg2Ta/FXcZpoD9Nr8VdxmmtPomJ+p5nCE10IkfAAD4NTXQxAo1fH9pNdAAAIwC14U10II6oQUYtER1GLREdVW9vv+COqEFVb2+/4I6oQVVvb7/gjqhBVW9vv+COqEFVb2+/4I6oQUYbl2IVb2+/xhuXYiCOqEFwJS6ahhuXYjAlLpqVb2+/xhuXYiCOqEFwJS6ahi0RHXAlLpqGLREdVW9vv8Ndy3xDXct8Q13LfENdy3x")
+}, {
+"aabb": AABB(-0.26999998, -1.3, -0.4, 0.41999996, 0.7154598, 0.6),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("AgAdAAEAAgAbAB0ABwALAAkACwAPAA0ADwAVABEAFQAHAAMABwAPAAsADwAHABUAEgAaABQAEgAXABoAHwAAABwAHwAeAAAAFgAGABkAFgAEAAYAEwAOABAADgAKAAwACgAFAAgABQATABgAEwAKAA4ACgATAAUA"),
+"material": SubResource("StandardMaterial3D_rpfuy"),
+"name": "metal",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 32,
+"vertex_data": PackedByteArray("AABnQP////8AAGdA////vwAAAAD///+//3///9jhnv3/f///2OHpsf9/FTGu/2f9/38VMa7/6bGTzWD+b8ue/TLWSC/H5mf9te12+lSVnv3m+e8qqapn/ZPNjfY6X579MtaXJoxuZ/3/f+700Eie/f9/yiSlVWf9azKN9jpfnv3MKZcmjG5n/UkSdvpUlZ79SRJ2+lSVKrEYBu8qqapn/RgG7yqpqiqxazJg/m/Lnv1rMmD+b8vpsWsyYP5vyyqxzClIL8fmZ/3MKUgvx+bpscwpSC/H5iqxAAAAAAAA/78AAGdAAAD//wAAZ0AAAP+///9nQP///////2dAAAD///9//7//f////3///7a+0QJOdmafaH3+Q052Zp+2vtECaH3+Q7a+0QJoff5Dtr7RAmh9/kO2vtECaH3+Q7a+0QJoff5Dtr7RAgl6ieZoff5DCXqJ5ra+0QJOdmafCXqJ5mh9/kNOdmafCXqJ5v9/////f/+//3////9//7//f/+/")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_encve"]
+resource_name = "boss_foreman_leg_r"
+_surfaces = [{
+"aabb": AABB(-0.2154882, -1.3, -0.4, 0.48548818, 1.3282813, 0.6154882),
+"format": 34896613383,
+"index_count": 84,
+"index_data": PackedByteArray("LAAvADQALAACAC8AAwAIAAQAAwAGAAgAJgAqACgAJgApACoAGgAfABwAGgAdAB8ABQAMAAcABQAKAAwAIQAnACMAIQAlACcACQAPAAsACQANAA8ADgATABAADgARABMALgAAADEALgABAAAAFwAbABgAFwAZABsAEgAWABQAEgAVABYAHgAkACAAHgAiACQANQAyADcANQAwADIAKwA2AC0AKwAzADYA"),
+"material": SubResource("StandardMaterial3D_n4o4n"),
+"name": "suit",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 56,
+"vertex_data": PackedByteArray("iCKwIo35/7+IIgAAjfn/v4giAACN+f//AAAK946VjrghL+KDDYOOuOQSGPXb2cyr5BIY9dvZjrhzPzOCCb7Mq3M/M4IJvo64R11X9v//aslHXVf2///Mq7F/R4P63mrJsX9Hg/rezKuVswz6ovFqyZWzDPqi8fHzOsp7hpPSask6ynuGk9Lx80DjDP4vt/HzQOMM/i+3cv5l8++JGKDx82Xz74kYoHL+W9D//+Jycv4U452LG2Vy/kOR44kp3CrUQ5FwGj/5KtRg1ASJUMYq1GDUBIlQxor71dt3GfjgKtTV23cZ+OCK+y3w6IaSkYr7LfDohpKRb/y5+iAXXqaK+7n6IBdepm/8YNTNhNRc/Phg1M2E1Fxv/NXbyRTEa/z41dvJFMRrb/xDke2D+0b8+EOR7YP7RnDxQ5HRE31T/PhDkdETfVNw8SZOzYTUXHDxsUbJFMRrcPGIIgAAAAD//4giAAAAAP//iCKwIgAA/////wAAjfn/v///AACN+f////8AAI35/////7Aijfn/v///sCKN+f////8AAAAA/////wAAAAD/////AAAAAP////+wIgAA/////7AiAAD///9//3//f/9//3//P1xrI/xcayP8DmFkoFxrI/wOYWSgXGsj/CCH/XAOYWSgIIf9cA5hZKAgh/1wfqpkeCCH/XB+qmR4fqpkeDLFx4J+qmR4MsXHgjLFx4IyxceCJJeheSSXoXkkl6F5aLMygCSXoXloszKAaLMygD3JH3poszKAPckfeqHEZFM9yR96ocRkUz3JH3qhxGRTLFGvyaHEZFMsUa/JLFGvySxRr8n/P/+//3//P/8//7//f/9//3//P/+//3//f/9//7//f/8//7//f/8//7//f/8//7//v/9/")
+}, {
+"aabb": AABB(-0.2154882, -1.1921464, -0.23610345, 0.46159163, 1.2204278, 0.45159164),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("DAAUAA8ADAAQABQABwACAAUAAgATABkAEwALAA4ACwAHAAkABwATAAIAEwAHAAsAEgAaABUAEgAXABoAGAADABsAGAABAAMAFgAEAAAABAAIAAYACAANAAoADQAWABEAFgAIAAQACAAWAA0AHAAfAB0AHAAeAB8A"),
+"material": SubResource("StandardMaterial3D_67six"),
+"name": "suit_dark",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 32,
+"vertex_data": PackedByteArray("AABA9uxuNPoAAED27G6t15Ix6ni0VdP/kjHqeLRVrdffEyH0A8w0+rtCFXcZptP/G2J89f//NPpNhkF4/tLT/+G8hvls7DT6stS+exfC0/8E7+D9wpw0+v//gH9KfdP/Jdv//6s/8/Il2///qz80+tXuVIHkLNP/1e5UgeQs8/LojKP+rwvz8uiMo/6vCzT66Iyj/q8LvPlDqymAAADT/0OrKYAAAPPyQ6spgAAAvPkiMpr6Qh80+iIymvpCH7z5IjKa+kIfrdfeXKx85xDT/95crHznELz53lysfOcQrdcyUup5nCE10FpKAAD4NTXQ9TQ1fH9pNdDdKYwC14U10M9/aL1hb0zsI4awQGFvTOzPf2i9I4awQM9/aL0jhrBAz39ovSOGsEDPf2i9I4awQM/IwVzPf2i9I4awQM/IwVzPyMFcz39ovZdJX8MjhrBAz8jBXJdJX8PPf2i9l0lfw2FvTOwjhrBAl0lfw2FvTOwNdy3xDXct8Q13LfENdy3x")
+}, {
+"aabb": AABB(-0.14999999, -1.3, -0.4, 0.41999996, 0.7154598, 0.6),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("AgAdAAEAAgAbAB0ABwALAAkACwAPAA0ADwAVABEAFQAHAAMABwAPAAsADwAHABUAEgAaABQAEgAXABoAHwAAABwAHwAeAAAAFgAGABkAFgAEAAYAEwAOABAADgAKAAwACgAFAAgABQATABgAEwAKAA4ACgATAAUA"),
+"material": SubResource("StandardMaterial3D_rpfuy"),
+"name": "metal",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 32,
+"vertex_data": PackedByteArray("AABnQP////8AAGdA////vwAAAAD///+//3///9jhnv3/f///2OHpsf9/FTGu/2f9/38VMa7/6bGTzWD+b8ue/TLWSC/H5mf9te12+lSVnv3m+e8qqapn/ZPNjfY6X579MtaXJoxuZ/3/f+700Eie/f9/yiSlVWf9azKN9jpfnv3MKZcmjG5n/UkSdvpUlZ79SRJ2+lSVKrEYBu8qqapn/RgG7yqpqiqxazJg/m/Lnv1rMmD+b8vpsWsyYP5vyyqxzClIL8fmZ/3MKUgvx+bpscwpSC/H5iqxAAAAAAAA/78AAGdAAAD//wAAZ0AAAP+///9nQP///////2dAAAD///9//7//f////3///7a+0QJOdmafaH3+Q052Zp+2vtECaH3+Q7a+0QJoff5Dtr7RAmh9/kO2vtECaH3+Q7a+0QJoff5Dtr7RAgl6ieZoff5DCXqJ5ra+0QJOdmafCXqJ5mh9/kNOdmafCXqJ5v9/////f/+//3////9//7//f/+/")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7t714"]
+resource_name = "rust"
+cull_mode = 2
+albedo_color = Color(0.58383155, 0.42358288, 0.29337206, 1)
+metallic = 0.5
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ku7kb"]
+resource_name = "wet"
+cull_mode = 2
+albedo_color = Color(0.50638646, 0.24780053, 0.2716998, 1)
+roughness = 0.35
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_u66fm"]
+resource_name = "boss_foreman_torso"
+_surfaces = [{
+"aabb": AABB(-0.65, 0.082276374, -0.59265846, 1.3, 1.0377043, 1.2126584),
+"format": 34896613383,
+"index_count": 144,
+"index_data": PackedByteArray("AgALAAUAAgAIAAsABgAWAAoABgASABYAFAARABcAFAAOABEADAADAA8ADAAAAAMABwANABMABwABAA0AFQAEAAkAFQAQAAQAVwBeAFQAVwBfAF4AXABhABsALAAwAC4ALAAvADAAIAAmACIAIAAkACYAJwAtACkAJwArAC0APgA1ADkANQBCADIAQgA+AEEANQA+AEIAGABRABoAQwBGAEQAQwBFAEYATwBYAE0ATwBaAFgAHQAhAB4AHQAfACEAIwAqACUAIwAoACoAUABgAFsATgBWAEwATgBZAFYAMQA2ADMAMQA0ADYAOgBAADwAOgA/AEAASwBSABkASwBVAFIANwA9ADgANwA7AD0AUwBdABwARwBKAEgARwBJAEoA"),
+"material": SubResource("StandardMaterial3D_n4o4n"),
+"name": "suit",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 98,
+"vertex_data": PackedByteArray("AABpJAXPi8EAAGkkBc94+gAAaSQFz/+/AADF5rGxi8EAAMXmsbFc+wAAxeaxsf+/AAAAAE8eDPsAAAAATx54+gAAAABPHv+/AABbwvsAXPsAAFvC+wAM+wAAW8L7AP+///9pJAXPi8H//2kkBc94+v//aSQFz//////F5rGxi8H//8XmsbFc+///xeaxsf////8AAE8eDPv//wAATx54+v//AABPHv////9bwvsAXPv//1vC+wAM+///W8L7AP//7EScjIALNfHsRJyMgAuy7exEY5gdHjXx7ERjmB0ebf/sRGOYHR7M9BK7tRCOq1b3Eru77o6rVvfs1rUQ67dW9+zWtRDrt3D87Na77uu3Vvfs1rvu67dw/HXitRDG1az6deK1EMbVcPx14rvuxtWs+nXiu+7G1XD87Na1EKHzLdLs1rUQofOs+uzWu+6h8y3S7Na77qHzrPoSu7UQ//8t0hK7tRD//zCxEru77v//LdISu7vu//8wsTmftRCh8zCxOZ+77qHzMLHWQMPopM3i7jjosu1sajn6OOiy7Wxq4u4CRWbif9Xi7mTsVudHcjn6ZOxW50dy4u4YSV7oot0Z2HrwTe1qehnYevBN7Wp6OfoBSbP06N3Z9QFJs/To3RnYY/Ci+bF62fVj8KL5sXoZ2GPwovmxejn61UQP+w3W2fU37P//1XLZ9Tfs///Vcjn6IegH+rJqOfodvwXpe83Q9OINBelDatD0675Y9eDN0PSxDVj1qGrQ9OG6Dvsr1pvfpwkO+/Nym98It3H0Ed6b384FcfTZepvf7ETGbQAAsu3sRMZtAADr+exEqEcAACr67ESoRwAA6/nsRNIogAsq+uxECh0dHrH/YlmcjPQQNfFiWZyM9BCy7WJZnIz0EMz0YlmcjPQQ6PYHZsZt0giy7Qdmxm3SCOv5B2bGbdII6PYHZqhH0ggq+gdmqEfSCOv5YlnSKPQQKvpiWdIo9BCx/9thnIwdHm3/22GcjB0ezPTbYZyMHR7o9r5zxm0dHuj222HSKB0esf9iWZyMRitt/0KJjIkDe95H/3///0KJjImaveUF/3///zc+p8MDe95H/3///5q95QU3PqfD/3///0KJjIkDe95H/7//f0KJjImaveUF/7//fzc+p8MDe95H/7//f5q95QU3PqfD/7//fwq5RRAZw9I9CrlFEAcxcQ/JQ24GUcUbU1HFG1NRxRtTRMk6elHFG1NEyTp6srEVfETJOnqysRV8RMk6eiyTlHOysRV8LJOUc7KxFXwsk5RzF28amiyTlHMXbxqaF28amhdvGpraSv/0FMs7d9pK//TaSv/0FMs7d9pK//QBlwlyAZcJchTLO3dxkdKnAZcJcnGR0qcBlwlyFMs7d3GR0qdxkdKnFMs7dxTLO3cGx4pXBseKVwbHilcGx4pXr4hPr6+IT6+viE+vr4hPrxnD0j1qw6tLizQjxmrDq0uLNCPGmzqR7Aq5RRAZw9I9yUNuBlC+1ZoZw9I9asOrS1C+1ZqLNCPGasOrS4s0I8abOpHsBzFxD8lDbgZQvtWaUL7Vmps6kewHMXEP")
+}, {
+"aabb": AABB(-0.775, 0.1978291, -0.59844166, 1.55, 0.93528914, 0.9235128),
+"format": 34896613383,
+"index_count": 72,
+"index_data": PackedByteArray("AgALAAUAAgAIAAsABgAWAAoABgASABYAFAARABcAFAAOABEADAADAA8ADAAAAAMABwANABMABwABAA0AFQAEAAkAFQAQAAQALwAmACwALwApACYAKAAaACUAKAAdABoAHAAfABgAHAAjAB8AIgAqAB4AIgAuACoAJwAhABsAJwAtACEAGQArACQAGQAgACsA"),
+"material": SubResource("StandardMaterial3D_rpfuy"),
+"name": "metal",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("AACnof//i8EAAKeh//94+gAAp6H///+/AAD//ybvi8EAAP//Ju9c+wAA//8m7/+/AABigOdADPsAAGKA50B4+gAAYoDnQP+/AAC53g4wXPsAALneDjAM+wAAud4OMP+///+nof//i8H//6eh//94+v//p6H//////////ybvi8H/////Ju9c+/////8m7/////9igOdADPv//2KA50B4+v//YoDnQP////+53g4wXPv//7neDjAM+///ud4OMP//stDRawAAef+y0NFrAAAU/LLQ0WsAABv3S9IAABETzvlL0gAAERN5/0vSAAARExv3DtKrbjgQ98cO0qtuOBB5/w7Sq244EBT8p9PaAkkjzvmn09oCSSP3x6fT2gJJI3n/7H7Ra0oTFPzsftFrShMb9+x+0WtKE0+6hIAAAFsmzvmEgAAAWyYb94SAAABbJk+6R4CrboIj98dHgKtugiMU/EeAq26CI0+64IHaApM2zvnggdoCkzb3x+CB2gKTNk+6QomMiQN73kf/f///QomMiZq95QX/f///Nz6nwwN73kf/f///mr3lBTc+p8P/f///QomMiQN73kf/v/9/QomMiZq95QX/v/9/Nz6nwwN73kf/v/9/mr3lBTc+p8P/v/9/HcRUfxW+kAbOROPGw3tpRx3EVH/OROPGiY9Ngx3EVH8VvpAGw3tpR4mPTYMdxFR/Fb6QBs5E48bFflv9w3tpR85E48bFflv9iY9NgxW+kAbFflv9w3tpR4mPTYPFflv9")
+}, {
+"aabb": AABB(-0.5, 0.15000021, 0.21999998, 0.65857863, 0.89999986, 0.40000004),
+"format": 34896613383,
+"index_count": 90,
+"index_data": PackedByteArray("AQAKAAQAAQAHAAoACAARAAsACAAOABEADQAXABAADQAUABcAEwAcABYAEwAZABwAGgAiAB0AGgAfACIAIAAoACMAIAAlACgADwADAAkAAwAnAC0AJwAbACEAGwAPABUADwAnAAMAJwAPABsAJgAvACkAJgAsAC8AKwAFAC4AKwACAAUAKgAGAAAABgASAAwAEgAeABgAHgAqACQAKgASAAYAEgAqAB4AMAAzADEAMAAyADMA"),
+"material": SubResource("StandardMaterial3D_7t714"),
+"name": "rust",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 52,
+"vertex_data": PackedByteArray("vU0AAAAA//+9TQAAAABW971NAAAAAJfyvU3//wAA//+9Tf//AABW971N//8AAJfytoQAAH0l//+2hAAAfSVW97aEAAB9JXD8toT//30l//+2hP//fSVW97aE//99JXD8e5sAAP9///97mwAA/3+s+nubAAD/f3D8e5v///9///97m////3+s+nub////f3D8toQAAIHa//+2hAAAgdot0raEAACB2qz6toT//4Ha//+2hP//gdot0raE//+B2qz6vU0AAP////+9TQAA//8t0r1NAAD//zCxvU3///////+9Tf////8t0r1N/////zCxxRYAAIHa///FFgAAgdowscUWAACB2l+wxRb//4Ha///FFv//gdowscUW//+B2l+wAAAAAP9///8AAAAA/39fsAAAAAD/fyrQAAD///9///8AAP///39fsAAA////fyrQxRYAAH0l///FFgAAfSWX8sUWAAB9JSrQxRb//30l///FFv//fSWX8sUW//99JSrQ//8AAIHaX7D/////gdpfsDnpAAD/f1+wOen///9/X7D/f/8/UcUbU1ZRDcj/f/+/UcUbU1ZRDcj/f/8/UcUbU0TJOnr/f/+/UcUbU0TJOnr/f/8/srEVfETJOnr/f/+/srEVfETJOnr/f/8/LJOUc7KxFXz/f/+/LJOUc7KxFXz/f/8/LJOUcxdvGpr/f/+/LJOUcxdvGpr/f/8/F28ampJ39ur/f/+/F28ampJ39ur/f/8/knf26hZ3IfH/f/+/knf26hZ3IfH/f/8/VlENyBZ3IfH/f/+/VlENyBZ3IfGSd/bqknf26pJ39uqSd/bq")
+}, {
+"aabb": AABB(-0.32119063, 0.15000021, -0.08722593, 0.8923812, 0.9699805, 0.7072259),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("BAAIAAYACAAMAAoADAASAA4AEgAEAAAABAAMAAgADAAEABIADwAXABEADwAUABcAGAAbABkAGAAaABsAHAAfAB0AHAAeAB8AEwADABYAEwABAAMAEAALAA0ACwAHAAkABwACAAUAAgAQABUAEAAHAAsABwAQAAIA"),
+"material": SubResource("StandardMaterial3D_67six"),
+"name": "suit_dark",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 32,
+"vertex_data": PackedByteArray("M7IAADVv//8zsgAANW+X8jOyhu01b///M7KG7TVvl/LE2gAAaYT//8Tahu1phP//kusAAJq3//+S64btmrf//8TaAADK6v//xNqG7crq//8zsgAA/////zOyhu3/////oYkAAMrq//+hiYbtyur//9N4AACat///03gAAJq3KtDTeIbtmrf//9N4hu2atyrQoYkAAGmE//+hiQAAaYSX8qGJAABphCrQoYmG7WmE//+hiYbtaYSX8qGJhu1phCrQNQZW4CC3BesM+p3lAA0F6ygMuOYTxQXr////6/MaBevyBbf6E7i0/sn5///yDbT+AABV9CCqtP7W85z5AAC0/v9//z9WUQ3I/3//v1ZRDcj/f/8//3//v/9//z//f/+//3//P/9//7//f/8//3//v/9//z//f/+//3//PxZ3IfH/f/+/Fnch8f9//z9WUQ3IFnch8f9//79WUQ3IFnch8YF+CU2BfglNgX4JTYF+CU2+v2gUvr9oFL6/aBS+v2gU")
+}, {
+"aabb": AABB(-0.62051606, 0.20000005, -0.59265846, 1.1497786, 0.8999808, 1.0519445),
+"format": 34896613383,
+"index_count": 222,
+"index_data": PackedByteArray("FQAbABcAFQAZABsADgAJABAADgAHAAkACwANAAwADQAIAA8ACAALAAoADQALAAgAHgAlAB8AHgAjACUAHAAUABgAFAAmACwAJgAcACAAFAAcACYANQA+ADEAIgArACQAIgApACsAPQBDADsAPQBHAEMAPwBFADwAPwBKAEUAJwATACoAJwARABMAFgAdABoAHQAoACEAKAAWABIAHQAWACgARgBRAEIARgBVAFEANgBYAEgASQBUAEQASQBZAFQAQQBNAEAAQQBQAE0ASwBaAAIAUwBfAE8AUwBjAF8ANABmAFYAVwBiAFIAVwBnAGIATgBbAEwATgBeAFsAXABqAAMAZQBvAGEAZQBzAG8ANwB2AGgAaQByAGQAaQB3AHIAYABrAF0AYABuAGsAbAB6AAUAdQCAAHEAdQCEAIAAOQCGAHgAeQCCAHQAeQCIAIIAcAB8AG0AcAB+AHwAewCMAAYAhQCRAIEAhQCVAJEAOgCYAIcAiQCUAIMAiQCZAJQAfwCNAH0AfwCQAI0AigAAAAQAkwAuAI8AkwAwAC4AOAAyAJYAlwAvAJIAlwAzAC8AjgABAIsAjgAtAAEA"),
+"material": SubResource("StandardMaterial3D_ku7kb"),
+"name": "wet",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 154,
+"vertex_data": PackedByteArray("XEekgEINn/hcR6SAQg3//VxHOY63Io/xXEc5jrciSedcRzmOtyKf+FxHOY63ItzrXEc5jrcirfq+QubqDu1u7r5C5uoO7Vis//+W8K56bu52R4/jHvZYrBRMcep+/1is+kuo+ND/WKxCR///wPZYrKRCHflg7W7upEId+WDtWKzl/83+/3pu7oTRMuvg7HL4hNEy6+DsvPciCTLrf3py+CIJMut/evPTTdFn+VTtjPBN0Wf5VO289+oIZ/n0eozw6ghn+fR689O7zP3/5PaM8LvM/f/k9rz3WQT9/4OEjPBZBP3/g4Tz02LIXPj//7z3Yshc+P//LK4AAFz4no0srgAAXPiejfPTmcgn6or/vPeZyCfqiv/795nIJ+qK/yyuNwAn6imN+/c3ACfqKY0srjcAJ+opjfPTK82R4/r1cvgrzZHj+vW89yvNkeP69fv3yQSR45qDcvjJBJHjmoP798kEkeOag/PTXEcWXQAA//1cRxZdAAAp+FxHIzEAAGTvXEcjMQAAKfhcR5QNQg3I9lxHlA1CDfTxXEeUDUINZO9cRwAAtyJd6lxHAAC3Isj2XEcAALcit/JcRwAAtyJE8FxHAAC3IvTxXEcAALciAfpcRwAAtyKA8MtsFl0rCvP4y2wjMSsKxfzLbCMxKwrz+H9elA2LE8j2f16UDYsTxfwUaKSAtyIm+0x8Fl23Iib7THwWXbcih/JMfBZdtyLz+Ex8IzG3ImvqTHwjMbcixfxMfCMxtyKH8kx8IzG3IvP4FGiUDbcit/IUaJQNtyJr6hRolA23IsX8f16kgOMxj/F/XqSA4zE61H9epIDjMSb7y2wWXUM7OtTLbBZdQzutystsFl1DOyb7y2wWXUM7h/LLbCMxQzupzstsIzFDO63Ky2wjMUM7a+rLbCMxQzuH8n9elA3jMV3qf16UDeMxqc5/XpQN4zG38n9elA3jMWvqXEekgCw4j/FcR6SALDg61FxHpIAsOEnnXEekgCw4dL5cRxZdbkU61FxHFl1uRa3KXEcWXW5FdL5cRxZdbkWOtlxHIzFuRanOXEcjMW5FrcpcRyMxbkWUwVxHIzFuRY62XEeUDSw4XepcR5QNLDipzlxHlA0sOETwXEeUDSw4lME6MKSA4zFJ5zowpIDjMXS+OjCkgOMx3Os6MKSA4zGxvO0hFl1DO3S+7SEWXUM7jrbtIRZdQzuxvO0hFl1DOwCq7SEjMUM7lMHtISMxQzuOtu0hIzFDO3+17SEjMUM7AKo6MJQN4zFE8DowlA3jMZTBOjCUDeMxAfo6MJQN4zF/taUmpIC3ItzrpSakgLcirfqlJqSAtyKxvKUmpIC3Ii3nbBIWXbcisbxsEhZdtyIt52wSFl23IgCqbBIWXbciW9lsEiMxtyJ/tWwSIzG3It3bbBIjMbciAKpsEiMxtyJb2aUmlA23IgH6pSaUDbcigPClJpQNtyJ/taUmlA23It3bOjCkgIsTn/g6MKSAixP//TowpICLE636OjCkgIsTLeftIRZdKwr//e0hFl0rCin47SEWXSsKLeftIRZdKwpb2e0hIzErCmTv7SEjMSsKKfjtISMxKwrd2+0hIzErClvZOjCUDYsT9PE6MJQNixNk7zowlA2LE4DwOjCUDYsT3dsAvjAVW8DiLa2Oa6kuijKtAL4wFViAvbqVctq+YVbkyo1yk99hVuTKjXKT341yk9+NcpPfjXKT32FW5MqNcpPfYVbkyjQ7GuI2rn16NDsa4jJzb+vwtbcINq59evC1twgyc2/r8LW3CDaufXrwtbcIMnNv6zaufXp5atyeeWrcnjJzb+s2rn16QHBwVXlq3J5AcHBVeWrcnjJzb+s0OxriNq59ekBwcFU0OxriQHBwVTJzb+tbwOIt50pnxBVJ0dLnSmfENEAq6KtH9fAVSdHS0Hc2UjRAKujAhc9IknDrVqtH9fB1zH/0HrhZ/67K4HEiIlbIrsrgcTRAKugiIlbIPqMQlj6jEJZcqS14rsrgcRiZ310iIlbIXKkteK7K4HHAhc9IGJnfXSIiVsitjmuptZZgjD6jEJa1lmCM3owCdj6jEJZcqS14/XzgY96MAnYYmd9dXKkteNB3NlL9fOBjwIXPSBiZ312tjmuptZZgjC6KMq2uia2dtZZgjN6MAnauia2dwnPEj/184GPejAJ2c2IleMJzxI/QdzZS/XzgY5Jw61ZzYiV4Looyra6JrZ1YgL26FYXowK6JrZ3Cc8SPFYXowGBwm9JzYiV4wnPEj8tC8PBgcJvSknDrVnNiJXh1zH/0y0Lw8FiAvbqVctq+FYXowIlpiMYVhejAiWmIxmBwm9I2bVnjy0Lw8KpcmPlgcJvSNm1Z43XMf/QeuFn/y0Lw8KpcmPkAvjAVW8DiLZVy2r6JaYjGW8DiLedKZ8SJaYjGNm1Z4xVJ0dLnSmfEqlyY+TZtWeOrR/XwFUnR0h64Wf+qXJj5")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ske6q"]
+resource_name = "flesh"
+cull_mode = 2
+albedo_color = Color(0.6342527, 0.60971165, 0.58383155, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8x1tw"]
+resource_name = "bone"
+cull_mode = 2
+albedo_color = Color(0.80946815, 0.785777, 0.72202736, 1)
+roughness = 0.7
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_nbowb"]
+resource_name = "boss_foreman_arm_l"
+_surfaces = [{
+"aabb": AABB(-0.26507235, -1.5, -0.67, 0.42908877, 1.5532584, 0.7723655),
+"format": 34896613383,
+"index_count": 90,
+"index_data": PackedByteArray("AAAFAAEAAAADAAUAIwAnACUAIwAmACcAFwAcABkAFwAaABwAAgAIAAQAAgAGAAgAHgAkACAAHgAiACQAMQArAD4ABwAMAAkABwAKAAwAMAA1ADMANQAtACkANQAwAC0AKgA6AD0ACwAQAA0ACwAOABAAFAAYABUAFAAWABgADwATABEADwASABMAGwAhAB0AGwAfACEAOwA8AD8AKAAsADcANAA2ADkALgBAAEEALwAyADgA"),
+"material": SubResource("StandardMaterial3D_n4o4n"),
+"name": "suit",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 66,
+"vertex_data": PackedByteArray("//+R8HLkuf8rodqOmrG5/xXvl/YjvNnzFe+X9iO8uf8+k9CTaJDZ8z6T0JNokLn/wq77/LSn2fPCrvv8tKeh/kReE5mVf9nzRF4TmZV/of6zZP//HbOh/rNk//8ds2vaRyGPm/qIof5HIY+b+ohr2ko83v2v12vaSjze/a/XSLYAAM6ZGKdr2gAAzpkYp0i2M03Y9///SLbtDdiUSshIto1Af4vOzqLPH1WQOjN2os+CdlaNA8uiz4J2Vo0Dy27vFoIYPApzos8Wghg8CnNu70CWRZNCtW7vQJZFk0K1Iv+KnApB6WBu74qcCkHpYCL/L43TmUmaXucvjdOZSZoi//uUgUZvSl7n+5SBRm9KIv+eYCmd5Yle555gKZ3liWL72G9IScc8XufYb0hJxzxi+6gqU5uwjWL74ELAR/A/YvuJa343ZluS2IlrfjdmW8zc01uLPMNLEe/TW4s8w0vQ98CUYzkvXpLYwJRjOS9ezNzafnE8cGjQ/bihP0C9TDHkuKE/QL1MzNykR+A20VzQ94WAl0IsPzHkhYCXQiw/zNyFgJdCLD+J8AhfLj07SMzcCF8uPTtIifAKsD0IoQaS2AqwPQihBjHkCrA9CKEGifB/P9BC8D8R738/0ELwPyL6zRkFQa5JIvrsFIkLAAAR7+wUiQsAAND37BSJCwAAIvoEdGM+VFbQ/XtiAADqSND9DcEVcw3BFXMByKpaDcEVcwHIqloNwRVzAciqWidOa8AByKpaJ05rwCdOa8Adbk7VJ05rwB1uTtUdbk7VJX5J7R1uTtUlfkntJX5J7SV+Se0ieIljIniJYyJ4iWODoyZrIniJY4OjJmuDoyZrr8EOhYOjJmuvwQ6FVM3DYK/BDoVUzcNgr8EOhVTNw2C6wDsvVM3DYLrAOy+6wDsvusA7L2tvE2ENi1mrKNAybxKm92FrbxNhDYtZq+rGzXmw0B1nDYtZqxKm92Gw0B1nDYtZqzZb6cUNi1mrNlvpxWtvE2Gw0B1nNlvpxSjQMm/YXNLA2FzSwCjQMm8Spvdh2FzSwOrGzXnqxs15")
+}, {
+"aabb": AABB(-0.26507235, -1.0946411, -0.47709012, 0.42908877, 1.1478996, 0.64110655),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("DQAVAA8ADQASABUABwADAAUAAwAUABsAFAALAA4ACwAHAAkABwAUAAMAFAAHAAsAEQAZABMAEQAXABkAGAACABoAGAABAAIAFgAEAAAABAAIAAYACAAMAAoADAAWABAAFgAIAAQACAAWAAwAHAAfAB0AHAAeAB8A"),
+"material": SubResource("StandardMaterial3D_ske6q"),
+"name": "flesh",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 32,
+"vertex_data": PackedByteArray("//8e6zDG3P3//x7rMMaD8Cuh5mbwiIPwK6HmZvCIqfMV70XzoJXc/T6TnG3yYKnzwq7q+wJ93P1EXrt0rEyp87Nk///Citz9RyEXeP5XqfNKPB790bbc/QAAuHVHfKnzM0339GDn3P0zTff0YOe/q+0NAm9FpKnz7Q0Cb0Wkv6uGjVHs///c/YaNUez//0nMho1R7P//v6vmQuNni7hJzOZC42eLuKnz5kLjZ4u4v6uV1z3oP/Lc/ZXXPeg/8knMldc96D/yg/Djf4dkOK1JzON/h2Q4rYPw43+HZDitqfOoKsZ3q1103OBCsQYAAHTc6gq+b+B3dNxsKAAA1xV03JCM6LHKomRnyqJkZ01Hnv2QjOixTUee/ZCM6LFNR579kIzosU1Hnv2QjOixTUee/ZCM6LHoYkOhTUee/ehiQ6GQjOixHX7KZuhiQ6EdfspmTUee/ehiQ6GQjOixHX7KZsqiZGcdfspmyqJkZ01Hnv1oaxLWaGsS1mhrEtZoaxLW")
+}, {
+"aabb": AABB(-0.2467751, -1.5, -0.67, 0.2767751, 0.9535885, 0.6239521),
+"format": 34896613383,
+"index_count": 90,
+"index_data": PackedByteArray("BAAIAAYACAAMAAoADAASAA4AEgAEAAAABAAMAAgADAAEABIADwAXABEADwAUABcAGgAdACEAIAAYACIAEwADABYAEwABAAMAEAALAA0ACwAHAAkABwACAAUAAgAQABUAEAAHAAsABwAQAAIAKQAZAB4AGQAnACMAGQApACcAKAArAC0AJQAcADcALgAwADYAKgAfACwAJAAvABsALwAzADEALwAkADMAMgA1ADkANAAmADgA"),
+"material": SubResource("StandardMaterial3D_8x1tw"),
+"name": "bone",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 58,
+"vertex_data": PackedByteArray("JlM54///CewmUznj///LrApzZF9Rkjv2CnNkX1GSy6zOpjfmTfsJ7MC442Fnjjv2BNji71/gCezD4fFp9nc79vXJj/r8vgnsDNbXciRcO/bdhP//sqoJ7HicXnc8Szv2NjEA/WSvCezCVuB0JU879gAAVvNSygnsAABW81LKZLy/LdJslmU79r8t0myWZWS8Dg6o6LXrCewODqjotevLrA4OqOi162S8djnsY2mBO/Z2OexjaYHLrHY57GNpgWS8y5VkWiNxZ8VwfZ5iyF076rDVeV2WdLH7vbNzYkeBGfm9s3NiR4Fw3cvppmj+XrH7JF5jWeVyO+okXmNZ5XJD3GiCqGNpWWfF//9sDTQIsfv//2wNNAhnxYRR1WwlTzvqwYd9YCKPGfnBh31gIo9w3cGHfWAij/SpExfpaTVbO+oTF+lpNVt+u+Ee5F1NcTvq4R7kXU1xQ9zhHuRdTXF+u4QPyhIAAEPchA/KEgAAfrvwop9l3Gry/PCin2Xcahn5kmyfZdxq8vySbJ9l3GoZ+ZJsn2XcamPNxVtzYkeBGfnFW3NiR4H0qcVbc2JHgWPNwYcAAENa8vzBhwAAQ1pw3cGHAABDWvSpwYcAAENaY82SilCtIlBfnXVCOewiUF+dkopQrXVCOeySilCtdUI57JKKUK11QjnskopQrXVCOeySilCtdUI57JKKUK2UbZj+dUI57JRtmP6SilCtIlBfnZRtmP51QjnsIlBfnZRtmP6UqQj/UpLrobyxb3b0hX+2z5Q1Zryxb3ZSkuuhuWYaZpSpCP+8sW92lKkI/1KS66H0hX+2z5Q1ZoRZq6NSkuuhDXne/lKS66G5ZhpmDXne/rlmGmYNed7+UMH5PfSFf7ZQwfk99IV/tgl6V/n0hX+2hFmrowl6V/lQwfk9z5Q1ZoRZq6MJelf5")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_r73ia"]
+resource_name = "boss_foreman_arm_r"
+_surfaces = [{
+"aabb": AABB(-0.18461537, -1.8195908, -0.9690088, 0.65461534, 1.8957407, 1.1536242),
+"format": 34896613383,
+"index_count": 144,
+"index_data": PackedByteArray("UABXAFIAUABVAFcARAADAEcARAAAAAMABQAKAAYABQAIAAoAKAAsACoAKAArACwAHAAhAB4AHAAfACEABwAOAAkABwAMAA4AIwApACUAIwAnACkAOAAxADQAMQA+AC4APgA4ADwAMQA4AD4ACwARAA0ACwAPABEAPwBMAEIAPwBJAEwASwBIAE0ASwBGAEgAEAAWABIAEAAUABYAVABZAFwAVABPAFkAGQAdABoAGQAbAB0AEwAYABUAEwAXABgAIAAmACIAIAAkACYAAgBDAAQAAgBBAEMAUwBdAFYAUwBbAF0ALQAyAC8ALQAwADIANwA9ADoANwA7AD0AQABFAEoAQAABAEUAMwA5ADUAMwA2ADkAWABRAFoAWABOAFEA"),
+"material": SubResource("StandardMaterial3D_n4o4n"),
+"name": "suit",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 94,
+"vertex_data": PackedByteArray("Ih/kBXV0IcYiH+QFdXRk9yIf5AV1dP+/Ih8HUv+hIcYiHwdS/6H/vwAAZ+1F4dGofUWgnVqz0agpJm7rPft/xSkmbus9+9Go7WXzm23Jf8XtZfObbcnRqENge+/////hQ2B77///f8VPl2SfeM3/4U+XZJ94zX/FQ4wu98Hs/+FDjC73wez2/7a88KUdvf/htrzwpR299v9kkAX+ycw88GSQBf7JzPb/OcDBq/GhPPA5wMGr8aH2/zpq///RsjzwyJ9urd6LPPAbfPiaBMWD0+2Dc1dxgoPTeqRbnQDAg9N6pFudAMB/9E2s1lltfYPTTazWWW19f/QnuQqkeq5/9Ce5CqR6rvr9+cCGYOdrf/T5wIZg52v6/QWuG6u1mmziBa4bq7Wa+v3XtZZnI1hs4te1lmcjWPr9molprkeQbOKaiWmuR5A4/myR5Gq1TWzibJHkarVNOP47YQWsS5U4/g1pgGi5Ujj+rYrwfCGYU9ytim1UwGs0862KbVTAa1PcxaXvf7+QU9zFpWxXXWQ088WlbFddZFPcxaXthfmBT+HFpWpdmFU088Wlal2YVU/hrYrsiJd6T+GtiuyIl3oU9q2KaWA1TjTzrYppYDVOT+GtimlgNU4U9pVv7YX5gRT2lW9qXZhVNPOVb2pdmFUU9pVvbFddZDTzIh9LH8UBm/YiH0sfxQFk9yIfSx/FAf+/Ih9ta08vm/YiH21rTy//vzj25AV1dCHGOPbkBXV0ZPc49uQFdXT//zj2B1L/oSHGOPYHUv+h//849ksfxQGb9jj2Sx/FAWT3OPZLH8UB//849m1rTy+b9jj2bWtPL///WxUAAB19IcZbFQAAHX1k91sVAAAdff+/WxWwDLSEIcZbFbAMtIT/v1sVthsAAJv2WxW2GwAAZPdbFbYbAAD/v1sVZiiWB5v2WxVmKJYH/7///wAAHX0hxv//AAAdfWT3//+wDLSEIcb//7YbAACb9v//thsAAGT3//9mKJYHm/YIcQ5v00NR8/9///8IcQ5v/3///+1NF93tTRfd6mygcO1NF93qbKBw7U0X3YibJ23qbKBwiJsnbepsoHCImydt4ghjN4ibJ23iCGM3dNb+fuIIYzd01v5+4ghjN3TW/n501v5+f33BXn99wV5/fcFeNqjdbX99wV42qN1tNqjdbdLBnog2qN1t0sGeiBvHA07SwZ6IG8cDTtLBnogbxwNOMsA1KRvHA04ywDUpMsA1KTLANSnziy9d2kMq6POLL13ziy9d2kMq6POLL12vxvxM2kMq6K/G/EyvxvxMI17lwdpDKuivxvxMI17lwSNe5cHaQyroI17lwdpDKujZweQ200NR8/9////ZweQ2/3///whxDm/TQ1Hz/7//fwhxDm//v/9/2cHkNtNDUfP/v/9/2cHkNv+//38IcQ5v00NR8/9///8IcQ5v/3///9nB5DbTQ1Hz/3///9nB5Db/f///CHEOb9NDUfMIcQ5v2cHkNtNDUfPZweQ2")
+}, {
+"aabb": AABB(-0.18461537, -1.8195908, -0.9690088, 0.65461534, 1.8957407, 1.1536242),
+"format": 34896613383,
+"index_count": 114,
+"index_data": PackedByteArray("DQAUAA8ADQARABQACAADAAYAAwAVABoAFQAMABAADAAIAAoACAAVAAMAFQAIAAwAEwAbABYAEwAYABsAGQAEABwAGQACAAQAFwAFAAEABQAJAAcACQAOAAsADgAXABIAFwAJAAUACQAXAA4AIgAnACQAIgAlACcAJgAhACMAIQAfACAAHwAdAB4AHQAmACgAJgAfACEAHwAmAB0AOwA6AD0AOwA4ADoANQAAADMANQA0AAAAMQArADIAMQAqACsALQAvAC4ALwApADAAKQAtACwALwAtACkAPAA2ADcAPAA5ADYA"),
+"material": SubResource("StandardMaterial3D_rpfuy"),
+"name": "metal",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 62,
+"vertex_data": PackedByteArray("Ih8HUv+hr/MAAGftReHK6gAAZ+1F4UzIfUWgnVqzOPx9RaCdWrNMyCkmbus9+8rq7WXzm23JOPxDYHvv///K6k+XZJ94zTj8Q4wu98Hsyuq2vPClHb04/GSQBf7JzMrqOcDBq/GhOPw6av//0bI/9Tpq///RssrqyJ9urd6LP/XIn26t3os4/CEw8vsPrj/1ITDy+w+uyuohMPL7D66W52Zu/KnThz/1Zm78qdOHOPxmbvyp04eW5yEEPvRNwcrqIQQ+9E3BluchBD70TcFMyP9IcaMumDj8/0hxoy6Yluf/SHGjLphMyO2Dc1dxgo30TazWWW19jfT5wIZg52uN9Ne1lmcjWI30bJHkarVNjfQ7YQWsS5Xt1g1pgGi5Uo30DWmAaLlS7daOTFal0abt1mBU0WE/ZI30YFTRYT9k7daCX8FaA3iN9K2K8HwhmNbnrYrwfCGYobqtim1UwGuhusWl73+/kNbnxaXthfmB1uetiuyIl3rW55Vv7YX5gdbnlW/vf7+Q1ueVb+9/v5ChupVvbFddZKG6Ih9ta08vr/M49gdS/6Gv8zj2bWtPL6/zWxWwDLSEr/NbFWYolgev8///AAAdff////+wDLSEr/P//7AMtIT/////thsAAP////9mKJYHr/P//2Yolgf//yWJ8rA7hKS1P5af/+48i+s/lp//O4Skte48i+s7hKS17jyL6zuEpLXuPIvrO4Skte48i+uuwvQ7O4Skta7C9DvuPIvrrsL0OzuEpLVaXvTPrsL0O+48i+taXvTPO4SktVpe9M8/lp//7jyL61pe9M8/lp//4EI+6eBCPungQj7p4EI+6eBCPunucJrZ4EI+6e5wmtnucJrZ4EI+6e5wmtngQj7p9Y3Ap9lPxYjZT8WI9Y3Ap/WNwKf1jcCn9Y3Ap/WNwKfZT8WI2U/FiCWJ8rAlifKwJYnysCWJ8rAlifKw/7//fyWJ8rD/v/9//7//fyWJ8rD/v/9/")
+}, {
+"aabb": AABB(0.011150315, -1.172188, -0.583282, 0.27769935, 0.64417505, 0.5021101),
+"format": 34896613383,
+"index_count": 42,
+"index_data": PackedByteArray("AwAFAAQABQAHAAYABwALAAgACwADAAAAAwAHAAUABwADAAsACQAPAAoACQANAA8AEAATABEAEAASABMAFAAXABUAFAAWABcADAACAA4ADAABAAIA"),
+"material": SubResource("StandardMaterial3D_7t714"),
+"name": "rust",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("F3DHxv//2egXcMfG//9XuYeCFAALZ1e5Qs/PzXj02ej//3vhNczZ6MHlRPbLntno54///9SG2ei8MPf4WpLZ6AAAS+WdutnoAABL5Z26MLhvEpgeqSEwuD0agtAH6NnoPRqC0AfoV7k9GoLQB+gwuK0szgkUT1e5rSzOCRRPMLhN0jh354f//03SAADvIf//TdLbiPdl//9N0qIRAAD//5FS24j3Zf+/kVKiEQAA/7+RUjh354f/v5FSAADvIf+/eIwcqulQ0onpUNKJeIwcqniMHKp4jByqeIwcqniMHKp4jByqnmrJ+55qyft4jByq6VDSiZ5qyfvpUNKJnmrJ+/+//3//v/9//7//f/+//3//f////3////9/////f///")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sx721"]
+resource_name = "paint"
+cull_mode = 2
+albedo_color = Color(0.72202736, 0.6799757, 0.38109186, 1)
+metallic = 0.3
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hbsr4"]
+resource_name = "glow_amber"
+cull_mode = 2
+albedo_color = Color(1, 0.7977378, 0.42358288, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(1, 0.7977378, 0.42358288, 1)
+emission_energy_multiplier = 5.0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_idfi0"]
+resource_name = "boss_foreman_head"
+_surfaces = [{
+"aabb": AABB(-0.22825354, -0.13199985, -0.34000003, 0.4565071, 0.50399995, 0.4882536),
+"format": 34896613383,
+"index_count": 270,
+"index_data": PackedByteArray("DQAgAIwADQAmACAAiAAaAAkAiAAcABoAEQAkAAwAjQAdAIkAjQAhAB0ACAAYAAEAJwAxACIAJwA3ADEAHgArABsAHgAtACsAEwA1ACUAIwAvAB8AIwAzAC8AGQApAAMANgBCADAANgBHAEIALAA7ACoALAA+ADsAEgBFADQAMgA/AC4AMgBDAD8AKAA5AAIARgBQAEAARgBVAFAAPABJADoAPABMAEkAEABUAEQAQQBNAD0AQQBRAE0AOABIAAAAVwBgAFIAVwBmAGAATgBaAEsATgBcAFoAFABkAFYAUwBdAE8AUwBhAF0ASgBYAAQAZwBwAGIAZwB2AHAAXgBqAFsAXgBsAGoAFgB0AGUAYwBuAF8AYwByAG4AWQBoAAYAdwCCAHEAdwCHAIIAbQB7AGsAbQB+AHsAFwCFAHUAcwB/AG8AcwCDAH8AaQB5AAcAhgCOAIAAhgAPAI4AfAALAHoAfACKAAsAFQAOAIQAgQCLAH0AgQCPAIsAeAAKAAUAqACuAKsAqACsAK4AmAChAJsAmACeAKEApACaAJ8AmgCUAJYAlACtAK8ArQCkAKkApACUAJoAlACkAK0AsQC1ALsAsQCTALUAowCqAKYAowCnAKoAlQCcAJcAlQCZAJwAvAC5AL8AvAC2ALkAvgCRALMAvgC4AJEAnQClAKAAnQCiAKUAtACQALcAtACSAJAAsAC9ALIAsAC6AL0A"),
+"material": SubResource("StandardMaterial3D_ske6q"),
+"name": "flesh",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 192,
+"vertex_data": PackedByteArray("/3///1KICfn/f///UoiP9P9///9SiA/9/3///1KIh/b/f///Uoge7/9///9SiBL8/3///1KIWu7/f///UojN9/9/jOdbPo/0/3+M51s+8+X/f4znWz4S/P9/jOdbPtH//39yGFs+hPr/f3IYWz6a+P9/chhbPmf0/39yGFs+Q+r/fwAAUohF8f9/AABSiIT6/38AAFKIPvX/fwAAUojj/f9/AABSiEL5/38AAFKIZ/T/fwAAUoiz9v9/AABSiAnx77eM5wVUj/Tvt4znBVSH9u+3jOcFVPPl77eM5wVUvv6B2o2nsjPz5YHajaeyM1b3gdqNp7Izvv6B2o2nsjNw/IHacViyM5r4gdpxWLIzVveB2nFYsjOO/YHacViyM3D877dyGAVUhPrvt3IYBVTj/e+3chgFVJr477dyGAVUjv0az4znUogP/RrPjOdSiIf2Gs+M51KI7P8az4znUoi+/v//jadSiOz///+Np1KIvv7//42nUois+v//jadSiHD8//9xWFKIZfL//3FYUoiO/f//cVhSiKz6//9xWFKIcPwaz3IYUog+9RrPchhSiOP9Gs9yGFKIZfIaz3IYUoiO/e+3jOeevAn577eM5568D/3vt4znnrxQ4++3jOeevOz/gdqNp/HcUOOB2o2n8dwt0oHajafx3Oz/gdqNp/HcrPqB2nFY8dxK14HacVjx3C3SgdpxWPHcZfKB2nFY8dys+u+3chievEXx77dyGJ68PvXvt3IYnrxK1++3chievGXy/3+M50jSCfn/f4znSNJQ4/9/jOdI0h7v/3+M50jSXcL/f42n//9Q4/9/jaf//y3S/3+Np///XcL/f42n//8wsf9/cVj//0rX/39xWP//LdL/f3FY//8ny/9/cVj//zCx/39yGEjSRfH/f3IYSNJK1/9/chhI0kL5/39yGEjSJ8sPSIznnrwe7w9IjOeevFruD0iM5568XcIPSIznnrzEwX0ljafx3F3CfSWNp/HcMLF9JY2n8dzEwX0ljafx3F+wfSVxWPHcJ8t9JXFY8dwwsX0lcVjx3P3CfSVxWPHcX7APSHIYnrxC+Q9IchievLP2D0hyGJ68J8sPSHIYnrz9wuQwjOdSiFru5DCM51KIzffkMIznUojEweQwjOdSiGLeAACNp1KIxMEAAI2nUohi3gAAjadSiF+wAACNp1KIKtAAAHFYUoj9wgAAcVhSiErXAABxWFKIX7AAAHFYUogq0OQwchhSiLP25DByGFKICfHkMHIYUoj9wuQwchhSiErXD0iM5wVUEvwPSIznBVTN9w9IjOcFVNH/D0iM5wVUYt59JY2nsjPR/30ljaeyM5fyfSWNp7IzYt59JY2nsjMq0H0lcViyM0PqfSVxWLIzl/J9JXFYsjNK130lcViyMyrQD0hyGAVUZ/QPSHIYBVQJ8Q9IchgFVEPqD0hyGAVUStf/f42npRDz5f9/jaelEFb3/3+Np6UQ0f//f42npRCX8v9/cVilEJr4/39xWKUQVvf/f3FYpRBD6v9/cVilEJfyDxvCcPEp/78PG8Jw8Sn//w8bpinxKf+/DxumKfEp////f42jAAD//8Gb961uNCr/wZv3rQAA///Bm/etAAAq/0CnG8duNCr/QKcbx240Kv9ApxvHAAD//0CnG8cAACr/QKcbxwAAKv/Bmz/gbjQ4+cGbP+BuNCr/wZs/4AAA///Bmz/gAAA4+cGbP+AAACr//3+p6m40OPn/f6nqbjRB8P9/qeoAAP///3+p6gAAOPn/f6nqAABB8D1kP+BuNEHwPWQ/4G40acY9ZD/gAAD//z1kP+AAAEHwPWQ/4AAAaca+WBvHbjRpxr5YG8cAAP//vlgbxwAAacY9ZPetAAD//w8bpikAAP//DxumKQAA//8PG8JwAAD//w8bwnAAAP//7+SmKfEp/7/v5KYp8Sn//+/kpinxKf//7+TCcPEp/7/v5MJw8Sn//+/kwnDxKf//7+SmKQAA///v5KYpAAD//+/kpikAAP//7+TCcAAA///v5MJwAAD//+/kwnAAAP//+YvGr/24QQevM+kOOT+sCQCGwbOzvs8OpH3xu/F0QL79uEEHib/DNbO+zw4/WgPACkA97xEy3criRoL4y04L4al7rEsKQD3vm4gqSD+RFkYsdCVQ4kaC+PjIKPZDvMD8/bhBBzk/rAmJv8M1BrNZoYm/wzVRxRtTBrNZoUTJOnoRMt3KUcUbUzEg8ctEyTp6CkA97z+RFkYRMt3KMSDxy68z6Q45P6wJx6UUmgazWaHHpRSaBrNZobKxFXxEyTp6sp+iXjEg8cuysRV8RMk6epuIKkg/kRZGsp+iXjEg8cv5i8avrzPpDhWZWpPHpRSaFZlakyyTlHPHpRSasrEVfD2A3Vosk5Rzsp+iXrKxFXype6xLm4gqSD2A3Vqyn6Je+YvGrxWZWpMAhsGz9orCphWZWpMsk5Rz9orCphdvGpo9gN1aLJOUc/hcwXMXbxqaqXusSz2A3VosdCVQ+FzBcwCGwbOkffG79orCpq+Dncf2isKmF28amq+DnceSd/bq+FzBcxdvGpp3Rxz+knf26ix0JVD4yCj2+FzBc3dHHP6kffG78XRAvq+DnceicJzJr4Odx6JwnMmSd/bqFnch8XdHHP7sWuX/knf26hZ3IfH4yCj2Q7zA/HdHHP7sWuX/s77PDvF0QL4/WgPAonCcyT9aA8BWUQ3IonCcyRZ3IfHLTgvhVlENyOxa5f8WdyHx4kaC+EO8wPzLTgvh7Frl/4m/wzVRxRtTP1oDwFZRDcgRMt3KUcUbU8tOC+FWUQ3I/3//f/9//7//f/9//3//P/8//7/Kshlq/z//v8qyGWrmFcoyyrIZav8//7/mFcoyyrIZalA3mg/mFcoy/z//v1A3mg/mFcoyUDeaD754UL3/P/+/UDeaD754UL2+eFC9sX7A2v8//7++eFC9sX7A2rF+wNr/P/+/sX7A2v8//7//P/+//3//P/8//7//f/+//3//f/9//z//v/9//3//f/9//7//v/9//z//v/9//z//v/9//z//v/9//7//v/9/")
+}, {
+"aabb": AABB(-0.18809128, 0.24000013, -0.35999998, 0.49242938, 0.08000016, 0.64),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("FwASABYAFwAUABIAFQAOABMAFQAQAA4AEQALAA8AEQANAAsADAAHAAoADAAJAAcACAACAAYACAAEAAIABQAAAAMABQABAAAA"),
+"material": SubResource("StandardMaterial3D_sx721"),
+"name": "paint",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("VRL//yLUYscAAAAAjOdix8hh////52/hyGH////nYsfIYQAA//9v4chhAAD//2LHOrH//yLUb+E6sf//ItR3+5DDAACM52/hkMMAAIznd/tU4v//IqB3+1Ti//8ioB79//8AAI2nd/v//wAAjace/VTi///cXxf+VOL//9xfHv3//wAAcVgX/v//AABxWB79OrH//9wrL+g6sf//3CsX/pDDAAByGC/okMMAAHIYF/7IYf///xcv6MhhAAAAAC/owYw8pMGMPKQnlx6WwYw8pCeXHpbBjDykJ5celtigYpknlx6W2KBimdigYpkNIcEp2KBimQ0hwSnpsRmoDSHBKemxGagNIcEpFb40L+mxGagVvjQv6bEZqBW+NC8VvjQv")
+}, {
+"aabb": AABB(-0.3043381, 0.19, -0.34000003, 0.5516128, 0.1300003, 0.56000006),
+"format": 34896613383,
+"index_count": 48,
+"index_data": PackedByteArray("FgAZABcAFgAYABkADAAGAAsADAAIAAYACQACAAcACQAEAAIAEAASABEAEgAAABQAAAAKAAUACgAOAA0ADgAQAA8AEAAAABIAAAAOAAoAAAAQAA4AAwAVAAEAAwATABUA"),
+"material": SubResource("StandardMaterial3D_hbsr4"),
+"name": "glow_amber",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 26,
+"vertex_data": PackedByteArray("exr//2lk//97Gv//aWT/6nsa//9pZBvQAAB1Yu9b/+oAAHVi71sb0Hsa///erf//exr//96tJ8F7Gv//3q0b0AAAdWJYtifBAAB1Yli2G9BQRv//S+n//1BG//9L6SfB8jV1Ynz/J8E9jf///////ynU//9L6f///////96t////////aWT//ynU///8KP//PY3//0kS///yNXViyxL/6lBG///8KP//UEb///wo/+o9jQAAti04+T2NAAAAADj5NaRfKLYtOPk1pF8oAAA4+f9//78EaQ3EK3yUzARpDcQrfJTM/3//v/eFTL0rfJTM94VMvSt8lMz/f/+/94VMvfeFTL3/f/+//3//v/9//7//f/+//3//v/9//78EaQ3E/3//vwRpDcSaj65Imo+uSJqPrkiaj65I")
+}, {
+"aabb": AABB(-0.3043381, -0.05000002, -0.35999998, 0.6086762, 0.38, 0.64),
+"format": 34896613383,
+"index_count": 66,
+"index_data": PackedByteArray("DgAIAA8ADgAKAAgADQAHAAkABwAFAAYABQADAAQAAwABAAIAAQANAAAADQAFAAcABQABAAMABQANAAEADAAhAAsADAAgACEAGQAfABoAGQAdAB8AHAASAB4AHAARABIAFwAbABgAGwATABAAEwAVABQAFQAXABYAFwATABsAEwAXABUA"),
+"material": SubResource("StandardMaterial3D_rpfuy"),
+"name": "metal",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 34,
+"vertex_data": PackedByteArray("AABdw3FY//8AAF3Djaf//+QwXcOM5////39dw/////8az13DjOf/////XcONp/////9dw3FY//8az13Dchj///9/Qvn/F4z8/39dwwAA////f13DAACM/Es0UF7/J/+/SzQAAP8n/7/kMF3Dchj//+QwXcNyGIz8uT9C+dwrjPz/f66h/y//v/9/rqH/L0Hw/3+uof8HQfDQlH6v/y//v3Cd1tD/L/+/0JQv8v8v/7//f////y//vy5rL/L/L/+/jmLW0P8v/7+OYtbQ/y9pxo5i1tD/B2nGLmt+r/8v/78ua36v/y9B8C5rfq//L2nGLmt+r/8HQfAua36v/wdpxks0AAD/B/+/SzRQXv8H/7//f/8//3//P/9//z//f/8//3//P/9//z//f/8//3//PyDA2yX/f/8/IMDbJf9/////f////3//PyDA2yUgwNsl/3//f63Cvvitwr74/3//f/9//3//f/9//3//f/9//3//f/9/PaWw/j2lsP7/f/9/rcK++D2lsP6twr74PaWw/v9/////f///")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="Animation" id="Animation_sek8n"]
+resource_name = "attack"
+length = 1.4583334
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("boss_foreman/pelvis")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 1.35, 0, 0.033333335, 1, 0, 1.35, 0, 0.06666667, 1, 0, 1.35, 0, 0.1, 1, 0, 1.35, 0, 0.13333334, 1, 0, 1.35, 0, 0.16666667, 1, 0, 1.35, 0, 0.2, 1, 0, 1.35, 0, 0.23333333, 1, 0, 1.35, 0, 0.26666668, 1, 0, 1.35, 0, 0.3, 1, 0, 1.35, 0, 0.33333334, 1, 0, 1.35, 0, 0.36666667, 1, 0, 1.35, 0, 0.4, 1, 0, 1.35, 0, 0.43333334, 1, 0, 1.35, 0, 0.46666667, 1, 0, 1.35, 0, 0.5, 1, 0, 1.35, 0, 0.53333336, 1, 0, 1.35, 0, 0.56666666, 1, 0, 1.35, 0, 0.6, 1, 0, 1.35, 0, 0.6333333, 1, 0, 1.35, 0, 0.6666667, 1, 0, 1.35, 0, 0.7, 1, 0, 1.35, 0, 0.73333335, 1, 0, 1.35, 0, 0.76666665, 1, 0, 1.35, 0, 0.8, 1, 0, 1.3362243, 0, 0.8333333, 1, 0, 1.2811214, 0, 0.8666667, 1, 0, 1.221821, 0, 0.9, 1, 0, 1.2033231, 0, 0.93333334, 1, 0, 1.2005248, 0, 0.96666664, 1, 0, 1.2, 0, 1, 1, 0, 1.2, 0, 1.0333333, 1, 0, 1.2, 0, 1.0666667, 1, 0, 1.2, 0, 1.1, 1, 0, 1.2, 0, 1.1333333, 1, 0, 1.2001436, 0, 1.1666666, 1, 0, 1.2007176, 0, 1.2, 1, 0, 1.2047354, 0, 1.2333333, 1, 0, 1.2169014, 0, 1.2666667, 1, 0, 1.2367468, 0, 1.3, 1, 0, 1.262003, 0, 1.3333334, 1, 0, 1.2886019, 0, 1.3666667, 1, 0, 1.3126848, 0, 1.4, 1, 0, 1.3321643, 0, 1.4333333, 1, 0, 1.3446821, 0, 1.4583334, 1, 0, 1.35, 0)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("boss_foreman/pelvis/torso")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.0008986895, 0, 0, 0.9999996, 0.1, 1, 0.0031855204, 0, 0, 0.999995, 0.13333334, 1, 0.007023186, 0, 0, 0.9999753, 0.16666667, 1, 0.012247542, 0, 0, 0.9999251, 0.2, 1, 0.018996613, 0, 0, 0.99981964, 0.23333333, 1, 0.026643645, 0, 0, 0.99964505, 0.26666668, 1, 0.03501743, 0, 0, 0.9993868, 0.3, 1, 0.04394901, 0, 0, 0.9990338, 0.33333334, 1, 0.053271793, 0, 0, 0.99858004, 0.36666667, 1, 0.06283862, 0, 0, 0.9980237, 0.4, 1, 0.0723511, 0, 0, 0.9973793, 0.43333334, 1, 0.081552915, 0, 0, 0.99666905, 0.46666667, 1, 0.09022238, 0, 0, 0.99592173, 0.5, 1, 0.09817239, 0, 0, 0.9951695, 0.53333336, 1, 0.10552859, 0, 0, 0.99441636, 0.56666666, 1, 0.112332806, 0, 0, 0.9936707, 0.6, 1, 0.11714192, 0, 0, 0.9931152, 0.6333333, 1, 0.11920424, 0, 0, 0.99286985, 0.6666667, 1, 0.1184555, 0, 0, 0.9929594, 0.7, 1, 0.113212645, 0, 0, 0.99357086, 0.73333335, 1, 0.095295146, 0, 0, 0.9954491, 0.76666665, 1, 0.05688301, 0, 0, 0.99838084, 0.8, 1, -0.004819059, 0, 0, 0.99998844, 0.8333333, 1, -0.08726657, 0, 0, 0.996185, 0.8666667, 1, -0.13684772, 0, 0, 0.9905922, 0.9, 1, -0.15299655, 0, 0, 0.9882268, 0.93333334, 1, -0.15589178, 0, 0, 0.98777413, 0.96666664, 1, -0.15643449, 0, 0, 0.98768836, 1, 1, -0.1564345, 0, 0, 0.9876884, 1.0333333, 1, -0.1564345, 0, 0, 0.9876884, 1.0666667, 1, -0.1564345, 0, 0, 0.9876884, 1.1, 1, -0.15643449, 0, 0, 0.98768836, 1.1333333, 1, -0.15628608, 0, 0, 0.9877119, 1.1666666, 1, -0.15569232, 0, 0, 0.9878056, 1.2, 1, -0.15153474, 0, 0, 0.988452, 1.2333333, 1, -0.1389296, 0, 0, 0.9903023, 1.2666667, 1, -0.11832067, 0, 0, 0.9929755, 1.3, 1, -0.09202008, 0, 0, 0.9957572, 1.3333334, 1, -0.06425186, 0, 0, 0.9979337, 1.3666667, 1, -0.039066534, 0, 0, 0.9992367, 1.4, 1, -0.018676462, 0, 0, 0.9998256, 1.4333333, 1, -0.005568908, 0, 0, 0.99998456, 1.4583334, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.0077029746, 0.00064187945, -8.241169e-06, 0.9999702, 0.1, 1, 0.027300987, 0.0022737484, -8.8269924e-05, 0.9996247, 0.13333334, 1, 0.060161892, 0.005004514, -0.00034349487, 0.9981761, 0.16666667, 1, 0.104784854, 0.008700189, -0.0009167296, 0.9944564, 0.2, 1, 0.16210343, 0.01337959, -0.0022688531, 0.98668057, 0.23333333, 1, 0.22637677, 0.018505946, -0.004450835, 0.9738538, 0.26666668, 1, 0.29562467, 0.023842387, -0.0075673033, 0.9549766, 0.3, 1, 0.36778668, 0.029142633, -0.0116762705, 0.9293801, 0.33333334, 1, 0.44078714, 0.034157213, -0.016788568, 0.8968044, 0.36666667, 1, 0.5127311, 0.03846453, -0.023166776, 0.85737425, 0.4, 1, 0.5808139, 0.041938104, -0.030239549, 0.8123928, 0.43333334, 1, 0.6429633, 0.04446637, -0.037678123, 0.7636762, 0.46666667, 1, 0.69781834, 0.046029538, -0.045163214, 0.7133661, 0.5, 1, 0.7446916, 0.04669322, -0.052390523, 0.66370875, 0.53333336, 1, 0.7849294, 0.046464942, -0.059442207, 0.6149744, 0.56666666, 1, 0.8193252, 0.0456601, -0.066080816, 0.5676748, 0.6, 1, 0.84193283, 0.044790957, -0.07078621, 0.5330407, 0.6333333, 1, 0.8511817, 0.044309266, -0.07282472, 0.51790255, 0.6666667, 1, 0.84785545, 0.04449786, -0.072079696, 0.52341723, 0.7, 1, 0.82357055, 0.045560632, -0.06691227, 0.5614075, 0.73333335, 1, 0.6420653, 0.044227716, -0.041642882, 0.76423943, 0.76666665, 1, 0.36013043, 0.029866662, -0.015244636, 0.93229914, 0.8, 1, 0.13618676, 0.00923694, -0.001261748, 0.9906394, 0.8333333, 1, 0.14020249, 0.0013985991, -0.00019803972, 0.99012184, 0.8666667, 1, 0.14739715, 0.00027972317, -3.961143e-05, 0.9890774, 0.9, 1, 0.15256129, 2.800127e-10, -3.809099e-09, 0.988294, 0.93333334, 1, 0.15545677, 2.800123e-10, -2.3021025e-09, 0.9878428, 0.96666664, 1, 0.15643449, 1.8950601e-10, 1.31388424e-11, 0.98768836, 1, 1, 0.1564345, 9.475315e-10, 6.569431e-11, 0.9876884, 1.0333333, 1, 0.1564345, 1.8950631e-10, 3.0305212e-09, 0.9876884, 1.0666667, 1, 0.1564345, 2.8101555e-17, 3.771728e-09, 0.9876884, 1.1, 1, 0.15643449, 2.8101552e-17, 3.7717274e-09, 0.98768836, 1.1333333, 1, 0.15628608, -9.428195e-11, 3.771638e-09, 0.9877119, 1.1666666, 1, 0.15569232, -4.7140986e-10, 3.771279e-09, 0.9878056, 1.2, 1, 0.15153472, 2.8253946e-10, 7.542571e-10, 0.988452, 1.2333333, 1, 0.1389296, 1.47685e-10, 3.899173e-09, 0.9903023, 1.2666667, 1, 0.11832068, 1.5232297e-10, 3.4650658e-09, 0.9929755, 1.3, 1, 0.09202009, 3.2775455e-10, 2.6234287e-10, 0.9957572, 1.3333334, 1, 0.064251885, -2.9164093e-10, 5.6541896e-09, 0.9979337, 1.3666667, 1, 0.039066546, 4.076019e-10, -4.1923385e-09, 0.9992367, 1.4, 1, 0.018676458, -1.861642e-10, -4.233492e-09, 0.9998256, 1.4333333, 1, 0.0055688997, -8.847835e-10, -3.4995784e-11, 0.99998456, 1.4583334, 1, -7.392373e-09, -1.1641532e-09, 3.8417056e-09, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.010591497, -2.814231e-13, 8.7330915e-12, 0.999944, 0.1, 1, 0.037534874, 2.636524e-12, 5.54233e-11, 0.99929535, 0.13333334, 1, 0.08267945, 5.843278e-12, 9.342822e-11, 0.9965762, 0.16666667, 1, 0.14384887, 3.5969644e-14, 2.5460268e-13, 0.9895997, 0.2, 1, 0.22203602, 5.6783224e-12, -1.3182107e-12, 0.97503847, 0.23333333, 1, 0.30891448, 1.5237514e-10, 4.4792184e-10, 0.95108986, 0.26666668, 1, 0.40116638, 1.4575012e-10, 3.4830838e-10, 0.9160053, 0.3, 1, 0.4952629, -7.661451e-12, -2.006505e-10, 0.8687432, 0.33333334, 1, 0.5876435, 0, 0, 0.80912006, 0.36666667, 1, 0.67508984, -1.0383756e-09, 1.0383755e-09, 0.73773557, 0.4, 1, 0.7535563, -3.4261732e-10, 5.1999666e-10, 0.65738344, 0.43333334, 1, 0.8204674, 2.0177567e-10, -4.713197e-10, 0.5716934, 0.46666667, 1, 0.87468386, -3.7864414e-10, -8.999253e-10, 0.484694, 0.5, 1, 0.91636246, -2.1325042e-09, 2.05582e-10, 0.4003497, 0.53333336, 1, 0.9477317, 3.5385433e-10, 4.1194468e-11, 0.3190686, 0.56666666, 1, 0.97036153, -7.5178797e-10, -5.713096e-10, 0.24165782, 0.6, 1, 0.98256314, -3.8673764e-10, -5.708425e-10, 0.18592973, 0.6333333, 1, 0.9868194, 1.887562e-09, 4.725968e-11, 0.16182593, 0.6666667, 1, 0.9853422, 1.8903537e-09, 2.3629423e-10, 0.17058954, 0.7, 1, 0.9728306, 1.9166044e-09, 4.73046e-11, 0.23151834, 0.73333335, 1, 0.8198017, 8.092516e-10, 7.7343265e-10, 0.57264763, 0.76666665, 1, 0.48556176, 4.789612e-12, 1.599708e-09, 0.8742024, 0.8, 1, 0.18625335, 6.8638623e-12, 8.1964485e-10, 0.98250186, 0.8333333, 1, 0.18975204, -1.1680114e-11, -3.8988324e-09, 0.9818321, 0.8666667, 1, 0.1966296, -3.8241862e-10, -7.797749e-10, 0.9804779, 0.9, 1, 0.20248494, -1.0548715e-09, -2.3525575e-09, 0.9792855, 0.93333334, 1, 0.20630962, -1.0552529e-09, -2.3525506e-09, 0.9784869, 0.96666664, 1, 0.20791171, -4.732323e-10, -7.386524e-10, 0.9781476, 1, 1, 0.20791171, -4.6190385e-10, -3.6932675e-09, 0.97814757, 1.0333333, 1, 0.20791176, -8.540841e-10, -7.386535e-10, 0.9781476, 1.0666667, 1, 0.20791176, -9.521292e-10, 0, 0.97814757, 1.1, 1, 0.20791176, -9.521292e-10, 0, 0.9781476, 1.1333333, 1, 0.20771578, -7.617034e-10, 0, 0.9781893, 1.1666666, 1, 0.2069317, 0, 0, 0.9783554, 1.2, 1, 0.20143983, -7.6043494e-10, 3.0417397e-09, 0.97950095, 1.2333333, 1, 0.18477271, -2.7161998e-10, 2.7819151e-09, 0.9827813, 1.2666667, 1, 0.15747312, 5.080445e-10, 2.9170306e-09, 0.98752326, 1.3, 1, 0.122558326, 7.9430823e-10, 3.9711523e-09, 0.9924613, 1.3333334, 1, 0.085623264, -2.1908343e-11, 3.2972045e-09, 0.9963276, 1.3666667, 1, 0.05207841, 1.8207942e-10, -3.73389e-09, 0.99864304, 1.4, 1, 0.024900826, -1.8621346e-10, -2.8430498e-09, 0.99969, 1.4333333, 1, 0.0074251755, -7.450933e-10, 8.9054425e-10, 0.99997246, 1.4583334, 1, -7.392373e-09, -1.1641532e-09, 3.8417056e-09, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.0009628817, -8.526455e-15, 8.731129e-12, 0.9999995, 0.1, 1, -0.0034130584, -3.7233235e-13, 8.731144e-12, 0.99999416, 0.13333334, 1, -0.0075248354, -7.2750513e-13, -6.228636e-15, 0.99997175, 0.16666667, 1, -0.013122317, 5.332023e-16, -3.1142918e-14, 0.99991393, 0.2, 1, -0.020353332, -5.8270337e-12, 1.8647406e-10, 0.9997929, 0.23333333, 1, -0.028546259, -2.0385511e-11, 3.7279171e-10, 0.99959254, 0.26666668, 1, -0.037517536, -4.656469e-11, 9.2410274e-11, 0.99929595, 0.3, 1, -0.04708598, -8.150653e-11, -3.7427725e-10, 0.9988909, 0.33333334, 1, -0.057072904, -1.1660536e-10, 0, 0.99837005, 0.36666667, 1, -0.06732055, 7.003978e-11, 0, 0.9977315, 0.4, 1, -0.077509016, 4.6681287e-11, 1.1214383e-09, 0.99699163, 0.43333334, 1, -0.08736375, 2.331045e-10, 1.1274172e-09, 0.9961765, 0.46666667, 1, -0.096647374, 3.2670877e-10, -3.6937106e-10, 0.9953188, 0.5, 1, -0.10515959, -6.9745776e-10, -1.906641e-09, 0.99445534, 0.53333336, 1, -0.11303516, -1.3949353e-10, -3.813336e-10, 0.99359107, 0.56666666, 1, -0.12031891, 0, 1.1262693e-09, 0.9927353, 0.6, 1, -0.12546651, -3.756142e-10, 1.1262604e-09, 0.992098, 0.6333333, 1, -0.12767382, -7.981711e-10, 3.7556347e-10, 0.9918163, 0.6666667, 1, -0.12687247, -2.3472743e-10, 1.8778197e-09, 0.99191904, 0.7, 1, -0.12126068, -4.6945857e-11, 1.8765074e-09, 0.9926207, 0.73333335, 1, -0.09885259, -5.608895e-10, 1.8723763e-09, 0.99510217, 0.76666665, 1, -0.057704147, -1.1171093e-09, 1.8333459e-09, 0.9983338, 0.8, 1, -0.0017566746, -1.0884368e-09, 1.4257631e-09, 0.99999845, 0.8333333, 1, 0.058984816, 1.1621887e-10, 1.9301807e-11, 0.99825895, 0.8666667, 1, 0.09154414, -1.639656e-10, -2.9915868e-09, 0.9958011, 0.9, 1, 0.10222102, -2.34261e-10, -3.755607e-09, 0.9947617, 0.93333334, 1, 0.10416419, -2.343074e-10, -2.2580253e-09, 0.9945601, 0.96666664, 1, 0.10452851, -1.169991e-10, 7.524454e-10, 0.994522, 1, 1, 0.104528524, 3.5145795e-10, 3.7622323e-09, 0.994522, 1.0333333, 1, 0.10452852, -2.3353708e-11, 7.5244644e-10, 0.994522, 1.0666667, 1, 0.10452852, -1.1705661e-10, 0, 0.994522, 1.1, 1, 0.10452852, -1.1705661e-10, 0, 0.994522, 1.1333333, 1, 0.10442887, -1.4046546e-10, 7.491227e-10, 0.9945324, 1.1666666, 1, 0.1040303, -2.3410085e-10, 3.7456136e-09, 0.9945741, 1.2, 1, 0.101240076, -9.362346e-11, 3.7445367e-09, 0.9948621, 1.2333333, 1, 0.09278664, 3.3570376e-11, -1.4509383e-10, 0.99568605, 1.2666667, 1, 0.07898332, 3.947278e-11, -5.995339e-10, 0.996876, 1.3, 1, 0.061394993, -3.5002102e-11, 2.9934029e-09, 0.9981136, 1.3333334, 1, 0.04285098, 1.3890546e-17, 4.5334474e-09, 0.9990815, 1.3666667, 1, 0.02604803, 5.589418e-10, -3.949053e-09, 0.9996607, 1.4, 1, 0.012451374, 2.7947308e-10, -4.73305e-09, 0.9999225, 1.4333333, 1, 0.0037126106, -4.656625e-10, -7.6839557e-10, 0.9999932, 1.4583334, 1, -7.392373e-09, -1.1641532e-09, 3.8417056e-09, 1)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("boss_foreman/pelvis")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/6/type = "scale_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("boss_foreman/pelvis")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/7/type = "position_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, -0.32, -0.05000007, 0)
+tracks/8/type = "rotation_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/9/type = "scale_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/10/type = "position_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 0.32, -0.05000007, 0)
+tracks/11/type = "rotation_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("boss_foreman/pelvis/torso")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, 0, 0.19999993, 0)
+tracks/14/type = "scale_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("boss_foreman/pelvis/torso")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/15/type = "position_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, -0.85, 0.9000001, -0.05)
+tracks/16/type = "scale_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/17/type = "position_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0.85, 0.9000001, -0.05)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0, 1.05, -0.2)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_y3us4"]
+resource_name = "death"
+length = 2.4583333
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("boss_foreman/pelvis")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 1.35, 0, 0.033333335, 1, 0, 1.35, 0, 0.06666667, 1, 0, 1.3478887, 0, 0.1, 1, 0, 1.3424252, 0, 0.13333334, 1, 0, 1.3331139, 0, 0.16666667, 1, 0, 1.3202047, 0, 0.2, 1, 0, 1.3029978, 0, 0.23333333, 1, 0, 1.2829428, 0, 0.26666668, 1, 0, 1.2602891, 0, 0.3, 1, 0, 1.2352867, 0, 0.33333334, 1, 0, 1.2081856, 0, 0.36666667, 1, 0, 1.1787859, 0, 0.4, 1, 0, 1.1480368, 0, 0.43333334, 1, 0, 1.1161885, 0, 0.46666667, 1, 0, 1.0834906, 0, 0.5, 1, 0, 1.0501933, 0, 0.53333336, 1, 0, 1.0165957, 0, 0.56666666, 1, 0, 0.9831476, 0, 0.6, 1, 0, 0.9500999, 0, 0.6333333, 1, 0, 0.9177034, 0, 0.6666667, 1, 0, 0.8862082, 0, 0.7, 1, 0, 0.85640526, 0, 0.73333335, 1, 0, 0.82824445, 0, 0.76666665, 1, 0, 0.8019929, 0, 0.8, 1, 0, 0.7779112, 0, 0.8333333, 1, 0, 0.75625384, 0, 0.8666667, 1, 0, 0.7382006, 0, 0.9, 1, 0, 0.7231996, 0, 0.93333334, 1, 0, 0.7117395, 0, 0.96666664, 1, 0, 0.7041556, 0, 1, 1, 0, 0.7006297, 0, 1.0333333, 1, 0, 0.700126, 0, 1.0666667, 1, 0, 0.70000005, 0, 1.1, 1, 0, 0.70000005, 0, 1.1333333, 1, 0, 0.70000005, 0, 1.1666666, 1, 0, 0.70000005, 0, 1.2, 1, 0, 0.70000005, 0, 1.2333333, 1, 0, 0.6998955, -0.00013069417, 1.2666667, 1, 0, 0.69933784, -0.0008277297, 1.3, 1, 0, 0.6978379, -0.0027027002, 1.3333334, 1, 0, 0.6947655, -0.0065431595, 1.3666667, 1, 0, 0.68938816, -0.013264842, 1.4, 1, 0, 0.6827453, -0.02156841, 1.4333333, 1, 0, 0.67489916, -0.031376094, 1.4666667, 1, 0, 0.6658893, -0.042638395, 1.5, 1, 0, 0.65573287, -0.05533393, 1.5333333, 1, 0, 0.644214, -0.06973258, 1.5666667, 1, 0, 0.631816, -0.08523001, 1.6, 1, 0, 0.61861664, -0.10172922, 1.6333333, 1, 0, 0.6046917, -0.1191354, 1.6666666, 1, 0, 0.5901155, -0.13735564, 1.7, 1, 0, 0.57482904, -0.15646373, 1.7333333, 1, 0, 0.5591298, -0.1760878, 1.7666667, 1, 0, 0.5430963, -0.19612962, 1.8, 1, 0, 0.5268072, -0.21649101, 1.8333334, 1, 0, 0.51034075, -0.23707402, 1.8666667, 1, 0, 0.4937956, -0.25775555, 1.9, 1, 0, 0.47730947, -0.27836323, 1.9333333, 1, 0, 0.4609611, -0.29879862, 1.9666667, 1, 0, 0.44482926, -0.31896347, 2, 1, 0, 0.4289926, -0.3387593, 2.0333333, 1, 0, 0.41370708, -0.3578662, 2.0666666, 1, 0, 0.39895287, -0.37630898, 2.1, 1, 0, 0.38480878, -0.3939891, 2.1333334, 1, 0, 0.37135348, -0.4108082, 2.1666667, 1, 0, 0.35866582, -0.42666775, 2.2, 1, 0, 0.34715894, -0.44105133, 2.2333333, 1, 0, 0.33665586, -0.45418015, 2.2666667, 1, 0, 0.32723525, -0.4659559, 2.3, 1, 0, 0.3189758, -0.47628027, 2.3333333, 1, 0, 0.3119562, -0.48505473, 2.3666666, 1, 0, 0.30674732, -0.49156585, 2.4, 1, 0, 0.3030145, -0.4962319, 2.4333334, 1, 0, 0.3008365, -0.49895445, 2.4583333, 1, 0, 0.30000007, -0.5)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("boss_foreman/pelvis")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, 0, 1, 0.1, 1, 0, 0, 0, 1, 0.13333334, 1, 0, 0, 0, 1, 0.16666667, 1, 0, 0, 0, 1, 0.2, 1, 0, 0, 0, 1, 0.23333333, 1, 0, 0, 0, 1, 0.26666668, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0, 1, 0.33333334, 1, 0, 0, 0, 1, 0.36666667, 1, 0, 0, 0, 1, 0.4, 1, 0, 0, 0, 1, 0.43333334, 1, 0, 0, 0, 1, 0.46666667, 1, 0, 0, 0, 1, 0.5, 1, 0, 0, 0, 1, 0.53333336, 1, 0, 0, 0, 1, 0.56666666, 1, 0, 0, 0, 1, 0.6, 1, 0, 0, 0, 1, 0.6333333, 1, 0, 0, 0, 1, 0.6666667, 1, 0, 0, 0, 1, 0.7, 1, 0, 0, 0, 1, 0.73333335, 1, 0, 0, 0, 1, 0.76666665, 1, 0, 0, 0, 1, 0.8, 1, 0, 0, 0, 1, 0.8333333, 1, 0, 0, 0, 1, 0.8666667, 1, 0, 0, 0, 1, 0.9, 1, 0, 0, 0, 1, 0.93333334, 1, 0, 0, 0, 1, 0.96666664, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1.0333333, 1, 0, 0, 0, 1, 1.0666667, 1, 0, 0, 0, 1, 1.1, 1, 0, 0, 0, 1, 1.1333333, 1, 0, 0, 0, 1, 1.1666666, 1, 0, 0, 0, 1, 1.2, 1, 0, 0, 0, 1, 1.2333333, 1, -0.00015967304, 0, 0, 1, 1.2666667, 1, -0.0010112623, 0, 0, 0.9999995, 1.3, 1, -0.003301965, 0, 0, 0.9999946, 1.3333334, 1, -0.007993892, 0, 0, 0.99996805, 1.3666667, 1, -0.016205352, 0, 0, 0.99986875, 1.4, 1, -0.026347732, 0, 0, 0.99965286, 1.4333333, 1, -0.038323745, 0, 0, 0.99926543, 1.4666667, 1, -0.052069083, 0, 0, 0.9986436, 1.5, 1, -0.06755169, 0, 0, 0.9977158, 1.5333333, 1, -0.08509141, 0, 0, 0.9963731, 1.5666667, 1, -0.103940025, 0, 0, 0.9945836, 1.6, 1, -0.123965986, 0, 0, 0.99228656, 1.6333333, 1, -0.14503801, 0, 0, 0.98942614, 1.6666666, 1, -0.16702504, 0, 0, 0.9859527, 1.7, 1, -0.18999445, 0, 0, 0.9817852, 1.7333333, 1, -0.21347627, 0, 0, 0.97694826, 1.7666667, 1, -0.23733115, 0, 0, 0.9714289, 1.8, 1, -0.26142055, 0, 0, 0.965225, 1.8333334, 1, -0.2856078, 0, 0, 0.9583466, 1.8666667, 1, -0.30972886, 0, 0, 0.950825, 1.9, 1, -0.33356708, 0, 0, 0.9427264, 1.9333333, 1, -0.35699734, 0, 0, 0.9341055, 1.9666667, 1, -0.37989932, 0, 0, 0.92502785, 2, 1, -0.40215793, 0, 0, 0.9155703, 2.0333333, 1, -0.423419, 0, 0, 0.905934, 2.0666666, 1, -0.44372243, 0, 0, 0.8961643, 2.1, 1, -0.4629749, 0, 0, 0.8863715, 2.1333334, 1, -0.48108935, 0, 0, 0.87667155, 2.1666667, 1, -0.49798444, 0, 0, 0.867186, 2.2, 1, -0.5131457, 0, 0, 0.8583016, 2.2333333, 1, -0.52684623, 0, 0, 0.8499607, 2.2666667, 1, -0.5390196, 0, 0, 0.84229326, 2.3, 1, -0.5496008, 0, 0, 0.8354275, 2.3333333, 1, -0.5585248, 0, 0, 0.8294878, 2.3666666, 1, -0.5651055, 0, 0, 0.8250187, 2.4, 1, -0.5697994, 0, 0, 0.8217839, 2.4333334, 1, -0.5725297, 0, 0, 0.819884, 2.4583333, 1, -0.5735765, 0, 0, 0.819152)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.0022676254, -0.00014172592, 5.3563815e-07, 0.99999744, 0.1, 1, 0.008135631, -0.0005084501, 5.9159383e-06, 0.9999668, 0.13333334, 1, 0.018135525, -0.0011332819, 2.3560395e-05, 0.9998349, 0.16666667, 1, 0.03199618, -0.0019990809, 6.399584e-05, 0.999486, 0.2, 1, 0.050460927, -0.0031508948, 0.00016454427, 0.99872106, 0.23333333, 1, 0.0719598, -0.0044889064, 0.0003358241, 0.9973974, 0.26666668, 1, 0.0962031, -0.005992584, 0.00059524697, 0.99534357, 0.3, 1, 0.122892454, -0.007640309, 0.00095947715, 0.99239016, 0.33333334, 1, 0.15172042, -0.009409363, 0.0014443794, 0.98837763, 0.36666667, 1, 0.18284541, -0.011296513, 0.002116927, 0.9830746, 0.4, 1, 0.21520111, -0.013233688, 0.0029434678, 0.9764757, 0.43333334, 1, 0.24846286, -0.0151952095, 0.0039276695, 0.96851426, 0.46666667, 1, 0.28230563, -0.017155593, 0.0050701853, 0.95915776, 0.5, 1, 0.3164069, -0.019089742, 0.0063686883, 0.94841015, 0.53333336, 1, 0.3504002, -0.020952396, 0.007862668, 0.9363327, 0.56666666, 1, 0.38378406, -0.02272531, 0.0094809085, 0.9230945, 0.6, 1, 0.4162767, -0.024391165, 0.011203691, 0.9088417, 0.6333333, 1, 0.44761488, -0.025935236, 0.0130090155, 0.89375556, 0.6666667, 1, 0.47755665, -0.027345542, 0.014872789, 0.8780494, 0.7, 1, 0.50538045, -0.028572662, 0.01676532, 0.8622606, 0.73333335, 1, 0.5311908, -0.02965038, 0.01862977, 0.8465283, 0.76666665, 1, 0.5548097, -0.0305802, 0.020432722, 0.831164, 0.8, 1, 0.576085, -0.031366255, 0.022141278, 0.81648767, 0.8333333, 1, 0.59488624, -0.032015048, 0.023722956, 0.80282176, 0.8666667, 1, 0.6103101, -0.032504246, 0.025083538, 0.7910979, 0.9, 1, 0.6229502, -0.032882847, 0.026230805, 0.7811298, 0.93333334, 1, 0.6324969, -0.03315443, 0.027117709, 0.7733778, 0.96666664, 1, 0.6387614, -0.033324774, 0.027710574, 0.7681833, 1, 1, 0.6416593, -0.03340099, 0.027988277, 0.7657508, 1.0333333, 1, 0.6420726, -0.03341171, 0.02802806, 0.76540256, 1.0666667, 1, 0.64217585, -0.033414386, 0.028038003, 0.76531535, 1.1, 1, 0.64217585, -0.033414382, 0.028037999, 0.7653153, 1.1333333, 1, 0.6421759, -0.033414386, 0.028038003, 0.76531535, 1.1666666, 1, 0.64217585, -0.033414386, 0.028038, 0.76531535, 1.2, 1, 0.64217585, -0.033414386, 0.028038, 0.76531535, 1.2333333, 1, 0.64208853, -0.033417586, 0.028034188, 0.7653886, 1.2666667, 1, 0.6416229, -0.033434633, 0.028013859, 0.7657791, 1.3, 1, 0.64036894, -0.033480424, 0.02795911, 0.7668278, 1.3333334, 1, 0.63779545, -0.033573948, 0.027846752, 0.76896966, 1.3666667, 1, 0.633274, -0.03373671, 0.02764934, 0.7726975, 1.4, 1, 0.62765825, -0.03393618, 0.027404156, 0.777266, 1.4333333, 1, 0.6209829, -0.03416948, 0.027112698, 0.7826095, 1.4666667, 1, 0.61326134, -0.034434292, 0.026775565, 0.7886748, 1.5, 1, 0.6044862, -0.034728814, 0.026392438, 0.7954206, 1.5333333, 1, 0.5944441, -0.035057686, 0.025953988, 0.8029531, 1.5666667, 1, 0.5835309, -0.035405472, 0.02547751, 0.8109187, 1.6, 1, 0.57179505, -0.035768624, 0.024965111, 0.81923616, 1.6333333, 1, 0.5592856, -0.0361437, 0.024418935, 0.82782674, 1.6666666, 1, 0.5460528, -0.036527373, 0.02384118, 0.83661443, 1.7, 1, 0.532027, -0.036919832, 0.0232288, 0.8456032, 1.7333333, 1, 0.51746845, -0.037312195, 0.022593163, 0.8545898, 1.7666667, 1, 0.50244355, -0.03770162, 0.02193716, 0.86350906, 1.8, 1, 0.48702163, -0.038085442, 0.021263821, 0.8723, 1.8333334, 1, 0.47127563, -0.03846122, 0.020576337, 0.88090676, 1.8666667, 1, 0.45530105, -0.038826298, 0.019878874, 0.8892684, 1.9, 1, 0.43923616, -0.039177496, 0.019177463, 0.89731216, 1.9333333, 1, 0.42316514, -0.039513245, 0.018475788, 0.905002, 1.9666667, 1, 0.40717486, -0.03983223, 0.01777764, 0.91230804, 2, 1, 0.39135474, -0.040133383, 0.017086921, 0.91920555, 2.0333333, 1, 0.3759743, -0.040412705, 0.016415393, 0.925603, 2.0666666, 1, 0.36102927, -0.040671647, 0.015762877, 0.9315338, 2.1, 1, 0.3466144, -0.040909998, 0.015133511, 0.93699306, 2.1333334, 1, 0.3328249, -0.0411277, 0.014531449, 0.94197935, 2.1666667, 1, 0.3197564, -0.041324887, 0.013960867, 0.94649523, 2.2, 1, 0.30785108, -0.04149686, 0.013441069, 0.9504342, 2.2333333, 1, 0.29694182, -0.04164812, 0.01296476, 0.9538988, 2.2666667, 1, 0.28712374, -0.04177914, 0.012536094, 0.9568999, 2.3, 1, 0.2784909, -0.041890386, 0.012159175, 0.95944786, 2.3333333, 1, 0.27113622, -0.041982263, 0.011838059, 0.96155214, 2.3666666, 1, 0.26566833, -0.042048853, 0.011599329, 0.9630773, 2.4, 1, 0.26174453, -0.04209574, 0.011428014, 0.9641511, 2.4333334, 1, 0.2594531, -0.04212277, 0.011327968, 0.9647702, 2.4583333, 1, 0.2585727, -0.042133085, 0.011289528, 0.96500653)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.0024093513, 0, 0, 0.9999972, 0.1, 1, 0.008644099, 0, 0, 0.9999627, 0.13333334, 1, 0.019268878, 0, 0, 0.9998144, 0.16666667, 1, 0.033995245, 0, 0, 0.999422, 0.2, 1, 0.053612083, 0, 0, 0.9985618, 0.23333333, 1, 0.07644962, 0, 0, 0.9970735, 0.26666668, 1, 0.10219741, 0, 0, 0.9947642, 0.3, 1, 0.1305346, 0, 0, 0.99144375, 0.33333334, 1, 0.16112974, 0, 0, 0.98693323, 0.36666667, 1, 0.19414482, 0, 0, 0.9809729, 0.4, 1, 0.22844073, 0, 0, 0.9735579, 0.43333334, 1, 0.26366568, 0, 0, 0.96461415, 0.46666667, 1, 0.29946736, 0, 0, 0.95410657, 0.5, 1, 0.33549663, 0, 0, 0.9420414, 0.53333336, 1, 0.3713599, 0, 0, 0.9284891, 0.56666666, 1, 0.4065215, 0, 0, 0.9136412, 0.6, 1, 0.4406808, 0, 0, 0.897664, 0.6333333, 1, 0.47355884, 0, 0, 0.8807623, 0.6666667, 1, 0.5049022, 0, 0, 0.8631766, 0.7, 1, 0.5339616, 0, 0, 0.8455088, 0.73333335, 1, 0.5608528, 0, 0, 0.82791555, 0.76666665, 1, 0.58539987, 0, 0, 0.8107447, 0.8, 1, 0.60745645, 0, 0, 0.794353, 0.8333333, 1, 0.6269012, 0, 0, 0.77909875, 0.8666667, 1, 0.64281803, 0, 0, 0.7660189, 0.9, 1, 0.6558365, 0, 0, 0.7549031, 0.93333334, 1, 0.6656528, 0, 0, 0.74626166, 0.96666664, 1, 0.6720863, 0, 0, 0.74047285, 1, 1, 0.6750604, 0, 0, 0.73776245, 1.0333333, 1, 0.67548424, 0, 0, 0.7373744, 1.0666667, 1, 0.67559016, 0, 0, 0.7372774, 1.1, 1, 0.67559016, 0, 0, 0.7372774, 1.1333333, 1, 0.67559016, 0, 0, 0.7372774, 1.1666666, 1, 0.67559016, 0, 0, 0.7372774, 1.2, 1, 0.67559016, 0, 0, 0.7372774, 1.2333333, 1, 0.6754893, 0, 0, 0.7373698, 1.2666667, 1, 0.674951, 0, 0, 0.7378626, 1.3, 1, 0.67350096, 0, 0, 0.73918647, 1.3333334, 1, 0.6705226, 0, 0, 0.7418892, 1.3666667, 1, 0.66528386, 0, 0, 0.7465905, 1.4, 1, 0.6587669, 0, 0, 0.7523471, 1.4333333, 1, 0.65100527, 0, 0, 0.7590732, 1.4666667, 1, 0.64200777, 0, 0, 0.7666981, 1.5, 1, 0.6317583, 0, 0, 0.77516544, 1.5333333, 1, 0.61999893, 0, 0, 0.78460264, 1.5666667, 1, 0.6071846, 0, 0, 0.7945609, 1.6, 1, 0.5933662, 0, 0, 0.8049327, 1.6333333, 1, 0.57859635, 0, 0, 0.8156141, 1.6666666, 1, 0.56292987, 0, 0, 0.8265047, 1.7, 1, 0.54628, 0, 0, 0.8376026, 1.7333333, 1, 0.52895296, 0, 0, 0.8486512, 1.7666667, 1, 0.5110265, 0, 0, 0.859565, 1.8, 1, 0.49258366, 0, 0, 0.8702651, 1.8333334, 1, 0.47371265, 0, 0, 0.88067955, 1.8666667, 1, 0.45452955, 0, 0, 0.89073163, 1.9, 1, 0.43520305, 0, 0, 0.90033245, 1.9333333, 1, 0.41583776, 0, 0, 0.90943885, 1.9666667, 1, 0.39654225, 0, 0, 0.91801655, 2, 1, 0.37742797, 0, 0, 0.92603904, 2.0333333, 1, 0.35882464, 0, 0, 0.93340504, 2.0666666, 1, 0.3407317, 0, 0, 0.94016063, 2.1, 1, 0.32326767, 0, 0, 0.9463076, 2.1333334, 1, 0.30655113, 0, 0, 0.9518542, 2.1666667, 1, 0.2907011, 0, 0, 0.95681393, 2.2, 1, 0.2762567, 0, 0, 0.9610839, 2.2333333, 1, 0.2630176, 0, 0, 0.96479106, 2.2666667, 1, 0.25110054, 0, 0, 0.9679611, 2.3, 1, 0.24062084, 0, 0, 0.97061914, 2.3333333, 1, 0.23169214, 0, 0, 0.97278917, 2.3666666, 1, 0.22505395, 0, 0, 0.9743464, 2.4, 1, 0.2202903, 0, 0, 0.97543436, 2.4333334, 1, 0.21750842, 0, 0, 0.9760585, 2.4583333, 1, 0.2164396, 0, 0, 0.976296)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("boss_foreman/pelvis/torso")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.0002834533, 1.0712767e-07, -0.00022676261, 1, 0.1, 1, -0.0010169644, 1.1832069e-06, -0.0008135713, 0.99999917, 0.13333334, 1, -0.0022670596, 4.7124227e-06, -0.0018136462, 0.9999958, 0.16666667, 1, -0.004000181, 1.2801302e-05, -0.0032001392, 0.9999869, 0.2, 1, -0.0063102036, 3.292316e-05, -0.0050481358, 0.99996734, 0.23333333, 1, -0.009002485, 6.7225265e-05, -0.00720191, 0.9999336, 0.26666668, 1, -0.012043366, 0.00011923986, -0.009634511, 0.9998811, 0.3, 1, -0.015399146, 0.00019238648, -0.01231895, 0.99980557, 0.33333334, 1, -0.019036084, 0.0002899716, -0.015228207, 0.9997028, 0.36666667, 1, -0.02298058, 0.00042575866, -0.018383276, 0.99956685, 0.4, 1, -0.027104983, 0.00059331174, -0.021682018, 0.9993973, 0.43333334, 1, -0.031375438, 0.00079379126, -0.02509731, 0.99919224, 0.46666667, 1, -0.035758104, 0.0010278298, -0.028602032, 0.99895066, 0.5, 1, -0.040219147, 0.0012955326, -0.032169063, 0.99867207, 0.53333336, 1, -0.044717785, 0.0016060631, -0.03576556, 0.99835795, 0.56666666, 1, -0.049193837, 0.0019453561, -0.0393435, 0.9980122, 0.6, 1, -0.05361352, 0.0023099617, -0.042875856, 0.9976382, 0.6333333, 1, -0.057943203, 0.002695856, -0.046335727, 0.99724036, 0.6666667, 1, -0.062149476, 0.0030984466, -0.04969642, 0.996824, 0.7, 1, -0.06612643, 0.0035121464, -0.05287315, 0.9964032, 0.73333335, 1, -0.0698815, 0.00392432, -0.055872127, 0.9959817, 0.76666665, 1, -0.073379464, 0.004327356, -0.05866528, 0.9955678, 0.8, 1, -0.076586016, 0.0047134575, -0.061225303, 0.99517024, 0.8333333, 1, -0.079467796, 0.0050746403, -0.063525654, 0.9947983, 0.8666667, 1, -0.081868336, 0.005388518, -0.0654415, 0.99447775, 0.9, 1, -0.08386202, 0.005655311, -0.06703245, 0.9942042, 0.93333334, 1, -0.08538447, 0.005862919, -0.06824724, 0.9939907, 0.96666664, 1, -0.08639168, 0.0060023926, -0.06905083, 0.9938473, 1, 1, -0.086859874, 0.0060679326, -0.069424376, 0.99378014, 1.0333333, 1, -0.08692674, 0.0060773306, -0.069477715, 0.9937705, 1.0666667, 1, -0.08694345, 0.006079679, -0.06949104, 0.993768, 1.1, 1, -0.086943455, 0.0060796794, -0.06949105, 0.99376804, 1.1333333, 1, -0.086943455, 0.0060796794, -0.06949104, 0.993768, 1.1666666, 1, -0.08694345, 0.006079679, -0.06949104, 0.993768, 1.2, 1, -0.08694345, 0.0060796794, -0.06949104, 0.993768, 1.2333333, 1, -0.08694347, 0.00607968, -0.06949105, 0.993768, 1.2666667, 1, -0.08694346, 0.0060796794, -0.06949105, 0.993768, 1.3, 1, -0.08694343, 0.0060796784, -0.069491036, 0.99376804, 1.3333334, 1, -0.08694343, 0.006079678, -0.06949104, 0.993768, 1.3666667, 1, -0.086943455, 0.00607968, -0.06949106, 0.993768, 1.4, 1, -0.086943455, 0.006079679, -0.06949105, 0.993768, 1.4333333, 1, -0.08694345, 0.006079678, -0.06949104, 0.99376804, 1.4666667, 1, -0.086943425, 0.0060796766, -0.06949102, 0.993768, 1.5, 1, -0.08694343, 0.00607968, -0.06949104, 0.993768, 1.5333333, 1, -0.08694343, 0.00607968, -0.06949104, 0.993768, 1.5666667, 1, -0.08694344, 0.0060796794, -0.06949104, 0.993768, 1.6, 1, -0.08694344, 0.006079678, -0.06949104, 0.993768, 1.6333333, 1, -0.08694344, 0.0060796775, -0.069491036, 0.99376804, 1.6666666, 1, -0.08694344, 0.0060796756, -0.069491036, 0.99376804, 1.7, 1, -0.08694345, 0.0060796775, -0.06949104, 0.993768, 1.7333333, 1, -0.08694345, 0.0060796784, -0.06949104, 0.993768, 1.7666667, 1, -0.086943425, 0.0060796775, -0.06949104, 0.993768, 1.8, 1, -0.08694341, 0.0060796766, -0.069491036, 0.99376804, 1.8333334, 1, -0.08694345, 0.006079679, -0.06949104, 0.993768, 1.8666667, 1, -0.08694344, 0.0060796775, -0.06949104, 0.993768, 1.9, 1, -0.08694344, 0.0060796784, -0.06949104, 0.993768, 1.9333333, 1, -0.08694345, 0.006079679, -0.06949104, 0.993768, 1.9666667, 1, -0.086943455, 0.006079679, -0.06949104, 0.993768, 2, 1, -0.086943455, 0.0060796784, -0.069491036, 0.99376804, 2.0333333, 1, -0.086943425, 0.006079676, -0.069491036, 0.993768, 2.0666666, 1, -0.0869434, 0.0060796775, -0.06949104, 0.9937681, 2.1, 1, -0.0869434, 0.0060796775, -0.06949103, 0.99376804, 2.1333334, 1, -0.08694343, 0.006079679, -0.06949104, 0.9937681, 2.1666667, 1, -0.08694346, 0.006079682, -0.06949106, 0.993768, 2.2, 1, -0.086943455, 0.006079679, -0.06949104, 0.993768, 2.2333333, 1, -0.08694345, 0.006079679, -0.06949104, 0.993768, 2.2666667, 1, -0.08694345, 0.006079679, -0.06949104, 0.993768, 2.3, 1, -0.08694345, 0.006079678, -0.06949104, 0.993768, 2.3333333, 1, -0.08694345, 0.006079678, -0.06949104, 0.993768, 2.3666666, 1, -0.08694344, 0.0060796794, -0.06949104, 0.993768, 2.4, 1, -0.08694345, 0.0060796794, -0.06949104, 0.993768, 2.4333334, 1, -0.08694344, 0.0060796794, -0.069491036, 0.993768, 2.4583333, 1, -0.086943455, 0.0060796808, -0.06949105, 0.9937681)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = true
+tracks/5/enabled = true
+tracks/5/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.0005669061, -0.0007086328, 6.695543e-07, 0.9999996, 0.1, 1, 0.0020339163, -0.0025424, 7.395055e-06, 0.99999475, 0.13333334, 1, 0.0045340206, -0.005667559, 2.9452385e-05, 0.9999737, 0.16666667, 1, 0.007999939, -0.010000044, 8.0006226e-05, 0.999918, 0.2, 1, 0.012618655, -0.015773833, 0.00020575756, 0.9997959, 0.23333333, 1, 0.017999854, -0.022501335, 0.00042010687, 0.99958473, 0.26666668, 1, 0.024074646, -0.030096857, 0.0007450866, 0.99925685, 0.3, 1, 0.030773558, -0.038474094, 0.0012019936, 0.9987849, 0.33333334, 1, 0.038026564, -0.047546152, 0.0018113799, 0.9981433, 0.36666667, 1, 0.045879982, -0.05737321, 0.0026589502, 0.9972945, 0.4, 1, 0.05407635, -0.06763377, 0.0037042252, 0.9962368, 0.43333334, 1, 0.06254412, -0.07823937, 0.0049540834, 0.9949585, 0.46666667, 1, 0.07121179, -0.08910155, 0.0064120414, 0.9934529, 0.5, 1, 0.08000804, -0.100132115, 0.008078265, 0.99171925, 0.53333336, 1, 0.08884164, -0.11122111, 0.010008926, 0.98976606, 0.56666666, 1, 0.097596005, -0.12222054, 0.012115945, 0.98761857, 0.6, 1, 0.10620308, -0.13304536, 0.014377324, 0.9852985, 0.6333333, 1, 0.11459619, -0.14361201, 0.016767573, 0.9828338, 0.6666667, 1, 0.12271021, -0.15383862, 0.019257765, 0.98025763, 0.7, 1, 0.13033597, -0.16346462, 0.02181266, 0.9776585, 0.73333335, 1, 0.13749973, -0.1725179, 0.02435438, 0.97505814, 0.76666665, 1, 0.14413923, -0.18091837, 0.026836148, 0.9725083, 0.8, 1, 0.15019532, -0.18858951, 0.029210303, 0.97006303, 0.8333333, 1, 0.1556116, -0.1954581, 0.031428237, 0.96777755, 0.8666667, 1, 0.16010046, -0.20115814, 0.033353154, 0.965811, 0.9, 1, 0.16381545, -0.20587921, 0.03498767, 0.9641339, 0.93333334, 1, 0.16664407, -0.20947625, 0.036258526, 0.9628265, 0.96666664, 1, 0.16851097, -0.21185166, 0.03711175, 0.9619489, 1, 1, 0.16937743, -0.21295457, 0.037512515, 0.96153754, 1.0333333, 1, 0.16950108, -0.21311206, 0.03756998, 0.9614786, 1.0666667, 1, 0.16953202, -0.21315145, 0.037584353, 0.9614639, 1.1, 1, 0.16953203, -0.21315147, 0.037584353, 0.9614639, 1.1333333, 1, 0.169532, -0.21315143, 0.03758435, 0.96146387, 1.1666666, 1, 0.16953202, -0.21315145, 0.037584353, 0.9614639, 1.2, 1, 0.16953202, -0.21315145, 0.037584353, 0.9614639, 1.2333333, 1, 0.16961974, -0.21314803, 0.037603796, 0.96144843, 1.2666667, 1, 0.17008759, -0.21312971, 0.037707515, 0.9613658, 1.3, 1, 0.17134586, -0.21308017, 0.037986465, 0.96114224, 1.3333334, 1, 0.17392224, -0.21297756, 0.038557634, 0.9606794, 1.3666667, 1, 0.17842838, -0.21279427, 0.039556615, 0.9598527, 1.4, 1, 0.1839896, -0.21256138, 0.04078951, 0.95880234, 1.4333333, 1, 0.19055018, -0.21227708, 0.042243965, 0.95752, 1.4666667, 1, 0.1980728, -0.21193841, 0.04391168, 0.9559923, 1.5, 1, 0.20653799, -0.21154088, 0.045788363, 0.95419914, 1.5333333, 1, 0.2161192, -0.21106996, 0.047912467, 0.9520749, 1.5666667, 1, 0.22640708, -0.21053922, 0.050193235, 0.9496809, 1.6, 1, 0.23733082, -0.20994711, 0.052614972, 0.9470101, 1.6333333, 1, 0.2488209, -0.20929225, 0.055162266, 0.9440563, 1.6666666, 1, 0.2608089, -0.20857364, 0.057819933, 0.94081485, 1.7, 1, 0.27333584, -0.20778382, 0.060597092, 0.93725204, 1.7333333, 1, 0.28615034, -0.20693415, 0.063438, 0.93341947, 1.7666667, 1, 0.29918212, -0.2060263, 0.06632708, 0.9293245, 1.8, 1, 0.3123617, -0.20506267, 0.06924893, 0.92497784, 1.8333334, 1, 0.3256206, -0.20404647, 0.07218834, 0.920394, 1.8666667, 1, 0.33887526, -0.20298295, 0.07512682, 0.9155968, 1.9, 1, 0.35201237, -0.20188117, 0.07803926, 0.9106269, 1.9333333, 1, 0.3649676, -0.20074731, 0.08091139, 0.9055124, 1.9666667, 1, 0.3776785, -0.19958839, 0.08372933, 0.90028495, 2, 1, 0.39008418, -0.19841224, 0.08647958, 0.8949794, 2.0333333, 1, 0.4019873, -0.19724104, 0.089118436, 0.8896966, 2.0666666, 1, 0.41340896, -0.19607727, 0.09165055, 0.88444734, 2.1, 1, 0.42429394, -0.19493109, 0.0940637, 0.87927735, 2.1333334, 1, 0.4345889, -0.19381322, 0.09634605, 0.8742348, 2.1666667, 1, 0.44424164, -0.1927346, 0.098486006, 0.8693695, 2.2, 1, 0.452949, -0.19173594, 0.10041637, 0.8648648, 2.2333333, 1, 0.4608569, -0.19080752, 0.10216953, 0.860677, 2.2666667, 1, 0.4679169, -0.18996115, 0.1037347, 0.8568592, 2.3, 1, 0.4740808, -0.18920854, 0.1051012, 0.85346437, 2.3333333, 1, 0.4792999, -0.18856117, 0.10625825, 0.8505442, 2.3666666, 1, 0.48316124, -0.18807623, 0.10711427, 0.8483567, 2.4, 1, 0.4859222, -0.18772629, 0.10772635, 0.8467784, 2.4333334, 1, 0.48753077, -0.18752114, 0.10808297, 0.84585327, 2.4583333, 1, 0.48814806, -0.18744223, 0.10821981, 0.84549713)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = true
+tracks/6/enabled = true
+tracks/6/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.0002834532, 0.0004251798, 2.0087296e-07, 0.9999999, 0.1, 1, -0.001016963, 0.0015254458, 2.2185307e-06, 0.99999833, 0.13333334, 1, -0.002267047, 0.0034005812, 8.8358265e-06, 0.99999166, 0.16666667, 1, -0.0040001287, 0.0060002343, 2.4002502e-05, 0.999974, 0.2, 1, -0.006309989, 0.009465153, 6.173026e-05, 0.9999354, 0.23333333, 1, -0.009001855, 0.013503285, 0.00012604507, 0.9998684, 0.26666668, 1, -0.01204188, 0.018064002, 0.0002235658, 0.9997643, 0.3, 1, -0.01539612, 0.023096561, 0.0003607001, 0.99961466, 0.33333334, 1, -0.019030528, 0.028550105, 0.0005436434, 0.99941105, 0.36666667, 1, -0.022970669, 0.034463756, 0.00079818344, 0.99914163, 0.4, 1, -0.02708866, 0.04064578, 0.0011122372, 0.9988058, 0.43333334, 1, -0.031350188, 0.04704503, 0.0014879594, 0.9983996, 0.46666667, 1, -0.035720956, 0.053610392, 0.0019265125, 0.997921, 0.5, 1, -0.040166687, 0.06029077, 0.0024280667, 0.9973694, 0.53333336, 1, -0.044645287, 0.067024365, 0.0030097424, 0.9967475, 0.56666666, 1, -0.049097158, 0.07372104, 0.003645155, 0.996063, 0.6, 1, -0.053488452, 0.08033005, 0.004327813, 0.9953228, 0.6333333, 1, -0.057785615, 0.08680098, 0.005050151, 0.99453557, 0.6666667, 1, -0.061955467, 0.09308389, 0.005803546, 0.9937119, 0.7, 1, -0.06589217, 0.09902038, 0.0065775053, 0.9928797, 0.73333335, 1, -0.0696048, 0.104622364, 0.007348395, 0.9920461, 0.76666665, 1, -0.07305909, 0.109837696, 0.008101992, 0.9912278, 0.8, 1, -0.07622188, 0.11461577, 0.008823738, 0.9904421, 0.8333333, 1, -0.07906109, 0.11890756, 0.009498734, 0.9897071, 0.8666667, 1, -0.08142326, 0.12248074, 0.010085176, 0.9890739, 0.9, 1, -0.083383486, 0.12544705, 0.010583553, 0.9885334, 0.93333334, 1, -0.0848794, 0.1277115, 0.010971313, 0.98811185, 0.96666664, 1, -0.085868485, 0.12920919, 0.011231786, 0.9878287, 1, 1, -0.08632805, 0.12990525, 0.011354173, 0.98769593, 1.0333333, 1, -0.08639369, 0.13000464, 0.0113717215, 0.98767686, 1.0666667, 1, -0.08641009, 0.13002948, 0.011376107, 0.9876721, 1.1, 1, -0.0864101, 0.13002948, 0.011376108, 0.9876721, 1.1333333, 1, -0.086410105, 0.1300295, 0.011376109, 0.98767215, 1.1666666, 1, -0.0864101, 0.1300295, 0.011376108, 0.98767215, 1.2, 1, -0.0864101, 0.1300295, 0.011376108, 0.98767215, 1.2333333, 1, -0.08627492, 0.13003106, 0.011358308, 0.98768395, 1.2666667, 1, -0.08555397, 0.13003933, 0.01126339, 0.98774666, 1.3, 1, -0.08361441, 0.1300612, 0.011008043, 0.9879127, 1.3333334, 1, -0.07964063, 0.13010438, 0.010484884, 0.988241, 1.3666667, 1, -0.07268257, 0.13017501, 0.009568834, 0.98877716, 1.4, 1, -0.064082034, 0.13025329, 0.008436553, 0.9893718, 1.4333333, 1, -0.0539174, 0.13033305, 0.0070983567, 0.9899777, 1.4666667, 1, -0.042238273, 0.1304077, 0.005560772, 0.9905448, 1.5, 1, -0.029065892, 0.13047008, 0.003826593, 0.9910187, 1.5333333, 1, -0.014120363, 0.13051298, 0.0018589762, 0.9913444, 1.5666667, 1, 0.0019691982, 0.13052595, -0.00025925122, 0.9914429, 1.6, 1, 0.019098146, 0.13050197, -0.0025143197, 0.9912609, 1.6333333, 1, 0.037162375, 0.13043447, -0.004892523, 0.9907481, 1.6666666, 1, 0.05605813, 0.13031738, -0.0073801964, 0.9898588, 1.7, 1, 0.0758526, 0.13014364, -0.009986185, 0.988539, 1.7333333, 1, 0.09614995, 0.12991095, -0.01265838, 0.9867716, 1.7666667, 1, 0.11683735, 0.12961666, -0.0153819285, 0.9845364, 1.8, 1, 0.13780189, 0.12925927, -0.018141963, 0.98182166, 1.8333334, 1, 0.15893087, 0.12883823, -0.020923652, 0.9786235, 1.8666667, 1, 0.18008658, 0.12835488, -0.02370884, 0.9749522, 1.9, 1, 0.20108283, 0.12781341, -0.02647305, 0.97083914, 1.9333333, 1, 0.22181112, 0.12721768, -0.029201983, 0.9663141, 1.9666667, 1, 0.24216534, 0.1265727, -0.03188167, 0.9614151, 2, 1, 0.26204214, 0.12588465, -0.034498498, 0.9561887, 2.0333333, 1, 0.28112057, 0.12516923, -0.03701021, 0.9507546, 2.0666666, 1, 0.29942906, 0.12443112, -0.039420575, 0.9451482, 2.1, 1, 0.31687573, 0.12367998, -0.04171748, 0.93944275, 2.1333334, 1, 0.3333721, 0.122926086, -0.043889273, 0.9337163, 2.1666667, 1, 0.3488326, 0.122180246, -0.045924686, 0.92805105, 2.2, 1, 0.36277127, 0.12147465, -0.04775974, 0.92269164, 2.2333333, 1, 0.37542236, 0.12080662, -0.049425293, 0.9176171, 2.2666667, 1, 0.3867091, 0.12018794, -0.050911225, 0.91291785, 2.3, 1, 0.39655632, 0.11963046, -0.052207634, 0.9086837, 2.3333333, 1, 0.40488902, 0.1191457, -0.05330465, 0.9050015, 2.3666666, 1, 0.4110503, 0.1187795, -0.054115813, 0.9022199, 2.4, 1, 0.41545385, 0.11851366, -0.054695547, 0.90020055, 2.4333334, 1, 0.41801867, 0.118357256, -0.055033203, 0.8990125, 2.4583333, 1, 0.41900274, 0.11829693, -0.055162754, 0.8985542)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = true
+tracks/7/enabled = true
+tracks/7/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.0005669066, -8.526485e-15, -2.4166887e-17, 0.9999999, 0.1, 1, -0.002033929, -8.526491e-15, 2.3283217e-11, 0.999998, 0.13333334, 1, -0.0045341174, 5.235792e-17, 4.6562143e-11, 0.99998975, 0.16666667, 1, -0.008000339, 2.61789e-16, -2.1827646e-14, 0.99996805, 0.2, 1, -0.012620322, 5.818899e-12, 1.1588986e-13, 0.99992037, 0.23333333, 1, -0.01800474, -3.2022926e-11, 5.589779e-10, 0.999838, 0.26666668, 1, -0.024086168, -4.0733666e-11, 5.584126e-10, 0.9997099, 0.3, 1, -0.03079705, 4.7676273e-14, -1.0113621e-12, 0.99952567, 0.33333334, 1, -0.03806968, 5.824988e-11, 0, 0.9992751, 0.36666667, 1, -0.045956917, 1.165015e-11, -8.892058e-17, 0.99894345, 0.4, 1, -0.05420303, 1.6562892e-25, -4.4460683e-17, 0.99853003, 0.43333334, 1, -0.06274004, 4.6176105e-11, 4.819179e-12, 0.99802995, 0.46666667, 1, -0.07149996, 1.3974757e-10, -3.6969497e-10, 0.99744064, 0.5, 1, -0.08041484, 2.3697655e-10, -1.8966295e-09, 0.9967615, 0.53333336, 1, -0.08940361, -3.2671038e-10, -1.8757593e-09, 0.9959955, 0.56666666, 1, -0.09834516, 9.383379e-11, -7.482203e-10, 0.9951524, 0.6, 1, -0.10717186, 2.8088828e-10, 0, 0.9942405, 0.6333333, 1, -0.11581645, -2.346517e-10, 3.754427e-10, 0.9932707, 0.6666667, 1, -0.124212146, -1.1732392e-09, 1.8771826e-09, 0.9922557, 0.7, 1, -0.13214853, -2.346516e-10, 3.382869e-09, 0.99122995, 0.73333335, 1, -0.13963991, -5.646274e-10, 2.632975e-09, 0.9902024, 0.76666665, 1, -0.14661619, -1.2991053e-09, 1.7999626e-09, 0.9891935, 0.8, 1, -0.15300944, -1.1965472e-09, 1.007511e-09, 0.98822474, 0.8333333, 1, -0.15875356, 1.3620028e-09, -1.6694937e-09, 0.9873183, 0.8666667, 1, -0.16353771, 1.0277819e-09, -3.3390019e-10, 0.9865371, 0.9, 1, -0.16751012, 1.7590017e-09, 1.2724982e-09, 0.98587036, 0.93333334, 1, -0.170543, 1.1922177e-09, 1.2724984e-09, 0.98535025, 0.96666664, 1, -0.17254922, -8.3837104e-10, 3.3102274e-10, 0.98500097, 1, 1, -0.1734817, -2.300927e-09, 1.6551159e-09, 0.9848372, 1.0333333, 1, -0.17361487, -4.601854e-10, 3.35723e-09, 0.9848137, 1.0666667, 1, -0.17364816, -2.8183747e-17, 3.7827586e-09, 0.9848078, 1.1, 1, -0.17364818, -2.8183747e-17, 3.7827586e-09, 0.98480785, 1.1333333, 1, -0.17364816, -2.8183747e-17, 3.7827586e-09, 0.98480785, 1.1666666, 1, -0.17364816, -2.8183747e-17, 3.7827586e-09, 0.9848078, 1.2, 1, -0.17364818, -2.818375e-17, 3.782759e-09, 0.98480785, 1.2333333, 1, -0.17364816, 4.4928165e-05, 7.924549e-06, 0.9848078, 1.2666667, 1, -0.17364818, 0.0002845418, 5.017474e-05, 0.9848077, 1.3, 1, -0.17364816, 0.0009290855, 0.00016382565, 0.9848074, 1.3333334, 1, -0.17364775, 0.002249295, 0.0003966119, 0.98480517, 1.3666667, 1, -0.17364633, 0.0045599453, 0.00080403715, 0.98479724, 1.4, 1, -0.17364328, 0.0074143484, 0.0013073441, 0.9847799, 1.4333333, 1, -0.17363776, 0.010785718, 0.0019018112, 0.9847488, 1.4666667, 1, -0.17362894, 0.01465695, 0.002584419, 0.98469865, 1.5, 1, -0.17361581, 0.019020563, 0.0033538395, 0.9846241, 1.5333333, 1, -0.17359674, 0.0239691, 0.004226394, 0.984516, 1.5666667, 1, -0.17357135, 0.029294591, 0.0051654293, 0.984372, 1.6, 1, -0.17353873, 0.034963373, 0.006164992, 0.984187, 1.6333333, 1, -0.17349806, 0.040942505, 0.007219269, 0.98395634, 1.6666666, 1, -0.17344862, 0.047199667, 0.008322577, 0.983676, 1.7, 1, -0.1733893, 0.05375967, 0.009479284, 0.9833393, 1.7333333, 1, -0.17332025, 0.060494337, 0.010666783, 0.98294806, 1.7666667, 1, -0.17324139, 0.06736942, 0.011879047, 0.9825008, 1.8, 1, -0.17315263, 0.074350744, 0.013110044, 0.98199713, 1.8333334, 1, -0.17305392, 0.08140423, 0.014353754, 0.9814376, 1.8666667, 1, -0.17294578, 0.08848726, 0.015602699, 0.98082435, 1.9, 1, -0.17282906, 0.095540404, 0.016846357, 0.98016244, 1.9333333, 1, -0.1727045, 0.102529705, 0.018078756, 0.97945595, 1.9666667, 1, -0.17257299, 0.10942139, 0.019293942, 0.97871006, 2, 1, -0.17243555, 0.11618163, 0.02048596, 0.9779306, 2.0333333, 1, -0.1722951, 0.12270137, 0.021635562, 0.977134, 2.0666666, 1, -0.17215224, 0.12898931, 0.022744298, 0.97632384, 2.1, 1, -0.17200857, 0.13501222, 0.0238063, 0.9755091, 2.1333334, 1, -0.17186584, 0.14073709, 0.024815746, 0.97469974, 2.1666667, 1, -0.1717258, 0.1461308, 0.025766818, 0.9739056, 2.2, 1, -0.17159432, 0.15101877, 0.0266287, 0.97315973, 2.2333333, 1, -0.17147046, 0.15547699, 0.027414791, 0.9724573, 2.2666667, 1, -0.17135634, 0.15947299, 0.028119393, 0.9718101, 2.3, 1, -0.17125387, 0.16297421, 0.028736752, 0.97122896, 2.3333333, 1, -0.17116505, 0.16594821, 0.029261136, 0.9707253, 2.3666666, 1, -0.17109813, 0.16815406, 0.029650094, 0.9703456, 2.4, 1, -0.1710496, 0.16973427, 0.029928736, 0.9700705, 2.4333334, 1, -0.17102109, 0.1706561, 0.030091278, 0.9699087, 2.4583333, 1, -0.17101009, 0.17101009, 0.03015369, 0.9698463)
+tracks/8/type = "scale_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("boss_foreman/pelvis")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/9/type = "position_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, -0.32, -0.05000007, 0)
+tracks/10/type = "scale_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/11/type = "position_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, 0.32, -0.05000007, 0)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("boss_foreman/pelvis/torso")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, 0, 0.19999993, 0)
+tracks/14/type = "scale_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("boss_foreman/pelvis/torso")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/15/type = "position_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, -0.85, 0.9000001, -0.05)
+tracks/16/type = "scale_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/17/type = "position_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0.85, 0.9000001, -0.05)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0, 1.05, -0.2)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_gbvve"]
+resource_name = "idle"
+length = 3.0416667
+loop_mode = 1
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("boss_foreman/pelvis")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 1.35, 0, 0.033333335, 1, 0, 1.35, 0, 0.06666667, 1, 0, 1.350714, 0, 0.1, 1, 0, 1.3521031, 0, 0.13333334, 1, 0, 1.3538432, 0, 0.16666667, 1, 0, 1.3553245, 0, 0.2, 1, 0, 1.3565372, 0, 0.23333333, 1, 0, 1.3577837, 0, 0.26666668, 1, 0, 1.3590475, 0, 0.3, 1, 0, 1.3602965, 0, 0.33333334, 1, 0, 1.3614823, 0, 0.36666667, 1, 0, 1.3625811, 0, 0.4, 1, 0, 1.363626, 0, 0.43333334, 1, 0, 1.364612, 0, 0.46666667, 1, 0, 1.3655335, 0, 0.5, 1, 0, 1.3663837, 0, 0.53333336, 1, 0, 1.3671331, 0, 0.56666666, 1, 0, 1.3678038, 0, 0.6, 1, 0, 1.3683932, 0, 0.6333333, 1, 0, 1.3688987, 0, 0.6666667, 1, 0, 1.3693185, 0, 0.7, 1, 0, 1.3696206, 0, 0.73333335, 1, 0, 1.3698326, 0, 0.76666665, 1, 0, 1.3699542, 0, 0.8, 1, 0, 1.3699847, 0, 0.8333333, 1, 0, 1.3699238, 0, 0.8666667, 1, 0, 1.3697417, 0, 0.9, 1, 0, 1.3694695, 0, 0.93333334, 1, 0, 1.3691087, 0, 0.96666664, 1, 0, 1.3686603, 0, 1, 1, 0, 1.3681262, 0, 1.0333333, 1, 0, 1.3674817, 0, 1.0666667, 1, 0, 1.3667581, 0, 1.1, 1, 0, 1.3659582, 0, 1.1333333, 1, 0, 1.3650851, 0, 1.1666666, 1, 0, 1.3641421, 0, 1.2, 1, 0, 1.363113, 0, 1.2333333, 1, 0, 1.3620253, 0, 1.2666667, 1, 0, 1.3608829, 0, 1.3, 1, 0, 1.3596904, 0, 1.3333334, 1, 0, 1.3584523, 0, 1.3666667, 1, 0, 1.3571627, 0, 1.4, 1, 0, 1.355842, 0, 1.4333333, 1, 0, 1.3544949, 0, 1.4666667, 1, 0, 1.353127, 0, 1.5, 1, 0, 1.3517431, 0, 1.5333333, 1, 0, 1.3503486, 0, 1.5666667, 1, 0, 1.3489542, 0, 1.6, 1, 0, 1.347565, 0, 1.6333333, 1, 0, 1.3461864, 0, 1.6666666, 1, 0, 1.3448237, 0, 1.7, 1, 0, 1.3434925, 0, 1.7333333, 1, 0, 1.3421925, 0, 1.7666667, 1, 0, 1.3409287, 0, 1.8, 1, 0, 1.3397057, 0, 1.8333334, 1, 0, 1.3385285, 0, 1.8666667, 1, 0, 1.3374211, 0, 1.9, 1, 0, 1.3363725, 0, 1.9333333, 1, 0, 1.3353864, 0, 1.9666667, 1, 0, 1.3344667, 0, 2, 1, 0, 1.3336171, 0, 2.0333333, 1, 0, 1.332867, 0, 2.0666666, 1, 0, 1.3321961, 0, 2.1, 1, 0, 1.3316069, 0, 2.1333334, 1, 0, 1.3311013, 0, 2.1666667, 1, 0, 1.3306817, 0, 2.2, 1, 0, 1.3303795, 0, 2.2333333, 1, 0, 1.3301674, 0, 2.2666667, 1, 0, 1.3300458, 0, 2.3, 1, 0, 1.3300153, 0, 2.3333333, 1, 0, 1.3300762, 0, 2.3666666, 1, 0, 1.3302584, 0, 2.4, 1, 0, 1.3305305, 0, 2.4333334, 1, 0, 1.3308914, 0, 2.4666667, 1, 0, 1.3313398, 0, 2.5, 1, 0, 1.3318741, 0, 2.5333333, 1, 0, 1.3325185, 0, 2.5666666, 1, 0, 1.3332416, 0, 2.6, 1, 0, 1.3340415, 0, 2.6333334, 1, 0, 1.3349154, 0, 2.6666667, 1, 0, 1.3358606, 0, 2.7, 1, 0, 1.3368875, 0, 2.7333333, 1, 0, 1.3379685, 0, 2.7666667, 1, 0, 1.3391107, 0, 2.8, 1, 0, 1.3403175, 0, 2.8333333, 1, 0, 1.3415874, 0, 2.8666666, 1, 0, 1.3428452, 0, 2.9, 1, 0, 1.3440691, 0, 2.9333334, 1, 0, 1.3454161, 0, 2.9666667, 1, 0, 1.3469837, 0, 3, 1, 0, 1.3488101, 0, 3.0333333, 1, 0, 1.3497621, 0, 3.0416667, 1, 0, 1.35, 0)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("boss_foreman/pelvis/torso")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, -0.017449748, 0.017449748, 0.0003045865, 0.9996954, 0.033333335, 1, -0.017449748, 0.017449748, 0.0003045865, 0.9996954, 0.06666667, 1, -0.016515518, 0.017410161, 0.00028764555, 0.99971205, 0.1, 1, -0.014697603, 0.017304622, 0.00025454455, 0.99974227, 0.13333334, 1, -0.012420293, 0.017120061, 0.00021281159, 0.99977636, 0.16666667, 1, -0.010481712, 0.016856818, 0.00017672322, 0.999803, 0.2, 1, -0.008894729, 0.016490892, 0.0001468532, 0.99982446, 0.23333333, 1, -0.007263405, 0.01604999, 0.00011688352, 0.9998449, 0.26666668, 1, -0.005609335, 0.0155359395, 8.750879e-05, 0.9998636, 0.3, 1, -0.0039748396, 0.014950694, 5.9687707e-05, 0.9998804, 0.33333334, 1, -0.0024229507, 0.014296338, 3.464296e-05, 0.99989486, 0.36666667, 1, -0.0009846673, 0.013554951, 1.3615021e-05, 0.9999077, 0.4, 1, 0.00038287882, 0.012752443, -4.468214e-06, 0.99991864, 0.43333334, 1, 0.0016735331, 0.011891997, -1.9486335e-05, 0.9999279, 0.46666667, 1, 0.0028797907, 0.010976903, -3.134428e-05, 0.9999356, 0.5, 1, 0.003992796, 0.0100105265, -3.9972307e-05, 0.99994195, 0.53333336, 1, 0.004973743, 0.008983242, -4.4430744e-05, 0.99994737, 0.56666666, 1, 0.0058515454, 0.007916081, -4.59818e-05, 0.99995154, 0.6, 1, 0.0066230013, 0.006813188, -4.4830595e-05, 0.9999549, 0.6333333, 1, 0.007284981, 0.0056787706, -4.121192e-05, 0.9999574, 0.6666667, 1, 0.007834436, 0.0045170803, -3.539022e-05, 0.9999591, 0.7, 1, 0.008229915, 0.0033279154, -2.7271964e-05, 0.99996066, 0.73333335, 1, 0.008507614, 0.0021249058, -1.797059e-05, 0.9999616, 0.76666665, 1, 0.008666716, 0.00091265776, -7.873642e-06, 0.9999621, 0.8, 1, 0.0087065995, -0.0003042189, 2.6245493e-06, 0.99996215, 0.8333333, 1, 0.008626844, -0.0015210942, 1.31227425e-05, 0.9999617, 0.8666667, 1, 0.008388396, -0.0027287186, 2.281847e-05, 0.99996114, 0.9, 1, 0.008032136, -0.0039224974, 3.1330903e-05, 0.99996006, 0.93333334, 1, 0.0075596687, -0.0050979266, 3.830089e-05, 0.9999585, 0.96666664, 1, 0.0069727986, -0.006250524, 4.338882e-05, 0.9999562, 1, 1, 0.0062735216, -0.007375851, 4.627473e-05, 0.99995315, 1.0333333, 1, 0.0054298877, -0.0084563065, 4.569122e-05, 0.9999495, 1.0666667, 1, 0.0044826684, -0.009496888, 4.219552e-05, 0.99994487, 1.1, 1, 0.0034356944, -0.010493716, 3.56523e-05, 0.9999391, 1.1333333, 1, 0.0022929502, -0.011442996, 2.5962838e-05, 0.99993193, 1.1666666, 1, 0.0010585939, -0.012340992, 1.3065105e-05, 0.9999233, 1.2, 1, -0.0002883594, -0.013163882, -4.0734203e-06, 0.99991333, 1.2333333, 1, -0.0017121693, -0.013925652, -2.4248517e-05, 0.9999016, 1.2666667, 1, -0.0032072559, -0.014623523, -4.7284862e-05, 0.99988794, 1.3, 1, -0.0047679218, -0.015254835, -7.297104e-05, 0.9998723, 1.3333334, 1, -0.0063883597, -0.015817039, -0.000101059624, 0.9998545, 1.3666667, 1, -0.008076058, -0.016282937, -0.00013172047, 0.9998349, 1.4, 1, -0.009804629, -0.016673839, -0.00016375085, 0.9998129, 1.4333333, 1, -0.011567407, -0.01698842, -0.00019672996, 0.99978876, 1.4666667, 1, -0.013357688, -0.017225489, -0.00023021935, 0.9997625, 1.5, 1, -0.015168693, -0.017383963, -0.00026376225, 0.9997338, 1.5333333, 1, -0.016993541, -0.017436601, -0.00029642173, 0.9997036, 1.5666667, 1, -0.018818367, -0.017409455, -0.00032768882, 0.9996713, 1.6, 1, -0.020636218, -0.017302807, -0.00035708604, 0.99963725, 1.6333333, 1, -0.022440176, -0.017117077, -0.0003841456, 0.99960166, 1.6666666, 1, -0.02422333, -0.016852807, -0.00040840896, 0.9995644, 1.7, 1, -0.025965268, -0.01648599, -0.0004281061, 0.9995268, 1.7333333, 1, -0.027666284, -0.016044278, -0.0004438175, 0.9994884, 1.7666667, 1, -0.029319996, -0.015529515, -0.0004552343, 0.9994494, 1.8, 1, -0.03092011, -0.014943672, -0.00046208076, 0.99941003, 1.8333334, 1, -0.032460425, -0.014288844, -0.0004641141, 0.99937075, 1.8666667, 1, -0.033909414, -0.013547172, -0.0004594145, 0.999333, 1.9, 1, -0.03528153, -0.012744516, -0.00044954687, 0.99929607, 1.9333333, 1, -0.036571722, -0.011884071, -0.00043452685, 0.9992603, 1.9666667, 1, -0.037775077, -0.010969117, -0.00041441157, 0.999226, 2, 1, -0.038886838, -0.010003033, -0.00038930032, 0.99919355, 2.0333333, 1, -0.039868142, -0.00897622, -0.00035791227, 0.9991646, 2.0666666, 1, -0.04074593, -0.007909654, -0.0003222222, 0.99913824, 2.1, 1, -0.04151705, -0.006807475, -0.0002825814, 0.99911463, 2.1333334, 1, -0.042178545, -0.005673868, -0.00023937291, 0.99909395, 2.1666667, 1, -0.042727664, -0.0045130923, -0.00019301222, 0.99907655, 2.2, 1, -0.043123, -0.0033249317, -0.00014339767, 0.9990642, 2.2333333, 1, -0.043400597, -0.0021229826, -9.211775e-05, 0.9990555, 2.2666667, 1, -0.043559615, -0.00091182784, -3.9720206e-05, 0.99905044, 2.3, 1, -0.043599468, 0.00030393858, 1.3239884e-05, 0.9990491, 2.3333333, 1, -0.043519735, 0.0015197097, 6.6200155e-05, 0.9990514, 2.3666666, 1, -0.043281425, 0.0027262557, 0.00011803529, 0.99905926, 2.4, 1, -0.04292538, 0.003919017, 0.00016820531, 0.99907064, 2.4333334, 1, -0.04245315, 0.005093486, 0.00021619287, 0.99908555, 2.4666667, 1, -0.04186647, 0.0062452056, 0.0002615022, 0.99910367, 2.5, 1, -0.0411673, 0.0073697423, 0.00030365802, 0.99912506, 2.5333333, 1, -0.04032426, 0.008449554, 0.00034078365, 0.9991509, 2.5666666, 1, -0.03937811, 0.009489627, 0.00037361227, 0.99917924, 2.6, 1, -0.03833158, 0.0104860775, 0.00040186194, 0.99921006, 2.6333334, 1, -0.03718793, 0.011435117, 0.00042529247, 0.99924284, 2.6666667, 1, -0.035951037, 0.012333015, 0.0004437054, 0.99927735, 2.7, 1, -0.034607537, 0.013156008, 0.0004553328, 0.9993143, 2.7333333, 1, -0.033193275, 0.013918008, 0.0004618838, 0.999352, 2.7666667, 1, -0.03169863, 0.014616256, 0.00046321686, 0.9993905, 2.8, 1, -0.030119637, 0.015248094, 0.00045929514, 0.99943, 2.8333333, 1, -0.028457986, 0.01581095, 0.00045018626, 0.9994698, 2.8666666, 1, -0.026812201, 0.016277615, 0.00043646156, 0.99950784, 2.9, 1, -0.025210679, 0.016669352, 0.00042021967, 0.99954313, 2.9333334, 1, -0.023448134, 0.0169849, 0.00039823953, 0.99958074, 2.9666667, 1, -0.021396864, 0.017223084, 0.0003685642, 0.9996227, 3, 1, -0.0190068, 0.017382814, 0.00033050124, 0.99966824, 3.0333333, 1, -0.017761163, 0.017436367, 0.00030976962, 0.99969023, 3.0416667, 1, -0.017449744, 0.017449751, 0.00030458652, 0.9996954)
+tracks/2/type = "scale_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("boss_foreman/pelvis/torso")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 1, 1, 1, 0.033333335, 1, 1, 1, 1, 0.06666667, 1, 1.000714, 0.99999994, 1.000714, 0.1, 1, 1.0021031, 0.99999994, 1.0021031, 0.13333334, 1, 1.0038433, 1, 1.0038432, 0.16666667, 1, 1.0053246, 0.99999994, 1.0053245, 0.2, 1, 1.0065372, 0.99999994, 1.0065372, 0.23333333, 1, 1.0077838, 1, 1.0077839, 0.26666668, 1, 1.0090476, 1, 1.0090477, 0.3, 1, 1.0102965, 1, 1.0102965, 0.33333334, 1, 1.0114824, 1, 1.0114824, 0.36666667, 1, 1.012581, 1, 1.0125811, 0.4, 1, 1.0136259, 1, 1.0136259, 0.43333334, 1, 1.014612, 1, 1.014612, 0.46666667, 1, 1.0155334, 1, 1.0155334, 0.5, 1, 1.0163838, 1, 1.0163839, 0.53333336, 1, 1.0171331, 1, 1.0171332, 0.56666666, 1, 1.0178037, 0.99999994, 1.0178037, 0.6, 1, 1.018393, 0.99999994, 1.018393, 0.6333333, 1, 1.0188987, 1, 1.0188987, 0.6666667, 1, 1.0193185, 0.99999994, 1.0193185, 0.7, 1, 1.0196205, 0.99999994, 1.0196205, 0.73333335, 1, 1.0198327, 1, 1.0198328, 0.76666665, 1, 1.0199543, 1, 1.0199543, 0.8, 1, 1.0199847, 1, 1.0199848, 0.8333333, 1, 1.0199239, 1, 1.019924, 0.8666667, 1, 1.0197417, 0.99999994, 1.0197417, 0.9, 1, 1.0194695, 0.99999994, 1.0194695, 0.93333334, 1, 1.0191085, 0.99999994, 1.0191085, 0.96666664, 1, 1.0186603, 1, 1.0186603, 1, 1, 1.018126, 0.99999994, 1.018126, 1.0333333, 1, 1.0174816, 1, 1.0174816, 1.0666667, 1, 1.0167581, 0.99999994, 1.0167581, 1.1, 1, 1.0159582, 0.99999994, 1.0159582, 1.1333333, 1, 1.0150851, 1, 1.0150852, 1.1666666, 1, 1.0141422, 0.99999994, 1.0141423, 1.2, 1, 1.0131129, 1, 1.013113, 1.2333333, 1, 1.0120251, 1, 1.0120252, 1.2666667, 1, 1.0108829, 1, 1.0108829, 1.3, 1, 1.0096904, 1, 1.0096904, 1.3333334, 1, 1.0084523, 0.99999994, 1.0084524, 1.3666667, 1, 1.0071627, 1, 1.0071628, 1.4, 1, 1.005842, 1.0000001, 1.0058421, 1.4333333, 1, 1.0044949, 1.0000001, 1.004495, 1.4666667, 1, 1.003127, 1, 1.003127, 1.5, 1, 1.0017431, 1, 1.0017431, 1.5333333, 1, 1.0003486, 1, 1.0003486, 1.5666667, 1, 0.9989541, 0.99999994, 0.9989541, 1.6, 1, 0.9975649, 0.99999994, 0.997565, 1.6333333, 1, 0.9961863, 0.99999994, 0.99618644, 1.6666666, 1, 0.99482363, 1, 0.99482375, 1.7, 1, 0.9934924, 1, 0.9934924, 1.7333333, 1, 0.99219245, 1, 0.99219245, 1.7666667, 1, 0.99092865, 1, 0.9909286, 1.8, 1, 0.98970574, 1, 0.9897057, 1.8333334, 1, 0.98852855, 0.99999994, 0.9885285, 1.8666667, 1, 0.9874211, 1, 0.9874211, 1.9, 1, 0.9863724, 1, 0.9863724, 1.9333333, 1, 0.9853864, 1, 0.9853863, 1.9666667, 1, 0.9844667, 0.99999994, 0.9844666, 2, 1, 0.98361695, 0.9999999, 0.98361695, 2.0333333, 1, 0.982867, 1, 0.982867, 2.0666666, 1, 0.9821961, 1, 0.98219615, 2.1, 1, 0.9816067, 1, 0.9816068, 2.1333334, 1, 0.98110116, 1, 0.9811012, 2.1666667, 1, 0.9806814, 1, 0.98068154, 2.2, 1, 0.98037934, 0.9999999, 0.98037934, 2.2333333, 1, 0.9801672, 0.99999994, 0.9801672, 2.2666667, 1, 0.9800457, 1, 0.98004574, 2.3, 1, 0.9800153, 1, 0.98001534, 2.3333333, 1, 0.9800762, 1, 0.9800763, 2.3666666, 1, 0.9802583, 0.99999994, 0.9802583, 2.4, 1, 0.9805303, 0.9999999, 0.98053026, 2.4333334, 1, 0.9808912, 0.99999994, 0.9808912, 2.4666667, 1, 0.98133963, 1, 0.98133975, 2.5, 1, 0.98187405, 1.0000001, 0.98187417, 2.5333333, 1, 0.9825184, 1, 0.9825185, 2.5666666, 1, 0.98324156, 1, 0.9832415, 2.6, 1, 0.9840414, 1, 0.98404133, 2.6333334, 1, 0.98491544, 1, 0.98491544, 2.6666667, 1, 0.9858607, 1, 0.98586076, 2.7, 1, 0.9868875, 1, 0.9868875, 2.7333333, 1, 0.98796844, 0.99999994, 0.9879684, 2.7666667, 1, 0.98911077, 0.99999994, 0.98911065, 2.8, 1, 0.9903175, 0.9999999, 0.9903174, 2.8333333, 1, 0.9915874, 0.99999994, 0.9915874, 2.8666666, 1, 0.9928452, 1, 0.9928452, 2.9, 1, 0.9940691, 1, 0.9940691, 2.9333334, 1, 0.99541605, 1, 0.99541605, 2.9666667, 1, 0.99698365, 1, 0.99698365, 3, 1, 0.9988102, 0.99999994, 0.99881023, 3.0333333, 1, 0.99976206, 0.99999994, 0.999762, 3.0416667, 1, 1, 0.99999994, 0.99999994)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0.030771505, 0, 0, 0.99952644, 0.033333335, 1, 0.030771505, 0, 0, 0.99952644, 0.06666667, 1, 0.029189633, -0.0037115696, 0.000104467574, 0.99956703, 0.1, 1, 0.02606032, -0.010872765, 0.00026886803, 0.9996012, 0.13333334, 1, 0.022046527, -0.019718451, 0.00042836793, 0.9995624, 0.16666667, 1, 0.018442312, -0.02698152, 0.0004978676, 0.9994657, 0.2, 1, 0.0152274715, -0.03231359, 0.00048807997, 0.9993617, 0.23333333, 1, 0.011809571, -0.037313223, 0.00043459248, 0.9992337, 0.26666668, 1, 0.0082270475, -0.04198618, 0.00033957607, 0.99908423, 0.3, 1, 0.0045519955, -0.046207853, 0.00020733687, 0.99892145, 0.33333334, 1, 0.0008901558, -0.049723443, 4.431611e-05, 0.99876267, 0.36666667, 1, -0.002740035, -0.05117777, -0.00014173813, 0.9986858, 0.4, 1, -0.0063633574, -0.051540524, -0.000328414, 0.99865055, 0.43333334, 1, -0.00996427, -0.05153902, -0.00051425816, 0.9986212, 0.46666667, 1, -0.013525178, -0.05116517, -0.00069168286, 0.9985984, 0.5, 1, -0.017026432, -0.049675565, -0.00084696495, 0.9986199, 0.53333336, 1, -0.020423891, -0.046190582, -0.0009416288, 0.9987234, 0.56666666, 1, -0.023725994, -0.042097855, -0.0009947057, 0.99883133, 0.6, 1, -0.026920173, -0.0374244, -0.0010026325, 0.9989363, 0.6333333, 1, -0.029993825, -0.03214827, -0.00096080813, 0.9990325, 0.6666667, 1, -0.032934275, -0.026198475, -0.0008635911, 0.99911374, 0.7, 1, -0.035673786, -0.019556101, -0.0006936668, 0.99917185, 0.73333335, 1, -0.038245555, -0.012601681, -0.00047568383, 0.9991888, 0.76666665, 1, -0.040641196, -0.0054434706, -0.00021520845, 0.999159, 0.8, 1, -0.04285213, 0.0018140855, 8.1483995e-05, 0.9990799, 0.8333333, 1, -0.04486959, 0.0090703005, 0.0004074072, 0.9989517, 0.8666667, 1, -0.046602882, 0.016124038, 0.00075541344, 0.9987831, 0.9, 1, -0.048110068, 0.022863977, 0.0011051453, 0.99857974, 0.93333334, 1, -0.0494084, 0.029151984, 0.0014453562, 0.99835217, 0.96666664, 1, -0.050507534, 0.034867942, 0.0017655754, 0.9981133, 1, 1, -0.051409572, 0.039909866, 0.0020561155, 0.9978778, 1.0333333, 1, -0.051878862, 0.044196486, 0.0022987307, 0.9976723, 1.0666667, 1, -0.052073088, 0.04787637, 0.0024994863, 0.9974919, 1.1, 1, -0.052130256, 0.05035758, 0.0026320957, 0.9973664, 1.1333333, 1, -0.05205618, 0.051471498, 0.0026866293, 0.9973132, 1.1666666, 1, -0.051724114, 0.051472384, 0.0026694925, 0.9973305, 1.2, 1, -0.050917014, 0.05147454, 0.0026278347, 0.99737203, 1.2333333, 1, -0.0499254, 0.050363254, 0.0025213538, 0.99747914, 1.2666667, 1, -0.048745714, 0.047884364, 0.002341358, 0.99766004, 1.3, 1, -0.047362637, 0.044206373, 0.0020998893, 0.99789685, 1.3333334, 1, -0.04574954, 0.03992088, 0.0018297428, 0.99815327, 1.3666667, 1, -0.043846138, 0.034878887, 0.001534133, 0.9984281, 1.4, 1, -0.04174678, 0.029162122, 0.0012238652, 0.9987018, 1.4333333, 1, -0.039458636, 0.022872616, 0.00090949994, 0.998959, 1.4666667, 1, -0.036988627, 0.016130501, 0.00060181797, 0.9991853, 1.5, 1, -0.034343448, 0.0090740835, 0.00031182452, 0.9993689, 1.5333333, 1, -0.031486146, 0.0018148446, 6.236585e-05, 0.99950254, 1.5666667, 1, -0.028486593, -0.005445753, -0.00014688695, 0.9995794, 1.6, 1, -0.025356889, -0.012606822, -0.0003112838, 0.999599, 1.6333333, 1, -0.022109361, -0.019563738, -0.00042715893, 0.99956405, 1.6666666, 1, -0.01875656, -0.026208086, -0.00049182907, 0.9994804, 1.7, 1, -0.015290342, -0.03215894, -0.00048686846, 0.99936575, 1.7333333, 1, -0.011759074, -0.037435316, -0.00043380324, 0.9992298, 1.7666667, 1, -0.008176549, -0.042108245, -0.0003387883, 0.9990796, 1.8, 1, -0.0045565143, -0.046199717, -0.00020755324, 0.9989219, 1.8333334, 1, -0.00091267587, -0.049682766, -4.5402187e-05, 0.99876463, 1.8666667, 1, 0.0027355521, -0.051169626, 0.0001415247, 0.99868625, 1.9, 1, 0.0063669886, -0.05154053, 0.0003286009, 0.99865055, 1.9333333, 1, 0.009967882, -0.051539015, 0.00051444257, 0.9986211, 1.9666667, 1, 0.013524851, -0.05116516, 0.0006916677, 0.99859846, 2, 1, 0.017024817, -0.04967557, 0.00084689236, 0.99862003, 2.0333333, 1, 0.020423554, -0.0461906, 0.00094161637, 0.9987235, 2.0666666, 1, 0.023726232, -0.042097863, 0.0009947196, 0.9988313, 2.1, 1, 0.02692042, -0.037424408, 0.0010026467, 0.9989363, 2.1333334, 1, 0.02999382, -0.03214825, 0.00096081215, 0.9990325, 2.1666667, 1, 0.032934148, -0.026198475, 0.0008636002, 0.99911374, 2.2, 1, 0.03567378, -0.019556085, 0.0006936675, 0.99917185, 2.2333333, 1, 0.038245585, -0.012601676, 0.000475689, 0.9991888, 2.2666667, 1, 0.040641204, -0.005443477, 0.00021521434, 0.999159, 2.3, 1, 0.042852104, 0.0018140622, -8.14831e-05, 0.9990798, 2.3333333, 1, 0.044869576, 0.009070297, -0.0004074079, 0.9989517, 2.3666666, 1, 0.04660288, 0.016124016, -0.000755418, 0.9987831, 2.4, 1, 0.048110075, 0.022863992, -0.0011051504, 0.99857974, 2.4333334, 1, 0.049408395, 0.029151987, -0.0014453597, 0.99835217, 2.4666667, 1, 0.050507538, 0.034867954, -0.0017655799, 0.99811333, 2.5, 1, 0.05140959, 0.03990986, -0.0020561167, 0.9978778, 2.5333333, 1, 0.05187886, 0.04419647, -0.0022987288, 0.9976723, 2.5666666, 1, 0.052073084, 0.047876358, -0.0024994821, 0.9974919, 2.6, 1, 0.052130263, 0.050357576, -0.002632092, 0.9973664, 2.6333334, 1, 0.052055314, 0.0514715, -0.0026865818, 0.9973133, 2.6666667, 1, 0.051719718, 0.051472392, -0.0026692608, 0.9973307, 2.7, 1, 0.050916135, 0.05147454, -0.0026277888, 0.99737215, 2.7333333, 1, 0.049938574, 0.05038758, -0.002523217, 0.9974773, 2.7666667, 1, 0.048758894, 0.0479087, -0.002343225, 0.99765825, 2.8, 1, 0.04734596, 0.044165786, -0.002097366, 0.99789953, 2.8333333, 1, 0.045666058, 0.03971782, -0.0018170867, 0.9981653, 2.8666666, 1, 0.043829456, 0.03483828, -0.0015316007, 0.99843025, 2.9, 1, 0.041934375, 0.029625528, -0.0012478178, 0.99868035, 2.9333334, 1, 0.039646357, 0.023336094, -0.00093345094, 0.9989408, 2.9666667, 1, 0.036754724, 0.015552716, -0.00058050064, 0.99920315, 3, 1, 0.033172984, 0.0061849654, -0.00020528352, 0.9994305, 3.0333333, 1, 0.031251926, 0.0012370166, -4.105374e-05, 0.99951077, 3.0416667, 1, 0.030771513, 6.9882283e-10, 4.658819e-09, 0.99952644)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0.017452406, 0, 0.9998477, 0.033333335, 1, 0, 0.017452406, 0, 0.9998477, 0.06666667, 1, 0.0012458354, 0.017452395, -2.1746122e-05, 0.999847, 0.1, 1, 0.0036700433, 0.017452288, -6.406084e-05, 0.999841, 0.13333334, 1, 0.006706739, 0.017452013, -0.0001170666, 0.99982524, 0.16666667, 1, 0.009291649, 0.017451653, -0.00016218639, 0.99980456, 0.2, 1, 0.011407659, 0.017451273, -0.00019912128, 0.9997827, 0.23333333, 1, 0.013582695, 0.017450798, -0.00023708655, 0.9997555, 0.26666668, 1, 0.015787937, 0.017450234, -0.0002755791, 0.9997231, 0.3, 1, 0.017966958, 0.017449591, -0.00031361417, 0.99968624, 0.33333334, 1, 0.020035733, 0.01744891, -0.00034972542, 0.99964696, 0.36666667, 1, 0.021952933, 0.017448202, -0.00038318947, 0.9996067, 0.4, 1, 0.023775736, 0.017447473, -0.00041500706, 0.99956506, 0.43333334, 1, 0.025495943, 0.017446732, -0.00044503415, 0.9995226, 0.46666667, 1, 0.027103567, 0.017445993, -0.0004730957, 0.9994803, 0.5, 1, 0.028586827, 0.017445276, -0.0004989852, 0.99943894, 0.53333336, 1, 0.029893998, 0.017444605, -0.0005218, 0.99940073, 0.56666666, 1, 0.031063676, 0.017443985, -0.0005422195, 0.9993651, 0.6, 1, 0.032091595, 0.017443419, -0.00056016294, 0.9993326, 0.6333333, 1, 0.032973602, 0.017442912, -0.0005755559, 0.9993039, 0.6666667, 1, 0.03370567, 0.017442489, -0.0005883304, 0.99927944, 0.7, 1, 0.03423256, 0.017442182, -0.00059752987, 0.99926156, 0.73333335, 1, 0.034602527, 0.017441956, -0.00060398865, 0.99924886, 0.76666665, 1, 0.034814484, 0.017441822, -0.00060768647, 0.9992414, 0.8, 1, 0.034867622, 0.017441789, -0.000608611, 0.9992395, 0.8333333, 1, 0.03476138, 0.017441854, -0.00060675736, 0.99924326, 0.8666667, 1, 0.034443703, 0.01744205, -0.00060121884, 0.9992542, 0.9, 1, 0.033969063, 0.017442334, -0.00059293245, 0.99927056, 0.93333334, 1, 0.033339586, 0.017442705, -0.0005819422, 0.9992918, 0.96666664, 1, 0.03255766, 0.017443152, -0.00056829344, 0.99931747, 1, 1, 0.031625945, 0.017443676, -0.0005520325, 0.9993474, 1.0333333, 1, 0.030501822, 0.017444286, -0.0005324059, 0.99938244, 1.0666667, 1, 0.029239608, 0.017444942, -0.0005103731, 0.99942005, 1.1, 1, 0.027844395, 0.01744564, -0.0004860197, 0.99946, 1.1333333, 1, 0.026321465, 0.017446358, -0.0004594368, 0.99950117, 1.1666666, 1, 0.024676356, 0.01744709, -0.0004307219, 0.99954313, 1.2, 1, 0.022881057, 0.017447835, -0.00039938092, 0.9995859, 1.2333333, 1, 0.0209832, 0.017448563, -0.0003662588, 0.99962753, 1.2666667, 1, 0.018990213, 0.017449262, -0.00033147525, 0.9996674, 1.3, 1, 0.016909676, 0.017449914, -0.000295158, 0.9997047, 1.3333334, 1, 0.014749342, 0.017450508, -0.00025744305, 0.99973893, 1.3666667, 1, 0.012499196, 0.017451042, -0.00021817815, 0.99976957, 1.4, 1, 0.010194449, 0.017451499, -0.00017794626, 0.99979573, 1.4333333, 1, 0.007843987, 0.01745187, -0.00013691428, 0.999817, 1.4666667, 1, 0.0054567633, 0.017452147, -9.524566e-05, 0.99983287, 1.5, 1, 0.0030418371, 0.017452331, -5.3101066e-05, 0.9998431, 1.5333333, 1, 0.0006083642, 0.017452406, -1.0620639e-05, 0.99984753, 1.5666667, 1, -0.0018251115, 0.01745238, 3.1865693e-05, 0.99984604, 1.6, 1, -0.004249316, 0.017452251, 7.418324e-05, 0.9998387, 1.6333333, 1, -0.0066550123, 0.017452018, 0.00011616983, 0.9998256, 1.6666666, 1, -0.009032963, 0.017451694, 0.00015767531, 0.99980694, 1.7, 1, -0.011355923, 0.017451283, 0.00019822425, 0.9997833, 1.7333333, 1, -0.013624281, 0.017450785, 0.0002378147, 0.9997549, 1.7666667, 1, -0.015829522, 0.01745022, 0.0002763059, 0.9997225, 1.8, 1, -0.017963236, 0.017449591, 0.00031355035, 0.99968636, 1.8333334, 1, -0.02001716, 0.01744891, 0.0003493944, 0.9996473, 1.8666667, 1, -0.021949211, 0.017448204, 0.00038312894, 0.9996067, 1.9, 1, -0.023778703, 0.017447473, 0.00041506346, 0.999565, 1.9333333, 1, -0.02549892, 0.017446732, 0.00044508875, 0.99952257, 1.9666667, 1, -0.027103312, 0.017445995, 0.00047309278, 0.99948037, 2, 1, -0.028585475, 0.017445277, 0.00049896043, 0.999439, 2.0333333, 1, -0.029893719, 0.017444607, 0.0005218004, 0.99940073, 2.0666666, 1, -0.031063877, 0.017443983, 0.00054222427, 0.9993651, 2.1, 1, -0.0320918, 0.017443415, 0.0005601645, 0.99933255, 2.1333334, 1, -0.03297359, 0.017442916, 0.00057555636, 0.99930394, 2.1666667, 1, -0.033705566, 0.017442496, 0.0005883367, 0.99927944, 2.2, 1, -0.034232534, 0.017442184, 0.00059753156, 0.99926156, 2.2333333, 1, -0.034602534, 0.017441958, 0.00060399185, 0.99924886, 2.2666667, 1, -0.034814492, 0.017441824, 0.0006076917, 0.9992414, 2.3, 1, -0.034867615, 0.01744179, 0.0006086172, 0.99923956, 2.3333333, 1, -0.03476135, 0.017441856, 0.0006067653, 0.99924326, 2.3666666, 1, -0.034443695, 0.017442051, 0.00060121494, 0.9992542, 2.4, 1, -0.033969115, 0.017442333, 0.0005929299, 0.99927056, 2.4333334, 1, -0.033339635, 0.017442701, 0.0005819434, 0.9992918, 2.4666667, 1, -0.03255758, 0.017443154, 0.0005682944, 0.9993175, 2.5, 1, -0.031625576, 0.01744368, 0.0005520278, 0.9993474, 2.5333333, 1, -0.030501742, 0.017444285, 0.0005324116, 0.9993824, 2.5666666, 1, -0.029240416, 0.017444948, 0.00051039434, 0.99942005, 2.6, 1, -0.027845202, 0.01744564, 0.00048604002, 0.9994599, 2.6333334, 1, -0.026320469, 0.017446358, 0.0004594254, 0.9995013, 2.6666667, 1, -0.024671383, 0.017447092, 0.0004306407, 0.99954325, 2.7, 1, -0.022880055, 0.017447837, 0.00039937365, 0.99958587, 2.7333333, 1, -0.02099434, 0.017448565, 0.00036645637, 0.9996273, 2.7666667, 1, -0.019001355, 0.01744926, 0.00033166935, 0.99966717, 2.8, 1, -0.016895816, 0.017449917, 0.00029491892, 0.999705, 2.8333333, 1, -0.014680032, 0.017450526, 0.00025623743, 0.99973994, 2.8666666, 1, -0.012485342, 0.017451048, 0.00021793554, 0.9997698, 2.9, 1, -0.010349651, 0.017451473, 0.00018065365, 0.9997942, 2.9333334, 1, -0.007999188, 0.017451847, 0.00013962462, 0.9998157, 2.9666667, 1, -0.005263672, 0.017452164, 9.187815e-05, 0.9998339, 3, 1, -0.0020763911, 0.017452369, 3.62422e-05, 0.99984556, 3.0333333, 1, -0.00041528075, 0.017452404, 7.2492717e-06, 0.99984765, 3.0416667, 1, 3.0272598e-09, 0.017452406, 9.314642e-10, 0.9998477)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = true
+tracks/5/enabled = true
+tracks/5/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0.030771505, 0, 0, 0.99952644, 0.033333335, 1, 0.030771505, 0, 0, 0.99952644, 0.06666667, 1, 0.032212753, 0.0015588492, -5.174113e-05, 0.99947983, 0.1, 1, 0.034966122, 0.004598997, -0.00016630106, 0.99937797, 0.13333334, 1, 0.03832153, 0.008421041, -0.0003251519, 0.99922997, 0.16666667, 1, 0.04098891, 0.01170386, -0.00048016472, 0.9990909, 0.2, 1, 0.042909592, 0.014451838, -0.0006220843, 0.9989743, 0.23333333, 1, 0.044772442, 0.01732387, -0.0007785511, 0.99884677, 0.26666668, 1, 0.046537645, 0.020291744, -0.00094747246, 0.99871004, 0.3, 1, 0.048135195, 0.023292718, -0.00112379, 0.99856865, 0.33333334, 1, 0.049464885, 0.02622956, -0.0012994809, 0.99843055, 0.36666667, 1, 0.050501116, 0.029089112, -0.0014722836, 0.99829924, 0.4, 1, 0.051359933, 0.031924557, -0.0016435095, 0.9981685, 0.43333334, 1, 0.051925123, 0.034731675, -0.0018073316, 0.9980452, 0.46666667, 1, 0.052167803, 0.037503652, -0.0019605272, 0.99793196, 0.5, 1, 0.052146345, 0.040231034, -0.002102473, 0.9978265, 0.53333336, 1, 0.052029297, 0.04289446, -0.0022367896, 0.99772143, 0.56666666, 1, 0.051636543, 0.045509282, -0.0023550643, 0.9976257, 0.6, 1, 0.050935477, 0.048073083, -0.0024537893, 0.9975413, 0.6333333, 1, 0.049952567, 0.05058308, -0.0025324458, 0.9974666, 0.6666667, 1, 0.04877343, 0.053036213, -0.0025935085, 0.9973974, 0.7, 1, 0.047330253, 0.055409163, -0.0026286687, 0.9973379, 0.73333335, 1, 0.045663904, 0.057718717, -0.002641337, 0.99728453, 0.76666665, 1, 0.04378286, 0.059962686, -0.0026309367, 0.9972365, 0.8, 1, 0.04169805, 0.062138874, -0.002597159, 0.9971928, 0.8333333, 1, 0.039422937, 0.06424503, -0.002539964, 0.9971519, 0.8666667, 1, 0.03691103, 0.06625392, -0.0024513062, 0.9971169, 0.9, 1, 0.034233216, 0.06818673, -0.0023391184, 0.9970824, 0.93333334, 1, 0.031400144, 0.070041545, -0.0022038363, 0.9970474, 0.96666664, 1, 0.028422896, 0.07181646, -0.0020460302, 0.9970107, 1, 1, 0.02531297, 0.07350965, -0.0018663984, 0.9969715, 1.0333333, 1, 0.022050062, 0.075090796, -0.0016595571, 0.9969315, 1.0666667, 1, 0.018690657, 0.07658523, -0.0014340237, 0.99688685, 1.1, 1, 0.015247764, 0.07799147, -0.0011911922, 0.9968367, 1.1333333, 1, 0.011734507, 0.07930809, -0.00093254494, 0.99678063, 1.1666666, 1, 0.0081641665, 0.08053369, -0.0006596557, 0.9967182, 1.2, 1, 0.004544966, 0.08163586, -0.00037127282, 0.9966518, 1.2333333, 1, 0.00090968184, 0.08264356, -7.4086085e-05, 0.9965788, 1.2666667, 1, -0.0027278485, 0.08355584, 0.00022990447, 0.9964994, 1.3, 1, -0.0063537825, 0.084371775, 0.0005386685, 0.99641395, 1.3333334, 1, -0.009954303, 0.085090585, 0.0008501478, 0.9963232, 1.3666667, 1, -0.013493741, 0.08567907, 0.0011610356, 0.99623084, 1.4, 1, -0.01696716, 0.08616867, 0.0014683123, 0.996135, 1.4333333, 1, -0.020361481, 0.08655908, 0.0017699011, 0.9960371, 1.4666667, 1, -0.023663824, 0.086850025, 0.0020637473, 0.99593824, 1.5, 1, -0.026861453, 0.08704134, 0.002347815, 0.9958398, 1.5333333, 1, -0.029895859, 0.08709996, 0.0026150958, 0.99574745, 1.5666667, 1, -0.032790482, 0.0870589, 0.00286708, 0.99565935, 1.6, 1, -0.03553409, 0.08691845, 0.0031020937, 0.99557674, 1.6333333, 1, -0.03811597, 0.086678855, 0.0033185736, 0.9955014, 1.6666666, 1, -0.040525872, 0.08634046, 0.0035150615, 0.99543494, 1.7, 1, -0.042692825, 0.08587143, 0.0036828385, 0.9953843, 1.7333333, 1, -0.044665873, 0.08530507, 0.0038276128, 0.99534583, 1.7666667, 1, -0.04643011, 0.08464215, 0.0039479733, 0.9953213, 1.8, 1, -0.047973864, 0.08388345, 0.004042881, 0.995312, 1.8333334, 1, -0.04928866, 0.0830297, 0.0041116658, 0.99531895, 1.8666667, 1, -0.050347395, 0.08205085, 0.0041501005, 0.99534696, 1.9, 1, -0.051219683, 0.08097944, 0.004166616, 0.9953902, 1.9333333, 1, -0.051793013, 0.07981704, 0.0041526887, 0.9954545, 1.9666667, 1, -0.052042812, 0.078564845, 0.0041070525, 0.9955412, 2, 1, -0.05203243, 0.077223636, 0.0040357006, 0.99564695, 2.0333333, 1, -0.051927254, 0.07576533, 0.0039510587, 0.99576485, 2.0666666, 1, -0.051547248, 0.07422191, 0.0038419638, 0.9959012, 2.1, 1, -0.050859593, 0.07259491, 0.0037073432, 0.99605703, 2.1333334, 1, -0.049890526, 0.07088564, 0.0035504391, 0.9962297, 2.1666667, 1, -0.048725348, 0.06909526, 0.0033788125, 0.99641377, 2.2, 1, -0.047295738, 0.067200094, 0.0031897717, 0.99661285, 2.2333333, 1, -0.045642532, 0.06522884, 0.0029880207, 0.9968215, 2.2666667, 1, -0.043773934, 0.063183255, 0.0027755992, 0.99703765, 2.3, 1, -0.04170068, 0.061065108, 0.0025547054, 0.99725914, 2.3333333, 1, -0.039436005, 0.058876183, 0.0023276939, 0.9974833, 2.3666666, 1, -0.03693287, 0.056597173, 0.0020965254, 0.9977116, 2.4, 1, -0.034262367, 0.05425352, 0.0018651343, 0.99793756, 2.4333334, 1, -0.03143492, 0.05184726, 0.0016355314, 0.9981588, 2.4666667, 1, -0.02846144, 0.049380515, 0.0014097075, 0.9983735, 2.5, 1, -0.02535334, 0.046855494, 0.0011896379, 0.9985792, 2.5333333, 1, -0.022090564, 0.0442588, 0.0009810342, 0.99877536, 2.5666666, 1, -0.018730178, 0.041611996, 0.000783621, 0.998958, 2.6, 1, -0.015283468, 0.03891583, 0.00059888605, 0.9991255, 2.6333334, 1, -0.011762487, 0.036171734, 0.00042828266, 0.99927634, 2.6666667, 1, -0.008180167, 0.033381887, 0.00027323293, 0.9994092, 2.7, 1, -0.004556679, 0.030550264, 0.0001418428, 0.99952286, 2.7333333, 1, -0.0009257439, 0.027694045, 2.9554081e-05, 0.999616, 2.7666667, 1, 0.0027232561, 0.024790723, -6.3487554e-05, 0.999689, 2.8, 1, 0.006391933, 0.02182708, -0.0001367692, 0.9997413, 2.8333333, 1, 0.0100728925, 0.018799195, -0.00018941074, 0.99977255, 2.8666666, 1, 0.013558752, 0.015881095, -0.0002128304, 0.99978197, 2.9, 1, 0.016840797, 0.0130876675, -0.00021713911, 0.99977255, 2.9333334, 1, 0.020248916, 0.010068542, -0.00019948871, 0.9997443, 2.9666667, 1, 0.023987478, 0.0066026645, -0.00015427437, 0.9996904, 3, 1, 0.028135242, 0.002598482, -7.313616e-05, 0.99960077, 3.0333333, 1, 0.030244289, 0.0005197036, -1.4623691e-05, 0.9995425, 3.0416667, 1, 0.030771513, 6.9882283e-10, 4.658819e-09, 0.99952644)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("boss_foreman/pelvis")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/7/type = "scale_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("boss_foreman/pelvis")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/8/type = "position_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, -0.32, -0.05000007, 0)
+tracks/9/type = "rotation_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/10/type = "scale_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/11/type = "position_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, 0.32, -0.05000007, 0)
+tracks/12/type = "rotation_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/13/type = "scale_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/14/type = "position_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("boss_foreman/pelvis/torso")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 0, 0.19999993, 0)
+tracks/15/type = "position_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, -0.85, 0.9000001, -0.05)
+tracks/16/type = "scale_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/17/type = "position_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0.85, 0.9000001, -0.05)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0, 1.05, -0.2)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_evjf2"]
+resource_name = "move"
+length = 1.5416666
+loop_mode = 1
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("boss_foreman/pelvis")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 1.2900001, 0, 0.033333335, 1, 0, 1.2900001, 0, 0.06666667, 1, 0, 1.2942549, 0, 0.1, 1, 0, 1.3024633, 0, 0.13333334, 1, 0, 1.3126025, 0, 0.16666667, 1, 0, 1.3209276, 0, 0.2, 1, 0, 1.3270394, 0, 0.23333333, 1, 0, 1.3327707, 0, 0.26666668, 1, 0, 1.3381283, 0, 0.3, 1, 0, 1.3429697, 0, 0.33333334, 1, 0, 1.3470024, 0, 0.36666667, 1, 0, 1.3486712, 0, 0.4, 1, 0, 1.3490884, 0, 0.43333334, 1, 0, 1.3490884, 0, 0.46666667, 1, 0, 1.3486712, 0, 0.5, 1, 0, 1.3470024, 0, 0.53333336, 1, 0, 1.3429697, 0, 0.56666666, 1, 0, 1.3381283, 0, 0.6, 1, 0, 1.3327707, 0, 0.6333333, 1, 0, 1.3270394, 0, 0.6666667, 1, 0, 1.3209276, 0, 0.7, 1, 0, 1.3126025, 0, 0.73333335, 1, 0, 1.3024634, 0, 0.76666665, 1, 0, 1.2942549, 0, 0.8, 1, 0, 1.2914183, 0, 0.8333333, 1, 0, 1.2970914, 0, 0.8666667, 1, 0, 1.3078352, 0, 0.9, 1, 0, 1.3167651, 0, 0.93333334, 1, 0, 1.3239834, 0, 0.96666664, 1, 0, 1.3299685, 0, 1, 1, 0, 1.335573, 0, 1.0333333, 1, 0, 1.3406838, 0, 1.0666667, 1, 0, 1.344986, 0, 1.1, 1, 0, 1.3478367, 0, 1.1333333, 1, 0, 1.3490884, 0, 1.1666666, 1, 0, 1.3490884, 0, 1.2, 1, 0, 1.3490884, 0, 1.2333333, 1, 0, 1.3478369, 0, 1.2666667, 1, 0, 1.3449861, 0, 1.3, 1, 0, 1.3406838, 0, 1.3333334, 1, 0, 1.3355728, 0, 1.3666667, 1, 0, 1.3299683, 0, 1.4, 1, 0, 1.3239834, 0, 1.4333333, 1, 0, 1.3167651, 0, 1.4666667, 1, 0, 1.3078353, 0, 1.5, 1, 0, 1.2970915, 0, 1.5333333, 1, 0, 1.2914183, 0, 1.5416666, 1, 0, 1.2900001, 0)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("boss_foreman/pelvis")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -1.531851e-05, 0.0037130117, -0.0024753236, 0.99999005, 0.1, 1, -0.00010083485, 0.010875628, -0.007250118, 0.99991465, 0.13333334, 1, -0.00026813717, 0.019721279, -0.013146466, 0.99971914, 0.16666667, 1, -0.00048553295, 0.026981749, -0.017985402, 0.999474, 0.2, 1, -0.0007010761, 0.032309674, -0.021535534, 0.99924564, 0.23333333, 1, -0.0009344042, 0.037304044, -0.02486283, 0.99899423, 0.26666668, 1, -0.0011804617, 0.04197095, -0.027971376, 0.9987266, 0.3, 1, -0.0014258153, 0.04618632, -0.030778637, 0.99845755, 0.33333334, 1, -0.0016486591, 0.04969612, -0.03311556, 0.9982139, 0.36666667, 1, -0.0017468987, 0.051148135, -0.03408218, 0.99810785, 0.4, 1, -0.001771458, 0.051511113, -0.034323823, 0.99808085, 0.43333334, 1, -0.001771458, 0.051511113, -0.034323823, 0.99808085, 0.46666667, 1, -0.0017463596, 0.051140018, -0.034076776, 0.9981085, 0.5, 1, -0.0016459628, 0.049655516, -0.03308852, 0.99821687, 0.53333336, 1, -0.0014252756, 0.046178192, -0.030773224, 0.9984581, 0.56666666, 1, -0.0011869507, 0.042092867, -0.028052583, 0.9987191, 0.6, 1, -0.0009408939, 0.037425995, -0.024944056, 0.9989876, 0.6333333, 1, -0.0006955903, 0.032155108, -0.021432532, 0.9992529, 0.6666667, 1, -0.00045809962, 0.026208704, -0.017470244, 0.99950373, 0.7, 1, -0.00026264985, 0.019566633, -0.013043409, 0.99972343, 0.73333335, 1, -0.000118490134, 0.012610099, -0.008406394, 0.99988514, 0.76666665, 1, -3.2975215e-05, 0.00544764, -0.0036317047, 0.9999786, 0.8, 1, -1.0991796e-05, -0.0018158901, 0.0012105749, 0.9999977, 0.8333333, 1, -5.495793e-05, -0.009079277, 0.0060527585, 0.99994045, 0.8666667, 1, -0.00018202043, -0.016140709, 0.010759887, 0.9998118, 0.9, 1, -0.00036037734, -0.022887843, 0.015256943, 0.9996216, 0.93333334, 1, -0.0005768485, -0.029182091, 0.019451508, 0.99938476, 0.96666664, 1, -0.00081693847, -0.034903053, 0.023263365, 0.99911964, 1, 1, -0.001064841, -0.0399486, 0.026624529, 0.9988464, 1.0333333, 1, -0.0013090523, -0.044236854, 0.029480457, 0.9985852, 1.0666667, 1, -0.0015356229, -0.047916964, 0.031930946, 0.99833965, 1.1, 1, -0.0016961616, -0.050397776, 0.033582658, 0.998163, 1.1333333, 1, -0.0017714581, -0.051511113, 0.034323823, 0.9980809, 1.1666666, 1, -0.001771458, -0.051511113, 0.034323823, 0.99808085, 1.2, 1, -0.001771458, -0.051511113, 0.034323823, 0.99808085, 1.2333333, 1, -0.0016977796, -0.050422143, 0.03359888, 0.99816126, 1.2666667, 1, -0.0015372405, -0.047941323, 0.031947166, 0.998338, 1.3, 1, -0.0013068897, -0.044196222, 0.029453391, 0.99858785, 1.3333334, 1, -0.001054025, -0.039745368, 0.026489154, 0.99885815, 1.3666667, 1, -0.0008147749, -0.0348624, 0.023236282, 0.99912167, 1.4, 1, -0.0005933077, -0.029645868, 0.019760573, 0.99936503, 1.4333333, 1, -0.00037683905, -0.023351746, 0.015566091, 0.9996061, 1.4666667, 1, -0.00017613579, -0.015562595, 0.01037449, 0.9998251, 1.5, 1, -2.5530682e-05, -0.0061883144, 0.0041255136, 0.99997234, 1.5333333, 1, -5.1061816e-06, -0.0012376738, 0.00082511, 0.9999989, 1.5416666, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -0.014851635, 0, 0, 0.99988973, 0.1, 1, -0.043491475, 0, 0, 0.9990539, 0.13333334, 1, -0.07881571, 0, 0, 0.99688923, 0.16666667, 1, -0.10774798, 0, 0, 0.9941783, 0.2, 1, -0.12893172, 0, 0, 0.9916535, 0.23333333, 1, -0.14874366, 0, 0, 0.98887587, 0.26666668, 1, -0.16721043, 0, 0, 0.98592126, 0.3, 1, -0.1838474, 0, 0, 0.98295486, 0.33333334, 1, -0.19766559, 0, 0, 0.9802695, 0.36666667, 1, -0.20337272, 0, 0, 0.9791014, 0.4, 1, -0.20479842, 0, 0, 0.97880423, 0.43333334, 1, -0.20479842, 0, 0, 0.9788042, 0.46666667, 1, -0.20334084, 0, 0, 0.9791081, 0.5, 1, -0.1975059, 0, 0, 0.9803017, 0.53333336, 1, -0.18381537, 0, 0, 0.9829608, 0.56666666, 1, -0.16769217, 0, 0, 0.9858394, 0.6, 1, -0.14922681, 0, 0, 0.988803, 0.6333333, 1, -0.12831791, 0, 0, 0.9917331, 0.6666667, 1, -0.104670756, 0, 0, 0.99450696, 0.7, 1, -0.07819868, 0, 0, 0.9969379, 0.73333335, 1, -0.05042257, 0, 0, 0.99872804, 0.76666665, 1, -0.021789266, 0, 0, 0.99976265, 0.8, 1, 0.0072635924, 0, 0, 0.99997365, 0.8333333, 1, 0.036310297, 0, 0, 0.99934065, 0.8666667, 1, 0.06452484, 0, 0, 0.9979161, 0.9, 1, 0.091442764, 0, 0, 0.9958104, 0.93333334, 1, 0.1165026, 0, 0, 0.99319047, 0.96666664, 1, 0.13922511, 0, 0, 0.9902608, 1, 1, 0.15921332, 0, 0, 0.98724425, 1.0333333, 1, 0.17615867, 0, 0, 0.9843619, 1.0666667, 1, 0.1906653, 0, 0, 0.9816552, 1.1, 1, 0.20042427, 0, 0, 0.97970927, 1.1333333, 1, 0.20479842, 0, 0, 0.9788042, 1.1666666, 1, 0.20479842, 0, 0, 0.9788042, 1.2, 1, 0.20479842, 0, 0, 0.9788042, 1.2333333, 1, 0.20052, 0, 0, 0.9796896, 1.2666667, 1, 0.19076121, 0, 0, 0.9816365, 1.3, 1, 0.1759983, 0, 0, 0.9843905, 1.3333334, 1, 0.15840925, 0, 0, 0.9873736, 1.3666667, 1, 0.13906382, 0, 0, 0.9902835, 1.4, 1, 0.1183466, 0, 0, 0.9929724, 1.4333333, 1, 0.09329176, 0, 0, 0.99563885, 1.4666667, 1, 0.06221655, 0, 0, 0.9980627, 1.5, 1, 0.024751099, 0, 0, 0.99969363, 1.5333333, 1, 0.004950705, 0, 0, 0.9999878, 1.5416666, 1, 0, 0, 0, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.014851635, 0, 0, 0.99988973, 0.1, 1, 0.043491475, 0, 0, 0.9990539, 0.13333334, 1, 0.07881571, 0, 0, 0.99688923, 0.16666667, 1, 0.10774798, 0, 0, 0.9941783, 0.2, 1, 0.12893172, 0, 0, 0.9916535, 0.23333333, 1, 0.14874366, 0, 0, 0.98887587, 0.26666668, 1, 0.16721043, 0, 0, 0.98592126, 0.3, 1, 0.1838474, 0, 0, 0.98295486, 0.33333334, 1, 0.19766559, 0, 0, 0.9802695, 0.36666667, 1, 0.20337272, 0, 0, 0.9791014, 0.4, 1, 0.20479842, 0, 0, 0.97880423, 0.43333334, 1, 0.20479842, 0, 0, 0.9788042, 0.46666667, 1, 0.20334084, 0, 0, 0.9791081, 0.5, 1, 0.1975059, 0, 0, 0.9803017, 0.53333336, 1, 0.18381537, 0, 0, 0.9829608, 0.56666666, 1, 0.16769217, 0, 0, 0.9858394, 0.6, 1, 0.14922681, 0, 0, 0.988803, 0.6333333, 1, 0.12831791, 0, 0, 0.9917331, 0.6666667, 1, 0.104670756, 0, 0, 0.99450696, 0.7, 1, 0.07819868, 0, 0, 0.9969379, 0.73333335, 1, 0.05042257, 0, 0, 0.99872804, 0.76666665, 1, 0.021789266, 0, 0, 0.99976265, 0.8, 1, -0.0072635924, 0, 0, 0.99997365, 0.8333333, 1, -0.036310297, 0, 0, 0.99934065, 0.8666667, 1, -0.06452484, 0, 0, 0.9979161, 0.9, 1, -0.091442764, 0, 0, 0.9958104, 0.93333334, 1, -0.1165026, 0, 0, 0.99319047, 0.96666664, 1, -0.13922511, 0, 0, 0.9902608, 1, 1, -0.15921332, 0, 0, 0.98724425, 1.0333333, 1, -0.17615867, 0, 0, 0.9843619, 1.0666667, 1, -0.1906653, 0, 0, 0.9816552, 1.1, 1, -0.20042427, 0, 0, 0.97970927, 1.1333333, 1, -0.20479842, 0, 0, 0.9788042, 1.1666666, 1, -0.20479842, 0, 0, 0.9788042, 1.2, 1, -0.20479842, 0, 0, 0.9788042, 1.2333333, 1, -0.20051995, 0, 0, 0.9796896, 1.2666667, 1, -0.19076118, 0, 0, 0.9816365, 1.3, 1, -0.17599833, 0, 0, 0.9843905, 1.3333334, 1, -0.15840925, 0, 0, 0.9873736, 1.3666667, 1, -0.13906382, 0, 0, 0.9902835, 1.4, 1, -0.1183466, 0, 0, 0.9929724, 1.4333333, 1, -0.09329175, 0, 0, 0.99563885, 1.4666667, 1, -0.062216546, 0, 0, 0.9980627, 1.5, 1, -0.024751095, 0, 0, 0.99969363, 1.5333333, 1, -0.004950704, 0, 0, 0.9999878, 1.5416666, 1, 0, 0, 0, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("boss_foreman/pelvis/torso")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, -0.05233595, 0, 0, 0.9986295, 0.033333335, 1, -0.05233595, 0, 0, 0.9986295, 0.06666667, 1, -0.05236056, -0.0051058047, 0.0028307792, 0.9986112, 0.1, 1, -0.052496128, -0.014954666, 0.008290632, 0.9984747, 0.13333334, 1, -0.052757055, -0.02711619, 0.015031595, 0.99812603, 0.16666667, 1, -0.053096853, -0.037095927, 0.020561429, 0.99768823, 0.2, 1, -0.05343505, -0.044417217, 0.024616282, 0.9972792, 0.23333333, 1, -0.053800724, -0.05127839, 0.028414916, 0.99682933, 0.26666668, 1, -0.054186076, -0.05768788, 0.031962115, 0.99635065, 0.3, 1, -0.054570094, -0.06347556, 0.035163946, 0.99586976, 0.33333334, 1, -0.054918867, -0.0682931, 0.037827987, 0.99543405, 0.36666667, 1, -0.05507274, -0.07028572, 0.038929477, 0.9952444, 0.4, 1, -0.055111162, -0.07078382, 0.039204825, 0.99519616, 0.43333334, 1, -0.055111162, -0.07078382, 0.039204825, 0.99519616, 0.46666667, 1, -0.055071898, -0.070274584, 0.03892332, 0.9952455, 0.5, 1, -0.054914635, -0.06823739, 0.03779717, 0.99543935, 0.53333336, 1, -0.054569244, -0.0634644, 0.035157777, 0.99587077, 0.56666666, 1, -0.054196198, -0.057855293, 0.032054763, 0.9963374, 0.6, 1, -0.053810924, -0.05144588, 0.028507605, 0.99681747, 0.6333333, 1, -0.05342657, -0.04420482, 0.024498617, 0.997292, 0.6666667, 1, -0.05305388, -0.0360335, 0.019972865, 0.99774146, 0.7, 1, -0.052748315, -0.02690362, 0.014913833, 0.99813396, 0.73333335, 1, -0.05252287, -0.01733956, 0.009612803, 0.99842286, 0.76666665, 1, -0.05238892, -0.007491058, 0.00415315, 0.9985901, 0.8, 1, -0.052354038, 0.002497044, -0.0013843973, 0.99862456, 0.8333333, 1, -0.052422095, 0.012484812, -0.0069217603, 0.99852306, 0.8666667, 1, -0.05262205, 0.022193793, -0.012303563, 0.998292, 0.9, 1, -0.052901827, 0.03146898, -0.01744358, 0.9979514, 0.93333334, 1, -0.053240813, 0.0401196, -0.022235984, 0.9975277, 0.96666664, 1, -0.053616524, 0.04798019, -0.02658913, 0.99705374, 1, 1, -0.054004457, 0.05491075, -0.030425636, 0.99656546, 1.0333333, 1, -0.05438731, 0.060799167, -0.033683524, 0.99609786, 1.0666667, 1, -0.054742143, 0.06585114, -0.03647761, 0.99565876, 1.1, 1, -0.054993298, 0.06925602, -0.03836027, 0.9953431, 1.1333333, 1, -0.055111162, 0.07078382, -0.039204825, 0.99519616, 1.1666666, 1, -0.055111162, 0.07078382, -0.039204825, 0.99519616, 1.2, 1, -0.055111162, 0.07078382, -0.039204825, 0.99519616, 1.2333333, 1, -0.054995842, 0.06928945, -0.038378756, 0.99534, 1.2666667, 1, -0.054744676, 0.06588456, -0.03649609, 0.9956557, 1.3, 1, -0.05438394, 0.06074337, -0.033652637, 0.9961025, 1.3333334, 1, -0.05398753, 0.054631654, -0.03027118, 0.9965864, 1.3666667, 1, -0.053613115, 0.047924355, -0.026558226, 0.99705744, 1.4, 1, -0.05326643, 0.040756937, -0.022589058, 0.99749255, 1.4333333, 1, -0.05292783, 0.032106604, -0.017796813, 0.9979235, 1.4666667, 1, -0.052613445, 0.021398932, -0.011862897, 0.9983152, 1.5, 1, -0.05237598, 0.008509584, -0.0047179163, 0.99858004, 1.5333333, 1, -0.05234436, 0.0017019428, -0.00094359764, 0.99862725, 1.5416666, 1, -0.052335948, 0, 0, 0.9986295)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = true
+tracks/5/enabled = true
+tracks/5/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, -0.034899496, 0, 0.99939084, 0.033333335, 1, 0, -0.034899496, 0, 0.99939084, 0.06666667, 1, 0.008658387, -0.03489818, 0.00030235754, 0.9993534, 0.1, 1, 0.025359847, -0.034888256, 0.0008855855, 0.9990691, 0.13333334, 1, 0.045979287, -0.03486254, 0.0016056322, 0.99833256, 0.16666667, 1, 0.0628953, -0.034830317, 0.0021963518, 0.99740976, 0.2, 1, 0.07530275, -0.034800295, 0.0026296296, 0.9965499, 0.23333333, 1, 0.08692729, -0.034767237, 0.003035568, 0.99560326, 0.26666668, 1, 0.0977834, -0.03473205, 0.0034146714, 0.99459565, 0.3, 1, 0.10758326, -0.0346967, 0.00375689, 0.9935833, 0.33333334, 1, 0.115738325, -0.034664687, 0.004041671, 0.9926664, 0.36666667, 1, 0.119110845, -0.03465074, 0.0041594426, 0.99226743, 0.4, 1, 0.11995376, -0.034647193, 0.0041888785, 0.99216586, 0.43333334, 1, 0.11995376, -0.034647193, 0.004188879, 0.99216586, 0.46666667, 1, 0.11909199, -0.034650818, 0.004158784, 0.9922697, 0.5, 1, 0.11564396, -0.03466506, 0.0040383753, 0.99267745, 0.53333336, 1, 0.107564375, -0.034696773, 0.0037562272, 0.9935854, 0.56666666, 1, 0.098066874, -0.03473107, 0.0034245704, 0.99456775, 0.6, 1, 0.08721104, -0.03476636, 0.0030454793, 0.99557835, 0.6333333, 1, 0.07494293, -0.034801237, 0.0026170681, 0.9965769, 0.6666667, 1, 0.061094623, -0.034834236, 0.0021334763, 0.99752164, 0.7, 1, 0.045618836, -0.034863126, 0.0015930469, 0.9983492, 0.73333335, 1, 0.029403472, -0.034884386, 0.0010267912, 0.99895823, 0.76666665, 1, 0.012703327, -0.034896675, 0.00044361074, 0.99931014, 0.8, 1, -0.004234532, -0.034899186, -0.00014786891, 0.99938196, 0.8333333, 1, -0.021171162, -0.034891665, -0.0007393126, 0.99916655, 0.8666667, 1, -0.0376338, -0.034874745, -0.0013142014, 0.998682, 0.9, 1, -0.05335831, -0.034849726, -0.0018633143, 0.99796546, 0.93333334, 1, -0.0680204, -0.034818575, -0.0023753247, 0.99707335, 0.96666664, 1, -0.08133963, -0.034783717, -0.0028404396, 0.99607533, 1, 1, -0.09307946, -0.034747805, -0.0032504008, 0.99504685, 1.0333333, 1, -0.10305184, -0.034713473, -0.0035986486, 0.9940636, 1.0666667, 1, -0.11160511, -0.0346812, -0.003897335, 0.9931396, 1.1, 1, -0.11736815, -0.034657992, -0.0040985825, 0.99247515, 1.1333333, 1, -0.11995376, -0.03464719, -0.0041888715, 0.99216586, 1.1666666, 1, -0.11995376, -0.03464719, -0.0041888715, 0.99216586, 1.2, 1, -0.11995376, -0.03464719, -0.0041888715, 0.99216586, 1.2333333, 1, -0.11742475, -0.034657765, -0.004100558, 0.9924684, 1.2666667, 1, -0.11166175, -0.034680992, -0.0038993093, 0.9931333, 1.3, 1, -0.1029574, -0.034713812, -0.0035953461, 0.9940734, 1.3333334, 1, -0.09260672, -0.034749348, -0.003233893, 0.995091, 1.3666667, 1, -0.08124499, -0.03478399, -0.0028371403, 0.996083, 1.4, 1, -0.069100365, -0.03481598, -0.002413039, 0.99699914, 1.4333333, 1, -0.054439284, -0.03484768, -0.0019010585, 0.99790704, 1.4666667, 1, -0.03628634, -0.034876484, -0.0012671436, 0.99873185, 1.5, 1, -0.014430325, -0.03489586, -0.00050392566, 0.9992867, 1.5333333, 1, -0.0028861621, -0.034899347, -0.00010078662, 0.99938667, 1.5416666, 1, -1.747294e-09, -0.03489949, 2.3297253e-09, 0.99939084)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = true
+tracks/6/enabled = true
+tracks/6/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, 0.034899496, 0, 0.99939084, 0.033333335, 1, 0, 0.034899496, 0, 0.99939084, 0.06666667, 1, -0.0074214996, 0.034898534, 0.0002591645, 0.9993633, 0.1, 1, -0.021737633, 0.034891244, 0.00075909495, 0.9991544, 0.13333334, 1, -0.039414514, 0.03487235, 0.0013763853, 0.9986133, 0.16666667, 1, -0.053919703, 0.03484866, 0.0018829174, 0.99793524, 0.2, 1, -0.06456144, 0.0348266, 0.002254535, 0.9973033, 0.23333333, 1, -0.0745341, 0.03480231, 0.0026027884, 0.99660766, 0.26666668, 1, -0.08384995, 0.03477645, 0.002928105, 0.99586713, 0.3, 1, -0.092261694, 0.034750465, 0.00322185, 0.9951231, 0.33333334, 1, -0.09926339, 0.034726925, 0.003466355, 0.994449, 0.36666667, 1, -0.10215954, 0.03471668, 0.0035674898, 0.9941557, 0.4, 1, -0.10288343, 0.034714073, 0.0035927698, 0.994081, 0.43333334, 1, -0.10288343, 0.034714073, 0.003592769, 0.994081, 0.46666667, 1, -0.10214333, 0.03471674, 0.0035669226, 0.9941573, 0.5, 1, -0.09918244, 0.03472722, 0.003463527, 0.99445707, 0.53333336, 1, -0.0922455, 0.034750517, 0.0032212848, 0.9951245, 0.56666666, 1, -0.08409324, 0.034775734, 0.0029366012, 0.9958466, 0.6, 1, -0.074777566, 0.03480167, 0.0026112895, 0.9965894, 0.6333333, 1, -0.064252794, 0.034827296, 0.002243757, 0.9973232, 0.6666667, 1, -0.052375477, 0.034851536, 0.0018289939, 0.99801743, 0.7, 1, -0.039105467, 0.034872778, 0.0013655936, 0.99862546, 0.73333335, 1, -0.02520394, 0.0348884, 0.00088014314, 0.99907297, 0.76666665, 1, -0.010888634, 0.034897428, 0.00038024108, 0.9993316, 0.8, 1, 0.0036296162, 0.034899272, -0.00012675015, 0.99938434, 0.8333333, 1, 0.018147083, 0.03489375, -0.0006337104, 0.9992261, 0.8666667, 1, 0.032259587, 0.034881312, -0.0011265288, 0.99887013, 0.9, 1, 0.045741476, 0.034862928, -0.0015973268, 0.9983436, 0.93333334, 1, 0.058315173, 0.034840032, -0.0020364108, 0.99768806, 0.96666664, 1, 0.06974016, 0.03481442, -0.0024353815, 0.99695456, 1, 1, 0.07981311, 0.034788035, -0.0027871372, 0.9961987, 1.0333333, 1, 0.088371836, 0.03476279, -0.0030860088, 0.995476, 1.0666667, 1, 0.09571456, 0.03473908, -0.0033424213, 0.99479693, 1.1, 1, 0.100663, 0.034722015, -0.0035152258, 0.9943083, 1.1333333, 1, 0.10288343, 0.03471407, -0.0035927666, 0.994081, 1.1666666, 1, 0.10288343, 0.03471407, -0.0035927666, 0.994081, 1.2, 1, 0.10288343, 0.03471407, -0.0035927664, 0.994081, 1.2333333, 1, 0.10071157, 0.034721836, -0.003516923, 0.99430346, 1.2666667, 1, 0.09576312, 0.034738902, -0.0033441195, 0.99479216, 1.3, 1, 0.08829077, 0.03476304, -0.003083179, 0.99548316, 1.3333334, 1, 0.07940744, 0.034789164, -0.0027729643, 0.99623114, 1.3666667, 1, 0.06965897, 0.03481462, -0.0024325494, 0.9969603, 1.4, 1, 0.05924142, 0.03483813, -0.0020687596, 0.9976335, 1.4333333, 1, 0.046668366, 0.034861427, -0.0016296941, 0.9983007, 1.4666667, 1, 0.031104386, 0.034882594, -0.001086188, 0.9989067, 1.5, 1, 0.012368949, 0.034896825, -0.00043194514, 0.9993143, 1.5333333, 1, 0.002473843, 0.034899388, -8.6390406e-05, 0.99938786, 1.5416666, 1, -9.202414e-09, 0.03489949, 9.318901e-10, 0.99939084)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = true
+tracks/7/enabled = true
+tracks/7/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0.034899496, 0, 0, 0.99939084, 0.033333335, 1, 0.034899496, 0, 0, 0.99939084, 0.06666667, 1, 0.034899257, 0.0037107756, -0.00012958309, 0.99938405, 0.1, 1, 0.034897435, 0.01086946, -0.00037956994, 0.99933183, 0.13333334, 1, 0.034892704, 0.01971109, -0.00068832655, 0.9991964, 0.16666667, 1, 0.03488678, 0.026969675, -0.00094180164, 0.9990269, 0.2, 1, 0.034881268, 0.03229759, -0.0011278568, 0.9988688, 0.23333333, 1, 0.034875188, 0.037293017, -0.0013022996, 0.9986948, 0.26666668, 1, 0.034868717, 0.04196197, -0.0014653429, 0.9985095, 0.3, 1, 0.034862224, 0.046180177, -0.0016126473, 0.9983234, 0.33333334, 1, 0.03485633, 0.04969318, -0.001735324, 0.9981546, 0.36666667, 1, 0.034853768, 0.0511468, -0.0017860847, 0.99808127, 0.4, 1, 0.034853112, 0.05151018, -0.0017987748, 0.9980625, 0.43333334, 1, 0.034853112, 0.05151018, -0.0017987762, 0.9980625, 0.46666667, 1, 0.034853783, 0.05113867, -0.0017858036, 0.9980817, 0.5, 1, 0.03485641, 0.049652543, -0.0017339052, 0.99815667, 0.53333336, 1, 0.034862235, 0.04617204, -0.0016123632, 0.99832374, 0.56666666, 1, 0.034868542, 0.04208395, -0.0014696037, 0.99850434, 0.6, 1, 0.03487503, 0.037415016, -0.0013065607, 0.99869025, 0.6333333, 1, 0.03488144, 0.032143034, -0.0011224577, 0.9988738, 0.6666667, 1, 0.0348875, 0.02619674, -0.0009148061, 0.9990475, 0.7, 1, 0.034892816, 0.019556476, -0.00068292307, 0.9991995, 0.73333335, 1, 0.034896724, 0.012602973, -0.0004401037, 0.99931145, 0.76666665, 1, 0.03489898, 0.0054444, -0.00019012175, 0.99937606, 0.8, 1, 0.034899447, -0.0018148071, 6.337582e-05, 0.9993893, 0.8333333, 1, 0.034898065, -0.009073911, 0.00031686755, 0.99934965, 0.8666667, 1, 0.03489495, -0.01613189, 0.0005633364, 0.99926066, 0.9, 1, 0.034890357, -0.022876728, 0.000798872, 0.99912906, 0.93333334, 1, 0.03488463, -0.02917001, 0.001018636, 0.998965, 0.96666664, 1, 0.034878228, -0.034891352, 0.0012184269, 0.99878156, 1, 1, 0.034871615, -0.03993845, 0.0013946816, 0.9985925, 1.0333333, 1, 0.034865305, -0.04422925, 0.001544524, 0.99841166, 1.0666667, 1, 0.03485937, -0.047912363, 0.0016731411, 0.99824166, 1.1, 1, 0.034855105, -0.050395615, 0.0017598544, 0.9981195, 1.1333333, 1, 0.034853112, -0.051510178, 0.0017987713, 0.9980625, 1.1666666, 1, 0.034853112, -0.051510174, 0.0017987712, 0.9980625, 1.2, 1, 0.034853112, -0.051510174, 0.0017987712, 0.9980625, 1.2333333, 1, 0.034855053, -0.050419994, 0.0017607034, 0.99811816, 1.2666667, 1, 0.034859326, -0.047936745, 0.0016739882, 0.9982406, 1.3, 1, 0.03486536, -0.044188596, 0.0015431002, 0.99841344, 1.3333334, 1, 0.034871895, -0.03973513, 0.0013875822, 0.9986006, 1.3666667, 1, 0.034878273, -0.034850687, 0.001217011, 0.99878305, 1.4, 1, 0.03488415, -0.029633742, 0.0010348291, 0.99895144, 1.4333333, 1, 0.034889974, -0.023340546, 0.000815065, 0.9991182, 1.4666667, 1, 0.034895267, -0.015554076, 0.000543155, 0.9992698, 1.5, 1, 0.03489881, -0.006184599, 0.00021596177, 0.9993717, 1.5333333, 1, 0.034899466, -0.0012369269, 4.318861e-05, 0.9993901, 1.5416666, 1, 0.03489949, 4.65945e-10, -5.00891e-09, 0.99939084)
+tracks/8/type = "scale_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("boss_foreman/pelvis")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/9/type = "position_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, -0.32, -0.05000007, 0)
+tracks/10/type = "scale_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("boss_foreman/pelvis/leg_l")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/11/type = "position_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, 0.32, -0.05000007, 0)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("boss_foreman/pelvis/leg_r")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("boss_foreman/pelvis/torso")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, 0, 0.19999993, 0)
+tracks/14/type = "scale_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("boss_foreman/pelvis/torso")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/15/type = "position_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, -0.85, 0.9000001, -0.05)
+tracks/16/type = "scale_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("boss_foreman/pelvis/torso/arm_l")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/17/type = "position_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0.85, 0.9000001, -0.05)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("boss_foreman/pelvis/torso/arm_r")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0, 1.05, -0.2)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("boss_foreman/pelvis/torso/head")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_50u1u"]
+_data = {
+&"attack": SubResource("Animation_sek8n"),
+&"death": SubResource("Animation_y3us4"),
+&"idle": SubResource("Animation_gbvve"),
+&"move": SubResource("Animation_evjf2")
+}
+
+[node name="boss_foreman" type="Node3D" unique_id=1257902642]
+
+[node name="Rig" type="Node3D" parent="." unique_id=1704753771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10246384, 0, 0.19950432)
+
+[node name="boss_foreman" type="Node3D" parent="Rig" unique_id=593875046]
+
+[node name="pelvis" type="MeshInstance3D" parent="Rig/boss_foreman" unique_id=2070515135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_pdwsh")
+
+[node name="leg_l" type="MeshInstance3D" parent="Rig/boss_foreman/pelvis" unique_id=645645844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, -0.05000007, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_r3gfb")
+
+[node name="leg_r" type="MeshInstance3D" parent="Rig/boss_foreman/pelvis" unique_id=1001625421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, -0.05000007, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_encve")
+
+[node name="torso" type="MeshInstance3D" parent="Rig/boss_foreman/pelvis" unique_id=820746298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19999993, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_u66fm")
+
+[node name="arm_l" type="MeshInstance3D" parent="Rig/boss_foreman/pelvis/torso" unique_id=1979786279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0.9000001, -0.05)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_nbowb")
+
+[node name="arm_r" type="MeshInstance3D" parent="Rig/boss_foreman/pelvis/torso" unique_id=1589511213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.9000001, -0.05)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_r73ia")
+
+[node name="head" type="MeshInstance3D" parent="Rig/boss_foreman/pelvis/torso" unique_id=1628872734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.2)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_idfi0")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Rig" unique_id=1201814864]
+libraries/ = SubResource("AnimationLibrary_50u1u")

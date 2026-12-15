@@ -1,0 +1,840 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pdvk2"]
+resource_name = "chitin"
+cull_mode = 2
+albedo_color = Color(0.3133042, 0.29337206, 0.2716998, 1)
+metallic = 0.1
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c63t1"]
+resource_name = "wet"
+cull_mode = 2
+albedo_color = Color(0.50638646, 0.24780053, 0.2716998, 1)
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pijvo"]
+resource_name = "bone"
+cull_mode = 2
+albedo_color = Color(0.80946815, 0.785777, 0.72202736, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3ksd1"]
+resource_name = "glow_red"
+cull_mode = 2
+albedo_color = Color(1, 0.38109186, 0.3133042, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(1, 0.38109186, 0.3133042, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_52ll3"]
+resource_name = "enemy_swarm_body"
+_surfaces = [{
+"aabb": AABB(-0.12553945, -0.064, -0.3, 0.2510789, 0.168, 0.3641268),
+"format": 34896613383,
+"index_count": 216,
+"index_data": PackedByteArray("EQAlAAwAkwAeAI8AkwAiAB4ACAAZAAEADQAhAJIADQAnACEAjgAbAAkAjgAdABsAKAAyACMAKAA4ADIAHwAsABwAHwAuACwAEwA2ACYAJAAwACAAJAA0ADAAGgAqAAMANwBDADEANwBIAEMALQA8ACsALQA/ADwAEgBGADUAMwBAAC8AMwBEAEAAKQA6AAIARwBTAEEARwBYAFMAPQBMADsAPQBPAEwAEABXAEUAQgBQAD4AQgBUAFAAOQBLAAAAWgBjAFUAWgBpAGMAUQBdAE4AUQBfAF0AFABnAFkAVgBgAFIAVgBkAGAATQBbAAQAagBzAGUAagB5AHMAYQBtAF4AYQBvAG0AFgB3AGgAZgBxAGIAZgB1AHEAXABrAAYAegCIAHQAegCNAIgAcACBAG4AcACEAIEAFwCLAHgAdgCFAHIAdgCJAIUAbAB/AAcAjACUAIYAjAAPAJQAggALAIAAggCQAAsAFQAOAIoAhwCRAIMAhwCVAJEAfgAKAAUAmwCfAJkAngCaAJgAnQB8AKMAnQBKAHwAfQCiAJcAfQCgAKIAewBJAJwAlgChABgA"),
+"material": SubResource("StandardMaterial3D_pdvk2"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 164,
+"vertex_data": PackedByteArray("/3///8KvVPv/f///wq8W+P9////Cr9L9/3///8Kv/fj/f///wq+x9f9////Cr6v8/3///8Kvx/X/f///wq/D+/9/jOcrfhb4/3+M5yt+auj/f4znK36r/P9/jOcrfif8/39yGCt+GPz/f3IYK34l9v9/chgrfvH3/39yGCt+8Ov/fwAAwq9o9v9/AADCrxj8/38AAMKvX/j/fwAAwq8j/v9/AADCr4L7/38AAMKv8ff/fwAAwq9q+/9/AADCr872yKid53RpA/nvt4znsowW+O+3jOeyjP3477eM57KMaujvt4znsozH94HajacGd2rogdqNpwZ30PeB2o2nBnfH94HajacGd+L7gdpxWAZ3JfaB2nFYBnfQ94HacVgGd+v9gdpxWAZ34vvvt3IYsowY/O+3chiyjCP+77dyGLKMJfbvt3IYsozr/RrPjOfCr9L9Gs+M58Kv/fgaz4znwq/o/hrPjOfCr8f3//+Np8Kv6P7//42nwq/H9///jafCr5r5//+Np8Kv4vv//3FYwq/S7///cVjCr+v9//9xWMKvmvn//3FYwq/i+xrPchjCr1/4Gs9yGMKvI/4az3IYwq/S7xrPchjCr+v977eM59PSVPvvt4zn09LS/e+3jOfT0vPp77eM59PS6P6B2o2nfujz6YHajad+6HjQgdqNp37o6P6B2o2nfuia+YHacVh+6JzdgdpxWH7oeNCB2nFYfujS74HacVh+6Jr577dyGNPSaPbvt3IY09Jf+O+3chjT0pzd77dyGNPS0u8FtMq4+2Re+gW0yrj7ZPP+/3+M51nhVPv/f4znWeHz6f9/jOdZ4bH1/3+M51nhOND/f42n///z6f9/jaf//3jQ/3+Np///OND/f42n//9Tsv9/cVj//5zd/39xWP//eND/f3FY///u3/9/cVj//1Oy/39yGFnhaPb/f3IYWeGc3f9/chhZ4YL7/39yGFnh7t8PSIzn09Kx9Q9IjOfT0sf1D0iM59PSONAPSIzn09In0H0ljad+6DjQfSWNp37oU7J9JY2nfugn0H0ljad+6CCvfSVxWH7o7t99JXFYfuhTsn0lcVh+6L3cfSVxWH7oIK8PSHIY09KC+w9IchjT0mr7D0hyGNPS7t8PSHIY09K93OQwjOfCr8f15DCM58Kvw/vkMIznwq8n0OQwjOfCr6TpAACNp8KvJ9AAAI2nwq+k6QAAjafCryCvAACNp8KvpNEAAHFYwq+93AAAcVjCr7rfAABxWMKvIK8AAHFYwq+k0eQwchjCr2r75DByGMKvzvbkMHIYwq+93OQwchjCr7rfyKjCsHRpXvqsuC/MIGPz/qy4L8wgY23/D0iM57KMq/wPSIznsozD+w9IjOeyjCf8D0iM57KMpOl9JY2nBncn/H0ljacGd9vzfSWNpwZ3pOl9JY2nBnek0X0lcVgGd/DrfSVxWAZ32/N9JXFYBne6330lcVgGd6TRD0hyGLKM8fcPSHIYsozO9g9IchiyjPDrD0hyGLKMut//f42nhl9q6P9/jaeGX9D3/3+Np4ZfJ/z/f42nhl/b8/9/cViGXyX2/39xWIZf0Pf/f3FYhl/w6/9/cViGX9vzBbSU3/tkA/kFtJTf+2Rt/24ukiQAAJrrbi6SJAAAEf/sTsuTl2Wa64FfuU1RbRH/yKjKuIJgXvrIqMq4gmDz/n5uGnq9Y5rrfm4aer1jEf+suC/MyG9t/wW0lN/ubQP5BbSU3+5tbf/IqC/MzVzz/nKIyrQ9u9oEHjiBCYhA6wQ+hEO3ob7vCfN9grwEeJ6+PbvaBD65sSChvu8JzL8rIPRAX/XWN4rVqETz+lpMp+hcfH1I9EBf9Y+E90R7ivFCsHciS6hE8/qexp/44L2c/a81FBI9u9oEiEDrBD65sSDCM7kfPrmxIOfEc1HCM7kfsMkZedY3itXnxHNR7SoH17DJGXn0QF/1e4rxQtY3itXtKgfXHjiBCYhA6wR5IwsewjO5H3kjCx7CM7kfVbB5e7DJGXnvlexU7SoH11WweXuwyRl5j4T3RHuK8ULvlexU7SoH13KIyrQeOIEJoJXDnHkjCx6glcOc2pHvc3kjCx5VsHl7PHtSV9qR73PvlexUVbB5e1x8fUiPhPdEPHtSV++V7FQ+PQ/pMikmwXKIyrSglcOcPoRDt36MGqiglcOc2pHvc36MGqjxb8OXPHtSV9qR73P3Zbpl8W/Dl1x8fUg8e1JXsHciS/dlumU+hEO3832CvH6MGqi2gny/fowaqPFvw5e2gny/U3ZL5/dlumXxb8OXJ8mc9lN2S+ewdyJLnsaf+PdlumUnyZz2832CvAR4nr62gny/P28QwraCfL8/bxDCU3ZL55x17u4nyZz2Nq+m/lN2S+ecde7unsaf+OC9nP0nyZz2Nq+m/j49D+kyKSbBbxOKNKG+7wkEeJ6+zL8rID9vEMLMvysg608qxz9vEMKcde7uWkyn6OtPKsc2r6b+nHXu7qhE8/rgvZz9Wkyn6Davpv4+ubEg58RzUcy/KyDrTyrH1jeK1efEc1FaTKfo608qx681FBJvE4o0W64oBAAduM1brigEAB24zT49D+kyKSbBW64oBAAduM1vE4o0rzUUEm8TijQyKSbB")
+}, {
+"aabb": AABB(-0.14265849, -0.08249998, -0.011190191, 0.28531697, 0.285, 0.34238034),
+"format": 34896613383,
+"index_count": 192,
+"index_data": PackedByteArray("NQAsADgANQAyACwAQAAkAB0AOQApAD0AOQAtACkABQAwADQAPAAmAEEAPAAoACYABwANADEAMwARAC4AMwAPABEAKgAbACcAKgAVABsALwAXACsALwATABcAJQAZAB8AGABNAB4ABgABAAwAEgBLABYAEgBHAEsADgBGABAADgADAEYAFABPABoAFABKAE8AAgBUAEQAAgBRAFQASABdAE4ASABYAF0ABABQAAAATABcABwARQBZAEkARQBVAFkACABgAFIAWgBuAF8AWgBoAG4AXgBsACAAUwBkAFYAUwBiAGQAVwBpAFsAVwBlAGkACgBwAGEAbQB8ACIAZwB6AGsAZwB2AHoAYwB0AGYAYwByAHQAagB+AG8AagB4AH4ACwCBAHEAfQCNACMAdwCLAHsAdwCHAIsAcwCGAHUAcwCDAIYAeQCPAH8AeQCKAI8ACQA2AIAAjABCACEAhQA/AIkAhQA7AD8AggA6AIQAggA3ADoAiABDAI4AiAA+AEMA"),
+"material": SubResource("StandardMaterial3D_c63t1"),
+"name": "wet",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 144,
+"vertex_data": PackedByteArray("77dyGO+3cfTvt3IY77ek9u+3chjvt1vc77dyGO+32fP/fwAA/39x9P9/AAD/fzH8/38AAP9/pPb/fwAA/38w/f9/AAD/f/77/38AAP9/L/b/fwAA/39M9/9/AAD/f8vyGs9yGP9/pPYaz3IY/38w/RrPchj/f9nzGs9yGP9/Df7//3FY/3/Z8///cVj/fw3+//9xWP9/Rvz//3FY/39Y/f//jaf/f9n+//+Np/9/if7//42n/39G/P//jaf/f1j9Gs+M5/9/lvwaz4zn/3+I9xrPjOf/f9n+Gs+M5/9/if7/f////3+A+/9/////f5D2/3////9/lvz/f////3+I9/9/////f/Ly/3////9/XP3/f////38S8f9/////fx/477eM5w9IkPbvt4znD0iI9++3jOcPSGPk77eM5w9Iif6B2o2nfSVj5IHajad9JYb2gdqNp30lif6B2o2nfSVY/YHacVh9Jb/3gdpxWH0lhvaB2nFYfSUN/oHacVh9JVj977dyGA9IMfzvt3IYD0gw/e+3chgPSL/377dyGA9IDf7/f3IY5DAx/P9/chjkML/3/39yGOQwL/b/f3IY5DBU6f9/cVgAAL/3/39xWAAAhvb/f3FYAABU6f9/cVgAANbv/3+NpwAAY+T/f42nAACG9v9/jacAAGz//3+NpwAA1u//f4zn5DCQ9v9/jOfkMGPk/3+M5+QwXP3/f4zn5DBs/4HacViB2lvcgdpxWIHa6NWB2nFYgdrZ84HacViB2kb8gdqNp4HaLeuB2o2ngdro1YHajaeB2tn+gdqNp4HaRvzvt4zn77eA+++3jOfvt5b877eM5++3Levvt4zn77fZ/v9/chgaz3H0/39yGBrPW9z/f3IYGs/++/9/chgaz9DZ/39xWP//W9z/f3FY///o1f9/cVj//9DZ/39xWP//467/f42n//8t6/9/jaf//+jV/3+Np///Tcj/f42n///jrv9/jOcaz4D7/3+M5xrPLev/f4znGs/y8v9/jOcaz03ID0hyGO+3/vsPSHIY77dM9w9Ichjvt9DZD0hyGO+3z8l9JXFYgdrQ2X0lcViB2uOufSVxWIHaz8l9JXFYgdqisn0ljaeB2k3IfSWNp4Ha4659JY2ngdpTxn0ljaeB2qKyD0iM5++38vIPSIzn77cS8Q9IjOfvt03ID0iM5++3U8bkMHIY/39M9+Qwchj/f8vy5DByGP9/z8nkMHIY/3+m1wAAcVj/f8/JAABxWP9/ptcAAHFY/3+isgAAcVj/f6HNAACNp/9/U8YAAI2n/38R3gAAjaf/f6KyAACNp/9/oc3kMIzn/38S8eQwjOf/fx/45DCM5/9/U8bkMIzn/38R3g9IchgPSC/2D0hyGA9Iy/IPSHIYD0hU6Q9IchgPSKbXfSVxWH0lVOl9JXFYfSXW730lcVh9JabXfSVxWH0loc19JY2nfSVs/30ljad9JdbvfSWNp30lEd59JY2nfSWhzQ9IjOcPSFz9D0iM5w9IH/gPSIznD0hs/w9IjOcPSBHeFn3ZSEWIIEe8gK5WnJ+sXBZ92UgXQMjyRYggR9aOYkUudstMzUUc+37HJvfVvUL8RYggR9aOYkWcn6xcMCJxz5yfrFwwInHPC7QTfVzI73tKHe0kNiXLLQu0E31cyO97ojVLDYg+EglKHe0kNiXLLS6KA7PtuV0EojVLDYg+EgkrhK+2Cb/QC+Z8NLxMdhq+7bldBIg+EgnVuYsnNiXLLdW5iycxxq1WNiXLLVzI73v2Mt7PMcatVjAicc9cyO97F0DI8taOYkX2Mt7PMCJxzxdAyPL2Mt7PzUUc+9lPLen2Mt7PMcatVtlPLeldVB7K1bmLJzHGrVbJXgPAXVQeyu25XQTVuYsnCb/QC8leA8C8gK5W45Ucc5yfrFwLtBN9apjwmOOVHHNKHe0kC7QTfS6KA7OiNUsNapjwmEod7SQWfdlIvICuVi52y0xPYBRsvICuVuOVHHNPYBRsmW1An2qY8JjjlRxzQYtAqpltQJ8uigOzapjwmCuEr7ZBi0CqLnbLTH7HJvdPYBRsDrv2/U9gFGyZbUCfDrv2/ap5yPBBi0CqmW1An86CUMeqecjwK4SvtuZ8NLxBi0CqzoJQx37HJvfVvUL8Drv2/TGqev4Ou/b9Map6/qp5yPBxecT0zoJQxz1yXsiqecjwcXnE9OZ8NLxMdhq+zoJQxz1yXsjNRRz71b1C/NlPLekxqnr+2U8t6V1UHsoxqnr+cXnE9MleA8BdVB7KPXJeyHF5xPQJv9ALTHYavsleA8A9cl7I")
+}, {
+"aabb": AABB(0.017168578, -0.03999999, -0.3, 0.06283142, 0.07299271, 0.15813218),
+"format": 34896613383,
+"index_count": 15,
+"index_data": PackedByteArray("CwAIAAAACQAFAAEADAAGAAoADAADAAYABwAEAAIA"),
+"material": SubResource("StandardMaterial3D_pijvo"),
+"name": "bone",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 13,
+"vertex_data": PackedByteArray("//8AAAAAzO7//wAAAADc/v//AAAAAAv8AADcxKrls7oAANzEquUL/Cd+///v6dz+J37//+/ps7onfv//7+kL/Au62pn//8zuC7ramf//3P4LutqZ//+zuuM7t166+8zu4zu3Xrr7s7raio5NTBn2MNpnv7/ghRKd2me/v0wZ9jDghRKd2me/v9qKjk1MGfYw4IUSndqKjk3ghRKd")
+}, {
+"aabb": AABB(-0.08, -0.03999999, -0.3, 0.16, 0.12799999, 0.16800001),
+"format": 34896613383,
+"index_count": 213,
+"index_data": PackedByteArray("fAAPABYAfAAMAA8AIgArACEALAASABkALAAnABIAGgAUABEAFQAOAAEABgBBAA0ABgA4AEEAEwAoABAACAA2AAUABwBEADUANwBNAEAANwBFAE0AQgBQAAAAPwBRAEMAPwBMAFEAUgBkAAIATgBmAFMATgBgAGYARwBhAE8ARwBaAGEACQBYAEYAZQBxAAQACwBpAFkAYgBzAGcAYgBuAHMAWwBvAGMAWwBrAG8AcAAXAAMACgApAGgAbAAYAHIAbAB9ABgAagB+AG0AagAqAH4AowBKAHkAowBUAEoAHABcAHQAeABIADoAdQBVAKQAdQBeAFUAXwAwAFcAXwAmADAASQAyADsAHQAkAF0AVgA0AEsAVgAvADQALQCIADMALQCDAIgAJQCEAC4AJQCAAIQAMQCHADkAGwB/ACMAiQCTADwAHgCLAIEAhQCVAIoAhQCPAJUAggCQAIYAggCNAJAAjgCeAJIAjgCaAJ4AlACgAD4AIACYAIwAkQCiAJYAkQCdAKIAmQCmAJwAmQB3AKYAnwB6AD0AHwB2AJcAmwB7AKEAmwClAHsA"),
+"material": SubResource("StandardMaterial3D_3ksd1"),
+"name": "glow_red",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 167,
+"vertex_data": PackedByteArray("/7///5HkIPn/v///keSH8f+///+R5Pfn/7///5HkEf7/v///keRy7aLRisLe2gP5otGKwt7abf//v/+3keRd7f+//7eR5AP5/7//t5HkKvr/v/+3keTa8P+//7eR5HLt8Nj/29rWzejw2P/b2tZt/6LRc/Xe2ofxotFz9d7azegAAAAAAADx8gAAAAAAAM/JeBu8V/Xw99F4G7xX9fDx8ngbvFf18M/J/79z9SzRh/H/v3P1LNHN6P+/c/Us0RH+/79z9SzRvPX8MvuRMdz30fwy+5Ex3M/J/z//t5HkXe3/P/+3keRe+v8//7eR5AP5/z//t5HkKvr/P/+3keTa8P8//7eR5HLt//8AAAAATdF3m0JwLdhN0aJRisJD7l3tolGKwkPuA/miUYrCQ+6g16JRisJD7m3/Ak0DNvHs99ECTQM28ezx8v+/isIs0drw/7+KwizRlOf8sgM28exN0YdkQnAt2PfR8Fj/20jye+LwWP/bSPKg1/BY/9tI8m3/8Fj/20jybf+iUXP1Q+4g+aJRc/VD7gP5olFz9UPue+KiUXP1Q+5t/6LRisJD7l3totGKwkPuA/mi0YrCQ+6g16LRisJD7m3//z///5HkIPn/P///keSH8f8///+R5AP5/z///5Hk9+f/P///keQR/v8///+R5HLt8Nj/20jye+Lw2P/bSPKg1/DY/9tI8m3/otFz9UPuIPmi0XP1Q+574v+/isL2913t/7+Kwvb3oNf/v4rC9vcq+v+/isL29x+zolFz9d7ah/GiUXP13toD+aJRc/Xe2s3oolFz9d7abf//v//b//974v+//9v//6DX/7//2///4LT/v//b//8fs/+/c/X29yD5/79z9fb3e+L/v3P19vf35/+/c/X29+C08Fj/29rWzejwWP/b2tbz/vBY/9va1m3/8Fj/29rWbf9crorCQ+4q+lyuisJD7nLtXK6KwkPuH7NcrorCQ+7pxKJRisLe2l76olGKwt7aA/miUYrC3trz/qJRisLe2m3/Dqf/20jy4LQOp//bSPIfsw6n/9tI8unEDqf/20jy6cRcrnP1Q+7351yuc/VD7nLtXK5z9UPu4LRcrnP1Q+7pxFyuisLe2trwXK6Kwt7acu1crorC3tqU51yuisLe2unEDqf/29rWvPUOp//b2taU5w6n/9va1unEDqf/29rW6cRcrnP13toR/lyuc/Xe2nLtXK5z9d7avPVcrnP13trpxP8/isIs0V76/z+KwizR8/7/P4rCLNHa8P8/isIs0ZTn/z9z9SzRh/H/P3P1LNHN6P8/c/Us0RH+/z9z9SzRvPX/v//bI8nN6P+//9sjybz1/7//2yPJlOf/P4rC9vdd7f8/isL296DX/z+Kwvb3Kvr/P4rC9vcfs/8//9v//3vi/z//2///oNf/P//b///gtP8//9v//x+z/z9z9fb3IPn/P3P19vd74v8/c/X29/fn/z9z9fb34LRcLorCQ+4q+lwuisJD7nLtXC6KwkPuH7NcLorCQ+7pxA4n/9tI8uC0Dif/20jyH7MOJ//bSPLpxA4n/9tI8unEXC5z9UPu9+dcLnP1Q+5y7Vwuc/VD7uC0XC5z9UPu6cRcLorC3tra8FwuisLe2nLtXC6Kwt7alOdcLorC3trpxA4n/9va1rz1Dif/29rWlOcOJ//b2tbpxA4n/9va1unEXC5z9d7aEf5cLnP13tpy7Vwuc/Xe2rz1XC5z9d7a6cT/P//bI8nN6P8//9sjyfP+/z//2yPJvPX/P//bI8mU52GP+av+tWgGTYbAsoi/UxJ7eKK9FJJPSoq0j2zNfSNMFJJPSkFxq1NxSX/4W8J7+IzI/FKKtI9s/rVoBozI/FKmz0zyan0Z1rGWd4emz0zyan0Z1v61aAaMyPxSiL9TEm5Z+MKxlneHan0Z1s19I0w+PQ/pFJJPSkFxq1NxSX/4W8J7+GSpsv1kqbL9zX0jTBSST0oWjSRjirSPbLGWd4emz0zycUl/+FFWaN1kqbL9sZZ3hyyebIcWjSRjbxOKNIq0j2xhj/mrrzUUEiyebIdvE4o0zX0jTBSST0oWjSRjirSPbGGP+av+tWgGrzUUEk2GwLKIv1MSe3iivSyebIcWjSRjirSPbGGP+assnmyHzX0jTBaNJGNBcatTCViRkP61aAavNRQSjMj8Um8TijQsnmyHFo0kY/SBV64JWJGQYY/5qyyebIdNhsCy9IFXrozI/FIyKSbBbxOKNIq0j2xBcatTW8J7+AlYkZCooRH/Pj0P6RSST0oyKSbBirSPbPSBV64JWJGQEX9W3qihEf9NhsCye3iivfSBV64Rf1becUl/+FvCe/hRVmjdqKER/25Z+MJRVmjdEX9W3qihEf+Iv1MSe3iivW5Z+MIRf1bePj0P6TIpJsFxSX/4UVZo3f61aAaMyPxSiL9TEm5Z+MKMyPxSbln4wlFWaN3NfSNMFo0kY0Fxq1MJWJGQLJ5shxaNJGP0gVeuCViRkGGP+assnmyHTYbAsvSBV65BcatTW8J7+AlYkZCooRH/9IFXrglYkZARf1beqKER/02GwLJ7eKK99IFXrhF/Vt5xSX/4W8J7+FFWaN2ooRH/bln4wlFWaN0Rf1beqKER/4i/UxJ7eKK9bln4whF/Vt6MyPxSMikmwW5Z+MJRVmjd")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ww8r3"]
+resource_name = "enemy_swarm_leg_lb"
+_surfaces = [{
+"aabb": AABB(-0.16581748, -0.25109297, -0.013324935, 0.17816065, 0.3304651, 0.17914243),
+"format": 34896613383,
+"index_count": 72,
+"index_data": PackedByteArray("HwAoACEAHwAmACgAGQAjABwAGQAgACMAAAAJAAMAAAAGAAkAIgAuABsAIgApAC4ACAAPAAoACAANAA8ACwAWAAQACwARABYADgAVABAADgATABUAFAAFABcAFAACAAUAAQAMAAcAAQASAAwAJQAtACcAJQArAC0ALAAdAC8ALAAaAB0AJAAYACoAJAAeABgA"),
+"material": SubResource("StandardMaterial3D_pdvk2"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("3+b+ygAAa/Lf5v7KAADp/d/m/soAAIPhdEpW/yGTa/J0Slb/IZOttnRKVv8hk4Ph///Yy2Maa/L//9jLYxrp/f//2MtjGoTn/13//6ina/L/Xf//qKeE5/9d//+op622pvUGuhUm6f2m9Qa6FSaE56b1BroVJnr/81Ui8sCwhOfzVSLywLB6//NVIvLAsK22htwsubEL6f2G3Cy5sQt6/4bcLLmxC4PhaEJ58Tqcev9oQnnxOpyttmhCefE6nIPhsjy2+jalmfeyPLb6NqVUr7I8tvo2pVfZAACxARX5lv8AALEBFflUrwAAsQEV+VfZEFRh+le1mfcQVGH6V7V68RBUYfpXtVSvAwqNAf//evEDCo0B//+W/wMKjQH//1SvtWPC9quemfe1Y8L2q54Q/rVjwvarnnrxtxAAAEf2EP63EAAAR/Z68bcQAABH9pb/V0wW94uOmfdXTBb3i44Q/ldMFveLjlfZtAYkAF7vEP60BiQAXu+W/7QGJABe71fZW0s7AKchq8OhY/PZW0s7AJ6DhL6hY/PZW0s7AKchq8MGolp3W0s7AAaiWneeg4S+pyGrwwaiWndR0mPxBqJad1HSY/Geg4S+pyGrw1HSY/GhY/PZUdJj8Z6DhL6hY/PZ9Ll1ACp62LE8bRDjPHc+Sip62LE8bRDj9Ll1ABao3HUqetixFqjcdTx3Pkoqetix9Ll1AAbCR1sWqNx1BsJHWxao3HU8dz5K9Ll1AAbCR1s8bRDjBsJHWzx3Pko8bRDj")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_hbdk1"]
+resource_name = "enemy_swarm_leg_lf"
+_surfaces = [{
+"aabb": AABB(-0.16581748, -0.2510929, -0.16581748, 0.17816065, 0.33046505, 0.17914242),
+"format": 34896613383,
+"index_count": 72,
+"index_data": PackedByteArray("IAAoACMAIAAlACgAGgAhABwAGgAfACEAAQAKAAMAAQAIAAoAIgAuAB0AIgAnAC4ABgAPAAkABgAMAA8ACwAWAAUACwAQABYADgAXABEADgAUABcAEwAEABUAEwACAAQAAAANAAcAAAASAA0AJgAvACkAJgAsAC8AKwAbAC0AKwAZABsAJAAYACoAJAAeABgA"),
+"material": SubResource("StandardMaterial3D_pdvk2"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("pvUGuunZMuWm9Qa66dl/9Kb1Brrp2dPu81Ui8j5Pf/TzVSLyPk/T7vNVIvI+T1fq///Yy5vlwPz//9jLm+Uy5f//2Mub5X/0/13//1ZYwPz/Xf//Vlh/9P9d//9WWFfq3+b+yv//wPzf5v7K//8y5d/m/sr//7KndEpW/91swPx0Slb/3WxX6nRKVv/dbLKnhtwsuU30MuWG3Cy5TfTT7obcLLlN9LKnaEJ58cRj0+5oQnnxxGNX6mhCefHEY7KntWPC9lNhbP61Y8L2U2H42rVjwvZTYbz5txAAALcJ+Nq3EAAAtwm8+bcQAAC3CaT2EFRh+qdKbP4QVGH6p0q8+RBUYfqnSirvAwqNAQAAvPkDCo0BAACk9gMKjQEAACrvsjy2+shabP6yPLb6yFoq77I8tvrIWh2qAACxAekGpPYAALEB6QYq7wAAsQHpBh2qV0wW93NxbP5XTBb3c3H42ldMFvdzcR2qtAYkAKAQ+Nq0BiQAoBCk9rQGJACgEB2qGZewYK7KA2erSgn8rsoDZ6tKCfy4ZKjGBpCBrRmXsGCuygNnBpCBra7KA2e4ZKjGBpCBrRmXsGD5aXq7BpCBrbhkqMb5aXq7GZewYKtKCfz5aXq7q0oJ/LhkqMb5aXq7sYk/tU6T8mZ2yRVwTpPyZnbJFXBtRUD+sYk/tXbJFXAiWzDHdskVcG1FQP4iWzDHsYk/tSJbMMeycK/SbUVA/iJbMMeycK/SsYk/tU6T8maycK/STpPyZm1FQP6ycK/S")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_hwwd3"]
+resource_name = "enemy_swarm_leg_lm"
+_surfaces = [{
+"aabb": AABB(-0.16592804, -0.25092626, -0.018, 0.1755918, 0.3327375, 0.036),
+"format": 34896613383,
+"index_count": 72,
+"index_data": PackedByteArray("HwApACIAHwAmACkAGgAjAB0AGgAgACMAAAAKAAMAAAAHAAoAIQAvABwAIQAoAC8ABgAPAAkABgAMAA8ACwAXAAUACwARABcADgAVABAADgATABUAFAAEABYAFAACAAQAAQANAAgAAQASAA0AJQAtACcAJQArAC0ALAAbAC4ALAAZABsAJAAYACoAJAAeABgA"),
+"material": SubResource("StandardMaterial3D_pdvk2"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("6PENwQAAiePo8Q3BAAC0/ejxDcEAAMLniVHo9nEcieOJUej2cRzC54lR6PZxHHrN//+8zP9/eur//7zM/3+J4///vMz/f7T9flz///9/eup+XP///3+J435c////f3rN6PENwf//euro8Q3B//+0/ejxDcH//7DRiVHo9o3jeuqJUej2jeOw0YlR6PaN43rN0eNetf9/tP3R4161/3+w0dHjXrX/f8LnlEbS7f9/sNGURtLt/3/C55RG0u3/f3rNiVHo9nEcOfyJUej2cRxN+olR6PZxHJHjpAi2AFRVTfqkCLYAVFXW+qQItgBUVZHjXz2S+P9/OfxfPZL4/38uql89kvj/f5HjAABsAf9/1voAAGwB/38uqgAAbAH/f5HjiVHo9o3jOfyJUej2jePi5YlR6PaN4y6qpAi2AKqq4uWkCLYAqqrW+qQItgCqqi6qtGU/9f9/Ofy0ZT/1/3/i5bRlP/X/f036SBEAAP9/4uVIEQAA/39N+kgRAAD/f9b6PLsQLPyre2EeUtzoPLsQLB5S3OjWfH3PKJlclzy7ECz8q3thKJlclzy7ECzWfH3PKJlcl/yre2H2WmlyKJlcl/ZaaXLWfH3P/Kt7YfZaaXIeUtzo9lppch5S3OjWfH3PMT1+BX7GNmUSY7vSfsY2ZfjB7vsSY7vSMT1+BVlyLb4SY7vS+MHu+1lyLb4SY7vSMT1+BWieR25Zci2+aJ5HbvjB7vtZci2+MT1+BWieR25+xjZlaJ5Hbn7GNmX4we77")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_y45h6"]
+resource_name = "enemy_swarm_leg_rb"
+_surfaces = [{
+"aabb": AABB(-0.012343168, -0.25109297, -0.013324935, 0.17816065, 0.3304651, 0.17914243),
+"format": 34896613383,
+"index_count": 72,
+"index_data": PackedByteArray("IAAoACMAIAAlACgAGQAiAB0AGQAeACIAAAALAAQAAAAHAAsAIQAtABsAIQAnAC0ABgAPAAkABgAMAA8ACgAVAAMACgAQABUADgAXABEADgAUABcAEgAFABYAEgABAAUAAgANAAgAAgATAA0AJgAvACkAJgAsAC8AKgAcAC4AKgAYABwAJAAaACsAJAAfABoA"),
+"material": SubResource("StandardMaterial3D_pdvk2"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("Hxn+ygAAifcfGf7KAABl/h8Z/soAABHeirVW/yGTEfWKtVb/IZOJ94q1Vv8hk2X+eCMsubELAu54Iyy5sQuJ93gjLLmxCxHelr158TqcAu6WvXnxOpwR9Za9efE6nIn3WAoGuhUmAu5YCga6FSYR3lgKBroVJmypC6oi8sCwAu4LqiLywLAR9QuqIvLAsGypAADYy2MaZf4AANjLYxoR3gAA2MtjGmyp/6H//6inEfX/of//qKdl/v+h//+op2ypTMO2+jalbeNMw7b6NqXe+EzDtvo2pfD///+xARX5O/b//7EBFflt4///sQEV+d74p7MW94uO3vinsxb3i47w/6ezFveLjrflSvkkAF7vO/ZK+SQAXu/e+Er5JABe77flSZzC9que8P9JnML2q5635UmcwvarnkmpR+8AAEf2O/ZH7wAAR/a35UfvAABH9kmp7qth+le1bePuq2H6V7Xw/+6rYfpXtUmp+/WNAf//O/b79Y0B//9t4/v1jQH//0mp5cgZZ1Vvpr+cXrrxNKOYj+XIGWdVb6a/bYLUSuXIGWecXrrxbYLUSjSjmI/lyBlnbYLUSpxeuvFab8e5bYLUSjSjmI9ab8e5VW+mv5xeuvFab8e5NKOYj1Vvpr9ab8e5V6FEgNXKJXL5vxMK7n+FRVehRIDVyiVy1colcvm/EwpZW8fd7n+FRdXKJXJZW8fd+b8TCllbx930bb7S7n+FRVlbx930bb7SV6FEgPm/Ewr0bb7S7n+FRVehRID0bb7S")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_n4qfg"]
+resource_name = "enemy_swarm_leg_rf"
+_surfaces = [{
+"aabb": AABB(-0.012343168, -0.2510929, -0.16581748, 0.17816065, 0.33046505, 0.17914242),
+"format": 34896613383,
+"index_count": 72,
+"index_data": PackedByteArray("HgApACIAHgAlACkAGQAjABwAGQAgACMAAAAJAAMAAAAGAAkAIQAtABsAIQAnAC0ABwAQAAsABwAMABAACgAVAAQACgAPABUADQAWABEADQASABYAFAAFABcAFAACAAUAAQAOAAgAAQATAA4AJAAuACgAJAAqAC4ALAAdAC8ALAAaAB0AJgAYACsAJgAfABgA"),
+"material": SubResource("StandardMaterial3D_pdvk2"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("WAoGuunZOvxYCga66dmcpVgKBrrp2YXkC6oi8j5POvwLqiLyPk+u6guqIvI+T4XkeCMsuU30Ovx4Iyy5TfRw53gjLLlN9Jyllr158cRjOvyWvXnxxGOu6pa9efHEY3DnHxn+yv//cOcfGf7K//9a6B8Z/sr//5ylirVW/91sruqKtVb/3Wxw54q1Vv/dbFroAADYy5vlWugAANjLm+WcpQAA2Mub5YXk/6H//1ZYrur/of//Vlha6P+h//9WWIXkSZzC9lNhcfRJnML2U2Hqq0mcwvZTYT3ZR+8AALcJcP5H7wAAtwnqq0fvAAC3CT3Zp7MW93NxsvKnsxb3c3Fx9KezFvdzceqrSvkkAKAQcP5K+SQAoBCy8kr5JACgEOqrTMO2+shaXe1Mw7b6yFqy8kzDtvrIWnH0//+xAekGcP7//7EB6QZd7f//sQHpBrLy7qth+qdKXe3uq2H6p0px9O6rYfqnSj3Z+/WNAQAAcP779Y0BAABd7fv1jQEAAD3Zkjpp54hOqMRuYSDTkjpp58HX8HpuYSDTkjpp59ug+XKITqjEkjpp58HX8HrboPly26D5cuKDHLaITqjEwdfwetug+XLigxy24oMctohOqMRuYSDTwdfweuKDHLZuYSDTuYHbuWVbw55YbRzm9z449GVbw55YbRzmjKl9eLmB27llW8Oe9z449IypfXhlW8OezMqBXYypfXi5gdu59z449MzKgV2MqX14zMqBXbmB27lYbRzm9z449MzKgV1YbRzm")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_7vtwc"]
+resource_name = "enemy_swarm_leg_rm"
+_surfaces = [{
+"aabb": AABB(-0.009663753, -0.25092626, -0.018, 0.1755918, 0.3327375, 0.036),
+"format": 34896613383,
+"index_count": 72,
+"index_data": PackedByteArray("HwApACIAHwAmACkAGgAjAB0AGgAgACMAAAAKAAMAAAAHAAoAIQAtABsAIQAnAC0ABgAPAAkABgAMAA8ACwAVAAQACwAQABUADQAWABEADQASABYAEwAFABcAEwABAAUAAgAOAAgAAgAUAA4AJAAuACgAJAAqAC4AKwAcAC8AKwAYABwAJQAZACwAJQAeABkA"),
+"material": SubResource("StandardMaterial3D_pdvk2"),
+"name": "chitin",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("Fg4NwQAA9/gWDg3BAAB2/hYODcEAAHrNda7o9nEc9/h1ruj2cRy0/XWu6PZxHHb+LRxetf9/xdstHF61/3/3+C0cXrX/f3rNarnS7f9/xdtqudLt/3/3+Gq50u3/f7T9Fg4Nwf//xdsWDg3B///UxRYODcH//3rNda7o9o3jxdt1ruj2jeO0/XWu6PaN49TFAAC8zP9/1MUAALzM/392/gAAvMz/f3rNgKP///9/tP2Ao////3/UxYCj////f3b+da7o9nEcjfN1ruj2cRzW+nWu6PZxHCTgWve2AFRVOfxa97YAVFWN81r3tgBUVSTgSpo/9f9/1vpKmj/1/3+IpkqaP/X/fyTgte4AAP9/Ofy17gAA/3+IprXuAAD/fyTgda7o9o3jvup1ruj2jePW+nWu6PaN44imWve2AKqqOfxa97YAqqq+6lr3tgCqqoimn8KS+P9/vuqfwpL4/3+N85/Ckvj/f9b6//9sAf9/Ofz//2wB/3++6v//bAH/f43z1i9HzBVeE8CBsNX81i9HzIMe/SsVXhPAdITGWNYvR8yBsNX8dITGWNYvR8yDHv0rdITGWOmKc6qBsNX8dITGWIMe/SvpinOq6YpzqhVeE8CBsNX8gx79K+mKc6oVXhPAIsw8au57Bb63ZMLgfoXNQiLMPGq3ZMLg7nsFvt9jL7q3ZMLgfoXNQt9jL7q3ZMLglKRfeu57Bb7fYy+6foXNQpSkX3rfYy+6lKRfeiLMPGruewW+foXNQpSkX3oizDxq")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="Animation" id="Animation_q7pwk"]
+resource_name = "attack"
+length = 0.625
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("enemy_swarm/body")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.24, 0, 0.033333335, 1, 0, 0.24, 0, 0.06666667, 1, 0, 0.2428942, 0, 0.1, 1, 0, 0.25017008, 0, 0.13333334, 1, 0, 0.2617809, 0, 0.16666667, 1, 0, 0.27614564, 0, 0.2, 1, 0, 0.2836765, 0, 0.23333333, 1, 0, 0.2812523, 0, 0.26666668, 1, 0, 0.27209273, 0, 0.3, 1, 0, 0.25954008, -0.0071525937, 0.33333334, 1, 0, 0.247059, -0.03576289, 0.36666667, 1, 0, 0.24141179, -0.06437319, 0.4, 1, 0, 0.24, -0.067641936, 0.43333334, 1, 0, 0.24, -0.05911874, 0.46666667, 1, 0, 0.24, -0.04680848, 0.5, 1, 0, 0.24, -0.033171363, 0.53333336, 1, 0, 0.24, -0.020363528, 0.56666666, 1, 0, 0.24, -0.009815499, 0.6, 1, 0, 0.24, -0.0029508648, 0.625, 1, 0, 0.24, 0)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("enemy_swarm/body")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.017678756, 0, 0, 0.9998438, 0.1, 1, 0.062085554, 0, 0, 0.99807084, 0.13333334, 1, 0.13265969, 0, 0, 0.99116164, 0.16666667, 1, 0.21901144, 0, 0, 0.9757223, 0.2, 1, 0.2636507, 0, 0, 0.9646183, 0.23333333, 1, 0.2564142, 0, 0, 0.96656704, 0.26666668, 1, 0.20195915, 0, 0, 0.97939396, 0.3, 1, 0.10373457, 0, 0, 0.99460506, 0.33333334, 1, -0.03408225, 0, 0, 0.99941903, 0.36666667, 1, -0.110620946, 0, 0, 0.99386275, 0.4, 1, -0.122666806, 0, 0, 0.992448, 0.43333334, 1, -0.10727409, 0, 0, 0.99422956, 0.46666667, 1, -0.084997535, 0, 0, 0.99638116, 0.5, 1, -0.060270716, 0, 0, 0.99818206, 0.53333336, 1, -0.037013493, 0, 0, 0.9993148, 0.56666666, 1, -0.017844139, 0, 0, 0.99984086, 0.6, 1, -0.0053647985, 0, 0, 0.99998564, 0.625, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.030300003, 0.010092362, -0.00051023264, 0.9994898, 0.1, 1, 0.10617233, 0.03511035, -0.005331291, 0.99371344, 0.13333334, 1, 0.22530107, 0.07349425, -0.018992538, 0.9713276, 0.16666667, 1, 0.36660472, 0.11693007, -0.04650232, 0.92182744, 0.2, 1, 0.4364078, 0.13604212, -0.06753033, 0.88683736, 0.23333333, 1, 0.41428876, 0.13012819, -0.060486447, 0.8987619, 0.26666668, 1, 0.3274928, 0.10484626, -0.038914192, 0.9382119, 0.3, 1, 0.20264493, 0.06648923, -0.015252266, 0.9768734, 0.33333334, 1, 0.07383188, 0.024570761, -0.001819625, 0.9969663, 0.36666667, 1, 0.01478072, 0.004918926, -0.0003642666, 0.99987864, 0.4, 1, 0, 0, 5.9604606e-09, 1, 0.43333334, 1, 0, 0, 0, 1, 0.46666667, 1, 0, 0, 0, 1, 0.5, 1, 0, 0, 0, 1, 0.53333336, 1, 0, 0, 0, 1, 0.56666666, 1, 0, 0, 0, 1, 0.6, 1, 0, 0, 0, 1, 0.625, 1, 0, 0, 0, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0.030299999, -0.010092362, 0.0005102337, 0.9994898, 0.1, 1, 0.10617232, -0.03511035, 0.0053312946, 0.99371344, 0.13333334, 1, 0.22530107, -0.07349425, 0.018992547, 0.9713276, 0.16666667, 1, 0.36660472, -0.11693007, 0.046502337, 0.92182744, 0.2, 1, 0.43640786, -0.13604215, 0.06753034, 0.88683736, 0.23333333, 1, 0.41428876, -0.1301282, 0.06048645, 0.89876187, 0.26666668, 1, 0.32749283, -0.104846254, 0.03891419, 0.9382118, 0.3, 1, 0.20264499, -0.06648925, 0.015252272, 0.9768734, 0.33333334, 1, 0.07383187, -0.024570761, 0.0018196248, 0.9969663, 0.36666667, 1, 0.014780719, -0.004918926, 0.0003642904, 0.99987864, 0.4, 1, 0, 0, 5.9604606e-09, 1, 0.43333334, 1, 0, 0, 0, 1, 0.46666667, 1, 0, 0, 0, 1, 0.5, 1, 0, 0, 0, 1, 0.53333336, 1, 0, 0, 0, 1, 0.56666666, 1, 0, 0, 0, 1, 0.6, 1, 0, 0, 0, 1, 0.625, 1, 0, 0, 0, 1)
+tracks/4/type = "scale_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("enemy_swarm/body")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/5/type = "position_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, 0.06)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/7/type = "scale_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/8/type = "position_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, -0.1)
+tracks/9/type = "scale_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/10/type = "position_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, -0.02)
+tracks/11/type = "rotation_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, 0.06)
+tracks/14/type = "rotation_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/15/type = "scale_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/16/type = "position_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, -0.1)
+tracks/17/type = "scale_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/18/type = "position_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, -0.02)
+tracks/19/type = "rotation_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_v1y7i"]
+resource_name = "death"
+length = 1.0416666
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("enemy_swarm/body")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.24, 0, 0.033333335, 1, 0, 0.24, 0, 0.06666667, 1, 0, 0.25107607, 0, 0.1, 1, 0, 0.27226126, 0, 0.13333334, 1, 0, 0.29811236, 0, 0.16666667, 1, 0, 0.3187099, 0, 0.2, 1, 0, 0.3333203, 0, 0.23333333, 1, 0, 0.34644866, 0, 0.26666668, 1, 0, 0.35565948, 0, 0.3, 1, 0, 0.3599013, 0, 0.33333334, 1, 0, 0.35950658, 0, 0.36666667, 1, 0, 0.35688704, 0, 0.4, 1, 0, 0.35071883, 0, 0.43333334, 1, 0, 0.3390408, 0, 0.46666667, 1, 0, 0.32097352, 0, 0.5, 1, 0, 0.29671937, 0, 0.53333336, 1, 0, 0.28334388, 0, 0.56666666, 1, 0, 0.28, 0, 0.6, 1, 0, 0.28, 0, 0.6333333, 1, 0, 0.28, 0, 0.6666667, 1, 0, 0.28, 0, 0.7, 1, 0, 0.28, 0, 0.73333335, 1, 0, 0.28, 0, 0.76666665, 1, 0, 0.28, 0, 0.8, 1, 0, 0.28, 0, 0.8333333, 1, 0, 0.28, 0, 0.8666667, 1, 0, 0.28, 0, 0.9, 1, 0, 0.28, 0, 0.93333334, 1, 0, 0.28, 0, 0.96666664, 1, 0, 0.28, 0, 1, 1, 0, 0.28, 0, 1.0333333, 1, 0, 0.28, 0, 1.0416666, 1, 0, 0.28, 0)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("enemy_swarm/body")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, -0.018028041, 0.9998375, 0.1, 1, 0, 0, -0.06323608, 0.9979986, 0.13333334, 1, 0, 0, -0.13778272, 0.99046254, 0.16666667, 1, 0, 0, -0.23636116, 0.97166526, 0.2, 1, 0, 0, -0.35645312, 0.9343133, 0.23333333, 1, 0, 0, -0.4820954, 0.8761188, 0.26666668, 1, 0, 0, -0.60527, 0.79602027, 0.3, 1, 0, 0, -0.7183358, 0.6956966, 0.33333334, 1, 0, 0, -0.8149885, 0.5794772, 0.36666667, 1, 0, 0, -0.8891697, 0.45757753, 0.4, 1, 0, 0, -0.94101554, 0.33836344, 0.43333334, 1, 0, 0, -0.973196, 0.22997704, 0.46666667, 1, 0, 0, -0.9901962, 0.13968323, 0.5, 1, 0, 0, -0.99728674, 0.07361491, 0.53333336, 1, 0, 0, -0.9987681, 0.04962246, 0.56666666, 1, 0, 0, -0.99904823, 0.043619342, 0.6, 1, 0, 0, -0.99904823, 0.043619342, 0.6333333, 1, 0, 0, -0.9990483, 0.043619342, 0.6666667, 1, 0, 0, -0.99904823, 0.043619342, 0.7, 1, 0, 0, -0.99904823, 0.043619342, 0.73333335, 1, 0, 0, -0.99904823, 0.043619342, 0.76666665, 1, 0, 0, -0.99904823, 0.043619342, 0.8, 1, 0, 0, -0.9990483, 0.043619346, 0.8333333, 1, 0, 0, -0.99904823, 0.043619342, 0.8666667, 1, 0, 0, -0.99904823, 0.043619342, 0.9, 1, 0, 0, -0.99904823, 0.043619342, 0.93333334, 1, 0, 0, -0.99904823, 0.043619342, 0.96666664, 1, 0, 0, -0.9990483, 0.043619342, 1, 1, 0, 0, -0.99904823, 0.043619342, 1.0333333, 1, 0, 0, -0.99904823, 0.043619342, 1.0416666, 1, 0, 0, -0.99904823, 0.043619342)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, -0.020781614, 0.99978405, 0.1, 1, 0, 0, -0.04847493, 0.9988244, 0.13333334, 1, 0, 0, -0.056022093, 0.99842954, 0.16666667, 1, 0, 0, -0.0031489597, 0.99999505, 0.2, 1, 0, 0, 0.049733024, 0.99876255, 0.23333333, 1, 0, 0, 0.050666682, 0.99871564, 0.26666668, 1, 0, 0, 0.02549394, 0.99967504, 0.3, 1, 0, 0, -0.0076416256, 0.9999708, 0.33333334, 1, 0, 0, -0.038199123, 0.9992702, 0.36666667, 1, 0, 0, -0.051144913, 0.99869126, 0.4, 1, 0, 0, -0.038424544, 0.9992615, 0.43333334, 1, 0, 0, -0.017135946, 0.99985325, 0.46666667, 1, 0, 0, -0.00893161, 0.9999601, 0.5, 1, 0, 0, -0.03999252, 0.99920005, 0.53333336, 1, 0, 0, -0.10469207, 0.9945047, 0.56666666, 1, 0, 0, -0.16645294, 0.9860494, 0.6, 1, 0, 0, -0.2173259, 0.97609913, 0.6333333, 1, 0, 0, -0.25278375, 0.9675228, 0.6666667, 1, 0, 0, -0.27148652, 0.9624422, 0.7, 1, 0, 0, -0.2922898, 0.9563299, 0.73333335, 1, 0, 0, -0.33086118, 0.94367945, 0.76666665, 1, 0, 0, -0.3797331, 0.92509615, 0.8, 1, 0, 0, -0.43035161, 0.9026613, 0.8333333, 1, 0, 0, -0.4735607, 0.8807612, 0.8666667, 1, 0, 0, -0.5033886, 0.8640602, 0.9, 1, 0, 0, -0.52394414, 0.85175264, 0.93333334, 1, 0, 0, -0.53905326, 0.8422717, 0.96666664, 1, 0, 0, -0.55191916, 0.83389765, 1, 1, 0, 0, -0.5652143, 0.8249442, 1.0333333, 1, 0, 0, -0.5719088, 0.8203172, 1.0416666, 1, 0, 0, -0.5735765, 0.819152)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, -0.020781614, 0.99978405, 0.1, 1, 0, 0, -0.04847493, 0.9988244, 0.13333334, 1, 0, 0, -0.056022093, 0.99842954, 0.16666667, 1, 0, 0, -0.0031489597, 0.99999505, 0.2, 1, 0, 0, 0.049733024, 0.99876255, 0.23333333, 1, 0, 0, 0.050666682, 0.99871564, 0.26666668, 1, 0, 0, 0.02549394, 0.99967504, 0.3, 1, 0, 0, -0.0076416256, 0.9999708, 0.33333334, 1, 0, 0, -0.038199123, 0.9992702, 0.36666667, 1, 0, 0, -0.051144913, 0.99869126, 0.4, 1, 0, 0, -0.038424544, 0.9992615, 0.43333334, 1, 0, 0, -0.017135946, 0.99985325, 0.46666667, 1, 0, 0, -0.00893161, 0.9999601, 0.5, 1, 0, 0, -0.03999252, 0.99920005, 0.53333336, 1, 0, 0, -0.10469207, 0.9945047, 0.56666666, 1, 0, 0, -0.16645294, 0.9860494, 0.6, 1, 0, 0, -0.2173259, 0.97609913, 0.6333333, 1, 0, 0, -0.25278375, 0.9675228, 0.6666667, 1, 0, 0, -0.27148652, 0.9624422, 0.7, 1, 0, 0, -0.2922898, 0.9563299, 0.73333335, 1, 0, 0, -0.33086118, 0.94367945, 0.76666665, 1, 0, 0, -0.3797331, 0.92509615, 0.8, 1, 0, 0, -0.43035161, 0.9026613, 0.8333333, 1, 0, 0, -0.4735607, 0.8807612, 0.8666667, 1, 0, 0, -0.5033886, 0.8640602, 0.9, 1, 0, 0, -0.52394414, 0.85175264, 0.93333334, 1, 0, 0, -0.53905326, 0.8422717, 0.96666664, 1, 0, 0, -0.55191916, 0.83389765, 1, 1, 0, 0, -0.5652143, 0.8249442, 1.0333333, 1, 0, 0, -0.5719088, 0.8203172, 1.0416666, 1, 0, 0, -0.5735765, 0.819152)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, -0.020781614, 0.99978405, 0.1, 1, 0, 0, -0.04847493, 0.9988244, 0.13333334, 1, 0, 0, -0.056022093, 0.99842954, 0.16666667, 1, 0, 0, -0.0031489597, 0.99999505, 0.2, 1, 0, 0, 0.049733024, 0.99876255, 0.23333333, 1, 0, 0, 0.050666682, 0.99871564, 0.26666668, 1, 0, 0, 0.02549394, 0.99967504, 0.3, 1, 0, 0, -0.0076416256, 0.9999708, 0.33333334, 1, 0, 0, -0.038199123, 0.9992702, 0.36666667, 1, 0, 0, -0.051144913, 0.99869126, 0.4, 1, 0, 0, -0.038424544, 0.9992615, 0.43333334, 1, 0, 0, -0.017135946, 0.99985325, 0.46666667, 1, 0, 0, -0.00893161, 0.9999601, 0.5, 1, 0, 0, -0.03999252, 0.99920005, 0.53333336, 1, 0, 0, -0.10469207, 0.9945047, 0.56666666, 1, 0, 0, -0.16645294, 0.9860494, 0.6, 1, 0, 0, -0.2173259, 0.97609913, 0.6333333, 1, 0, 0, -0.25278375, 0.9675228, 0.6666667, 1, 0, 0, -0.27148652, 0.9624422, 0.7, 1, 0, 0, -0.2922898, 0.9563299, 0.73333335, 1, 0, 0, -0.33086118, 0.94367945, 0.76666665, 1, 0, 0, -0.3797331, 0.92509615, 0.8, 1, 0, 0, -0.43035161, 0.9026613, 0.8333333, 1, 0, 0, -0.4735607, 0.8807612, 0.8666667, 1, 0, 0, -0.5033886, 0.8640602, 0.9, 1, 0, 0, -0.52394414, 0.85175264, 0.93333334, 1, 0, 0, -0.53905326, 0.8422717, 0.96666664, 1, 0, 0, -0.55191916, 0.83389765, 1, 1, 0, 0, -0.5652143, 0.8249442, 1.0333333, 1, 0, 0, -0.5719088, 0.8203172, 1.0416666, 1, 0, 0, -0.5735765, 0.819152)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = true
+tracks/5/enabled = true
+tracks/5/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, -0.020781614, 0.99978405, 0.1, 1, 0, 0, -0.04847493, 0.9988244, 0.13333334, 1, 0, 0, -0.056022093, 0.99842954, 0.16666667, 1, 0, 0, -0.0031489597, 0.99999505, 0.2, 1, 0, 0, 0.049733024, 0.99876255, 0.23333333, 1, 0, 0, 0.050214604, 0.9987385, 0.26666668, 1, 0, 0, 0.02504143, 0.9996865, 0.3, 1, 0, 0, -0.00668604, 0.9999777, 0.33333334, 1, 0, 0, -0.033424146, 0.99944127, 0.36666667, 1, 0, 0, -0.04375987, 0.99904215, 0.4, 1, 0, 0, -0.012799222, 0.99991816, 0.43333334, 1, 0, 0, 0.041466296, 0.99913996, 0.46666667, 1, 0, 0, 0.09435421, 0.9955387, 0.5, 1, 0, 0, 0.114880964, 0.99337935, 0.53333336, 1, 0, 0, 0.11962347, 0.9928193, 0.56666666, 1, 0, 0, 0.13171217, 0.991288, 0.6, 1, 0, 0, 0.15808113, 0.98742616, 0.6333333, 1, 0, 0, 0.20282747, 0.97921455, 0.6666667, 1, 0, 0, 0.26701564, 0.96369225, 0.7, 1, 0, 0, 0.32971206, 0.9440816, 0.73333335, 1, 0, 0, 0.3727011, 0.92795146, 0.76666665, 1, 0, 0, 0.40232635, 0.91549635, 0.8, 1, 0, 0, 0.4257993, 0.90481764, 0.8333333, 1, 0, 0, 0.45123017, 0.8924076, 0.8666667, 1, 0, 0, 0.4814651, 0.87646526, 0.9, 1, 0, 0, 0.5129032, 0.8584465, 0.93333334, 1, 0, 0, 0.5409076, 0.84108204, 0.96666664, 1, 0, 0, 0.56159717, 0.82741076, 1, 1, 0, 0, 0.5716913, 0.82046884, 1.0333333, 1, 0, 0, 0.57319975, 0.81941575, 1.0416666, 1, 0, 0, 0.5735765, 0.819152)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = true
+tracks/6/enabled = true
+tracks/6/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, -0.020781614, 0.99978405, 0.1, 1, 0, 0, -0.04847493, 0.9988244, 0.13333334, 1, 0, 0, -0.056022093, 0.99842954, 0.16666667, 1, 0, 0, -0.0031489597, 0.99999505, 0.2, 1, 0, 0, 0.049733024, 0.99876255, 0.23333333, 1, 0, 0, 0.050214604, 0.9987385, 0.26666668, 1, 0, 0, 0.02504143, 0.9996865, 0.3, 1, 0, 0, -0.00668604, 0.9999777, 0.33333334, 1, 0, 0, -0.033424146, 0.99944127, 0.36666667, 1, 0, 0, -0.04375987, 0.99904215, 0.4, 1, 0, 0, -0.012799222, 0.99991816, 0.43333334, 1, 0, 0, 0.041466296, 0.99913996, 0.46666667, 1, 0, 0, 0.09435421, 0.9955387, 0.5, 1, 0, 0, 0.114880964, 0.99337935, 0.53333336, 1, 0, 0, 0.11962347, 0.9928193, 0.56666666, 1, 0, 0, 0.13171217, 0.991288, 0.6, 1, 0, 0, 0.15808113, 0.98742616, 0.6333333, 1, 0, 0, 0.20282747, 0.97921455, 0.6666667, 1, 0, 0, 0.26701564, 0.96369225, 0.7, 1, 0, 0, 0.32971206, 0.9440816, 0.73333335, 1, 0, 0, 0.3727011, 0.92795146, 0.76666665, 1, 0, 0, 0.40232635, 0.91549635, 0.8, 1, 0, 0, 0.4257993, 0.90481764, 0.8333333, 1, 0, 0, 0.45123017, 0.8924076, 0.8666667, 1, 0, 0, 0.4814651, 0.87646526, 0.9, 1, 0, 0, 0.5129032, 0.8584465, 0.93333334, 1, 0, 0, 0.5409076, 0.84108204, 0.96666664, 1, 0, 0, 0.56159717, 0.82741076, 1, 1, 0, 0, 0.5716913, 0.82046884, 1.0333333, 1, 0, 0, 0.57319975, 0.81941575, 1.0416666, 1, 0, 0, 0.5735765, 0.819152)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = true
+tracks/7/enabled = true
+tracks/7/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, 0, 0, -0.020781614, 0.99978405, 0.1, 1, 0, 0, -0.04847493, 0.9988244, 0.13333334, 1, 0, 0, -0.056022093, 0.99842954, 0.16666667, 1, 0, 0, -0.0031489597, 0.99999505, 0.2, 1, 0, 0, 0.049733024, 0.99876255, 0.23333333, 1, 0, 0, 0.050214604, 0.9987385, 0.26666668, 1, 0, 0, 0.02504143, 0.9996865, 0.3, 1, 0, 0, -0.00668604, 0.9999777, 0.33333334, 1, 0, 0, -0.033424146, 0.99944127, 0.36666667, 1, 0, 0, -0.04375987, 0.99904215, 0.4, 1, 0, 0, -0.012799222, 0.99991816, 0.43333334, 1, 0, 0, 0.041466296, 0.99913996, 0.46666667, 1, 0, 0, 0.09435421, 0.9955387, 0.5, 1, 0, 0, 0.114880964, 0.99337935, 0.53333336, 1, 0, 0, 0.11962347, 0.9928193, 0.56666666, 1, 0, 0, 0.13171217, 0.991288, 0.6, 1, 0, 0, 0.15808113, 0.98742616, 0.6333333, 1, 0, 0, 0.20282747, 0.97921455, 0.6666667, 1, 0, 0, 0.26701564, 0.96369225, 0.7, 1, 0, 0, 0.32971206, 0.9440816, 0.73333335, 1, 0, 0, 0.3727011, 0.92795146, 0.76666665, 1, 0, 0, 0.40232635, 0.91549635, 0.8, 1, 0, 0, 0.4257993, 0.90481764, 0.8333333, 1, 0, 0, 0.45123017, 0.8924076, 0.8666667, 1, 0, 0, 0.4814651, 0.87646526, 0.9, 1, 0, 0, 0.5129032, 0.8584465, 0.93333334, 1, 0, 0, 0.5409076, 0.84108204, 0.96666664, 1, 0, 0, 0.56159717, 0.82741076, 1, 1, 0, 0, 0.5716913, 0.82046884, 1.0333333, 1, 0, 0, 0.57319975, 0.81941575, 1.0416666, 1, 0, 0, 0.5735765, 0.819152)
+tracks/8/type = "scale_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("enemy_swarm/body")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/9/type = "position_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, 0.06)
+tracks/10/type = "scale_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/11/type = "position_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, -0.1)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, -0.02)
+tracks/14/type = "scale_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/15/type = "position_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, 0.06)
+tracks/16/type = "scale_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/17/type = "position_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, -0.1)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, -0.02)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_iyvsg"]
+resource_name = "idle"
+length = 1.625
+loop_mode = 1
+tracks/0/type = "position_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("enemy_swarm/body")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.24, 0, 0.033333335, 1, 0, 0.24, 0, 0.06666667, 1, 0, 0.24140078, 0, 0.1, 1, 0, 0.24340998, 0, 0.13333334, 1, 0, 0.24510553, 0, 0.16666667, 1, 0, 0.24543567, 0, 0.2, 1, 0, 0.24548285, 0, 0.23333333, 1, 0, 0.244635, 0, 0.26666668, 1, 0, 0.24283217, 0, 0.3, 1, 0, 0.24036975, 0, 0.33333334, 1, 0, 0.23789848, 0, 0.36666667, 1, 0, 0.2360482, 0, 0.4, 1, 0, 0.23490542, 0, 0.43333334, 1, 0, 0.2343446, 0, 0.46666667, 1, 0, 0.23442002, 0, 0.5, 1, 0, 0.23536572, 0, 0.53333336, 1, 0, 0.23751459, 0, 0.56666666, 1, 0, 0.2398599, 0, 0.6, 1, 0, 0.24211328, 0, 0.6333333, 1, 0, 0.24402574, 0, 0.6666667, 1, 0, 0.24538761, 0, 0.7, 1, 0, 0.24586113, 0, 0.73333335, 1, 0, 0.24543995, 0, 0.76666665, 1, 0, 0.24419041, 0, 0.8, 1, 0, 0.24228455, 0, 0.8333333, 1, 0, 0.24, 0, 0.8666667, 1, 0, 0.23771544, 0, 0.9, 1, 0, 0.23580958, 0, 0.93333334, 1, 0, 0.23456004, 0, 0.96666664, 1, 0, 0.23413886, 0, 1, 1, 0, 0.23461238, 0, 1.0333333, 1, 0, 0.23597425, 0, 1.0666667, 1, 0, 0.23788671, 0, 1.1, 1, 0, 0.2401401, 0, 1.1333333, 1, 0, 0.2424854, 0, 1.1666666, 1, 0, 0.24463426, 0, 1.2, 1, 0, 0.24557997, 0, 1.2333333, 1, 0, 0.24565539, 0, 1.2666667, 1, 0, 0.24509457, 0, 1.3, 1, 0, 0.24395178, 0, 1.3333334, 1, 0, 0.2421015, 0, 1.3666667, 1, 0, 0.23963024, 0, 1.4, 1, 0, 0.23716782, 0, 1.4333333, 1, 0, 0.235365, 0, 1.4666667, 1, 0, 0.23451714, 0, 1.5, 1, 0, 0.2345643, 0, 1.5333333, 1, 0, 0.23489445, 0, 1.5666667, 1, 0, 0.23659003, 0, 1.6, 1, 0, 0.23859923, 0, 1.625, 1, 0, 0.24, 0)
+tracks/1/type = "scale_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("enemy_swarm/body")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 1, 1, 1, 0.033333335, 1, 1, 1, 1, 0.06666667, 1, 1, 1.0051894, 1, 0.1, 1, 1, 1.0150169, 1, 0.13333334, 1, 1, 1.0267164, 1, 0.16666667, 1, 1, 1.0353074, 1, 0.2, 1, 1, 1.0380824, 1, 0.23333333, 1, 1, 1.0386152, 1, 0.26666668, 1, 1, 1.0377572, 1, 0.3, 1, 1, 1.0353208, 1, 0.33333334, 1, 1, 1.03008, 1, 0.36666667, 1, 1, 1.0212463, 1, 0.4, 1, 1, 1.0114422, 1, 0.43333334, 1, 1, 1.0011935, 1, 0.46666667, 1, 1, 0.99095535, 1, 0.5, 1, 1, 0.98111194, 1, 0.53333336, 1, 1, 0.9726792, 1, 0.56666666, 1, 1, 0.9660489, 1, 0.6, 1, 1, 0.96187514, 1, 0.6333333, 1, 1, 0.9604273, 1, 0.6666667, 1, 1, 0.96159005, 1, 0.7, 1, 1, 0.96552867, 1, 0.73333335, 1, 1, 0.9718207, 1, 0.76666665, 1, 1, 0.98002017, 1, 0.8, 1, 1, 0.9896096, 1, 0.8333333, 1, 1, 0.99999994, 1, 0.8666667, 1, 1, 1.0103904, 1, 0.9, 1, 1, 1.0199797, 1, 0.93333334, 1, 1, 1.0281792, 1, 0.96666664, 1, 1, 1.0344713, 1, 1, 1, 1, 1.03841, 1, 1.0333333, 1, 1, 1.0395727, 1, 1.0666667, 1, 1, 1.0381248, 1, 1.1, 1, 1, 1.033951, 1, 1.1333333, 1, 1, 1.0273207, 1, 1.1666666, 1, 1, 1.0188881, 1, 1.2, 1, 1, 1.0090446, 1, 1.2333333, 1, 1, 0.9988065, 1, 1.2666667, 1, 1, 0.9885578, 1, 1.3, 1, 1, 0.9787537, 1, 1.3333334, 1, 1, 0.96992004, 1, 1.3666667, 1, 1, 0.96467924, 1, 1.4, 1, 1, 0.9622429, 1, 1.4333333, 1, 1, 0.96138483, 1, 1.4666667, 1, 1, 0.96191764, 1, 1.5, 1, 1, 0.9646925, 1, 1.5333333, 1, 1, 0.9732837, 1, 1.5666667, 1, 1, 0.98498327, 1, 1.6, 1, 1, 0.99481064, 1, 1.625, 1, 1, 1, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0.042347368, 0, 0.99910295, 0.033333335, 1, 0, 0.042347368, 0, 0.99910295, 0.06666667, 1, 0, 0.045335867, -5.594221e-10, 0.9989718, 0.1, 1, -1.8652051e-10, 0.049319886, -5.594221e-10, 0.99878305, 0.13333334, 1, -3.7304002e-10, 0.051660456, 0, 0.99866474, 0.16666667, 1, 0, 0.049072545, 0, 0.9987952, 0.2, 1, 0, 0.041992813, 0, 0.9991179, 0.23333333, 1, -2.7950453e-10, 0.032340117, 4.4720725e-09, 0.9994769, 0.26666668, 1, -2.7950672e-10, 0.020718254, 4.4721076e-09, 0.9997854, 0.3, 1, 0, 0.0077453796, 0, 0.9999701, 0.33333334, 1, 0, -0.005946012, 0, 0.99998236, 0.36666667, 1, 0, -0.019273303, 5.9620886e-09, 0.99981433, 0.4, 1, 0, -0.031246565, 2.9810787e-09, 0.9995117, 0.43333334, 1, 0, -0.04093673, 0, 0.9991617, 0.46666667, 1, 0, -0.047614727, 0, 0.99886584, 0.5, 1, 0, -0.050750174, 0, 0.9987114, 0.53333336, 1, 0, -0.05119808, 0, 0.9986886, 0.56666666, 1, 0, -0.048281185, 0, 0.9988338, 0.6, 1, -1.3886209e-18, -0.04142278, -7.455103e-10, 0.9991418, 0.6333333, 1, -2.4301983e-18, -0.031134954, -1.1183983e-09, 0.9995152, 0.6666667, 1, 1.7350374e-18, -0.01902153, 1.8629827e-09, 0.9998191, 0.7, 1, 3.4702238e-19, -0.0058814604, -1.117533e-09, 0.9999827, 0.73333335, 1, 3.4929094e-11, 0.007367715, -7.4508844e-10, 0.9999729, 0.76666665, 1, -1.1659786e-11, 0.020433536, -8.677842e-20, 0.99979126, 0.8, 1, -6.986918e-11, 0.0328434, -1.3014145e-19, 0.9994605, 0.8333333, 1, 1.165279e-10, 0.04394523, 2.1705007e-19, 0.9990339, 0.8666667, 1, 2.0980437e-10, 0.048818815, -1.4919894e-09, 0.9988077, 0.9, 1, 9.32493e-11, 0.04995282, -7.459944e-10, 0.99875164, 0.93333334, 1, 0, 0.049503684, 0, 0.998774, 0.96666664, 1, 0, 0.04745658, 3.728548e-10, 0.9988733, 1, 1, 0, 0.041625224, 1.864261e-09, 0.9991333, 1.0333333, 1, -9.316786e-11, 0.030061476, 3.7286466e-10, 0.99954814, 1.0666667, 1, -6.4048815e-11, 0.017307775, 0, 0.9998503, 1.1, 1, -5.82162e-12, 0.0040206644, 0, 0.999992, 1.1333333, 1, 2.3283868e-11, -0.00929745, 0, 0.99995685, 1.1666666, 1, 0, -0.022299016, 0, 0.9997513, 1.2, 1, 0, -0.033827078, 0, 0.9994278, 1.2333333, 1, 1.3985833e-10, -0.043212168, 0, 0.999066, 1.2666667, 1, 1.3985689e-10, -0.04927998, 0, 0.9987851, 1.3, 1, -1.3895553e-18, -0.05162432, -3.730059e-10, 0.99866664, 1.3333334, 1, -6.947795e-18, -0.050604817, -1.8650346e-09, 0.9987188, 1.3666667, 1, -1.3895655e-18, -0.046268772, -3.7300865e-10, 0.9989291, 1.4, 1, -6.9890774e-11, -0.038540613, 0, 0.9992571, 1.4333333, 1, -6.989159e-11, -0.028240755, 0, 0.9996011, 1.4666667, 1, 0, -0.016229192, 3.7254655e-10, 0.9998684, 1.5, 1, 0, -0.0034061435, 1.862656e-09, 0.9999942, 1.5333333, 1, 0, 0.010938381, 3.7255032e-10, 0.9999402, 1.5666667, 1, 0, 0.025767418, 1.1182498e-09, 0.99966794, 1.6, 1, 0, 0.03689597, 1.1182156e-09, 0.9993191, 1.625, 1, 0, 0.042347368, 0, 0.99910295)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, -0.033369258, 0, 0.9994432, 0.033333335, 1, 0, -0.033369258, 0, 0.9994432, 0.06666667, 1, 0, -0.026905857, 0, 0.9996381, 0.1, 1, 0, -0.014181696, 0, 0.9998995, 0.13333334, 1, 0, 0.0019988352, 0, 0.99999803, 0.16666667, 1, 0, 0.01622597, 0, 0.99986833, 0.2, 1, -3.727121e-10, 0.027974714, -6.9423025e-19, 0.9996087, 0.23333333, 1, -1.8635818e-10, 0.038887683, -4.474808e-09, 0.9992437, 0.26666668, 1, 8.334849e-18, 0.046655115, -4.8477418e-09, 0.99891114, 0.3, 1, 0, 0.050286524, -7.4600304e-10, 0.9987349, 0.33333334, 1, 0, 0.050106924, 0, 0.9987439, 0.36666667, 1, -4.446134e-17, 0.0488497, 1.1935e-08, 0.9988062, 0.4, 1, -2.2230836e-17, 0.043854207, 1.0441637e-08, 0.999038, 0.43333334, 1, 0, 0.034951314, 4.4741606e-09, 0.99938905, 0.46666667, 1, 1.1642595e-11, 0.02297826, -7.4512607e-10, 0.9997361, 0.5, 1, 5.821047e-11, 0.009781845, -3.72547e-09, 0.99995214, 0.53333336, 1, -1.1641452e-11, -0.0037055644, -7.4512685e-10, 0.99999315, 0.56666666, 1, -1.1642255e-11, -0.01679654, 5.421346e-21, 0.999859, 0.6, 1, -4.6600234e-11, -0.028942347, 0, 0.99958116, 0.6333333, 1, -1.3981866e-10, -0.039531425, 1.736744e-19, 0.99921834, 0.6666667, 1, -2.3309815e-10, -0.047890037, 8.683581e-19, 0.9988526, 0.7, 1, -4.661969e-11, -0.05118271, 1.7367184e-19, 0.9986893, 0.73333335, 1, 0, -0.051074665, 0, 0.99869484, 0.76666665, 1, 0, -0.04813329, 0, 0.9988409, 0.8, 1, 0, -0.042423915, 0, 0.9990997, 0.8333333, 1, 0, -0.033510003, 0, 0.99943846, 0.8666667, 1, 0, -0.021475522, 0, 0.99976945, 0.9, 1, 0, -0.008307249, 1.1176213e-09, 0.9999655, 0.93333334, 1, -2.328682e-11, 0.0052876025, 1.1176234e-09, 0.99998605, 0.96666664, 1, -4.6572426e-11, 0.018607955, 3.7272133e-10, 0.99982685, 1, 1, 0, 0.030960253, 1.8635382e-09, 0.9995206, 1.0333333, 1, 0, 0.040551767, 3.727162e-10, 0.99917746, 1.0666667, 1, -4.168584e-18, 0.047189698, 1.1189961e-09, 0.998886, 1.1, 1, -4.168556e-18, 0.050914917, 1.1189886e-09, 0.998703, 1.1333333, 1, 4.662173e-11, 0.051571406, 3.729738e-10, 0.9986694, 1.1666666, 1, 2.3310842e-10, 0.04880559, 1.8648671e-09, 0.9988083, 1.2, 1, 1.3982797e-10, 0.041401684, 3.729775e-10, 0.99914265, 1.2333333, 1, 4.660378e-11, 0.03150898, 8.6806266e-20, 0.9995035, 1.2666667, 1, -1.1642551e-11, 0.019749135, 7.4512324e-10, 0.999805, 1.3, 1, -2.3284692e-11, 0.0067390306, 1.4902203e-09, 0.99997735, 1.3333334, 1, 0, -0.0069094463, 0, 0.9999762, 1.3666667, 1, -9.315964e-11, -0.020211874, 0, 0.99979573, 1.4, 1, -4.6580406e-11, -0.03219216, 0, 0.99948174, 1.4333333, 1, 9.3237425e-11, -0.04169101, 7.4589934e-10, 0.99913055, 1.4666667, 1, 1.8647331e-10, -0.047951892, 1.8647939e-09, 0.99884975, 1.5, 1, 0, -0.050619185, 1.8650361e-09, 0.998718, 1.5333333, 1, 0, -0.0510002, 3.7300726e-10, 0.9986987, 1.5666667, 1, 0, -0.045779016, -1.1185971e-09, 0.9989517, 1.6, 1, 0, -0.03868847, -3.7311326e-10, 0.9992514, 1.625, 1, 0, -0.03336925, 1.8636834e-09, 0.9994432)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, -0.006562386, 0, 0.9999785, 0.033333335, 1, 0, -0.006562386, 0, 0.9999785, 0.06666667, 1, 3.493044e-11, -0.013164796, 5.58887e-10, 0.9999134, 0.1, 1, -1.5147124e-10, -0.025371555, 5.589025e-10, 0.99967813, 0.13333334, 1, -3.727884e-10, -0.039414667, -1.4919248e-09, 0.999223, 0.16666667, 1, -2.7788633e-17, -0.048764277, -7.459456e-09, 0.99881035, 0.2, 1, 7.460659e-10, -0.05130892, -7.46042e-09, 0.99868286, 0.23333333, 1, -1.8647554e-10, -0.051083717, -2.984261e-09, 0.9986944, 0.26666668, 1, -6.061228e-10, -0.04827406, 3.7290754e-10, 0.99883413, 0.3, 1, -3.907291e-14, -0.042721488, 7.458161e-10, 0.9990871, 0.33333334, 1, 4.659296e-10, -0.033923626, 0, 0.9994244, 0.36666667, 1, 9.3189206e-11, -0.021946307, 5.9616165e-09, 0.9997592, 0.4, 1, -1.7462877e-11, -0.008807924, -1.489612e-09, 0.99996126, 0.43333334, 1, -1.7462875e-11, 0.004782215, -4.4704964e-09, 0.9999886, 0.46666667, 1, 4.65896e-11, 0.01812333, 0, 0.9998358, 0.5, 1, 2.329392e-10, 0.030524379, 0, 0.999534, 0.53333336, 1, 4.658887e-11, 0.040225588, 0, 0.9991907, 0.56666666, 1, 0, 0.047016084, 0, 0.9988942, 0.6, 1, 0, 0.05087075, 0, 0.9987053, 0.6333333, 1, 0, 0.05161846, 0, 0.9986669, 0.6666667, 1, 0, 0.048941474, 0, 0.99880165, 0.7, 1, 0, 0.041699294, 0, 0.9991302, 0.73333335, 1, 0, 0.03192611, 1.1180054e-09, 0.99949026, 0.76666665, 1, 0, 0.020234702, 1.1180147e-09, 0.9997953, 0.8, 1, 0, 0.007242564, 0, 0.99997383, 0.8333333, 1, 0, -0.0064280382, 0, 0.9999794, 0.8666667, 1, 0, -0.019743565, 0, 0.9998051, 0.9, 1, 6.9899794e-11, -0.031720914, 1.1183967e-09, 0.9994968, 0.93333334, 1, -2.3337741e-11, -0.041315913, 1.1183845e-09, 0.99914616, 0.96666664, 1, -1.8647141e-10, -0.047785662, 6.946599e-19, 0.9988576, 1, 1, 0, -0.05068718, 0, 0.9987146, 1.0333333, 1, 0, -0.05110164, 0, 0.99869347, 1.0666667, 1, 0, -0.04811234, 0, 0.998842, 1.1, 1, 0, -0.04113787, 0, 0.9991535, 1.1333333, 1, -1.1643965e-11, -0.03072022, -3.726069e-10, 0.999528, 1.1666666, 1, -5.821767e-11, -0.018528001, -1.8629653e-09, 0.99982834, 1.2, 1, -1.1644007e-11, -0.0053675906, -3.7260822e-10, 0.99998564, 1.2333333, 1, 0, 0.007880207, 0, 0.999969, 1.2666667, 1, 0, 0.020907886, -7.4543133e-10, 0.9997815, 1.3, 1, 0, 0.03323253, -1.4908274e-09, 0.9994477, 1.3333334, 1, 0, 0.04419674, 0, 0.99902284, 1.3666667, 1, 0, 0.048988838, 0, 0.9987993, 1.4, 1, 0, 0.05007723, 0, 0.99874544, 1.4333333, 1, 0, 0.04949343, 0, 0.9987745, 1.4666667, 1, 0, 0.047426842, -3.7286413e-10, 0.9988748, 1.5, 1, 0, 0.042224802, -1.8643078e-09, 0.99910814, 1.5333333, 1, -2.7765897e-18, 0.029825322, 1.1177946e-09, 0.99955523, 1.5666667, 1, -8.73172e-12, 0.013711372, 7.453714e-10, 0.999906, 1.6, 1, -8.731389e-12, 0.00039571925, 0, 1, 1.625, 1, 0, -0.006562386, 0, 0.9999785)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = true
+tracks/5/enabled = true
+tracks/5/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0.05223278, 0, 0.99863493, 0.033333335, 1, 0, 0.05223278, 0, 0.99863493, 0.06666667, 1, 0, 0.05009214, -5.594573e-10, 0.9987446, 0.1, 1, 0, 0.044882774, 9.318197e-10, 0.9989923, 0.13333334, 1, 0, 0.03650208, 2.9825582e-09, 0.9993337, 0.16666667, 1, 0, 0.025674447, 0, 0.99967045, 0.2, 1, 0, 0.012847999, 5.960836e-09, 0.99991745, 0.23333333, 1, 0, -0.00057767803, 2.9804925e-09, 0.9999999, 0.26666668, 1, 0, -0.014034484, 3.726513e-10, 0.99990153, 0.3, 1, 0, -0.026886791, 2.2365527e-09, 0.9996385, 0.33333334, 1, 0, -0.038432576, 7.456089e-09, 0.9992612, 0.36666667, 1, 0, -0.04569095, 7.45847e-09, 0.9989556, 0.4, 1, 0, -0.049329862, -1.4924753e-09, 0.99878263, 0.43333334, 1, -1.8650712e-10, -0.050719976, -4.47607e-09, 0.9987129, 0.46666667, 1, -3.730149e-10, -0.049907316, -7.458373e-10, 0.9987539, 0.5, 1, 0, -0.045613546, -3.7291716e-09, 0.9989592, 0.53333336, 1, 0, -0.03549726, -2.2367934e-09, 0.99936974, 0.56666666, 1, 1.0410206e-18, -0.023709055, 3.7229952e-10, 0.9997189, 0.6, 1, 1.4552522e-12, -0.010937159, 1.8628787e-09, 0.9999403, 0.6333333, 1, 2.9104338e-12, 0.0022750879, 1.4901423e-09, 0.9999975, 0.6666667, 1, 0, 0.015530198, 0, 0.9998794, 0.7, 1, 0, 0.02816963, 0, 0.99960315, 0.73333335, 1, 0, 0.03934437, 0, 0.99922574, 0.76666665, 1, 0, 0.047000673, 0, 0.99889493, 0.8, 1, 4.6624923e-11, 0.050417922, 0, 0.9987282, 0.8333333, 1, 2.331246e-10, 0.050204676, 0, 0.99873894, 0.8666667, 1, -1.3985782e-10, 0.048712, -6.9470195e-19, 0.9988129, 0.9, 1, -2.3335979e-11, 0.043504283, -3.473546e-19, 0.99905324, 0.93333334, 1, 6.990752e-11, 0.03449981, 0, 0.9994048, 0.96666664, 1, -1.1642529e-11, 0.022522595, 0, 0.9997464, 1, 1, -5.821018e-11, 0.009305245, 0, 0.9999567, 1.0333333, 1, -1.1642566e-11, -0.004212344, 1.4901852e-09, 0.9999912, 1.0666667, 1, -6.9871005e-11, -0.01729308, 1.863041e-09, 0.9998505, 1.1, 1, -6.9870394e-11, -0.029377487, 1.8635382e-09, 0.99956846, 1.1333333, 1, 2.7775602e-18, -0.039853048, 1.4911916e-09, 0.9992055, 1.1666666, 1, 0, -0.04805449, 0, 0.99884474, 1.2, 1, 0, -0.05126012, 0, 0.99868536, 1.2333333, 1, 1.3987622e-10, -0.05106059, 1.1190098e-09, 0.9986956, 1.2666667, 1, 1.398767e-10, -0.047987767, 1.86481e-09, 0.99884796, 1.3, 1, 0, -0.042122155, 1.4915982e-09, 0.9991125, 1.3333334, 1, 0, -0.033093058, 0, 0.99945235, 1.3666667, 1, -4.6574303e-11, -0.021002622, 0, 0.9997794, 1.4, 1, -2.1104915e-11, -0.0078057246, 1.1176221e-09, 0.9999696, 1.4333333, 1, 2.1828607e-12, 0.005792451, 1.1176245e-09, 0.9999833, 1.4666667, 1, 0, 0.019090759, 0, 0.9998177, 1.5, 1, 0, 0.031393103, 0, 0.9995071, 1.5333333, 1, 0, 0.04087395, 0, 0.9991644, 1.5666667, 1, -1.3987503e-10, 0.04735865, 0, 0.998878, 1.6, 1, -1.3987414e-10, 0.05095407, 0, 0.9987011, 1.625, 1, 0, 0.05223278, 0, 0.99863493)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = true
+tracks/6/enabled = true
+tracks/6/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.033333335, 1, 0, 0, 0, 1, 0.06666667, 1, -1.7463662e-11, 0.0067928624, -8.13215e-21, 0.999977, 0.1, 1, -1.7464231e-11, 0.01965569, -8.132415e-21, 0.9998069, 0.13333334, 1, 0, 0.034964442, 1.4917576e-09, 0.99938864, 0.16666667, 1, 0, 0.046200972, 7.458547e-09, 0.99893224, 0.2, 1, 0, 0.04982898, -4.4764445e-09, 0.99875784, 0.23333333, 1, 0, 0.050525576, -2.9840739e-09, 0.9987228, 0.26666668, 1, 4.661981e-11, 0.049403828, 1.7367228e-19, 0.99877894, 0.3, 1, 9.323982e-11, 0.04621828, 3.4734531e-19, 0.99893147, 0.33333334, 1, 0, 0.039364383, 0, 0.9992249, 0.36666667, 1, 3.7264944e-10, 0.027807757, 5.962391e-09, 0.99961334, 0.4, 1, 1.8632942e-10, 0.014977318, 2.9812708e-09, 0.99988794, 0.43333334, 1, -4.656976e-11, 0.0015623998, 2.9804645e-09, 0.99999887, 0.46666667, 1, -1.1642833e-10, -0.011839147, 5.2154636e-09, 0.99992996, 0.5, 1, -1.1645093e-10, -0.024721997, -3.7264294e-09, 0.9996944, 0.53333336, 1, 6.9911646e-11, -0.035755217, 7.459327e-10, 0.9993606, 0.56666666, 1, 4.6601334e-11, -0.0444272, 7.4562134e-10, 0.9990127, 0.6, 1, 0, -0.049884573, 7.4607653e-10, 0.9987551, 0.6333333, 1, -1.3895333e-18, -0.05177738, 1.1191483e-09, 0.9986587, 0.6666667, 1, -6.947674e-18, -0.050257318, -1.865002e-09, 0.9987363, 0.7, 1, -1.3895439e-18, -0.045107536, -3.7300285e-10, 0.9989822, 0.73333335, 1, 0, -0.036878213, 0, 0.9993198, 0.76666665, 1, 0, -0.026150526, 0, 0.9996581, 0.8, 1, 0, -0.013600561, 0, 0.99990755, 0.8333333, 1, 0, -2.3283064e-10, 0, 1, 0.8666667, 1, 0, 0.0136005655, 0, 0.99990755, 0.9, 1, -6.9887165e-11, 0.02615051, 0, 0.9996581, 0.93333334, 1, -6.9886534e-11, 0.03687822, 0, 0.9993198, 0.96666664, 1, 1.3895419e-18, 0.045107532, -3.7300232e-10, 0.9989822, 1, 1, 6.947674e-18, 0.050257314, -1.865002e-09, 0.9987363, 1.0333333, 1, 1.3895351e-18, 0.05177738, 1.1191472e-09, 0.9986587, 1.0666667, 1, 0, 0.04988456, 7.4607276e-10, 0.9987551, 1.1, 1, -4.6601337e-11, 0.044427194, 7.456214e-10, 0.99901265, 1.1333333, 1, -9.320247e-11, 0.035755213, 1.4912395e-09, 0.99936056, 1.1666666, 1, 0, 0.024721995, 0, 0.9996944, 1.2, 1, 0, 0.01183914, 0, 0.99992996, 1.2333333, 1, 0, -0.0015624024, 0, 0.9999988, 1.2666667, 1, 0, -0.014977323, 7.4531814e-10, 0.99988794, 1.3, 1, 0, -0.027807754, 1.117769e-09, 0.99961334, 1.3333334, 1, 0, -0.03936439, -1.86409e-09, 0.99922496, 1.3666667, 1, 0, -0.046218283, -3.7282238e-10, 0.9989314, 1.4, 1, 0, -0.049403835, 0, 0.99877894, 1.4333333, 1, 0, -0.050525576, 0, 0.9987228, 1.4666667, 1, 0, -0.049828988, 0, 0.99875784, 1.5, 1, 0, -0.046200994, 0, 0.99893224, 1.5333333, 1, 0, -0.034964442, 0, 0.9993886, 1.5666667, 1, 0, -0.019655664, 0, 0.9998069, 1.6, 1, 0, -0.0067928596, 0, 0.999977, 1.625, 1, 0, 0, 0, 1)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = true
+tracks/7/enabled = true
+tracks/7/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0, -0.03815944, 0, 0.9992717, 0.033333335, 1, 0, -0.03815944, 0, 0.9992717, 0.06666667, 1, 0, -0.0423461, 0, 0.99910307, 0.1, 1, 0, -0.047927156, -1.4921541e-09, 0.99885094, 0.13333334, 1, 0, -0.05175515, -1.4922793e-09, 0.99865985, 0.16666667, 1, 0, -0.05032778, 7.460034e-09, 0.99873275, 0.2, 1, 1.1113069e-17, -0.04534696, 7.458301e-09, 0.99897134, 0.23333333, 1, 5.556622e-18, -0.037244942, 2.9831895e-09, 0.99930626, 0.26666668, 1, 0, -0.026600733, 0, 0.9996462, 0.3, 1, 0, -0.014095151, 0, 0.9999007, 0.33333334, 1, 0, -0.0005113803, 0, 0.9999999, 0.36666667, 1, 0, 0.01310462, 0, 0.9999142, 0.4, 1, -2.7954547e-10, 0.025697727, 0, 0.9996698, 0.43333334, 1, -2.7954236e-10, 0.036507875, 0, 0.9993334, 0.46666667, 1, 0, 0.044863675, 0, 0.99899316, 0.5, 1, 0, 0.0501819, 0, 0.99874014, 0.53333336, 1, -1.8651893e-10, 0.051794507, -1.4921514e-09, 0.9986578, 0.56666666, 1, -9.325954e-11, 0.04999082, -1.8649837e-09, 0.99874973, 0.6, 1, 0, 0.044657186, -1.1189148e-09, 0.9990024, 0.6333333, 1, 2.3291126e-11, 0.03613043, 4.3383093e-20, 0.9993471, 0.6666667, 1, 1.164523e-10, 0.02519947, 2.1690927e-19, 0.9996824, 0.7, 1, 4.6575827e-11, 0.012344187, 5.422629e-20, 0.9999238, 0.73333335, 1, -5.820922e-12, -0.0010701035, 5.421449e-21, 0.9999995, 0.76666665, 1, 2.9118426e-11, -0.014506608, 7.453088e-10, 0.99989486, 0.8, 1, 1.164628e-10, -0.027348626, 1.4905811e-09, 0.99962604, 0.8333333, 1, 1.1650349e-10, -0.038900398, 0, 0.99924314, 0.8666667, 1, 2.3300951e-11, -0.045956865, 0, 0.99894345, 0.9, 1, -1.3987664e-10, -0.04936927, 5.210808e-19, 0.9987806, 0.93333334, 1, -4.662378e-11, -0.05062528, 7.4602363e-10, 0.9987178, 0.96666664, 1, 1.8650631e-10, -0.049766414, 1.4920505e-09, 0.99876094, 1, 1, 0, -0.045388497, 0, 0.99896944, 1.0333333, 1, 2.7770575e-18, -0.03512834, 1.4909217e-09, 0.99938285, 1.0666667, 1, 3.4930635e-11, -0.023247758, 7.4547646e-10, 0.99972975, 1.1, 1, 3.4930687e-11, -0.0104300855, 0, 0.99994564, 1.1333333, 1, 0, 0.0027913705, 0, 0.9999962, 1.1666666, 1, 0, 0.016033959, 0, 0.99987143, 1.2, 1, -9.3180685e-11, 0.028601931, -1.4908907e-09, 0.9995909, 1.2333333, 1, -4.659076e-11, 0.039653152, -1.8641897e-09, 0.9992136, 1.2666667, 1, 2.0837792e-18, 0.047197625, -1.8647377e-09, 0.9988856, 1.3, 1, 0, 0.050544336, -1.492029e-09, 0.99872184, 1.3333334, 1, 0, 0.05029748, 0, 0.9987343, 1.3666667, 1, 1.8648082e-10, 0.048569497, 6.94695e-19, 0.9988198, 1.4, 1, 1.6314597e-10, 0.043026943, 3.4735092e-19, 0.999074, 1.4333333, 1, 2.3323416e-11, 0.033921767, 0, 0.99942446, 1.4666667, 1, -9.316362e-11, 0.022270046, 0, 0.999752, 1.5, 1, 0, 0.0098546175, 0, 0.9999514, 1.5333333, 1, 0, -0.0045133242, 0, 0.99998987, 1.5666667, 1, 0, -0.020128882, 0, 0.99979746, 1.6, 1, 0, -0.032150015, 0, 0.9994831, 1.625, 1, 0, -0.038159445, 0, 0.9992717)
+tracks/8/type = "rotation_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("enemy_swarm/body")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/9/type = "position_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, 0.06)
+tracks/10/type = "scale_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/11/type = "position_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, -0.1)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, -0.02)
+tracks/14/type = "scale_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/15/type = "position_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, 0.06)
+tracks/16/type = "scale_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/17/type = "position_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, -0.1)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, -0.02)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_i5aj7"]
+resource_name = "move"
+length = 0.375
+loop_mode = 1
+tracks/0/type = "rotation_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, -2.671765e-17, 0, 1, 0.033333335, 1, 0, -2.671765e-17, 0, 1, 0.06666667, 1, 0, 0.06540314, 0, 0.99785894, 0.1, 1, -7.6442075e-10, 0.15212339, -1.5288413e-09, 0.98836154, 0.13333334, 1, -0.0023488514, 0.20310903, -0.015542522, 0.97902995, 0.16666667, 1, -0.011723944, 0.14896686, -0.07757824, 0.9857246, 0.2, 1, -0.0023555593, 0.029930225, -0.14094995, 0.9895614, 0.23333333, 1, 0.0070559043, -0.08965376, -0.10951473, 0.98990864, 0.26666668, 1, 0.0070424806, -0.17619029, -0.046600617, 0.98322725, 0.3, 1, 1.1258684e-17, -0.19509031, 0, 0.98078537, 0.33333334, 1, 6.2827184e-18, -0.10886684, 0, 0.99405634, 0.36666667, 1, 1.2589384e-18, -0.021814864, 1.192945e-08, 0.99976206, 0.375, 1, 0, -2.671765e-17, 1.4901161e-08, 1)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, -2.671765e-17, 0, 1, 0.033333335, 1, 0, -2.671765e-17, 0, 1, 0.06666667, 1, 0, 0.06540314, 0, 0.99785894, 0.1, 1, -7.6442075e-10, 0.15212339, -1.5288413e-09, 0.98836154, 0.13333334, 1, -0.0023488514, 0.20310903, -0.015542522, 0.97902995, 0.16666667, 1, -0.011723944, 0.14896686, -0.07757824, 0.9857246, 0.2, 1, -0.0023555593, 0.029930225, -0.14094995, 0.9895614, 0.23333333, 1, 0.0070559043, -0.08965376, -0.10951473, 0.98990864, 0.26666668, 1, 0.0070424806, -0.17619029, -0.046600617, 0.98322725, 0.3, 1, 1.1258684e-17, -0.19509031, 0, 0.98078537, 0.33333334, 1, 6.2827184e-18, -0.10886684, 0, 0.99405634, 0.36666667, 1, 1.2589384e-18, -0.021814864, 1.192945e-08, 0.99976206, 0.375, 1, 0, -2.671765e-17, 1.4901161e-08, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, -0.1564345, 0.9876884, 0.033333335, 1, 0, 0, -0.1564345, 0.9876884, 0.06666667, 1, 0.005134838, -0.06524431, -0.10961804, 0.9918169, 0.1, 1, 0.0051348396, -0.1520393, -0.046885878, 0.9872485, 0.13333334, 1, 1.5267213e-09, -0.20310777, -3.0534422e-09, 0.9791565, 0.16666667, 1, 2.8744925e-18, -0.14942749, 0, 0.9887727, 0.2, 1, 5.769731e-19, -0.029993327, 0, 0.9995501, 0.23333333, 1, -3.3765893e-17, 0.08987212, 4.5319815e-09, 0.9959533, 0.26666668, 1, -3.3701565e-17, 0.17633322, 4.5233475e-09, 0.9843306, 0.3, 1, -0.001713265, 0.19510846, -0.015643712, 0.9806555, 0.33333334, 1, -0.008541596, 0.10853123, -0.07799277, 0.990992, 0.36666667, 1, -0.0017132597, 0.021769023, -0.14092699, 0.9897791, 0.375, 1, 0, 0, -0.15643452, 0.9876884)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = true
+tracks/3/enabled = true
+tracks/3/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0.1564345, 0.9876884, 0.033333335, 1, 0, 0, 0.1564345, 0.9876884, 0.06666667, 1, 0.005134838, 0.06524431, 0.10961804, 0.9918169, 0.1, 1, 0.0051348377, 0.1520393, 0.046885878, 0.9872485, 0.13333334, 1, -1.5267213e-09, 0.20310777, -3.0534422e-09, 0.9791565, 0.16666667, 1, 2.8744925e-18, 0.14942749, 0, 0.9887727, 0.2, 1, 5.769725e-19, 0.029993327, 0, 0.9995501, 0.23333333, 1, 3.3765893e-17, -0.08987212, 4.5319815e-09, 0.9959533, 0.26666668, 1, 3.3701565e-17, -0.17633322, 4.5233475e-09, 0.9843306, 0.3, 1, -0.0017132654, -0.19510846, 0.015643718, 0.9806555, 0.33333334, 1, -0.008541598, -0.108531244, 0.07799279, 0.990992, 0.36666667, 1, -0.0017132601, -0.021769026, 0.14092697, 0.9897791, 0.375, 1, 0, 0, 0.1564345, 0.9876884)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = true
+tracks/4/enabled = true
+tracks/4/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0.1564345, 0.9876884, 0.033333335, 1, 0, 0, 0.1564345, 0.9876884, 0.06666667, 1, 0.005134838, 0.06524431, 0.10961804, 0.9918169, 0.1, 1, 0.0051348377, 0.1520393, 0.046885878, 0.9872485, 0.13333334, 1, -1.5267213e-09, 0.20310777, -3.0534422e-09, 0.9791565, 0.16666667, 1, 2.8744925e-18, 0.14942749, 0, 0.9887727, 0.2, 1, 5.769725e-19, 0.029993327, 0, 0.9995501, 0.23333333, 1, 3.3765893e-17, -0.08987212, 4.5319815e-09, 0.9959533, 0.26666668, 1, 3.3701565e-17, -0.17633322, 4.5233475e-09, 0.9843306, 0.3, 1, -0.0017132654, -0.19510846, 0.015643718, 0.9806555, 0.33333334, 1, -0.008541598, -0.108531244, 0.07799279, 0.990992, 0.36666667, 1, -0.0017132601, -0.021769026, 0.14092697, 0.9897791, 0.375, 1, 0, 0, 0.1564345, 0.9876884)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = true
+tracks/5/enabled = true
+tracks/5/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 2.671765e-17, 0, 1, 0.033333335, 1, 0, 2.671765e-17, 0, 1, 0.06666667, 1, 0, -0.06540314, 0, 0.99785894, 0.1, 1, 7.6442075e-10, -0.15212339, -1.5288413e-09, 0.98836154, 0.13333334, 1, -0.0023488482, -0.20310903, 0.015542514, 0.97902995, 0.16666667, 1, -0.011723944, -0.14896686, 0.077578224, 0.9857246, 0.2, 1, -0.0023555595, -0.029930228, 0.14094993, 0.9895615, 0.23333333, 1, 0.0070559043, 0.08965376, 0.10951471, 0.98990864, 0.26666668, 1, 0.0070424806, 0.17619029, 0.046600617, 0.98322725, 0.3, 1, 1.1258684e-17, 0.19509031, 0, 0.98078537, 0.33333334, 1, 6.2827184e-18, 0.10886684, 0, 0.99405634, 0.36666667, 1, 1.2589384e-18, 0.021814864, 1.192945e-08, 0.99976206, 0.375, 1, 0, 2.671765e-17, 1.4901161e-08, 1)
+tracks/6/type = "position_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("enemy_swarm/body")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, 0.24, 0)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("enemy_swarm/body")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+tracks/8/type = "scale_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("enemy_swarm/body")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/9/type = "position_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, 0.06)
+tracks/10/type = "scale_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("enemy_swarm/body/leg_lb")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/11/type = "position_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, -0.1)
+tracks/12/type = "scale_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("enemy_swarm/body/leg_lf")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/13/type = "position_3d"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = PackedFloat32Array(0, 1, -0.09, 0.010000005, -0.02)
+tracks/14/type = "scale_3d"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("enemy_swarm/body/leg_lm")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/15/type = "position_3d"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, 0.06)
+tracks/16/type = "scale_3d"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("enemy_swarm/body/leg_rb")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/17/type = "position_3d"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, -0.1)
+tracks/18/type = "scale_3d"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("enemy_swarm/body/leg_rf")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+tracks/19/type = "position_3d"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = PackedFloat32Array(0, 1, 0.09, 0.010000005, -0.02)
+tracks/20/type = "scale_3d"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("enemy_swarm/body/leg_rm")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_btenp"]
+_data = {
+&"attack": SubResource("Animation_q7pwk"),
+&"death": SubResource("Animation_v1y7i"),
+&"idle": SubResource("Animation_iyvsg"),
+&"move": SubResource("Animation_i5aj7")
+}
+
+[node name="enemy_swarm" type="Node3D" unique_id=1086614525]
+
+[node name="Rig" type="Node3D" parent="." unique_id=2010815206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0155950785)
+
+[node name="enemy_swarm" type="Node3D" parent="Rig" unique_id=1550298209]
+
+[node name="body" type="MeshInstance3D" parent="Rig/enemy_swarm" unique_id=525523632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_52ll3")
+
+[node name="leg_lb" type="MeshInstance3D" parent="Rig/enemy_swarm/body" unique_id=1961136578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.010000005, 0.06)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_ww8r3")
+
+[node name="leg_lf" type="MeshInstance3D" parent="Rig/enemy_swarm/body" unique_id=574919751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.010000005, -0.1)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_hbdk1")
+
+[node name="leg_lm" type="MeshInstance3D" parent="Rig/enemy_swarm/body" unique_id=1639148496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.010000005, -0.02)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_hwwd3")
+
+[node name="leg_rb" type="MeshInstance3D" parent="Rig/enemy_swarm/body" unique_id=1226478943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.010000005, 0.06)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_y45h6")
+
+[node name="leg_rf" type="MeshInstance3D" parent="Rig/enemy_swarm/body" unique_id=2138830822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.010000005, -0.1)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_n4qfg")
+
+[node name="leg_rm" type="MeshInstance3D" parent="Rig/enemy_swarm/body" unique_id=1192596997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.010000005, -0.02)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7vtwc")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Rig" unique_id=802109576]
+libraries/ = SubResource("AnimationLibrary_btenp")

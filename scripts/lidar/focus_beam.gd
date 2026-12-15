@@ -13,6 +13,8 @@ extends Node3D
 ## looked up tree-wide), the beam asks it can_scan() and, if it does not
 ## use battery, calls on_focus_tick(delta) instead of draining (docs/contracts.md).
 ## Cost: rays_per_frame rays each physics frame while held, nothing otherwise.
+## On raised floors its rays follow the ground like the pulse's (GroundRay: up ramps, down off
+## ledges), measured from the ground under the player.
 ## Tuning: data/pulse.json "focus_beam" (all placeholders); look: data/view.json focus_beam_*.
 
 signal target_identified(enemy: Node3D, display_name: String, enemy_type: StringName, distance: float)
@@ -73,6 +75,8 @@ var _noise_left: float = 0.0
 var _min_height: float
 var _max_height: float
 var _query: PhysicsRayQueryParameters3D
+var _ground: GroundRay
+var _ground_hits: Array[Dictionary] = []
 var _point_cloud: PointCloud
 var _emitter: PulseEmitter
 var _cone: MeshInstance3D
@@ -93,6 +97,7 @@ func _ready() -> void:
 	identify_linger_s = Data.num(DATA_FILE, KEY + "identify_linger_s")
 	noise_radius = Data.num(DATA_FILE, KEY + "noise_radius_m")
 	noise_interval = Data.num(DATA_FILE, KEY + "noise_interval_s")
+	_ground = GroundRay.new()
 	# The beam scans the same band of heights as the pulse rings.
 	var heights: PackedFloat32Array = Data.floats(DATA_FILE, "ray_heights_m")
 	_min_height = heights[0]
@@ -192,12 +197,19 @@ func _cast_rays() -> int:
 	var centre_angle: float = atan2(dir.z, dir.x)
 	var half: float = deg_to_rad(cone_deg) * 0.5
 	_hit_this_tick.clear()
+	var floor_y: float = origin.y
+	var raised: bool = false
+	var ground: Dictionary = _ground.probe_ground(space, origin)
+	if not ground.is_empty():
+		floor_y = ground["y"]
+		raised = ground["raised"]
 	for _i: int in rays_per_frame:
 		var a: float = centre_angle + randf_range(-half, half)
-		var base: Vector3 = origin + Vector3(0.0, randf_range(_min_height, _max_height), 0.0)
-		_query.from = base
-		_query.to = base + Vector3(cos(a), 0.0, sin(a)) * range_m
-		var hit: Dictionary = space.intersect_ray(_query)
+		_ground_hits.clear()
+		var hit: Dictionary = _ground.trace(space, _query, origin, floor_y, raised, Vector3(cos(a), 0.0, sin(a)),
+			randf_range(_min_height, _max_height), range_m, _ground_hits)
+		for ground_hit: Dictionary in _ground_hits:
+			_add_point(ground_hit["position"], PointCloud.surface_type(ground_hit["collider"]), dot_lifetime)
 		if not hit.is_empty():
 			_record_hit(hit, origin)
 	return rays_per_frame

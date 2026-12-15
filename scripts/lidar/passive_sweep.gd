@@ -13,6 +13,8 @@ extends Node3D
 ## passed, at a random height, from wherever the owner stands now; hits become short-lived wall
 ## points. A few rays a frame, so the cost stays flat. A dim radar wedge on the floor shows where
 ## the line is.
+## On raised floors its rays follow the ground like the pulse's (GroundRay: up ramps, down off
+## ledges), measured from the ground under the owner, found once a frame.
 ## Tuning: data/pulse.json (passive_sweep_*) and data/view.json (sweep_*).
 
 const GROUP: StringName = &"passive_sweep"
@@ -55,6 +57,8 @@ var _next_ray_angle: float = 0.0
 var _min_height: float
 var _max_height: float
 var _query: PhysicsRayQueryParameters3D
+var _ground: GroundRay
+var _ground_hits: Array[Dictionary] = []
 var _point_cloud: PointCloud
 var _wedge: MeshInstance3D
 var _wedge_height: float
@@ -68,6 +72,7 @@ func _ready() -> void:
 	dot_lifetime = Data.num(DATA_FILE, "passive_sweep_dot_lifetime_s")
 	max_rays_per_frame = Data.integer(DATA_FILE, "passive_sweep_max_rays_per_frame")
 	enemy_shell_points = Data.integer(DATA_FILE, "passive_sweep_enemy_shell_points")
+	_ground = GroundRay.new()
 	enemy_shell_cooldown = Data.num(DATA_FILE, "passive_sweep_enemy_shell_cooldown_s")
 	# The sweep scans the same band of heights as the pulse rings.
 	var heights: PackedFloat32Array = Data.floats(DATA_FILE, "ray_heights_m")
@@ -114,17 +119,27 @@ func _cast_rays_up_to(target: float) -> int:
 		_point_cloud = get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var origin: Vector3 = global_position
+	var floor_y: float = origin.y
+	var raised: bool = false
 	var cast: int = 0
+	if _next_ray_angle < target:
+		var ground: Dictionary = _ground.probe_ground(space, origin)
+		if not ground.is_empty():
+			floor_y = ground["y"]
+			raised = ground["raised"]
 	while _next_ray_angle < target and cast < max_rays_per_frame:
 		# A random spot inside each step, so successive turns fill in different points.
 		var a: float = _next_ray_angle + randf() * _step
 		_next_ray_angle += _step
 		cast += 1
-		var base: Vector3 = origin + Vector3(0.0, randf_range(_min_height, _max_height), 0.0)
-		_query.from = base
-		_query.to = base + Vector3(cos(a), 0.0, sin(a)) * radius_m
-		var hit: Dictionary = space.intersect_ray(_query)
-		if not hit.is_empty() and _point_cloud != null:
+		_ground_hits.clear()
+		var hit: Dictionary = _ground.trace(space, _query, origin, floor_y, raised, Vector3(cos(a), 0.0, sin(a)),
+			randf_range(_min_height, _max_height), radius_m, _ground_hits)
+		if _point_cloud == null:
+			continue
+		for ground_hit: Dictionary in _ground_hits:
+			points_written += _paint_hit(ground_hit["position"], ground_hit["collider"])
+		if not hit.is_empty():
 			points_written += _paint_hit(hit["position"], hit["collider"])
 	# Over budget (a long frame): drop the rest of the arc rather than fall behind.
 	if _next_ray_angle < target:

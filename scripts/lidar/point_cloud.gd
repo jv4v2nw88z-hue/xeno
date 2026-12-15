@@ -21,6 +21,7 @@ const DOOR_GROUP: StringName = &"door"
 
 const GROUP: StringName = &"point_cloud"
 const VIEW_FILE: String = "view"
+const FX_FILE: String = "fx"
 const QUAD_SHADER: Shader = preload("res://shaders/point_cloud.gdshader")
 const POINTS_SHADER: Shader = preload("res://shaders/point_cloud_points.gdshader")
 const POINT_MESH_MODE: String = "point"
@@ -100,6 +101,12 @@ func _ready() -> void:
 	var ghosts := LastSeenGhosts.new()
 	ghosts.name = "LastSeenGhosts"
 	add_child(ghosts)
+	# The final look (post-processing, lit moments, wave fronts, hit effects): data/fx.json. Once per
+	# scene, so a second cloud (a hub preview) doesn't stack a second grade on the screen.
+	if Data.flag(FX_FILE, "enabled") and get_tree().get_nodes_in_group(VisualFx.GROUP).is_empty():
+		var fx := VisualFx.new()
+		fx.name = "VisualFx"
+		add_child(fx)
 
 
 func _process(delta: float) -> void:
@@ -257,6 +264,12 @@ static func make_material(use_points: bool, palette: String = "") -> ShaderMater
 	mat.set_shader_parameter(&"enemy_size_mult", Data.num(VIEW_FILE, "enemy_point_size_mult"))
 	mat.set_shader_parameter(&"ghost_ring_inner", Data.num(VIEW_FILE, "ghost_ring_inner_frac"))
 	mat.set_shader_parameter(&"door_dash_frac", Data.num(VIEW_FILE, "door_dash_height_frac"))
+	mat.set_shader_parameter(&"fresh_flash_s", Data.num(VIEW_FILE, "point_fresh_flash_s"))
+	mat.set_shader_parameter(&"fresh_flash_boost", Data.num(VIEW_FILE, "point_fresh_flash_boost"))
+	mat.set_shader_parameter(&"fresh_flash_color", Data.color(VIEW_FILE, "point_fresh_flash_color"))
+	mat.set_shader_parameter(&"glow_gain", Data.num(VIEW_FILE, "point_glow_gain"))
+	mat.set_shader_parameter(&"enemy_glow_gain", Data.num(VIEW_FILE, "enemy_point_glow_gain"))
+	mat.set_shader_parameter(&"depth_bias_m", Data.num(VIEW_FILE, "point_depth_bias_m"))
 	return mat
 
 
