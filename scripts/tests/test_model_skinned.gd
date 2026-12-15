@@ -7,9 +7,10 @@ extends XenoTestScene
 ## layers with the cel look and ink outline; an outfit tints its one textured material; death
 ## freezes the clip and tips the body over. use_skinned false brings back the rigid model, and the
 ## model keeps to the character triangle budget with its textures limited on import.
-## The rifle is the user's Meshy rifle (weapons.assault_rifle.meshy): a real rifle's length, barrel
-## to -Z, its muzzle (tracer, flash and gunshot light) at the barrel, cel-shaded on the same layers,
-## a weapon skin tints it; use_meshy false brings back the rigid rifle.
+## The rifle is the code-built grey M16 (weapons.assault_rifle, use_meshy false): a real rifle's
+## length, barrel to -Z, its muzzle (tracer, flash and gunshot light) at the barrel, every surface a
+## flat grey, cel-shaded on the same layers, and the default skin keeps it grey; use_meshy true
+## still brings back the user's Meshy rifle.
 ## The hold (agent/warden-grip): the barrel points the way he faces, the right hand is turned onto
 ## the pistol grip and the left onto the handguard, and in idle, walk and run no part of his torso
 ## (the skinned mesh, posed on the CPU from the bones) is inside the rifle.
@@ -39,9 +40,13 @@ const CHAR_TRI_BUDGET: int = 10000
 const TEXTURE_LIMIT_PX: int = 1024
 const WEAPON: String = "assault_rifle"
 ## The rifle's length (m) and how far the muzzle may sit from the barrel's tip.
-const RIFLE_LENGTH_TOLERANCE_M: float = 0.05
+## A real M16A2 is about 1.0 m; WARDEN-7 is 2 m tall, so his reads right up to about 1.15 m.
+const RIFLE_MIN_M: float = 0.9
+const RIFLE_MAX_M: float = 1.2
+## How coloured a rifle surface may be and still count as grey (HSV saturation; the M16 greys are a
+## little cool, up to about 0.16; the old orange was about 0.9).
+const GREY_MAX_SATURATION: float = 0.2
 const MUZZLE_TIP_TOLERANCE_M: float = 0.06
-const GEAR_TEXTURE_LIMIT_PX: int = 1024
 const SEEN_LAYER: int = 1
 const AVATAR_LAYER: int = 4
 ## How far the barrel may point off his facing (degrees), and how much the rifle's box is shrunk
@@ -51,6 +56,14 @@ const RIFLE_CONTACT_M: float = 0.01
 ## Bones whose skin counts as the torso (the arms and hands may touch the rifle; that is the hold).
 const TORSO_BONES: PackedStringArray = ["mixamorig_Spine", "mixamorig_Spine1", "mixamorig_Spine2", "mixamorig_Neck",
 	"mixamorig_LeftShoulder", "mixamorig_RightShoulder", "mixamorig_Head"]
+## Bones whose skin counts as the arms for the stock check (the hands hold the grips).
+const ARM_BONES: PackedStringArray = ["mixamorig_LeftArm", "mixamorig_LeftForeArm", "mixamorig_RightArm",
+	"mixamorig_RightForeArm"]
+## How many arm vertices may touch the stock (his armoured wrist brushes its front, behind the grip;
+## the old hold put about 80 through it).
+const ARM_HITS_MAX: int = 10
+## Where the stock starts: this far behind the pistol grip (weapon space, metres).
+const STOCK_FROM_GRIP_M: float = 0.06
 ## How long each pose is watched for the torso check, and how often it is sampled.
 const POSE_FRAMES: int = 60
 const POSE_SAMPLE_EVERY: int = 6
@@ -232,36 +245,65 @@ func _check_death(rig: CharacterRig) -> void:
 	check(lying < standing * 0.5, "the body falls when killed (head %.2f -> %.2f m)" % [standing, lying])
 
 
-## The Meshy rifle: in the hands, scaled, facing -Z, with its muzzle at the barrel's tip.
+## The rifle (Brian, Dec 15: one fixed M16, cel-shaded, grey): the code-built rigid model, not the
+## Meshy one; a real rifle's length, barrel to -Z, its muzzle at the barrel's tip; every surface a
+## flat grey with no texture, cel-shaded on the seen and avatar layers; the default skin keeps it grey.
 func _check_rifle(rig: CharacterRig) -> void:
-	check(CharacterRig.uses_meshy_weapon(WEAPON) and rig.weapon.get_node_or_null(CharacterRig.BODY_NODE) != null,
-		"WARDEN-7 holds the Meshy rifle")
-	var body := rig.weapon.get_node(CharacterRig.BODY_NODE) as Node3D
-	var mi := body.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var to_weapon: Transform3D = rig.weapon.global_transform.affine_inverse() * mi.global_transform
-	var box: AABB = to_weapon * mi.get_aabb()
-	var length: float = Data.num(MODELS, "weapons.%s.meshy.length_m" % WEAPON)
-	check(absf(box.size.z - length) < RIFLE_LENGTH_TOLERANCE_M and box.size.x < box.size.z,
+	var body := rig.weapon.get_node_or_null(CharacterRig.BODY_NODE) as MeshInstance3D
+	check(not CharacterRig.uses_meshy_weapon(WEAPON) and body != null, "WARDEN-7 holds the code-built M16")
+	if body == null:
+		return
+	var box: AABB = _rifle_box(rig, rig.weapon.global_transform.affine_inverse())
+	check(box.size.z > RIFLE_MIN_M and box.size.z < RIFLE_MAX_M and box.size.x < box.size.z,
 		"the rifle is %.2f m long, along Z" % box.size.z)
-	var muzzle: Vector3 = rig.muzzle.position
+	var muzzle: Vector3 = _in_weapon(rig, rig.muzzle)
 	check(absf(muzzle.z - box.position.z) < MUZZLE_TIP_TOLERANCE_M and muzzle.y > box.position.y and muzzle.y < box.end.y,
 		"the muzzle is at the barrel's tip, which points -Z (%.2f vs %.2f m)" % [muzzle.z, box.position.z])
-	check(rig.flash != null and rig.flash.position.is_equal_approx(muzzle) and _player.gun.tracer_origin == rig.muzzle,
+	check(rig.flash != null and _in_weapon(rig, rig.flash).is_equal_approx(muzzle) and _player.gun.tracer_origin == rig.muzzle,
 		"the flash and the tracer start at the barrel")
-	var mat := mi.get_active_material(0) as BaseMaterial3D
-	check(mi.layers == SEEN_LAYER | AVATAR_LAYER and (not ToonStyle.enabled() or (ToonStyle.is_toon(mat) and mat.next_pass == ToonStyle.model_outline())),
-		"the rifle is cel-shaded with the outline on the seen and avatar layers")
-	var tex: Texture2D = mat.albedo_texture
-	check(tex != null and maxi(tex.get_width(), tex.get_height()) <= GEAR_TEXTURE_LIMIT_PX, "its textures are limited on import")
+	var toon_ok: bool = body.layers == SEEN_LAYER | AVATAR_LAYER
+	var grey_ok: bool = true
+	for mi: MeshInstance3D in _rifle_meshes(rig):
+		for i: int in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(i) as BaseMaterial3D
+			if ToonStyle.enabled() and not (ToonStyle.is_toon(mat) and mat.next_pass == ToonStyle.model_outline()):
+				toon_ok = false
+			if mat.albedo_texture != null or mat.albedo_color.s > GREY_MAX_SATURATION:
+				grey_ok = false
+	check(toon_ok, "the rifle is cel-shaded with the outline on the seen and avatar layers")
+	check(grey_ok, "every rifle surface is a flat grey with no texture")
 	var skin: Dictionary = ShopRules.skins(ShopRules.weapon_of(ID))[0] as Dictionary
 	rig.wear_look({"skin": skin})
 	await get_tree().process_frame
-	var shown := mi.get_surface_override_material(0) as BaseMaterial3D
-	var mix: float = Data.num(MODELS, "weapons.%s.meshy.skin_tint_mix" % WEAPON)
-	var own := mi.mesh.surface_get_material(0) as BaseMaterial3D
-	check(shown != null and shown.albedo_texture == own.albedo_texture and shown.albedo_color.is_equal_approx(own.albedo_color.lerp(Color.html(String(skin["primary"])), mix)),
-		"a weapon skin tints the rifle (mix %.2f)" % mix)
+	var shown := body.get_active_material(0) as BaseMaterial3D
+	check(Color.html(String(skin["primary"])).s <= GREY_MAX_SATURATION and shown != null and shown.albedo_color.s <= GREY_MAX_SATURATION,
+		"the default skin (%s) keeps it grey" % skin["primary"])
 	rig.wear_look({})
+
+
+## The rifle's drawn meshes (body and magazine; the muzzle flash is off at rest).
+func _rifle_meshes(rig: CharacterRig) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for node: Node in [rig.weapon.get_node(CharacterRig.BODY_NODE)] + rig.weapon.get_node(CharacterRig.BODY_NODE).find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi != null and mi.visible and mi != rig.flash:
+			out.append(mi)
+	return out
+
+
+## The rifle's box in the space `to_space` maps the world into.
+func _rifle_box(rig: CharacterRig, to_space: Transform3D) -> AABB:
+	var box := AABB()
+	var first: bool = true
+	for mi: MeshInstance3D in _rifle_meshes(rig):
+		var part: AABB = (to_space * mi.global_transform) * mi.get_aabb()
+		box = part if first else box.merge(part)
+		first = false
+	return box
+
+
+func _in_weapon(rig: CharacterRig, node: Node3D) -> Vector3:
+	return rig.weapon.global_transform.affine_inverse() * node.global_position
 
 
 ## The barrel points the way he faces (the rifle at rest, settled after the shot and the reload).
@@ -283,12 +325,15 @@ func _check_no_clipping(rig: CharacterRig) -> void:
 	var forward: Vector3 = -rig.global_basis.z.normalized()
 	for gait: Array in [["idle", 0.0], ["walk", WALK_MPS], ["run", RUN_MPS]]:
 		var worst: int = 0
+		var worst_arms: int = 0
 		for i: int in POSE_FRAMES:
 			await get_tree().process_frame
 			_player.global_position += forward * float(gait[1]) * get_process_delta_time()
 			if i % POSE_SAMPLE_EVERY == POSE_SAMPLE_EVERY - 1:
 				worst = maxi(worst, _torso_in_rifle(rig))
+				worst_arms = maxi(worst_arms, _arms_in_stock(rig))
 		check(worst <= TORSO_HITS_MAX, "%s: the rifle stays clear of his torso (%d vertices inside, %s)" % [gait[0], worst, rig.anim_state])
+		check(worst_arms >= 0 and worst_arms <= ARM_HITS_MAX, "%s: the stock stays clear of his arms (%d vertices inside)" % [gait[0], worst_arms])
 	rig.pose.keep_bones = false
 	_player.global_position = start
 	await get_tree().process_frame
@@ -296,16 +341,39 @@ func _check_no_clipping(rig: CharacterRig) -> void:
 
 ## How many torso vertices are inside the rifle's box now (rig space).
 func _torso_in_rifle(rig: CharacterRig) -> int:
+	var to_rig: Transform3D = rig.global_transform.affine_inverse()
+	return _skin_in_box(rig, TORSO_BONES, _rifle_box(rig, to_rig).grow(-RIFLE_CONTACT_M))
+
+
+## How many arm vertices (upper arms and forearms; the hands hold the grips) are inside the stock's
+## box now (rig space): the part of the rifle more than STOCK_FROM_GRIP_M behind the pistol grip.
+func _arms_in_stock(rig: CharacterRig, bones: PackedStringArray = ARM_BONES) -> int:
+	var to_rig: Transform3D = rig.global_transform.affine_inverse()
+	var body := rig.weapon.get_node(CharacterRig.BODY_NODE) as MeshInstance3D
+	var to_weapon: Transform3D = rig.weapon.global_transform.affine_inverse() * body.global_transform
+	var grip_z: float = _in_weapon(rig, rig.weapon.find_child("GripR", true, false) as Node3D).z
+	var box := AABB()
+	var first: bool = true
+	for surface: int in body.mesh.get_surface_count():
+		for v: Vector3 in body.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			if (to_weapon * v).z < grip_z + STOCK_FROM_GRIP_M:
+				continue
+			var at: Vector3 = to_rig * body.global_transform * v
+			box = AABB(at, Vector3.ZERO) if first else box.expand(at)
+			first = false
+	return _skin_in_box(rig, bones, box.grow(-RIFLE_CONTACT_M))
+
+
+## How many vertices skinned mostly to `bone_names` are inside `box` (rig space) now, with the mesh
+## posed on the CPU from the posed bones; -1 if the pose isn't kept.
+func _skin_in_box(rig: CharacterRig, bone_names: PackedStringArray, box: AABB) -> int:
 	var sk: Skeleton3D = rig.skeleton
 	if rig.pose.posed_bones.size() != sk.get_bone_count():
 		return -1
 	var to_rig: Transform3D = rig.global_transform.affine_inverse()
-	var gun := (rig.weapon.get_node(CharacterRig.BODY_NODE) as Node3D).find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var box: AABB = (to_rig * gun.global_transform) * gun.get_aabb()
-	box = box.grow(-RIFLE_CONTACT_M)
-	var torso: Dictionary = {}
-	for name_: String in TORSO_BONES:
-		torso[sk.find_bone(name_)] = true
+	var wanted: Dictionary = {}
+	for name_: String in bone_names:
+		wanted[sk.find_bone(name_)] = true
 	var hits: int = 0
 	var skel_to_rig: Transform3D = to_rig * sk.global_transform
 	for node: Node in rig.model.find_children("*", "MeshInstance3D", true, false):
@@ -331,7 +399,7 @@ func _torso_in_rifle(rig: CharacterRig) -> int:
 				for k: int in per:
 					if weights[v * per + k] > weights[v * per + top]:
 						top = k
-				if not torso.has(bind_bone[bones[v * per + top]]):
+				if not wanted.has(bind_bone[bones[v * per + top]]):
 					continue
 				var at := Vector3.ZERO
 				for k: int in per:
@@ -358,12 +426,12 @@ func _check_fallback() -> void:
 	entry["use_skinned"] = was
 	var gun_entry: Dictionary = Data.section(MODELS, "weapons." + WEAPON)
 	var gun_was: bool = bool(gun_entry["use_meshy"])
-	gun_entry["use_meshy"] = false
+	gun_entry["use_meshy"] = true
 	_player = _spawn()
 	await wait_physics_frames(SETTLE_FRAMES)
 	rig = (_player.get_node("Pivot/Avatar") as PlayerAvatar).rig
-	check(rig != null and rig.weapon.get_node_or_null(CharacterRig.BODY_NODE) is MeshInstance3D and rig.muzzle != null,
-		"use_meshy false brings back the rigid rifle")
+	check(rig != null and CharacterRig.uses_meshy_weapon(WEAPON) and not rig.weapon.get_node(CharacterRig.BODY_NODE) is MeshInstance3D and rig.muzzle != null,
+		"use_meshy true still brings back the Meshy rifle")
 	_player.queue_free()
 	await get_tree().process_frame
 	gun_entry["use_meshy"] = gun_was

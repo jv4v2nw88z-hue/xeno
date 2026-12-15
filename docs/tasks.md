@@ -357,7 +357,7 @@ Contracts: `docs/contracts.md`.
 - [x] The Meshy assault rifle held in his hands (and in the hub, character select, loadout), scaled to 1.0 m, muzzle at the barrel; `use_meshy` false brings back the rigid rifle
 - [x] Combat flash and gunshot light start at the held model's muzzle
 - [ ] Lidar puck, fire/reload/death clips, outfit paint mask, strafe clips (open-questions.md)
-- [ ] Rifle: a removable magazine and a lower-poly version (open-questions.md); marker positions are placeholders
+- [x] Rifle: a removable magazine and a lower-poly version (open-questions.md); marker positions are placeholders — replaced 2026-12-15 by the code-built grey M16 (1,060 triangles, own magazine)
 
 ## WARDEN-7 holds the rifle properly (2026-12-15, agent/warden-grip)
 
@@ -368,6 +368,16 @@ Contracts: `docs/contracts.md`.
 - [ ] Hands are fixed fists (the model has no finger bones); a grip pose would need finger bones from Meshy/Mixamo
 - [ ] Look at the stance in a real run: the stance and hand numbers are placeholders
 - [x] `test_upgrades_new_mods` fails 3 ghost-trail checks (trail stops after follow_s, second tagged enemy, freed enemy dropped) on main at 32a2475 too, before this change — fixed 2026-12-15: test scenes now switch to their own save in `_enter_tree()`, so the real save's story upgrades (auto scanner) no longer leak in
+
+## WARDEN-7's rifle: one grey cel-shaded M16 (2026-12-15, Brian's request)
+
+- [x] Rigid assault rifle rebuilt as an M16A2-style rifle in `tools/blender/build_character_models.py` (1,060 triangles, about 1.1 m; flat `m16_grey`, `m16_grey_dark`, `m16_black`; no textures), so the cel shading draws it
+- [x] `weapons.assault_rifle.use_meshy` false: the Meshy rifle is off everywhere (game, hub, title); the file stays for later
+- [x] Default weapon skin `ar_standard` is M16 grey (`#7a8086`), not hazard orange; the skin tints `m16_grey`
+- [x] Hold: elbows tucked in (`skinned.elbow_pole`) and the right hand turned so his forearm stays clear of the stock (about 80 vertices through it before, under 10 touching now)
+- [x] `test_model_skinned`: rifle length, muzzle, grey cel materials, default skin stays grey, stock clear of his arms in idle, walk and run
+- [x] `tools/godot/rifle_shots.gd`: renders him with the rifle from six sides (xvfb-run, opengl3); shots in the project files folder `xeno-rifle/`
+- [ ] Meshy "Armed" models and clips bake in their own small gun: don't use them; the game draws its own rifle
 
 ## Meshy AI workflow (2026-12-15, agent/meshy-setup)
 

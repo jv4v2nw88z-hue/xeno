@@ -64,6 +64,12 @@ PALETTE = {
 	"emit_amber": ("ffb21f", 0.0, 0.5),
 	"emit_blue": ("8fd6ff", 0.0, 0.5),
 	"emit_flash": ("fff1b8", 0.0, 0.5),
+	# WARDEN-7's M16-style rifle (Brian, Dec 15, 2026: "cel shaded, grey M16 style colouring"): three
+	# flat greys, no metal (the world has no reflections, so metal reads black) and no texture, so the
+	# game's cel shading (ToonStyle) gives the bands and the ink outline.
+	"m16_grey": ("7a8086", 0.0, 0.55),
+	"m16_grey_dark": ("4a4f55", 0.0, 0.7),
+	"m16_black": ("26292d", 0.0, 0.6),
 }
 
 
@@ -461,26 +467,57 @@ def _flash(root, muzzle_y, z, size=1.0) -> None:
 
 
 def build_assault_rifle() -> None:
-	"""WARDEN-7's assault rifle: bullpup-free, long receiver, handguard, top optic, curved magazine."""
+	"""WARDEN-7's assault rifle: an M16A2-style rifle, about 1.0 m, in three flat greys.
+
+	Real proportions: fixed A2 stock, carry handle on the upper receiver, round ribbed handguard,
+	A-frame front sight, thin barrel with a flash hider, curved 30-round magazine. The right hand's
+	grip (GripR) is the origin; the barrel runs along +Y (Godot -Z) at Z = BORE.
+	"""
+	bore = 0.035
 	root = Part()
-	root.box((0.05, 0.36, 0.07), (0, 0.12, 0.03), "gunmetal", bevel=0.008)  # receiver
-	root.box((0.045, 0.24, 0.055), (0, 0.42, 0.03), "polymer", bevel=0.01)  # handguard
-	root.cyl(0.013, 0.16, (0, 0.6, 0.035), "steel_dark", axis="y")  # barrel
-	root.cyl(0.02, 0.06, (0, 0.69, 0.035), "steel_dark", axis="y", segments=6)  # muzzle brake
-	root.box((0.04, 0.12, 0.05), (0, 0.15, 0.09), "polymer", bevel=0.008)  # optic housing
-	root.box((0.03, 0.01, 0.03), (0, 0.215, 0.09), "emit_red")  # optic lens
-	root.box((0.04, 0.05, 0.11), (0, -0.0, -0.05), "polymer", bevel=0.01, rot=(-18, 0, 0))  # pistol grip
-	root.box((0.045, 0.24, 0.08), (0, -0.17, 0.0), "polymer", bevel=0.012, taper=1.0)  # stock
-	root.box((0.05, 0.03, 0.12), (0, -0.29, -0.01), "rubber", bevel=0.01)  # butt pad
-	root.box((0.052, 0.08, 0.02), (0, 0.42, 0.065), "hazard_yellow")  # hazard band
+	# Lower receiver, magazine well, trigger guard, pistol grip (raked back like an M16's).
+	root.box((0.04, 0.2, 0.045), (0, 0.035, -0.003), "m16_grey", bevel=0.004)
+	root.box((0.044, 0.06, 0.05), (0, 0.085, -0.04), "m16_grey", bevel=0.004)
+	root.box((0.008, 0.075, 0.006), (0, 0.03, -0.05), "m16_black")
+	root.box((0.006, 0.006, 0.03), (0, 0.065, -0.037), "m16_black")
+	root.box((0.032, 0.042, 0.105), (0, -0.012, -0.06), "m16_grey_dark", bevel=0.006, rot=(-22, 0, 0))
+	# Upper receiver, forward assist, ejection port cover, charging handle.
+	root.box((0.038, 0.25, 0.042), (0, 0.025, bore + 0.004), "m16_grey", bevel=0.004)
+	root.cyl(0.008, 0.03, (0.024, 0.04, bore + 0.01), "m16_black", axis="y", segments=6)
+	root.box((0.003, 0.07, 0.02), (0.02, 0.06, bore - 0.002), "m16_black")
+	root.box((0.02, 0.03, 0.01), (0, -0.105, bore + 0.026), "m16_black")
+	# Carry handle with the rear sight (two posts and a rail).
+	root.box((0.022, 0.16, 0.014), (0, 0.025, bore + 0.067), "m16_grey", bevel=0.003)
+	root.box((0.02, 0.022, 0.04), (0, -0.045, bore + 0.042), "m16_grey")
+	root.box((0.02, 0.022, 0.04), (0, 0.095, bore + 0.042), "m16_grey")
+	root.box((0.024, 0.03, 0.02), (0, -0.04, bore + 0.083), "m16_black", bevel=0.003)
+	# Fixed A2 stock: buffer, a stock that deepens towards the butt, and the butt plate.
+	root.box((0.036, 0.04, 0.04), (0, -0.12, bore - 0.004), "m16_grey_dark")
+	root.box((0.04, 0.25, 0.05), (0, -0.25, 0.022), "m16_grey_dark", bevel=0.006)
+	root.box((0.038, 0.2, 0.05), (0, -0.275, -0.012), "m16_grey_dark", bevel=0.006, rot=(14, 0, 0))
+	root.box((0.044, 0.02, 0.125), (0, -0.375, -0.002), "m16_black", bevel=0.004)
+	# Delta ring and the round ribbed handguard (two halves, a seam between them).
+	root.cyl(0.032, 0.016, (0, 0.158, bore), "m16_black", axis="y", segments=10)
+	root.cyl(0.028, 0.29, (0, 0.31, bore), "m16_grey_dark", axis="y", segments=10)
+	for i in range(5):
+		root.cyl(0.0295, 0.008, (0, 0.2 + 0.055 * i, bore), "m16_black", axis="y", segments=10)
+	root.cyl(0.025, 0.012, (0, 0.46, bore), "m16_black", axis="y", segments=10)
+	# Barrel, front sight (base, A-frame post, bayonet lug), flash hider.
+	root.cyl(0.009, 0.23, (0, 0.575, bore), "m16_black", axis="y", segments=8)
+	root.cyl(0.014, 0.03, (0, 0.53, bore), "m16_black", axis="y", segments=8)
+	root.box((0.01, 0.022, 0.06), (0, 0.53, bore + 0.035), "m16_black", taper=0.5)
+	root.box((0.012, 0.02, 0.018), (0, 0.53, bore - 0.02), "m16_black")
+	root.cyl(0.012, 0.045, (0, 0.71, bore), "m16_black", axis="y", segments=6)
 	body = root.finish("Body")
-	mag = Part()
-	mag.box((0.035, 0.06, 0.14), (0, 0, -0.07), "steel_dark", bevel=0.006, rot=(12, 0, 0))
-	mag.finish("Mag", body, (0, 0.17, -0.0))
-	marker("Muzzle", body, (0, 0.72, 0.035))
-	marker("GripR", body, (0, 0.0, -0.04))
-	marker("GripL", body, (0, 0.42, 0.0))
-	_flash(body, 0.72, 0.035, 1.0)
+	mag = Part()  # curved 30-round magazine, hanging from the well and curving forward
+	mag.box((0.026, 0.06, 0.09), (0, 0.0, -0.045), "m16_black", bevel=0.004, rot=(8, 0, 0))
+	mag.box((0.026, 0.06, 0.085), (0, 0.022, -0.125), "m16_black", bevel=0.004, rot=(22, 0, 0))
+	mag.box((0.03, 0.068, 0.012), (0, 0.04, -0.168), "m16_grey_dark", rot=(22, 0, 0))
+	mag.finish("Mag", body, (0, 0.088, -0.06))
+	marker("Muzzle", body, (0, 0.735, bore))
+	marker("GripR", body, (0, -0.012, -0.055))
+	marker("GripL", body, (0, 0.3, bore - 0.03))
+	_flash(body, 0.735, bore, 1.0)
 
 
 def build_nail_gun() -> None:

@@ -229,6 +229,9 @@ logs the licence and decisions, and runs the suite.
   `meshy_prepare.py` drops it so it is never exported.
 - **"More than 4 joint vertex influences"** from the Blender exporter is expected for Meshy rigs:
   glTF keeps the 4 strongest per vertex, as Godot does.
+- **Don't use Meshy "Armed" models or clips for the player:** they bake a small gun into the body
+  mesh. The game draws its own rifle (the code-built grey M16; the Meshy rifle is off,
+  `weapons.assault_rifle.use_meshy` false, since 2026-12-15).
 - **The Meshy rifle (`wpn_assault_rifle_meshy.glb`) is 30,000 triangles in the file**, over the
   2,000 gear budget; `meshy_check.gd` and `test_model_meshy_import` report it. Decimating it is an
   open question in [open-questions.md](open-questions.md).

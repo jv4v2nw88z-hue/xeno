@@ -185,6 +185,9 @@ func build(id: String, weapon: String, mount_position: Vector3) -> void:
 	parts.clear()
 	_rest.clear()
 	skinned = uses_skinned(id)
+	# The skinned model's own elbow pole, where it gives one (its arms are longer and bulkier).
+	if skinned and Data.has_value(DATA_FILE, _skin_key("elbow_pole")):
+		_pole = _vec(Data.floats(DATA_FILE, _skin_key("elbow_pole"))).normalized()
 	if skinned:
 		_build_skinned()
 	else:
