@@ -2,7 +2,7 @@ extends XenoTestScene
 ## Test: the run goes act to act, with a difficulty step per act (ActRules, data/levels.json
 ## "acts", PLACEHOLDER numbers). Checks the act data (four acts, Act 1 three floors and its boss
 ## floor, Acts 2 to 4 three floors each, chained floor to floor, act 1 neutral, every step at least
-## as hard as the last, a boss stub on the last floor of Acts 2 to 4); then a run started on Survey labs 1 (run_survey_labs_01.tscn, Act 3): the act in
+## as hard as the last, a real placeholder boss on every act's last floor); then a run started on Survey labs 1 (run_survey_labs_01.tscn, Act 3): the act in
 ## play is 3, the director reads the act's pressure multiplier and live-enemy bonus (its cap grows
 ## by the bonus), and enemies spawn with the act's health and speed (placed and spawned).
 ## Uses its own save file and doesn't change scene.
@@ -17,8 +17,8 @@ const RUN_FIRST_FLOOR: String = "pump_halls_01"
 const START_ACT: int = 3
 const ENEMIES_FILE: String = "enemies"
 const DRIFTER: StringName = &"drifter"
-const BOSS_STUB: String = "boss_stub_act_%d"
-const ACT_1_BOSS: String = "kill_boss"
+const BOSS_OBJECTIVE: String = "kill_boss"
+const BOSS_SCENE: String = "res://scenes/enemies/boss_act%d.tscn"
 ## Spawns far from the player so nothing reaches it during the test.
 const SPAWN_STEP_M: float = 0.5
 const MULT_KEYS: Array[String] = ["enemy_health_mult", "enemy_speed_mult", "director_pressure_mult"]
@@ -109,12 +109,10 @@ func _check_act_data() -> void:
 		check(ActRules.is_last_floor_of_act(floors[-1]) and not ActRules.is_last_floor_of_act(floors[0]),
 			"Act %d ends on %s" % [act, floors[-1]])
 		check(ResourceLoader.exists(FloorLevel.scene_path(floors[-1])), "Act %d's floor scenes exist" % act)
-		if act == 1:
-			check(Data.text("levels", "floors.%s.objective" % floors[-1]) == ACT_1_BOSS and not ActRules.boss_is_stub(act),
-				"Act 1 ends on its boss floor (a real placeholder boss, not a stub)")
-		else:
-			check(Data.text("levels", "floors.%s.objective" % floors[-1]) == BOSS_STUB % act and ActRules.boss_is_stub(act),
-				"Act %d's boss is a stub objective on its last floor" % act)
+		check(Data.text("levels", "floors.%s.objective" % floors[-1]) == BOSS_OBJECTIVE and not ActRules.boss_is_stub(act)
+			and ResourceLoader.exists(BOSS_SCENE % act),
+			"Act %d ends on its boss floor (a real placeholder boss, not a stub)" % act)
+		if act > 1:
 			for key: String in MULT_KEYS:
 				check(ActRules.num(key, act) >= ActRules.num(key, act - 1), "Act %d's %s is no lower than Act %d's" % [act, key, act - 1])
 			check(ActRules.integer("director_max_alive_bonus", act) >= ActRules.integer("director_max_alive_bonus", act - 1),

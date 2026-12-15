@@ -15,10 +15,11 @@ extends Node3D
 ## Events.floor_entered fires. The Player node stays, so it keeps its build, health, ammo and
 ## power-ups. Enemies the director spawned are removed at the start; the director sleeps through
 ## the descent and starts the new floor from an empty meter. A floor without stairwells is swapped
-## at once, as before. The run goes on act to act (an act's last floor, Act 1's boss floor or a
-## boss stub floor, names the next act's first in data/levels.json); the act in play (ActRules.current_act, its difficulty step) follows the
-## floor, set at the start of each descent. The run's last floor (Act 4's third) ends the run as
-## cleared. Acts 2 to 4 are placeholders, and their bosses are stub objectives (ActRules). Not
+## at once, as before. The run goes on act to act (an act's last floor, its boss floor, names the
+## next act's first in data/levels.json, and its stairs lead down into it); the act in play
+## (ActRules.current_act, its difficulty step) follows the floor, set at the start of each descent.
+## Between acts an ActClearedScreen (added here in _ready) shows ACT N CLEARED. The run's last floor
+## (Act 4's boss floor) ends the run as cleared. Acts 2 to 4 and their bosses are placeholders. Not
 ## built yet: the safe room's mod pick between floors.
 ## start_floor: begin on a later floor (run_pump_halls_02/03/boss.tscn, for playtests).
 
@@ -39,6 +40,7 @@ const RESET_METHOD: StringName = &"reset"
 const ENEMY_GROUPS: Array[StringName] = [&"enemy", &"disguised"]
 const POINT_CLOUD_GROUP: StringName = &"point_cloud"
 const NEXT_LEVEL_NODE: String = "LevelNext"
+const ACT_SCREEN_NODE: String = "ActClearedScreen"
 const RUN_FILE: String = "run"
 const TRANSITION_KEY: String = "floor_transition."
 ## Physics layer 1: the stairs painting rays hit level geometry only.
@@ -88,6 +90,11 @@ func _ready() -> void:
 		if enemy != null:
 			enemy.global_position = level.call(SPAWN_METHOD, ENEMY_SPAWNS[enemy_name])
 	Events.floor_completed.connect(_on_floor_completed)
+	# ACT N CLEARED between acts (scripts/ui/act_cleared_screen.gd), in every run scene.
+	if get_node_or_null(ACT_SCREEN_NODE) == null:
+		var act_screen := ActClearedScreen.new()
+		act_screen.name = ACT_SCREEN_NODE
+		add_child(act_screen)
 	GameState.begin_run()
 	Events.floor_entered.emit(current_floor_id())
 

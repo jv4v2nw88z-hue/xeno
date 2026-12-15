@@ -1,8 +1,10 @@
 # Generates scenes/levels/pump_halls_boss.tscn: Act 1 (Pump halls), the boss floor after floor 3
 # (docs/02-core-loop.md: three floors, then the act boss). PLACEHOLDER layout: a small antechamber
 # with supplies (the player arrives down the stairs south of it), a corridor, and the arena (the large room) with the Act 1 boss (Boss,
-# scenes/enemies/boss_act1.tscn) asleep at its north end. Killing the boss clears the act
-# (BossFloor); there is no exit and no safe room.
+# scenes/enemies/boss_act1.tscn) asleep at its north end. Beyond the arena's north-east door a
+# corridor leads to a locked exit and the stairs down to Act 2. Killing the boss clears the act
+# (BossFloor: objective kill_boss) and opens the locked exit; the player walks down the stairs as on
+# any floor. No safe room.
 # Run tools/gen_kit.py and tools/gen_rooms.py first.
 # Usage (from the project root): python -B tools/gen_pump_halls_boss.py
 import math
@@ -10,7 +12,7 @@ import sys
 
 from gen_common import GRID_MATERIAL, Scene, v2, xform, yaw_xform
 from gen_floor_common import ENVIRONMENT, EPS, GRID_LIFT_M, GRID_MARGIN_M, PICKUP_SCENE, pascal, room_point, room_rect, world_sockets
-from gen_kit import CELL_M
+from gen_kit import CELL_M, objective_path
 from gen_rooms import NAV_MESH_PROPS, NAV_REGION, ROOMS, room_path
 
 OUT = "scenes/levels/pump_halls_boss.tscn"
@@ -26,7 +28,13 @@ LAYOUT = [
     ("CorridorArena", "corridor", (0, -12), 0),
     ("Arena", "large", (0, -26), 0),
     ("StairsUp", "stairs_up", (0, 10), 0),
+    # Through the arena's north-east door (SocketN2, x = +4): the way down once the boss is dead.
+    ("CorridorExit", "corridor", (4, -40), 0),
+    ("StairsDown", "stairs_down", (4, -50), 0),
 ]
+# The doorway the locked exit fills (it opens on Events.objective_completed(kill_boss)).
+LOCKED_EXIT = ("CorridorExit", "SocketN")
+OBJECTIVE_ID = "kill_boss"
 START_ROOM = "Antechamber"
 # On the landing at the foot of the arrival stairs (docs/contracts.md), clear of the first step.
 PLAYER_SPAWN = ("StairsUp", (0, -1))
@@ -57,6 +65,7 @@ def check_layout():
     sockets = {}
     for name, kind, center, yaw in LAYOUT:
         sockets.update(world_sockets(name, kind, center, yaw))
+    assert LOCKED_EXIT in sockets, "no socket %s" % (LOCKED_EXIT,)
     links, sealed = [], {name: [] for name in names}
     for key, (pos, facing) in sockets.items():
         partner = [k for k, (p, fa) in sockets.items()
@@ -70,11 +79,12 @@ def check_layout():
     linked = {room for link in links for room, _ in link}
     assert linked == set(names), "unlinked rooms: %s" % sorted(set(names) - linked)
     assert len(links) == len(names) - 1, "the boss floor is one straight route, %d doorways" % len(links)
-    return rects, links, sealed
+    assert any(LOCKED_EXIT in link for link in links), "the locked exit is not on a doorway"
+    return rects, links, sealed, sockets
 
 
 def main():
-    rects, links, sealed = check_layout()
+    rects, links, sealed, sockets = check_layout()
     kinds = {n: k for n, k, _, _ in LAYOUT}
     centers = {n: (c, y) for n, _, c, y in LAYOUT}
     s = Scene()
@@ -106,6 +116,16 @@ def main():
         assert int(marker.replace("Pickup", "")) <= len(ROOMS[kinds[room]]["pickup"]), "%s has no %s" % (room, marker)
         s.node(pascal(pickup_id), parent="%s/%s/PickupSpawns/%s" % (ROOMS_PATH, room, marker),
                instance=s.ext("PackedScene", PICKUP_SCENE % pickup_id))
+
+    # The locked exit and the exit zone (the landing at the head of the down stairs), as on every
+    # floor (tools/gen_floor_common.py); neither is baked into the navigation mesh.
+    s.node("Objectives", "Node3D", ".")
+    exit_pos, exit_yaw = sockets[LOCKED_EXIT]
+    s.node("LockedExit", parent="Objectives", instance=s.ext("PackedScene", objective_path("locked_exit")),
+           props=[("transform", yaw_xform(exit_pos, exit_yaw)), ("required_objective", '"%s"' % OBJECTIVE_ID)])
+    zone = room_point(centers, "StairsDown", ROOMS["stairs_down"]["exit_zone"])
+    s.node("ExitZone", parent="Objectives", instance=s.ext("PackedScene", objective_path("exit_zone")),
+           props=[("transform", xform(zone))])
 
     # Outside the navigation region: a moving body is never baked into the floor.
     s.node("Enemies", "Node3D", ".")

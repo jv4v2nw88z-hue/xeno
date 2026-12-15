@@ -11,10 +11,13 @@
 #   out, floor_id, root            output path, data/levels.json floor id, root node name
 #   layout                         [(node name, room kind, centre (x, z) in m, yaw in degrees)]
 #   start_room, player_spawn       start room; (room, room-local (x, z)) of the player spawn
-#   objective                      dict, kind "interact" or "keycard", objective_id, room, and:
+#   objective                      dict, kind "interact", "keycard" or "boss", objective_id, room, and:
 #                                    interact: spot (x, z, yaw) in the room, piece (kit machine),
 #                                              interact (machine-local position of the point)
 #                                    keycard:  marker (a pickup spawn of the room it stands on)
+#                                    boss:     scene (the boss's .tscn), node (its node name), local
+#                                              (room-local (x, z) where it sleeps). The floor gets the
+#                                              BossFloor script; the boss's death opens the locked exit.
 #   locked_exit                    (room, socket): the doorway the locked exit fills
 #   exit_zone_room                 the safe room behind it
 #
@@ -33,6 +36,7 @@ from gen_kit import CELL_M, objective_path, piece_path
 from gen_rooms import NAV_MESH_PROPS, NAV_REGION, ROOMS, SIDE_YAW, STAIRS_KINDS, room_path, side_point
 
 LEVEL_SCRIPT = "res://scripts/levels/floor_level.gd"
+BOSS_LEVEL_SCRIPT = "res://scripts/levels/boss_floor.gd"
 ENVIRONMENT = "res://assets/environments/sensor_dark.tres"
 PICKUP_SCENE = "res://scenes/pickups/%s.tscn"
 ENEMY_SCENE = "res://scenes/enemies/%s.tscn"
@@ -131,8 +135,9 @@ def build_floor(spec):
     layout = spec["layout"]
     kinds = {n: k for n, k, _, _ in layout}
     s = Scene()
+    o = spec["objective"]
     s.node(spec["root"], "Node3D", props=[
-        ("script", s.ext("Script", LEVEL_SCRIPT)),
+        ("script", s.ext("Script", BOSS_LEVEL_SCRIPT if o["kind"] == "boss" else LEVEL_SCRIPT)),
         ("floor_id", '"%s"' % spec["floor_id"]),
     ])
     s.node("WorldEnvironment", "WorldEnvironment", ".", [("environment", s.ext("Environment", ENVIRONMENT))])
@@ -154,9 +159,11 @@ def build_floor(spec):
             props.append(("sealed_sockets", "PackedStringArray(%s)" % ", ".join('"%s"' % n for n in sorted(sealed[name]))))
         s.node(name, parent=ROOMS_PATH, instance=s.ext("PackedScene", room_path(kind)), props=props)
 
-    o = spec["objective"]
     objective_node = pascal(o["objective_id"])
-    if o["kind"] == "interact":
+    if o["kind"] == "boss":
+        # The boss is placed with the enemies below; only the locked exit and the exit zone here.
+        s.node("Objectives", "Node3D", ".")
+    elif o["kind"] == "interact":
         # The objective machine is level geometry (navigation goes round it); the interact point
         # and the locked exit are not baked (see FloorLevel and LockedExit).
         assert o["spot"] in ROOMS[kinds[o["room"]]].get("objective", []), "%s has no such objective spot" % o["room"]
@@ -201,8 +208,12 @@ def build_floor(spec):
     # Hand-placed enemies (Agent 2's convention: Mimics where a crate would look natural,
     # Listeners in quiet side rooms). Never in the safe room.
     enemies = spec.get("enemies", [])
-    if enemies:
+    if enemies or o["kind"] == "boss":
         s.node("Enemies", "Node3D", ".")
+    if o["kind"] == "boss":
+        assert not ROOMS[kinds[o["room"]]].get("safe"), "no boss in the safe room"
+        s.node(o["node"], parent="Enemies", instance=s.ext("PackedScene", o["scene"]),
+               props=[("transform", xform(room_point(centers, o["room"], o["local"])))])
     for room, kind, local in enemies:
         assert kind in PLACED_ENEMIES, kind
         assert not ROOMS[kinds[room]].get("safe"), "no enemies in the safe room"
