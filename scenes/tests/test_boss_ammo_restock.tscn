@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/test_boss_ammo_restock.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/levels/pump_halls_boss.tscn" id="2_floor"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/player/top_down_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/lidar/point_cloud.gd" id="5_cloud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="6_hud"]
+
+[node name="TestBossAmmoRestock" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="Level" parent="." instance=ExtResource("2_floor")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("4_camera")
+
+[node name="PointCloud" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("5_cloud")
+
+[node name="DebugHud" parent="." instance=ExtResource("6_hud")]
