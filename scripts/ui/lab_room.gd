@@ -316,6 +316,8 @@ func add_piece(row: Dictionary, model_override: String = "") -> Node3D:
 	root.set_meta(MESHY_META, use_meshy)
 	if use_meshy:
 		_fit_model(root, model, size)
+		if kind == "crt":
+			_add_crt_screen(root, size)
 		return root
 	match kind:
 		"crt":
@@ -373,6 +375,11 @@ func _fit_model(root: Node3D, path: String, size: Vector3) -> void:
 func _build_crt(root: Node3D, size: Vector3) -> void:
 	_add_box(root, "Bezel", Vector3(size.x, size.y, size.z * (1.0 - CRT_TUBE_FRACTION)), Vector3(0.0, size.y * 0.5, size.z * CRT_TUBE_FRACTION * 0.5), "bezel")
 	_add_box(root, "Tube", Vector3(size.x * 0.75, size.y * 0.8, size.z * CRT_TUBE_FRACTION), Vector3(0.0, size.y * 0.45, -size.z * (1.0 - CRT_TUBE_FRACTION) * 0.5), "steel_dark")
+	_add_crt_screen(root, size)
+
+
+## The glowing code screen on a monitor's front face (the stand-in's, or a Meshy CRT's dark glass).
+func _add_crt_screen(root: Node3D, size: Vector3) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(size.x * CRT_SCREEN_FRACTION.x, size.y * CRT_SCREEN_FRACTION.y)
 	var screen := MeshInstance3D.new()

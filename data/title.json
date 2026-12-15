@@ -12,7 +12,7 @@
   "room_alpha": 0.55,
   "layout": {
     "_doc": "logo_width_px: the logo's width (its height keeps the SVG's aspect). subtitle_gap_px: logo to subtitle. rule_px / rule_gap_px: the short rules either side of the subtitle and the space between them and it. menu_gap_px: subtitle to the first button. menu_width_px / button_gap_px: the button column. footer_margin_px: the version and hint lines from the screen edges. settings_width_px: the settings panel. hover_scale: the focused button grows to this size over hover_s.",
-    "logo_width_px": 780,
+    "logo_width_px": 600,
     "subtitle_gap_px": 48,
     "rule_px": 120,
     "rule_gap_px": 18,
@@ -106,7 +106,7 @@
       "near_m": 0.05,
       "far_m": 60.0,
       "position": [1.2, 1.55, -4.6],
-      "look_at": [-0.9, 1.35, 1.2],
+      "look_at": [0.1, 1.35, 1.2],
       "drift_m": [0.55, 0.12, 0.35],
       "drift_period_s": [23.0, 11.0, 17.0],
       "look_drift_m": [0.15, 0.05, 0.0]

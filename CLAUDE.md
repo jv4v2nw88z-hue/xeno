@@ -69,9 +69,9 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 | `docs/references/` | Reference images, menu screenshots, Defender notes (small JPEGs, not LFS) |
 | `docs/asset-licences.md` | Every third-party asset and its licence |
 | `docs/meshy-workflow.md` | Making models and clips with Meshy AI and bringing them in (`data/meshy.json`, `tools/meshy/`, `tools/blender/meshy_prepare.py`, skill `meshy-import`) |
-| `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `pickups`, `drops`, `run`, `audio`, `mods`, `safe_room`, `view`, `hub` (rooms, perks), `story` (logs), `ui` (theme), `screens`, `title`, `menus`, `meshy` (Meshy import rules) |
+| `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `pickups`, `drops`, `run`, `audio`, `mods`, `safe_room`, `view`, `hub` (rooms, perks), `story` (logs), `ui` (theme), `screens`, `title`, `menus`, `lab` (the 3D lab behind the hub and title), `meshy` (Meshy import rules) |
 | `scripts/core/` | Autoloads: `data_loader.gd`, `event_bus.gd`, `game_state.gd` (run state, meta save, salvaged data); `RunScene`; `HubRules` (rooms, perks, story logs) |
-| `scenes/ui/title_screen.tscn` | Title screen (main scene) with its 3D backdrop `TitleStage` (`docs/title-scene.md`); `scripts/ui/ui_theme.gd` is the shared UI theme |
+| `scenes/ui/title_screen.tscn` | Title screen (main scene) with its 3D backdrop `TitleStage` (`docs/title-scene.md`); `scripts/ui/ui_theme.gd` is the shared UI theme; `scripts/ui/lab_room.gd` (`LabRoom`) is the 3D lab the hub and title stand in, inked by `scripts/fx/ink_post.gd` (`InkPost`) |
 | `scenes/hub/`, `scenes/run/` | Hub screen and run scenes; tuning in `data/run.json` |
 | `scripts/lidar/` | Pulse emitter, passive sweep, point cloud ring buffer |
 | `scripts/enemies/` | `Drifter`, `Sponge`, `PulseTag` (red tag and full-body shells) |

@@ -40,7 +40,7 @@ func run_checks() -> void:
 		var row: Dictionary = entry
 		if _lab.piece(str(row["id"])) != null:
 			built += 1
-		if str(row["kind"]) in ["crt", "screen"] and not _lab.uses_meshy(str(row["id"])):
+		if str(row["kind"]) in ["crt", "screen"]:
 			screens_wanted += 1
 	check(built == rows.size(), "every lab.json pieces row is built (%d of %d)" % [built, rows.size()])
 	var cables: Array = Data.list("lab", "cables")
@@ -98,6 +98,8 @@ func run_checks() -> void:
 	check(LabRoom.model_path("crt").begins_with("res://assets/models/props/lab/"), "Meshy drop-in paths live in assets/models/props/lab/")
 	var placeholder: bool = not ResourceLoader.exists(LabRoom.model_path("crt"))
 	check(placeholder != _lab.uses_meshy("crt_desk_a"), "a CRT uses its stand-in until its Meshy model exists")
+	var meshy_crt: Node3D = _lab.add_piece({"id": "meshy_crt", "kind": "crt", "pos": [0.0, 0.0, 0.0], "size": [0.6, 0.5, 0.5]}, STAND_IN_GLB)
+	check(meshy_crt.get_node_or_null("Screen") is MeshInstance3D, "a Meshy CRT still gets the glowing code screen")
 
 	# Environment and camera.
 	var env := LabRoom.make_environment()

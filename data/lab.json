@@ -417,18 +417,18 @@
     "holo_rings": [[0.3, 0.62], [1.35, 0.75]],
     "holo_width_m": 0.02,
     "holo_energy": 2.4,
-    "glow_energy": 3.2,
+    "glow_energy": 1.8,
     "glow_range_m": 4.5,
     "floor_glow_energy": 2.0,
     "lamp_energy": 3.5,
     "glass": {
-      "alpha": 0.24,
+      "alpha": 0.12,
       "fresnel": 2.4,
       "edge_glow": 0.95,
-      "code_alpha": 0.32,
+      "code_alpha": 0.2,
       "code_columns": 26.0,
       "code_speed": 0.35,
-      "energy": 1.4
+      "energy": 0.9
     }
   },
   "lights": [
