@@ -44,6 +44,8 @@ var lifetime: float
 var tagged_until: float = -1.0
 ## Pulse hits received so far (tests and debug).
 var hit_count: int = 0
+## Pulse hits that were not allowed to tag (add_untagged_hit), tests and debug.
+var untagged_hit_count: int = 0
 ## Full-body shells drawn: by pulses (in the tag) and by the sweep or a strike (in the shared cloud).
 var pulse_shells: int = 0
 var world_shells: int = 0
@@ -117,6 +119,28 @@ func add_hit(world_pos: Vector3, origin: Vector3) -> bool:
 	if disguised:
 		_write(to_local(world_pos), PointCloud.PointType.WALL)
 		return false
+	var new_pulse: bool = _is_new_pulse(origin)
+	_last_origin = origin
+	tagged_until = _clock + lifetime
+	_write(to_local(world_pos))
+	if new_pulse:
+		_write_outline()
+	return new_pulse
+
+
+## Records a pulse hit that must not tag (docs/contracts.md, tag_after_pulses: Ines Varga's first
+## pulse on an enemy): a plain white point like a wall, no outline, no tag, no label. Returns true
+## for the first hit of a new pulse, so the enemy still reacts once per pulse; never while disguised.
+func add_untagged_hit(world_pos: Vector3, origin: Vector3) -> bool:
+	untagged_hit_count += 1
+	_write(to_local(world_pos), PointCloud.PointType.WALL)
+	if disguised:
+		return false
+	return _is_new_pulse(origin)
+
+
+## Whether a hit from `origin` now starts a new pulse on this enemy (and records it).
+func _is_new_pulse(origin: Vector3) -> bool:
 	var new_pulse: bool
 	if _clock - _scan_time <= _scan_window and origin.distance_to(_scan_origin) <= SCAN_ORIGIN_TOLERANCE_M:
 		# Traced to the latest scan: only its first hit on us is a new pulse.
@@ -125,11 +149,6 @@ func add_hit(world_pos: Vector3, origin: Vector3) -> bool:
 	else:
 		new_pulse = _clock - _last_hit_time > SAME_PULSE_WINDOW_S
 	_last_hit_time = _clock
-	_last_origin = origin
-	tagged_until = _clock + lifetime
-	_write(to_local(world_pos))
-	if new_pulse:
-		_write_outline()
 	return new_pulse
 
 
