@@ -150,6 +150,7 @@ Contracts: `docs/contracts.md`.
 - [ ] Playtest how the shaped shells read at a distance and in a pack; tune `data/enemy_models.json` (all placeholders) and `outline_points`
 - [ ] Swap in third-party CC0 creature models if the playtest wants more detail (Quaternius, Kenney: their sites were unreachable from the cloud computer; see `docs/agents/enemy-models.md`)
 - [ ] Hit reactions and a burrow animation for THE DEEP (the models have no flinch; the Deep's model stays standing while burrowed, unseen and unscanned)
+- [ ] The death imprint ghost (`CombatFx._imprint`) still uses the capsule shell; `tag.body_points()` would give it the model's shape (agent/visuals owns the file)
 
 ## Agent 3: Player, combat and audio
 - [x] WARDEN-7 heat

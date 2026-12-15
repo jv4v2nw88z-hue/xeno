@@ -9,6 +9,7 @@ extends XenoTestScene
 
 const SETTLE_FRAMES: int = 5
 const ANIM_FRAMES: int = 20
+const LIT_FRAMES: int = 5
 ## Characters stay under this many triangles (docs/11-asset-pipeline.md "Polycount").
 const MAX_TRIANGLES: int = 10000
 const SHELL_SAMPLE: int = 400
@@ -37,12 +38,15 @@ const SCENES: Array[String] = [
 const ANIMATIONS: Array[StringName] = [&"idle", &"move", &"attack", &"death"]
 
 var _enemies: Array[Enemy] = []
+var _lit: LitLayer
 
 @onready var _cloud: PointCloud = $PointCloud
 
 
 func setup() -> void:
 	_cloud.record_history = true
+	_lit = LitLayer.new()
+	add_child(_lit)
 	for i: int in SCENES.size():
 		var enemy := (load(SCENES[i]) as PackedScene).instantiate() as Enemy
 		add_child(enemy)
@@ -159,12 +163,17 @@ func _check_frozen(enemy: Enemy) -> void:
 func _check_kill(enemy: Enemy) -> void:
 	var points_before: int = _enemy_points()
 	var burst: int = enemy.death_burst_points
+	# Lit by gunfire first: the light hangs lit copies under the model's parts (scripts/fx/).
+	_lit.muzzle(self, enemy.global_position)
+	await wait_physics_frames(LIT_FRAMES)
+	var lit_copies: int = enemy.get_node("Model").find_children("LitCopy", "MeshInstance3D", true, false).size()
+	check(lit_copies > 0, "gunfire light shows the model itself (%d lit parts)" % lit_copies)
 	enemy.take_damage(enemy.health * 2.0 + 1.0, enemy.global_position, enemy.global_position)
 	var corpse: EnemyCorpse = null
 	for child: Node in get_children():
 		if child is EnemyCorpse:
 			corpse = child as EnemyCorpse
-	check(corpse != null, "a kill leaves a corpse beside it")
+	check(corpse != null, "a kill leaves a corpse beside it (even while it is lit)")
 	if corpse == null:
 		return
 	check(_enemy_points() - points_before >= burst, "the corpse paints the body at once (%d points)"

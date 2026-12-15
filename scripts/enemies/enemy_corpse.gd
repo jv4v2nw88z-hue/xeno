@@ -24,7 +24,7 @@ var _next: int = 0
 var _linger: float
 
 
-## Copies `source` (an enemy's Model) and paints the first snapshot. `points` and `lifetime` are the
+## Copies `source` (an enemy's Model, at its place under the enemy) and paints the first snapshot. `points` and `lifetime` are the
 ## enemy's death_burst numbers; later snapshots use corpse.snapshot_points_mult of them.
 func setup(source: Node3D, cloud: PointCloud, points: int, lifetime: float) -> void:
 	name = "Corpse"
@@ -32,8 +32,13 @@ func setup(source: Node3D, cloud: PointCloud, points: int, lifetime: float) -> v
 	_points = points
 	_lifetime = lifetime
 	_linger = Data.num(DATA_FILE, "corpse.linger_s")
-	model = source.duplicate() as Node3D
-	model.transform = Transform3D.IDENTITY
+	# A fresh copy of the model's own scene: the live one may carry children added at run time
+	# (a lit moment's LitCopy meshes), which can't be duplicated with it.
+	if source.scene_file_path.is_empty():
+		model = source.duplicate() as Node3D
+	else:
+		model = (load(source.scene_file_path) as PackedScene).instantiate() as Node3D
+	model.transform = source.transform
 	add_child(model)
 	_shell = ModelShell.from_model(model)
 	var player: AnimationPlayer = EnemyAnimator.find_player(model)
