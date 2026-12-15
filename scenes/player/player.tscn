@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/audio/music_director.gd" id="10_music"]
 [ext_resource type="Script" path="res://scripts/lidar/focus_beam.gd" id="11_focus_beam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="12_pause"]
+[ext_resource type="Script" path="res://scripts/models/player_avatar.gd" id="13_avatar"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.45
@@ -70,6 +71,9 @@ mesh = SubResource("BoxMesh_aim")
 [node name="Weapon" type="Node3D" parent="Pivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.1, 0)
 script = ExtResource("4_gun")
+
+[node name="Avatar" type="Node3D" parent="Pivot"]
+script = ExtResource("13_avatar")
 
 [node name="PulseEmitter" type="Node3D" parent="."]
 script = ExtResource("2_pulse")

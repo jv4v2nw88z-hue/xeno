@@ -2,9 +2,12 @@ class_name HubLookPreview
 extends SubViewportContainer
 ## The hub's character select preview: a slowly turning stand-in of the chosen character in their
 ## equipped outfit, holding their weapon in its equipped skin (ShopRules.apply_look). Its own small
-## 3D world, so it never touches a run's point cloud or camera. The body, visor and gun are the same
-## simple shapes as the run's player until the character models land (they wear the look the same
-## way: groups cosmetic_outfit / cosmetic_weapon, meta cosmetic_slot = "accent").
+## 3D world, so it never touches a run's point cloud or camera. What shows is the character's model
+## holding its starting weapon (CharacterRig, data/models.json), wearing the look on its paint
+## materials (CharacterRig.wear_look), and as a silhouette while the character is locked. The old
+## body, visor and gun stand-ins stay in the pivot, hidden, and are still dressed the same way
+## (groups cosmetic_outfit / cosmetic_weapon, meta cosmetic_slot = "accent"), so part_color() keeps
+## telling what is worn.
 ## Sizes and colours: data/shop.json "preview".
 
 const SHOP_FILE: String = "shop"
@@ -20,6 +23,9 @@ const VISOR_HEIGHT_FRACTION: float = 0.8
 const GUN_SIDE_FRACTION: float = 0.7
 const GUN_HEIGHT_FRACTION: float = 0.6
 const GUN_FORWARD_FRACTION: float = 0.4
+const CHARACTERS_FILE: String = "characters"
+## Meta on the rig: the character it was built for.
+const SHOWN_META: StringName = &"shown_character"
 
 ## The character shown and the meta it is dressed from (refresh() re-reads both).
 var character: String = ""
@@ -28,6 +34,8 @@ var pivot: Node3D
 var body: MeshInstance3D
 var visor: MeshInstance3D
 var gun: MeshInstance3D
+## The character's model, rebuilt when the character changes (agent/weapon-models).
+var rig: CharacterRig
 
 var _viewport: SubViewport
 
@@ -81,6 +89,8 @@ func _ready() -> void:
 	# Held at the right hip, pointing forward, like the run's player (Pivot/Gun).
 	gun = _part("Gun", gun_box, Vector3(radius * GUN_SIDE_FRACTION, height * GUN_HEIGHT_FRACTION, -radius - float(gun_size[2]) * GUN_FORWARD_FRACTION))
 	gun.add_to_group(ShopRules.WEAPON_GROUP)
+	for part: MeshInstance3D in [body, visor, gun]:
+		part.visible = false
 	var camera := Camera3D.new()
 	var distance: float = Data.num(SHOP_FILE, KEY + "camera_distance_m")
 	_viewport.add_child(camera)
@@ -107,6 +117,22 @@ func refresh(who: String = "") -> void:
 	character = GameState.selected_character if who.is_empty() else who
 	if pivot != null:
 		ShopRules.apply_look(pivot, GameState.meta, character)
+		_show_model()
+
+
+func _show_model() -> void:
+	if rig == null or rig.get_meta(SHOWN_META, "") != character:
+		if rig != null:
+			pivot.remove_child(rig)
+			rig.queue_free()
+		rig = CharacterRig.new()
+		rig.name = "Rig"
+		rig.set_meta(SHOWN_META, character)
+		pivot.add_child(rig)
+		var weapon: String = Data.text(CHARACTERS_FILE, character + ".starting_weapon")
+		rig.build(PlayerAvatar._rig_id(character), weapon, CharacterRig._vec(Data.floats(CharacterRig.DATA_FILE, "default_mount_m")))
+	rig.wear_look(ShopRules.look(GameState.meta, character))
+	rig.set_silhouette(not CharacterUnlocks.is_unlocked(character))
 
 
 ## The colour a part wears now (tests): its first surface's albedo.

@@ -1,0 +1,265 @@
+{
+  "_doc": "Character, weapon and scanner models and their procedural animation (agent/weapon-models; scripts/models/). Models are built by tools/build_models.sh. Angles in degrees, times in seconds, lengths in metres. Keys in _placeholder are guesses to tune in play.",
+  "_placeholder": [
+    "light_energy",
+    "light_range_m",
+    "light_offset_m",
+    "light_color",
+    "walk_stride_m",
+    "walk_leg_swing_deg",
+    "walk_knee_bend_deg",
+    "walk_arm_swing_deg",
+    "walk_bob_m",
+    "walk_smoothing",
+    "idle_breath_deg",
+    "idle_breath_hz",
+    "equip_s",
+    "equip_drop_m",
+    "equip_pitch_deg",
+    "reload_drop_m",
+    "reload_pitch_deg",
+    "reload_roll_deg",
+    "reload_mag_drop_m",
+    "spinner_idle_deg_s",
+    "spinner_pulse_deg_s",
+    "spinner_pulse_s",
+    "scanner_raise_m",
+    "shoulder_reach_m",
+    "silhouette_color",
+    "body_offsets_m",
+    "walk_full_speed_mps",
+    "death_s",
+    "death_pose",
+    "mount_raise_m",
+    "torso_twist_deg"
+  ],
+  "light_energy": 2.2,
+  "light_range_m": 7.0,
+  "light_offset_m": [
+    0.0,
+    3.2,
+    2.2
+  ],
+  "light_color": "#ffe7c4",
+  "walk_stride_m": 1.1,
+  "walk_leg_swing_deg": 32.0,
+  "walk_knee_bend_deg": 45.0,
+  "walk_arm_swing_deg": 24.0,
+  "walk_bob_m": 0.035,
+  "walk_smoothing": 10.0,
+  "idle_breath_deg": 1.6,
+  "idle_breath_hz": 0.35,
+  "equip_s": 0.35,
+  "equip_drop_m": 0.28,
+  "equip_pitch_deg": -55.0,
+  "reload_drop_m": 0.12,
+  "reload_pitch_deg": -22.0,
+  "reload_roll_deg": 35.0,
+  "reload_mag_drop_m": 0.45,
+  "spinner_idle_deg_s": 90.0,
+  "spinner_pulse_deg_s": 1440.0,
+  "spinner_pulse_s": 0.6,
+  "scanner_raise_m": 0.18,
+  "shoulder_reach_m": 0.12,
+  "silhouette_color": "#0b1410",
+  "default_mount_m": [
+    0.3,
+    1.1,
+    0.0
+  ],
+  "characters": {
+    "warden_7": {
+      "model": "res://assets/models/characters/char_warden_7.tscn",
+      "left_hand": "weapon",
+      "torso_twist_deg": 36,
+      "elbow_pole": [
+        0.6,
+        -1.0,
+        0.4
+      ],
+      "spinner": "Model/Hips/Torso/Head/Spinner",
+      "mount_raise_m": 0.22,
+      "outfit_primary": [
+        "hazard_yellow"
+      ],
+      "outfit_accent": [
+        "steel_dark"
+      ]
+    },
+    "ines_varga": {
+      "model": "res://assets/models/characters/char_ines_varga.tscn",
+      "left_hand": "scanner",
+      "scanner_model": "res://assets/models/devices/dev_lidar_handheld.tscn",
+      "scanner_hold_m": [
+        -0.32,
+        1.12,
+        -0.32
+      ],
+      "torso_twist_deg": 6,
+      "elbow_pole": [
+        0.6,
+        -1.0,
+        0.4
+      ],
+      "spinner": "Scanner/Body/Spinner",
+      "mount_raise_m": 0.0,
+      "outfit_primary": [
+        "olive",
+        "navy"
+      ],
+      "outfit_accent": [
+        "hivis_strip"
+      ]
+    },
+    "okafor": {
+      "model": "res://assets/models/characters/char_okafor.tscn",
+      "left_hand": "weapon",
+      "torso_twist_deg": 36,
+      "elbow_pole": [
+        0.6,
+        -1.0,
+        0.4
+      ],
+      "spinner": "",
+      "mount_raise_m": 0.14,
+      "outfit_primary": [
+        "navy"
+      ],
+      "outfit_accent": [
+        "navy_dark"
+      ]
+    },
+    "subject_9": {
+      "model": "res://assets/models/characters/char_subject_9.tscn",
+      "left_hand": "free",
+      "torso_twist_deg": 12,
+      "elbow_pole": [
+        0.6,
+        -1.0,
+        0.4
+      ],
+      "spinner": "",
+      "mount_raise_m": 0.08,
+      "outfit_primary": [
+        "gown"
+      ],
+      "outfit_accent": [
+        "gown_dark"
+      ]
+    }
+  },
+  "weapons": {
+    "assault_rifle": {
+      "model": "res://assets/models/weapons/wpn_assault_rifle.tscn",
+      "kick_back_m": 0.05,
+      "kick_pitch_deg": 5.0,
+      "kick_recover_s": 0.08,
+      "flash_s": 0.035,
+      "grip_forward_m": 0.12,
+      "skin_primary": [
+        "hazard_yellow"
+      ]
+    },
+    "nail_gun": {
+      "model": "res://assets/models/weapons/wpn_nail_gun.tscn",
+      "kick_back_m": 0.03,
+      "kick_pitch_deg": 4.0,
+      "kick_recover_s": 0.12,
+      "flash_s": 0.03,
+      "grip_forward_m": 0.12,
+      "skin_primary": [
+        "hazard_orange"
+      ]
+    },
+    "pump_shotgun": {
+      "model": "res://assets/models/weapons/wpn_pump_shotgun.tscn",
+      "kick_back_m": 0.1,
+      "kick_pitch_deg": 14.0,
+      "kick_recover_s": 0.2,
+      "flash_s": 0.05,
+      "pump_travel_m": 0.09,
+      "pump_s": 0.4,
+      "grip_forward_m": 0.1,
+      "mag_hidden_at_rest": true,
+      "skin_primary": [
+        "hazard_orange"
+      ]
+    },
+    "bolt_pistol": {
+      "model": "res://assets/models/weapons/wpn_bolt_pistol.tscn",
+      "kick_back_m": 0.06,
+      "kick_pitch_deg": 16.0,
+      "kick_recover_s": 0.18,
+      "flash_s": 0.04,
+      "grip_forward_m": 0.05,
+      "skin_primary": [
+        "copper"
+      ]
+    }
+  },
+  "okafor_body": {
+    "model": "res://assets/models/characters/char_okafor_body.tscn",
+    "unlock_item": "okafor_dog_tags",
+    "body_offsets_m": [
+      [
+        0.9,
+        0.0,
+        0.3
+      ],
+      [
+        -0.9,
+        0.0,
+        0.3
+      ],
+      [
+        0.3,
+        0.0,
+        0.9
+      ],
+      [
+        0.3,
+        0.0,
+        -0.9
+      ],
+      [
+        1.3,
+        0.0,
+        -0.6
+      ],
+      [
+        -1.3,
+        0.0,
+        -0.6
+      ]
+    ],
+    "clear_radius_m": 0.6
+  },
+  "walk_full_speed_mps": 3.0,
+  "death_s": 0.6,
+  "fallback_character": "warden_7",
+  "death_pose": {
+    "_doc": "The pose the body falls into over death_s (fractions of the hips' standing height).",
+    "hips_height_frac": 0.14,
+    "hips_back_frac": 0.9,
+    "hips_pitch_deg": 90,
+    "arm_raise_deg": -20,
+    "arm_spread_deg": 75,
+    "leg_spread_deg": 9,
+    "head_turn_deg": 35,
+    "weapon_drop_m": [
+      0.35,
+      0.05,
+      0.2
+    ],
+    "weapon_turn_deg": [
+      0,
+      65,
+      90
+    ],
+    "scanner_drop_m": [
+      -0.6,
+      0.05,
+      0.4
+    ]
+  }
+}
