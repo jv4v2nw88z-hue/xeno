@@ -9,7 +9,7 @@ your log. Anything in this file is on `main`; merge `main` into your branch to g
 | --- | --- | --- |
 | `Data` | `scripts/core/data_loader.gd` | Tuning from `data/*.json`. `Data.num(file, "a.b")`, `integer`, `flag`, `text`, `color`, `floats`, `section`, `has_value`, `reload()`. A missing key is a `push_error`, never a silent default. |
 | `Events` | `scripts/core/event_bus.gd` | Signal bus for anything that crosses systems (below). |
-| `GameState` | `scripts/core/game_state.gd` | Run state (`run_state`, `is_in_run()`, `start_run()`, `begin_run()`, `end_run()`, `return_to_hub()`), meta save (`meta`, `user://meta.json`), `debug_reveal`, `selected_character` (a key of `data/characters.json`, default `"warden_7"`). |
+| `GameState` | `scripts/core/game_state.gd` | Run state (`run_state`, `is_in_run()`, `start_run()`, `begin_run()`, `end_run()`, `return_to_hub()`), meta save (`meta`, `user://meta.json`; key `story_upgrades` holds the story upgrade ids kept between runs), `debug_reveal`, `selected_character` (a key of `data/characters.json`, default `"warden_7"`). |
 
 ## Events signals
 
@@ -181,7 +181,8 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/weapons.json`, `data/pickups.json`, `data/audio.json` | Agent 3 | |
 | `data/feedback.json` | Agent 3 (new file) | Hit-stop, shake strengths, damage-direction indicator |
 | `data/levels.json` | Agent 4 (new file) | Objective and interact numbers, floor list |
-| `data/run.json`, `data/mods.json` | Agent 5 | |
+| `data/run.json` | Agent 5 | |
+| `data/mods.json` | Agent 8 | Upgrade picks (`picks`), story upgrades (`story`), one entry per upgrade (`mods`) with its levels |
 | `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
 
 Every number lives in data and is read through `Data`. Constants that are not tuning are named
@@ -203,6 +204,7 @@ Every number lives in data and is read through `Data`. Constants that are not tu
 | 4 Levels | `test_level_` |
 | 5 Integration | `test_core_`, `test_run` |
 | 7 Minimap and objective line | `test_hud_` |
+| 8 Power-ups and upgrades | `test_upgrades_` |
 
 Existing tests keep their names; their owners are the owners of the system they test.
 
@@ -217,6 +219,7 @@ Anyone may read anything. Edit only what you own.
 | 3 Player, combat, audio | `scripts/player/` (not the camera), `scenes/player/`, `scripts/pickups/`, `scenes/pickups/`, `scripts/audio/`, `assets/audio/`, `scripts/ui/player_hud.gd`, `scripts/ui/pause_*.gd`, `scenes/ui/pause_*.tscn`, `tools/gen_sfx.py`, `data/characters.json`, `data/weapons.json`, `data/pickups.json`, `data/audio.json`, `data/feedback.json`, `test_player_*`, `docs/agents/3-player.md` |
 | 4 Levels and assets | `scenes/levels/`, `scripts/levels/`, `assets/models/`, `assets/textures/`, `assets/materials/`, `tools/gen_*.py` (not `gen_sfx.py`), `tools/blender/`, `data/levels.json`, `test_level_*`, `docs/agents/4-levels.md` |
 | 5 Integration | `project.godot`, `default_bus_layout.tres`, `scripts/core/`, `CLAUDE.md`, `docs/` (except the other agents' logs), `tools/run_tests.ps1`, `tools/run_stress_test.ps1`, `scenes/run/`, `scenes/hub/`, `scripts/ui/hub_screen.gd`, `scripts/ui/run_summary.gd`, `scripts/ui/debug_hud.gd`, `scripts/tests/xeno_test_scene.gd`, the shape of every `data/*.json` |
+| 8 Power-ups and upgrades | `scripts/progression/`, `scripts/ui/upgrade_pick.gd`, `data/mods.json`, `test_upgrades_*`, `docs/agents/8-powerups.md` |
 
 Ownership rulings (when two agents need the same file):
 
