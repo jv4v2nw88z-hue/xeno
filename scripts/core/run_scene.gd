@@ -15,7 +15,10 @@ extends Node3D
 ## Events.floor_entered fires. The Player node stays, so it keeps its build, health, ammo and
 ## power-ups. Enemies the director spawned are removed at the start; the director sleeps through
 ## the descent and starts the new floor from an empty meter. A floor without stairwells is swapped
-## at once, as before. The last floor of the act ends the run as cleared (the boss floor). Not
+## at once, as before. The run goes on act to act (an act's last floor, Act 1's boss floor or a
+## boss stub floor, names the next act's first in data/levels.json); the act in play (ActRules.current_act, its difficulty step) follows the
+## floor, set at the start of each descent. The run's last floor (Act 4's third) ends the run as
+## cleared. Acts 2 to 4 are placeholders, and their bosses are stub objectives (ActRules). Not
 ## built yet: the safe room's mod pick between floors.
 ## start_floor: begin on a later floor (run_pump_halls_02/03/boss.tscn, for playtests).
 
@@ -70,8 +73,11 @@ var _in_descent: bool = false
 
 func _ready() -> void:
 	var level := get_node(LEVEL_NODE)
+	ActRules.reset()
 	if not start_floor.is_empty() and not (level is FloorLevel and (level as FloorLevel).floor_id == start_floor):
+		ActRules.enter_floor(start_floor)
 		level = _swap_level(start_floor)
+	ActRules.enter_floor(current_floor_id())
 	# Any floor works if its root has get_spawn(marker_name) -> Vector3 (docs/contracts.md).
 	if not level.has_method(SPAWN_METHOD):
 		push_error("RunScene: the level '%s' has no %s(marker_name)" % [level.name, SPAWN_METHOD])
@@ -108,6 +114,8 @@ func _on_floor_completed(floor_id: String) -> void:
 
 func _start_descent(from_id: String, to_id: String) -> void:
 	Events.floor_transition_started.emit(from_id, to_id)
+	# Before the next floor is made, so its placed enemies spawn with its act's numbers.
+	ActRules.enter_floor(to_id)
 	_remove_spawned_enemies()
 	var old := get_node(LEVEL_NODE) as Node3D
 	var down_head := _marker(old, FloorLevel.STAIRS_DOWN_KIND, FloorLevel.STAIRS_HEAD)
@@ -217,6 +225,7 @@ func _finish_descent() -> void:
 
 ## The instant floor change, for floors without stairwells.
 func _go_to_floor(floor_id: String) -> void:
+	ActRules.enter_floor(floor_id)
 	var level := _swap_level(floor_id)
 	_place_player(level)
 	var director := get_node_or_null(DIRECTOR_NODE)

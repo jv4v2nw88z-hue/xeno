@@ -137,6 +137,9 @@ func _ready() -> void:
 	add_to_group(ENEMY_GROUP)
 	_key = String(enemy_type) + "."
 	_load_tuning()
+	# The act's difficulty step (ActRules, data/levels.json acts; 1.0 in act 1).
+	max_health *= ActRules.num("enemy_health_mult")
+	move_speed *= ActRules.num("enemy_speed_mult")
 	pack = PackTactics.from_data(DATA_FILE, _key)
 	_sight_query = PhysicsRayQueryParameters3D.new()
 	_sight_query.collision_mask = SIGHT_MASK
