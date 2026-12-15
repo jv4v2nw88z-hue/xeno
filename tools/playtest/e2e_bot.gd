@@ -885,6 +885,11 @@ func _fight_boss(run: RunScene, player: Player, level: FloorLevel, boss: Boss, d
 	while _t < deadline and is_instance_valid(boss) and not boss.dead:
 		await physics(1)
 		if _player_gone(player) or get_tree().current_scene != run:
+			_floor_stats["boss_fight_s"] = snappedf(_t - started, 0.1)
+			if is_instance_valid(boss):
+				_floor_stats["boss_left_pct"] = snappedf(boss.health_fraction() * 100.0, 1.0)
+			if level is BossFloor and is_instance_valid(level):
+				_floor_stats["restocks"] = (level as BossFloor).restock.restocks
 			return false
 		var modal: String = await _handle_modals(run)
 		if not modal.is_empty():
@@ -894,9 +899,13 @@ func _fight_boss(run: RunScene, player: Player, level: FloorLevel, boss: Boss, d
 			break
 		var d: float = boss.global_position.distance_to(player.global_position)
 		var pickup: Node3D = _nearest_pickup(player) if player.gun.magazine + player.gun.reserve == 0 else null
+		# A boss-floor restock box: a person would grab it while low.
+		var restock: BossAmmoRestock = (level as BossFloor).restock if level is BossFloor else null
+		if restock != null and restock.current_box() != null and restock.player_is_low(player):
+			pickup = restock.current_box()
 		if pickup != null:
 			# Out of ammo: go for the nearest drop.
-			if not ran_dry:
+			if not ran_dry and player.gun.total_rounds() == 0:
 				ran_dry = true
 				_floor_stats["ran_dry_s"] = snappedf(_t - started, 0.1)
 				step(_ctx, "out of ammo at boss health %.0f%%" % (boss.health_fraction() * 100.0))
@@ -912,8 +921,11 @@ func _fight_boss(run: RunScene, player: Player, level: FloorLevel, boss: Boss, d
 		_combat(player, boss)
 		if _t - last_log >= BOSS_LOG_EVERY_S and is_instance_valid(boss):
 			last_log = _t
-			step(_ctx, "boss health %.0f%% (exposed %s, distance %.1f m, ammo %d/%d, state %s)" % [boss.health_fraction() * 100.0,
-				boss.is_exposed(), d, player.gun.magazine, player.gun.reserve, boss.state])
+			var box_note: String = ""
+			if restock != null and restock.current_box() != null:
+				box_note = ", restock box %.1f m away" % restock.current_box().global_position.distance_to(player.global_position)
+			step(_ctx, "boss health %.0f%% (exposed %s, distance %.1f m, ammo %d/%d, state %s%s)" % [boss.health_fraction() * 100.0,
+				boss.is_exposed(), d, player.gun.magazine, player.gun.reserve, boss.state, box_note])
 		if not shot_fight and _t - started > 6.0:
 			shot_fight = true
 			await shot("%s_boss_fight" % level.floor_id)
@@ -924,6 +936,12 @@ func _fight_boss(run: RunScene, player: Player, level: FloorLevel, boss: Boss, d
 	var won: bool = not is_instance_valid(boss) or boss.dead
 	if won:
 		_floor_stats["boss_s"] = snappedf(_t - started, 0.1)
+	_floor_stats["boss_fight_s"] = snappedf(_t - started, 0.1)
+	_floor_stats["boss_left_pct"] = 0.0 if won else snappedf(boss.health_fraction() * 100.0, 1.0)
+	_floor_stats["rounds_left"] = player.gun.total_rounds() if is_instance_valid(player) else -1
+	_floor_stats["health_left"] = snappedf(player.health, 1.0) if is_instance_valid(player) else -1.0
+	if level is BossFloor:
+		_floor_stats["restocks"] = (level as BossFloor).restock.restocks
 	step(_ctx, "boss %s after %.0f s" % ["down" if won else "still up", _t - started])
 	if won:
 		await frames(20)
