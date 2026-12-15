@@ -62,13 +62,21 @@ func _run_headless() -> void:
 
 ## Quitting while a sound plays leaks its playback (Godot 4.8 prints it as an error at exit). With
 ## --fixed-fps the game runs faster than real time but the audio thread mixes in real time, so a
-## sound can still be "playing" long after its game-time length. Stop every player, then give the
-## audio thread real time (and the main loop a frame) to hand the playbacks back.
+## sound can still be "playing" long after its game-time length. First stop the game, so no enemy
+## voice or timer can start a new sound while we drain (a Drifter's moan restarting during the
+## drain was the old 1-in-N flake). Then, every round, stop every player and give the audio thread
+## real time (and the main loop a frame) to hand the playbacks back.
 func _stop_audio() -> void:
-	var players: Array[Node] = get_tree().root.find_children("*", "AudioStreamPlayer", true, false)
-	players.append_array(get_tree().root.find_children("*", "AudioStreamPlayer3D", true, false))
-	for player: Node in players:
-		player.call(&"stop")
+	for node: Node in get_tree().root.get_children():
+		node.process_mode = Node.PROCESS_MODE_DISABLED
 	for i: int in AUDIO_DRAIN_ROUNDS:
+		for player: Node in _audio_players():
+			player.call(&"stop")
 		OS.delay_msec(AUDIO_DRAIN_MS)
 		await get_tree().process_frame
+
+
+func _audio_players() -> Array[Node]:
+	var players: Array[Node] = get_tree().root.find_children("*", "AudioStreamPlayer", true, false)
+	players.append_array(get_tree().root.find_children("*", "AudioStreamPlayer3D", true, false))
+	return players
