@@ -85,11 +85,13 @@
     "card": 16
   },
   "font": {
-    "_doc": "letter_spacing_px: extra space between letters for titles, headers and buttons (the bold condensed Block font, assets/fonts/xeno_sensor_block.ttf).",
+    "_doc": "letter_spacing_px: extra space between letters for titles, headers and buttons (the bold condensed Block font, assets/fonts/xeno_sensor_block.ttf). clean_*: the hub's clean sans (UiTheme.clean_font, DejaVu Sans): clean_condense is its width (1 = as drawn, less is narrower), clean_letter_spacing_px the extra space between letters (negative tightens).",
     "title_letter_spacing_px": 6,
     "header_letter_spacing_px": 3,
     "hud_outline_px": 5,
-    "title_outline_px": 0
+    "title_outline_px": 0,
+    "clean_condense": 1.0,
+    "clean_letter_spacing_px": -1
   },
   "panel": {
     "_doc": "border_px: panel edge. padding_px: space inside panels. button_padding_px: [x, y] inside buttons. focus_border_px: the edge of a focused button. bracket_px / bracket_width_px: the corner brackets drawn over panels (UiBrackets).",
@@ -116,6 +118,40 @@
     "_doc": "Faint scan lines over full-screen menus (UiScanlines). spacing_px between lines; drift_px_s scroll speed.",
     "spacing_px": 4,
     "drift_px_s": 12.0
+  },
+  "terminal": {
+    "_doc": "The hub's clean terminal panel (UiTerminalPanel, scripts/ui/ui_terminal_panel.gd; docs/hub-redesign: one frame style, at most 3 on screen). Dark glass over the 3D lab, a thin green line, corner brackets and a black ink edge outside the line, like the cel-shaded models. *_key: data/ui.json colour keys (so the sensor palettes recolour it). fill_alpha: the glass's opacity (0..1). line_px: the green line. ink_px: the black ink edge outside it. padding_px: [x, y] inside the panel. code_alpha: the falling code behind the glass (0 = none). row_padding_px: [x, y] inside a list row. select_*: the chosen row, a full-width bar with dark text. section_*: the small names over each part of a two-part tab (PERKS, BUFFS) and the space above every one but the first. tab_bar_px: the line under the chosen tab. flicker_*: the CRT flicker when the hub opens (each panel steps through flicker_alphas, flicker_step_s a step, flicker_stagger_s after the one before); tab_flicker_alphas: the list's shorter flicker on a tab switch (like Returnal: flicker, not movement).",
+    "fill_key": "panel",
+    "fill_alpha": 0.6,
+    "line_key": "border_bright",
+    "line_px": 1,
+    "ink_key": "outline",
+    "ink_px": 2,
+    "bracket_key": "border_bright",
+    "padding_px": [22, 16],
+    "code_alpha": 0.05,
+    "row_padding_px": [10, 3],
+    "select_fill_key": "text",
+    "select_text_key": "outline",
+    "section_key": "text_dim",
+    "section_gap_px": 12,
+    "tab_bar_px": 3,
+    "flicker_alphas": [0.0, 0.75, 0.1, 0.9, 0.35, 1.0],
+    "flicker_step_s": 0.045,
+    "flicker_stagger_s": 0.07,
+    "tab_flicker_alphas": [0.25, 1.0, 0.55, 1.0],
+    "cards": {
+      "_doc": "The bordered boxes inside the hub (UiTerminalPanel.card_box; Brian's reference mockup 2026-12-15): each list row, the chosen row, the stat chips, the DATA chip, the detail box, the heat row, START RUN, the key caps and the character plate. fill_key / line_key: data/ui.json colour keys; fill_alpha / line_alpha: their opacity (0..1); line_px: the border; radius_px: rounded corners; padding_px: [x, y] inside.",
+      "row": { "fill_key": "panel", "fill_alpha": 0.55, "line_key": "border_bright", "line_alpha": 0.28, "line_px": 1, "radius_px": 2, "padding_px": [14, 10] },
+      "row_selected": { "fill_key": "panel_pressed", "fill_alpha": 0.7, "line_key": "border_bright", "line_alpha": 0.95, "line_px": 2, "radius_px": 2, "padding_px": [13, 9] },
+      "chip": { "fill_key": "panel", "fill_alpha": 0.7, "line_key": "border_bright", "line_alpha": 0.6, "line_px": 1, "radius_px": 2, "padding_px": [14, 8] },
+      "chip_data": { "fill_key": "panel", "fill_alpha": 0.7, "line_key": "accent", "line_alpha": 0.85, "line_px": 2, "radius_px": 2, "padding_px": [18, 9] },
+      "detail": { "fill_key": "panel", "fill_alpha": 0.5, "line_key": "border_bright", "line_alpha": 0.3, "line_px": 1, "radius_px": 2, "padding_px": [14, 10] },
+      "heat": { "fill_key": "panel", "fill_alpha": 0.55, "line_key": "border_bright", "line_alpha": 0.45, "line_px": 1, "radius_px": 2, "padding_px": [12, 8] },
+      "start": { "fill_key": "slime_dark", "fill_alpha": 0.55, "line_key": "border_bright", "line_alpha": 0.9, "line_px": 2, "radius_px": 2, "padding_px": [40, 14] },
+      "keycap": { "fill_key": "panel", "fill_alpha": 0.8, "line_key": "text_dim", "line_alpha": 0.9, "line_px": 1, "radius_px": 3, "padding_px": [6, 1] },
+      "plate": { "fill_key": "panel", "fill_alpha": 0.62, "line_key": "border_bright", "line_alpha": 0.6, "line_px": 1, "radius_px": 2, "padding_px": [20, 10] }
+    }
   },
   "grunge": {
     "_doc": "The grungy horror look of the menus (reference: docs/references/hub-reference.png; docs/08-art-audio.md 'Menu style'). frame: the rusted, riveted metal frame drawn over every menu panel (UiGrungeFrame, shaders/ui_grunge_frame.gdshader): frame_px thick, rivet_px rivets every rivet_gap_px, a glowing inner lip lip_px wide at lip_alpha, rust_amount of the metal rusted (0..1), grime: dark stains inside, glass_alpha: how much the tinted glass shows inside. Drips: one chance in drip_chance per drip_cell_px column, top drips up to top_drip_px long, bottom drips hang up to bottom_drip_px below the panel, drip_width_px [min, max], they swell and shrink over drip_period_s. plate: the slimmer frame of tab bars, hint strips and small plates. hud: the light touch on in-run HUD plates (generated texture, no shader): edge alpha and rivets only. code_rain: the falling glyphs (UiCodeRain, shaders/ui_code_rain.gdshader): cell_px [w, h], fall speed in cells a second [min, max], trail_cells long, glyphs change change_hz times a second, active: fraction of columns falling, alpha of the brightest glyph. backdrop_rain_alpha: the rain over a menu backdrop (pause, end screens). room: the derelict control room behind the hub and title (UiDerelictRoom, shaders/ui_derelict_room.gdshader): monitors are [x, y, w, h] in screen fractions, crt_flicker the flicker depth, cable_count hanging cables, vignette. buttons: the generated button plates (UiGrungeArt): plate_px [w, h] of the source image, margin_px of its nine-patch, stripe_px width of a hazard stripe, hazard_px width of the striped ends. corner_drips: 1 hangs a drip by each corner. code_alpha: faint code falling behind the glass (code_cell_px [w, h], code_speed cells a second [min, max], code_trail cells); 0 turns it off.",
@@ -155,6 +191,12 @@
       "drip_chance": 0.0,
       "corner_drips": 0.0,
       "code_alpha": 0.0
+    },
+    "hub": {
+      "_doc": "The hub's panels (HubScreen): the menu frame with no drips, so slime never covers text (the slime lives in the 3D lab). Lists only what differs from frame.",
+      "drip_chance": 0.0,
+      "corner_drips": 0.0,
+      "code_alpha": 0.06
     },
     "hud": {
       "edge_alpha": 0.55,

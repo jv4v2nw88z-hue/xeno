@@ -216,7 +216,7 @@ Contracts: `docs/contracts.md`.
 - [x] Heat levels 0 to 5, picked in the hub with up / down, placeholder modifiers in `data/heat.json` (`test_core_heat`, agent/endings-heat)
 - [ ] Write the endings (lines, the third ending and its real unlock) and the real heat list; all placeholder
 - [ ] Ending art or a scene at the core instead of a text screen
-- [ ] The hub rework places the heat selector (today the hook in `hub_screen.gd`)
+- [x] The hub rework places the heat selector (the heat row in the hub dock, Z / X, LT / RT or the arrows; hub redesign 2026-12-15)
 - [x] Point cloud on a floor change: the old floor's points fade out in the shader (`PointCloud.fade_out_before`), no clear() needed
 - [x] Stairs between floors: stairwell rooms, floors 01-03 end at a down staircase and 02-03 begin at arrival stairs (`test_level_rooms`, `test_level_floor`)
 - [x] The descent: next floor stacked below, the player walks down (step bob, lean), stairwells painted, old floor fades and is freed, then `floor_entered` (`test_run_floor`)
@@ -493,6 +493,17 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 
 - [x] Hide the radar wedge, the range rings and the heading ring (`view.json` flags; sweep and markers kept)
 - [ ] Brian: decide on the pulse wave-front ring and the floor grid (`docs/open-questions.md`)
+
+## Hub menu redesign (2026-12-15, Brian's plan from his claude.ai chat)
+
+- [x] Phase 1 quick wins: no slime on panels, 600 px column, stats on one line, two-column rows (`test_core_hub`)
+- [x] Phase 2: one terminal panel (`UiTerminalPanel`), 4 tabs BASE / UPGRADES / LOCKER / LOGS, START RUN dock with heat (`test_core_hub`, `test_shop_hub`)
+- [x] Phase 3: mouse (hover, click, wheel), pad glyphs in the hint strip, row colour roles, NEW dots on tabs, press twice to spend 50+ data, try-on in LOCKER (`test_core_hub`)
+- [x] Phase 4: panels flicker on, LOCKER eases the camera toward the pod, slime puddles and wall drips in the 3D lab (`LabSlime`, `data/lab.json slime`; `test_core_hub`)
+- [x] V2 look from Brian's reference mockup: clean sans, stat chips with icons, row cards with icons, tab brackets, heat meter, START RUN key badge, key-cap hints; XENO logo kept as phase 4 (`test_core_hub`, `test_ui_grunge`)
+- [ ] Hover and select sounds for the hub (no UI sounds exist yet; see open questions)
+- [ ] Selection bar that slides between rows (left out of phase 4)
+- [ ] Swap the slime placeholder meshes for Meshy puddle and drip models if Brian wants them
 
 ## Settings and quality of life (2026-12-15, Brian's task 1)
 

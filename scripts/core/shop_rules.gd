@@ -330,7 +330,12 @@ static func apply_to_player(player: Node, meta: Dictionary, character: String) -
 ## every mesh in group cosmetic_outfit under `root` (else root's Pivot/Body) takes the outfit, every
 ## mesh in group cosmetic_weapon (else Pivot/Gun) the skin. Returns the number of meshes dressed.
 static func apply_look(root: Node, meta: Dictionary, character: String) -> int:
-	var worn: Dictionary = look(meta, character)
+	return wear(root, look(meta, character))
+
+
+## Puts a look ({"outfit": entry, "skin": entry}, as look() returns) on the outfit and weapon
+## meshes under `root`. Returns the meshes dressed.
+static func wear(root: Node, worn: Dictionary) -> int:
 	var count: int = 0
 	count += dress(_targets(root, OUTFIT_GROUP, OUTFIT_FALLBACK), worn["outfit"])
 	count += dress(_targets(root, WEAPON_GROUP, WEAPON_FALLBACK), worn["skin"])

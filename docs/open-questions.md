@@ -336,6 +336,17 @@ date and reason.
 - [ ] **After a boss.** The boss's death switches to the quiet loadout cue at once. Keep, a sting first, or silence until the loadout opens?
 - [ ] **Recorded or composed music.** Keep the synthesized stems, or swap in CC0/CC-BY tracks (or a composer) later? The file names and `data/music.json` take any Ogg loop.
 
+## Hub redesign (Dec 15, 2026)
+
+- [ ] **Hub sounds.** The plan wants a CRT click on tab changes and hover / buy sounds; no UI sounds exist yet (same question as the title's button sounds).
+- [ ] **Sliding selection bar.** Should the highlight slide between rows, or jump as it does now?
+- [ ] **LOCKED badge.** The row shows LOCKED and the detail box says why; is that enough, or should the row name the requirement?
+- [ ] **Confirm threshold.** Is 50 data the right point for press-twice?
+- [ ] **Slime models.** Keep the placeholder puddles and drips, or make a Meshy slime set?
+- [ ] **Logo drip.** The plan allowed one drip on the hub logo; none is drawn now.
+- [ ] **Clean font.** The hub uses DejaVu Sans (permissive, a little wider than the mockup's face). Keep it, or pick a narrower MIT / CC0 face?
+- [ ] **Mockup words.** The mockup shows ENTER on START RUN, ROTATE for A / D and the detail title STATION COMMS RELAY. The hub shows the real keys and the row names. Should rooms get longer display titles?
+
 ## Settings (Dec 15, 2026, Brian's task 1)
 
 - [ ] **Fullscreen by default?** The game still opens windowed (`data/settings.json defaults.window_mode`). Switch to fullscreen for players?
