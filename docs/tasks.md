@@ -230,6 +230,8 @@ Contracts: `docs/contracts.md`.
 - [ ] Small cave rooms and corridors stay nearly bare (rock walls leave no lane); hand-placed cave props if the playtest wants more
 - [ ] Replace the placeholder prop models with real art (all eight in `assets/models/props/` are block-outs with bevels and a few details)
 - [ ] CC0 lit-moment art test (pick Kenney Factory Kit): the cloud can't reach kenney.nl, Poly Haven or Blender's site, so the download needs Brian's PC; the list is in `docs/agents/props-flakes.md`. Folders with steps are ready (`assets/models/kenney_factory/`, `assets/models/quaternius_scifi/`, `assets/textures/diamond_plate/`), and `tools/glb_to_mesh.gd --swaps tools/model_swaps.json` fits a downloaded `.glb` to a kit piece in place of its Blender model
+  - [x] Downloaded and imported: Kenney Factory Kit (9 pieces) and ambientCG Diamond Plate 001 (2026-12-15). Quaternius MegaKit skipped (itch.io checkout only).
+  - [ ] Place the pieces in a lit-moment test room and note matches and gaps in `docs/agents/4-levels.md`
 - [x] `test_level_kit` deterministic (pieces on pulse bin centres)
 
 ## Agent 5: Integration
