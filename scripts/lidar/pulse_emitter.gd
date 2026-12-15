@@ -16,8 +16,11 @@ extends Node3D
 ## pulse multiplies range_m by range_mult, dot_lifetime (walls, doors, pickup dots) by
 ## lifetime_mult, and jitter_rays_per_hit by density_mult. Density changes jitter rays only (so the
 ## points each hit spreads around it); the per-frame ray budgets stay as they are, a denser pulse
-## just takes a few frames longer to finish its fill-in. No method (tests, Floodlight, beacons):
-## every multiplier is 1 and the pulse is exactly as before.
+## just takes a few frames longer to finish its fill-in. tag_after_pulses (N): the emitter counts,
+## per enemy, how many of its pulses hit it (at most +1 a pulse, forgotten when the enemy leaves the
+## tree, so per floor); while the count is below N an enemy with on_pulse_hit_untagged gets that
+## instead of on_pulse_hit (it reacts, but no outline or Events.enemy_tagged). No method (tests,
+## Floodlight, beacons): every multiplier is 1, N is 1, and the pulse is exactly as before.
 ## Shared budget (pulse.json shared_rays_per_frame): the player's own pulse (an emitter that uses
 ## battery) runs first each physics frame; helper emitters (Floodlight, survey beacon, stress
 ## tests) run after it and cast only what is left of the shared budget. A helper starved for a frame
@@ -52,6 +55,10 @@ const PULSE_RULES_METHOD: StringName = &"pulse_rules"
 const RULE_RANGE: String = "range_mult"
 const RULE_DENSITY: String = "density_mult"
 const RULE_LIFETIME: String = "lifetime_mult"
+const RULE_TAG_AFTER: String = "tag_after_pulses"
+## tag_after_pulses when the parent has no rules or leaves it out: tag from the first pulse.
+const RULE_DEFAULT_TAG_AFTER: int = 1
+const UNTAGGED_HIT_METHOD: StringName = &"on_pulse_hit_untagged"
 ## The multiplier when the parent has no rules or leaves a key out.
 const RULE_DEFAULT_MULT: float = 1.0
 ## Physics priority of helper emitters: after the default 0, so after the player's pulse.
@@ -99,6 +106,8 @@ var overcharge_cooldown_s: float = 0.0
 var pulse_range_m: float = 0.0
 var pulse_lifetime_s: float = 0.0
 var pulse_jitter_per_hit: int = 0
+## The active (or last) pulse's tag_after_pulses.
+var pulse_tag_after: int = RULE_DEFAULT_TAG_AFTER
 ## pulse.json stratify_heights (see the class notes); a test may switch it to compare.
 var stratify_heights: bool = true
 
@@ -134,6 +143,10 @@ var _jitter_head: int = 0
 var _query: PhysicsRayQueryParameters3D
 var _point_cloud: PointCloud
 var _shared_cap: int = 0
+## Counts pulses; an enemy's count rises at most once per serial.
+var _pulse_serial: int = 0
+## Enemy instance id -> (serial of the last pulse that hit it, pulses that hit it).
+var _enemy_hits: Dictionary[int, Vector2i] = {}
 
 ## Rays all helper emitters may still cast this physics frame (see the class notes).
 static var _shared_frame: int = -1
@@ -332,6 +345,34 @@ func _apply_pulse_rules() -> void:
 	pulse_range_m = range_m * float(rules.get(RULE_RANGE, RULE_DEFAULT_MULT))
 	pulse_lifetime_s = dot_lifetime * float(rules.get(RULE_LIFETIME, RULE_DEFAULT_MULT))
 	pulse_jitter_per_hit = roundi(float(_jitter_per_hit) * float(rules.get(RULE_DENSITY, RULE_DEFAULT_MULT)))
+	pulse_tag_after = int(rules.get(RULE_TAG_AFTER, RULE_DEFAULT_TAG_AFTER))
+	_pulse_serial += 1
+
+
+## How many of this emitter's pulses have hit `enemy` on this floor.
+func enemy_pulse_count(enemy: Node) -> int:
+	return _enemy_hits.get(enemy.get_instance_id(), Vector2i.ZERO).y
+
+
+## How many enemies this emitter is counting pulses for (those still on the floor).
+func tracked_enemy_count() -> int:
+	return _enemy_hits.size()
+
+
+## Counts this pulse against `enemy` (once a pulse) and returns its count.
+func _count_enemy_hit(enemy: Node) -> int:
+	var id: int = enemy.get_instance_id()
+	if not _enemy_hits.has(id):
+		enemy.tree_exiting.connect(_forget_enemy.bind(id), CONNECT_ONE_SHOT)
+	var entry: Vector2i = _enemy_hits.get(id, Vector2i.ZERO)
+	if entry.x != _pulse_serial:
+		entry = Vector2i(_pulse_serial, entry.y + 1)
+		_enemy_hits[id] = entry
+	return entry.y
+
+
+func _forget_enemy(id: int) -> void:
+	_enemy_hits.erase(id)
 
 
 ## The parent's pulse_rules() (a character's pulse), or {} when the parent has none.
@@ -437,7 +478,10 @@ func _record_hit(hit: Dictionary) -> void:
 	if collider is Node:
 		var node := collider as Node
 		if node.is_in_group(ENEMY_GROUP):
-			if node.has_method(HIT_METHOD):
+			var count: int = _count_enemy_hit(node)
+			if count < pulse_tag_after and node.has_method(UNTAGGED_HIT_METHOD):
+				node.call(UNTAGGED_HIT_METHOD, pos, _origin)
+			elif node.has_method(HIT_METHOD):
 				node.call(HIT_METHOD, pos, _origin)
 			return
 		if node.is_in_group(PICKUP_GROUP):

@@ -1,7 +1,9 @@
 extends XenoTestScene
 ## Test: per-character pulse rules (docs/contracts.md). A PulseEmitter whose parent has
 ## pulse_rules() multiplies its range (range_mult), its point lifetime (lifetime_mult) and its
-## jitter rays per hit (density_mult); a parent without the method changes nothing.
+## jitter rays per hit (density_mult); a parent without the method changes nothing. With
+## tag_after_pulses N, an enemy's first N-1 of this emitter's pulses call on_pulse_hit_untagged,
+## from the Nth on on_pulse_hit; an enemy without the untagged hook always gets on_pulse_hit.
 ## Uses a stand-in parent, not the Player, so it does not depend on data/characters.json.
 ## Play (F6): the emitter pulses a near wall and a far wall just beyond the base range.
 
@@ -22,6 +24,31 @@ const DENSITY_MULT: float = 2.0
 const LIFETIME_MULT: float = 1.5
 ## Twice the jitter rays must give clearly more points on the same wall.
 const MIN_DENSITY_GAIN: float = 1.4
+## Where the stand-in enemy stands (off the walls' lines) and its size.
+const ENEMY_POSITION: Vector3 = Vector3(0.0, 1.0, 6.0)
+const ENEMY_SIZE: Vector3 = Vector3(1.0, 2.0, 1.0)
+const ENEMY_LAYER: int = 4
+const TAG_AFTER: int = 2
+
+
+## Records which pulse hook each hit called (Agent 2's Enemy adds the untagged one).
+class HookEnemy extends StaticBody3D:
+	var tagged_hits: int = 0
+	var untagged_hits: int = 0
+
+	func on_pulse_hit(_world_pos: Vector3, _origin: Vector3) -> void:
+		tagged_hits += 1
+
+	func on_pulse_hit_untagged(_world_pos: Vector3, _origin: Vector3) -> void:
+		untagged_hits += 1
+
+
+## An enemy from before the untagged hook: only on_pulse_hit.
+class OldEnemy extends StaticBody3D:
+	var tagged_hits: int = 0
+
+	func on_pulse_hit(_world_pos: Vector3, _origin: Vector3) -> void:
+		tagged_hits += 1
 
 
 ## Stands in for Player.pulse_rules() until Agent 3's lands.
@@ -97,6 +124,52 @@ func run_checks() -> void:
 	var lasting: Dictionary = await _pulse(_ruled)
 	check(is_equal_approx(lasting["life"], base_life * LIFETIME_MULT), "lifetime_mult %.1f: points live %.0f s" % [LIFETIME_MULT, lasting["life"]])
 	check(is_equal_approx(_ruled.pulse_range_m, base_range), "lifetime_mult leaves range alone")
+
+	await _check_tag_after()
+
+
+func _check_tag_after() -> void:
+	# N = 1 (no rules): tagged from the first pulse, as today.
+	var first := _add_enemy(HookEnemy.new()) as HookEnemy
+	await _pulse(_plain)
+	check(_plain.pulse_tag_after == 1, "no rules: tag_after_pulses is 1")
+	check(first.tagged_hits > 0 and first.untagged_hits == 0, "N=1: the first pulse tags (%d tagged, %d untagged hits)" % [first.tagged_hits, first.untagged_hits])
+	check(first.tagged_hits > 1 and _plain.enemy_pulse_count(first) == 1, "a pulse counts once per enemy however many rays hit it (%d hits, count %d)" % [first.tagged_hits, _plain.enemy_pulse_count(first)])
+	first.free()
+
+	# N = 2: the first pulse that hits is untagged, the second tags.
+	_rules_parent.rules = {"tag_after_pulses": TAG_AFTER}
+	var enemy := _add_enemy(HookEnemy.new()) as HookEnemy
+	await _pulse(_ruled)
+	check(_ruled.pulse_tag_after == TAG_AFTER, "tag_after_pulses %d comes from the rules" % TAG_AFTER)
+	check(enemy.untagged_hits > 0 and enemy.tagged_hits == 0, "N=2: the first pulse only calls on_pulse_hit_untagged (%d untagged, %d tagged)" % [enemy.untagged_hits, enemy.tagged_hits])
+	var untagged_before: int = enemy.untagged_hits
+	await _pulse(_ruled)
+	check(enemy.tagged_hits > 0 and enemy.untagged_hits == untagged_before, "N=2: the second pulse tags (%d tagged, no new untagged)" % enemy.tagged_hits)
+	check(_ruled.enemy_pulse_count(enemy) == TAG_AFTER, "the count is %d after two pulses" % _ruled.enemy_pulse_count(enemy))
+	enemy.free()
+
+	# N = 2, but the enemy has no untagged hook: on_pulse_hit as today.
+	var old := _add_enemy(OldEnemy.new()) as OldEnemy
+	await _pulse(_ruled)
+	check(old.tagged_hits > 0, "N=2: an enemy without on_pulse_hit_untagged gets on_pulse_hit (%d hits)" % old.tagged_hits)
+	var tracked: int = _ruled.tracked_enemy_count()
+	old.free()
+	check(tracked == 1 and _ruled.tracked_enemy_count() == 0, "an enemy that leaves the floor is forgotten (%d -> %d tracked)" % [tracked, _ruled.tracked_enemy_count()])
+
+
+func _add_enemy(body: StaticBody3D) -> StaticBody3D:
+	body.collision_layer = ENEMY_LAYER
+	body.collision_mask = 0
+	body.add_to_group(PulseEmitter.ENEMY_GROUP)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = ENEMY_SIZE
+	shape.shape = box
+	body.add_child(shape)
+	add_child(body)
+	body.global_position = ENEMY_POSITION
+	return body
 
 
 ## One pulse to the end. Returns points on the near and far walls, the first point's lifetime and
