@@ -23,3 +23,7 @@ assets/fonts/xeno_sensor_*.ttf !filter !diff !merge binary
 
 # Menu art reference and comparison screenshots (docs only, small JPEGs) stay plain files too
 docs/references/*.jpg !filter !diff !merge binary
+
+# Our own generated music (tools/gen_music.py, Ogg, 5.4 MB in all) is stored as plain files, not LFS,
+# so cloud sessions can push it (lfs.github.com is blocked there)
+assets/audio/music/*.ogg !filter !diff !merge binary

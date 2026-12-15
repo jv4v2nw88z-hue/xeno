@@ -328,3 +328,10 @@ date and reason.
 - [ ] **Body text font.** The reference's body text is a clean, plain bold sans; ours is the thin monospaced Xeno Sensor. Draw a proportional sans for body text, or keep the sensor look for small text?
 - [ ] **Pod glow on the character.** The green light inside the pod tints WARDEN-7's orange. The reference keeps him orange with a green rim. Less glow (darker pod) or keep the tint?
 - [ ] **One lab or two rooms.** The hub and the title now share one lab. Should the title get its own room later (the old pump hall), or stay in the lab?
+
+## Music (Dec 15, 2026, Brian: "Start the music")
+
+- [ ] **Mood per act.** First pass: pump halls pipes and a heartbeat, crew quarters a detuned music box and strings, survey labs hum and data blips, cavern rumble, breath and a buried choir (`docs/08-art-audio.md`, Music). Keep, or a different colour for an act?
+- [ ] **Levels.** Every `data/music.json volume_db`, `crossfade_s` and `duck_db` is a first guess from measured loudness. Tune by ear on headphones and speakers.
+- [ ] **After a boss.** The boss's death switches to the quiet loadout cue at once. Keep, a sting first, or silence until the loadout opens?
+- [ ] **Recorded or composed music.** Keep the synthesized stems, or swap in CC0/CC-BY tracks (or a composer) later? The file names and `data/music.json` take any Ogg loop.

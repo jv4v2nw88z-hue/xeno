@@ -1,10 +1,10 @@
 extends XenoTestScene
-## Test: audio buses, footsteps and the music (docs/08-art-audio.md). The music is a drone that
-## layers in percussion as the director's threat rises (Events.threat_changed), all of it on a
+## Test: audio buses, footsteps and the music layering (docs/08-art-audio.md). The run cue is a bed
+## that layers in tension and danger stems as the director's threat rises (Events.threat_changed), all of it on a
 ## surge, and cuts out when a Stalker is close. The player's sounds are on the SFX bus, music on
 ## Music, Drifter steps on Enemies.
-## Play (F6): drag the THREAT slider (top left) and listen: the drone, a heartbeat thump from 0.35,
-## ticks and toms from 0.7. Press S to drop a stand-in Stalker next to you (the music cuts out) and
+## Play (F6): drag the THREAT slider (top left) and listen: the bed, the tension stem from 0.35, the
+## danger stem from 0.7. Press S to drop a stand-in Stalker next to you (the music cuts out) and
 ## S again to take it away. Press N to make a noise near the Drifter to the south and listen to it
 ## shuffle over.
 
@@ -91,26 +91,29 @@ func run_checks() -> void:
 	var echo := _player.emitter.get_node("PulseAudio/Echo0") as AudioStreamPlayer3D
 	check(echo.bus == &"SFX", "and so are the pulse echoes")
 
-	# Music: three loops on the Music bus, playing together.
-	# Its AudioStreamPlayer children are the layers (Dread, the room's own sounds, is a separate node).
-	var players: Array[Node] = music.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer)
-	check(players.size() == MusicDirector.LAYERS.size(), "the music has %d layers" % MusicDirector.LAYERS.size())
-	var all_ok: bool = true
-	for node: Node in players:
-		var p := node as AudioStreamPlayer
-		var wav := p.stream as AudioStreamWAV
-		all_ok = all_ok and p.bus == &"Music" and p.playing and wav != null and wav.loop_mode == AudioStreamWAV.LOOP_FORWARD
-	check(all_ok, "each is a looping stream on the Music bus, all started together")
+	# Music: the run cue's stems (bed, tension, danger) on the Music bus, playing together in the
+	# Music autoload; the player's MusicDirector only sets their gains.
+	var deck := Music.current_deck()
+	var stems: int = Data.texts("music", "stems").size()
+	check(deck != null and Music.is_driven(Music.cue), "a driven run cue plays when the player spawns (%s)" % Music.cue)
+	var all_ok: bool = deck != null and deck.players.size() == stems
+	if deck != null:
+		for p: AudioStreamPlayer in deck.players:
+			var ogg := p.stream as AudioStreamOggVorbis
+			all_ok = all_ok and p.bus == &"Music" and p.playing and ogg != null and ogg.loop
+	check(all_ok, "its %d stems are looping streams on the Music bus, all started together" % stems)
 
 	# Threat layers.
 	await wait_physics_frames(fade_in)
-	check(music.audible_layers() == 1 and is_equal_approx(music.gains[0], 1.0), "at no threat only the drone plays")
+	check(music.audible_layers() == 1 and is_equal_approx(music.gains[0], 1.0), "at no threat only the bed plays")
+	check(Music.audible_stems() == 1, "and Music plays just that stem")
 	Events.threat_changed.emit(MID_THREAT)
 	await wait_physics_frames(fade_in)
 	check(music.audible_layers() == 2 and is_equal_approx(music.gains[1], 1.0), "mid threat (%.1f) brings in the first percussion" % MID_THREAT)
 	Events.threat_changed.emit(HIGH_THREAT)
 	await wait_physics_frames(fade_in)
 	check(music.audible_layers() == 3, "high threat (%.1f) brings in the second" % HIGH_THREAT)
+	check(Music.audible_stems() == 3, "and Music plays all three stems")
 	Events.threat_changed.emit(LOW_THREAT)
 	await wait_physics_frames(fade_out)
 	check(music.audible_layers() == 1, "when the threat falls the percussion fades out")

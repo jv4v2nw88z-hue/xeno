@@ -171,7 +171,7 @@ Contracts: `docs/contracts.md`.
 - [ ] A hub line for a locked character (the hub agent's screen; the close-up already shows a locked character as a silhouette)
 - [ ] Sounds for the new hooks: `audio.json motion_tracker_ping_sound`, `heartbeat_sound`, `ability_flare_gun_sound`, `ability_scream_sound` (audio agent)
 - [ ] Playtest Okafor and Subject 9: every number in their `characters.json` and `weapons.json` entries is a placeholder
-- [ ] Music kept across scene changes (room tone on the Ambience bus: done in the horror sound pass)
+- [x] Music kept across scene changes: the `Music` autoload (room tone on the Ambience bus: done in the horror sound pass) (`test_audio_music`, 2026-12-15)
 - [x] Horror sound pass: bus reverb, deep echoing scan ping, wet footsteps with variations, room tone, 3D drips and groans, everything darker (`test_audio_horror`)
 - [ ] Listen on headphones and speakers and tune `data/audio.json` (bus_effects, groan_*, drip_*, footstep volumes)
 - [ ] Swap in CC0/CC-BY recordings where they beat the synthesized ones (footsteps, groans); sound libraries weren't reachable from the build machine
@@ -266,7 +266,11 @@ Contracts: `docs/contracts.md`.
 - [x] Floor grid colours follow the palette: `view.json grid_line_color`, `grid_major_line_color` per palette (`test_ui_palette`, agent/polish)
 - [x] Room-entered hook: `RoomTracker` emits `Events.room_entered`; a first visit to a room (not corridors, junctions or stairwells) calls `Abilities.reset_recharge()`; `ability_recharge_s` is gone (`test_level_room_tracker`, agent/polish)
 - [ ] Playtest "once per room": which room kinds recharge (`data/levels.json rooms.recharge_on_entry`, placeholder)
-- [ ] Music survives scene changes and plays in the hub: move `MusicDirector` out of the player scene (Agents 3 and 5)
+- [x] Music survives scene changes and plays in the hub: the `Music` autoload plays it; `MusicDirector` on the player only sets the threat layers (`test_audio_music`, `test_player_audio`, 2026-12-15)
+- [x] Music for every scene: title, hub, 4 acts, 4 bosses, loadout, ending, run over; 29 seamless Ogg stems from `tools/gen_music.py`, crossfades, ducking under the pulse (`data/music.json`, `test_audio_music`, 2026-12-15)
+- [ ] Listen to the music in a real run and tune `data/music.json` levels (see `open-questions.md`, Music)
+- [ ] Remove the old `assets/audio/music/music_*.wav` loops and their code in `tools/gen_sfx.py` / `tools/gen_horror_sfx.py` once the new music is kept (nothing loads them now)
+- [ ] Load the next cue's stems ahead (a short stall is possible when a cue first loads; not seen in tests)
 - [x] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4). Rays now climb tilted floors and ray heights are measured from the ground under the player (`data/pulse.json ground_*`, `test_lidar_ramp`, agent/levels-camera)
 - [x] Raised floors, left over: rays drop back down off a ledge or down a ramp (raised ground looks down, `ground_drop_*`), the ledge top and the ramp carry their own floor grid, and the passive sweep and focus beam follow the ground too (`GroundRay`, `test_lidar_ramp`, agent/levels-camera)
 - [ ] Raised floors: a high ray still passes over a low ramp and keeps its height from the floor below (fine for a 0.5 m ledge; check taller ledges in a playtest)

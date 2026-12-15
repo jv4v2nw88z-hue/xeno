@@ -1,27 +1,29 @@
 class_name MusicDirector
 extends Node
-## The music (docs/08-art-audio.md): "a low drone that layers in percussion as the threat meter
-## rises", and "silence is a tool: the drone cuts out when a Stalker is close".
+## Drives the run's music (docs/08-art-audio.md): "a low drone that layers in percussion as the
+## threat meter rises", and "silence is a tool: the drone cuts out when a Stalker is close".
 ##
-## Three loops of the same length start together and never stop, so they stay in step; only their
-## gains move. The drone is always up. Percussion layer 1 comes in at music_perc_1_threat, layer 2 at
-## music_perc_2_threat (threat from Events.threat_changed, 0..1, the director's meter). A surge
-## brings every layer in. A Stalker (enemy_type &"stalker") within music_stalker_radius_m cuts
-## everything to silence in music_cut_s; it fades back in when the Stalker is gone. drop_out() is
-## a hook for a scare: silence for a moment, then back. Death fades everything out.
-## Layers fade in over music_fade_in_s and out over music_fade_out_s. All on the Music bus.
+## The music itself plays in the Music autoload (scripts/audio/music.gd), which keeps it across
+## scene changes and crossfades between cues. A run cue has three stems (data/music.json stems:
+## bed, tension, danger) that start together and stay in step; this node only sets their gains,
+## each frame, through Music.set_layers(). The bed is always up. Tension comes in at
+## music_perc_1_threat, danger at music_perc_2_threat (threat from Events.threat_changed, 0..1, the
+## director's meter). A surge brings every stem in. A Stalker (enemy_type &"stalker") within
+## music_stalker_radius_m cuts everything to silence in music_cut_s; it fades back in when the
+## Stalker is gone. drop_out() is a hook for a scare: silence for a moment, then back. Death fades
+## everything out. Stems fade in over music_fade_in_s and out over music_fade_out_s.
+## When the player spawns and no run cue plays (a test scene, a floor started without
+## Events.floor_entered), it asks Music for music.json default_run_cue.
 ## Child of the Player (the Stalker distance is measured from its parent). It also sets up the rest
 ## of the player's soundscape: the room reverb on the buses (RoomAcoustics) and the room tone, drips
 ## and distant groans around the player (AmbientDread, child "Dread").
-## Tuning: data/audio.json music_*. Loops: assets/audio/music/ (tools/gen_sfx.py).
+## Tuning: data/audio.json music_* (the layering), data/music.json (cues and their volumes).
 
 const DATA_FILE: String = "audio"
-const MUSIC_BUS: StringName = &"Music"
+const MUSIC_FILE: String = "music"
 const ENEMY_GROUP: StringName = &"enemy"
 const STALKER: StringName = &"stalker"
-const LAYERS: PackedStringArray = ["drone", "perc_1", "perc_2"]
-const MUSIC_PATH: String = "res://assets/audio/music/music_%s.wav"
-## Gain at or below this counts as silent (volume_db would be -80 dB).
+## Gain at or below this counts as silent.
 const SILENT_GAIN: float = 0.0001
 
 ## The threat level heard last (0..1).
@@ -29,11 +31,9 @@ var threat: float = 0.0
 var surging: bool = false
 var stalker_near: bool = false
 var dead: bool = false
-## Gain (0..1) of each layer now, in LAYERS order.
+## Gain (0..1) of each stem now, in music.json stems order.
 var gains: PackedFloat32Array = PackedFloat32Array()
 
-var _players: Array[AudioStreamPlayer] = []
-var _base_db: PackedFloat32Array = PackedFloat32Array()
 var _thresholds: PackedFloat32Array = PackedFloat32Array()
 var _fade_in_s: float
 var _fade_out_s: float
@@ -58,24 +58,20 @@ func _ready() -> void:
 	_cut_s = Data.num(DATA_FILE, "music_cut_s")
 	_stalker_radius = Data.num(DATA_FILE, "music_stalker_radius_m")
 	_stalker_check_s = Data.num(DATA_FILE, "music_stalker_check_s")
-	# The drone has no threshold: it is always up.
+	# The bed has no threshold: it is always up.
 	_thresholds = PackedFloat32Array([0.0, Data.num(DATA_FILE, "music_perc_1_threat"), Data.num(DATA_FILE, "music_perc_2_threat")])
-	for layer: String in LAYERS:
-		var player := AudioStreamPlayer.new()
-		player.name = "Music_" + layer
-		player.stream = load(MUSIC_PATH % layer) as AudioStream
-		player.bus = MUSIC_BUS
-		_base_db.append(Data.num(DATA_FILE, "music_%s_volume_db" % layer))
+	for _stem: String in Data.texts(MUSIC_FILE, "stems"):
 		gains.append(0.0)
-		player.volume_db = linear_to_db(SILENT_GAIN)
-		add_child(player)
-		_players.append(player)
-	for player: AudioStreamPlayer in _players:
-		player.play()
 	Events.threat_changed.connect(set_threat)
 	Events.surge_started.connect(_on_surge_started)
 	Events.surge_ended.connect(_on_surge_ended)
 	Events.player_died.connect(_on_player_died)
+	# After the floor's own Events.floor_entered (same frame) has had its say.
+	Music.play_if_idle.call_deferred(Data.text(MUSIC_FILE, "default_run_cue"))
+
+
+func _exit_tree() -> void:
+	Music.release_layers()
 
 
 func set_threat(level: float) -> void:
@@ -87,14 +83,14 @@ func drop_out(seconds: float) -> void:
 	_drop_left = maxf(_drop_left, seconds)
 
 
-## Whether a layer should be up now (before fading), by index into LAYERS.
+## Whether a stem should be up now (before fading), by index into music.json stems.
 func layer_wanted(index: int) -> bool:
 	if dead or stalker_near or _drop_left > 0.0:
 		return false
 	return surging or threat >= _thresholds[index]
 
 
-## How many layers are audible now (gain above silence).
+## How many stems are wanted audible now (gain above silence), before Music's own fades.
 func audible_layers() -> int:
 	var count: int = 0
 	for gain: float in gains:
@@ -111,12 +107,12 @@ func _process(delta: float) -> void:
 		stalker_near = _find_close_stalker()
 	# A Stalker or a scare cuts the music fast; everything else fades.
 	var cutting: bool = stalker_near or _drop_left > 0.0
-	for i: int in _players.size():
+	for i: int in gains.size():
 		var target: float = 1.0 if layer_wanted(i) else 0.0
 		var seconds: float = _fade_in_s if target > gains[i] else (_cut_s if cutting else _fade_out_s)
 		var step: float = delta / seconds if seconds > 0.0 else 1.0
 		gains[i] = move_toward(gains[i], target, step)
-		_players[i].volume_db = _base_db[i] + linear_to_db(maxf(gains[i], SILENT_GAIN))
+	Music.set_layers(gains)
 
 
 func _find_close_stalker() -> bool:

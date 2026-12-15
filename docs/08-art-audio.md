@@ -98,6 +98,27 @@ are in [references/](references/).
 - Music is a low drone that layers in percussion as the threat meter rises, and drops out before a scare.
 - Silence is a tool: the drone cuts out when a Stalker is close.
 
+## Music (2026-12-15, Brian: "Start the music")
+
+- **One cue at a time, kept across scenes.** The `Music` autoload plays a looping cue and crossfades
+  to the next (`data/music.json crossfade_s`, or a cue's own `fade_in_s`). Cues: title, hub, one per
+  act (`act_1`..`act_4`), one per boss (`boss_1`..`boss_4`), loadout (after a boss and between acts),
+  ending (last boss down or a cleared run) and run over (death).
+- **The threat layers stay.** A run cue has three stems in step: bed, tension, danger. The player's
+  `MusicDirector` sets their gains from the threat, a surge, a close Stalker, a scare and death, as
+  before; the bed is the drone.
+- **Room for the scan.** Every stem has a notch around the ping (about 185 Hz) and nothing under
+  28 Hz, and each pulse or tracker ping ducks the music by `duck_db`.
+- **Mood per act** (first pass, all synthesized by `tools/gen_music.py`): pump halls is pipes,
+  pumps and a heartbeat, then toms; crew quarters is a detuned music box over a low hum, with
+  strings when it gets bad; survey labs is instrument hum and data blips, then an arpeggio and
+  glitches; the cavern is rock rumble, breathing and a buried choir, with slow drums that turn to
+  pounding. Boss cues drive harder in their act's key (drone, ostinato, drums, then stabs). Title
+  is a cold swelling cluster with distant bells; the hub is the lab at rest; the loadout is a
+  breather; the ending is two chords with bells and a far choir; run over is a drone and four slow
+  falling notes.
+- Every loop is seamless (checked on the decoded file: `tools/gen_music.py --check`).
+
 ## Horror sound pass (2026-12-15, the user's direction)
 
 The user asked for an eerie, deep sound: "deep dark tones in a wet and empty dark room with slight

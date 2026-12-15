@@ -9,6 +9,7 @@ your log. Anything in this file is on `main`; merge `main` into your branch to g
 | --- | --- | --- |
 | `Data` | `scripts/core/data_loader.gd` | Tuning from `data/*.json`. `Data.num(file, "a.b")`, `integer`, `flag`, `text`, `color`, `floats`, `list`, `section`, `has_value`, `reload()`. A missing key is a `push_error`, never a silent default. |
 | `Events` | `scripts/core/event_bus.gd` | Signal bus for anything that crosses systems (below). |
+| `Music` | `scripts/audio/music.gd` | The game's music, kept across scene changes (`data/music.json`). `play(cue, fade_s)`, `stop()`, `play_if_idle(cue)`, `set_layers(gains)` / `release_layers()` (MusicDirector sets a run cue's stem gains), `cue`, `duck`, `current_deck()`, `audible_stems()`. Picks its own cue from the scene, `floor_entered`, a boss's `enemy_killed`, `loadout_opened` and `run_ended`; ducks under `pulse_emitted` and `tracker_pinged`. |
 | `GameState` | `scripts/core/game_state.gd` | Run state (`run_state`, `is_in_run()`, `start_run()`, `begin_run()`, `end_run()`, `return_to_hub()`), meta save (`meta`, `user://meta.json`; key `story_upgrades` holds the story upgrade ids kept between runs), `debug_reveal`, `selected_character` (a key of `data/characters.json`, default `"warden_7"`). |
 
 ## Events signals
