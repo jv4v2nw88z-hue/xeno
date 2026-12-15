@@ -5,7 +5,9 @@ extends XenoTestScene
 ## without them plays what it played before.
 ##  - Enemies (EnemyAnimator, data/enemy_models.json animator): a hit plays flinch once per cooldown;
 ##    a boss's attack_started plays that attack's own clip (slam, erupt), or attack when the model
-##    has none, and a wind-up with no signal still plays attack; woke plays wake.
+##    has none, and a wind-up with no signal still plays attack; woke plays wake. The Meshy
+##    Drifter's corpse plays death_blast instead of death at corpse.death_variants' chance, and
+##    it strikes with attack or attack_original by animator.clip_mix's weights.
 ##  - Characters (CharacterRig skinned mode, data/models.json skinned_extras): strafing left and
 ##    right, backing off and the stairs use their clips (the walk without them); a hit plays
 ##    Hit_Flinch once; an ability plays its clip with the arms left to it, and a hit doesn't cut it
@@ -25,6 +27,9 @@ const SPARE_S: float = 0.2
 const WALK_MPS: float = 1.2
 const HIT_AMOUNT: float = 1.0
 const ENEMY_SPOT := Vector3(20.0, 0.0, -20.0)
+## Random rolls for the death variant's share, and how far the share may land from its chance.
+const DEATH_ROLLS: int = 4000
+const DEATH_SHARE_SLACK: float = 0.04
 const BOSS_SPOT := Vector3(-20.0, 0.0, -20.0)
 ## Stand-in character clips: name -> the clip it copies.
 const CHARACTER_CLIPS: Dictionary = {
@@ -38,6 +43,8 @@ var _player: Player
 
 func run_checks() -> void:
 	await _check_enemy_flinch()
+	_check_death_variant()
+	await _check_attack_mix()
 	await _check_boss_clips()
 	await _check_character()
 
@@ -96,6 +103,60 @@ func _check_enemy_flinch() -> void:
 	check(meshy_animator.flinches_played == 1 and meshy_animator.current == EnemyAnimator.FLINCH,
 		"the Meshy Drifter flinches with its own clip")
 	meshy.queue_free()
+
+
+func _check_death_variant() -> void:
+	var meshy_path: String = "res://assets/models/enemies/enemy_drifter_meshy.tscn"
+	var variant: Dictionary = Data.section("enemy_models", "corpse.death_variants.enemy_drifter_meshy")
+	var chance: float = variant["chance"]
+	check(EnemyCorpse.pick_death_clip(meshy_path, chance * 0.5) == &"death_blast", "a low roll picks death_blast")
+	check(EnemyCorpse.pick_death_clip(meshy_path, minf(chance + 0.01, 0.99)) == &"death", "a high roll picks death")
+	check(EnemyCorpse.pick_death_clip("res://assets/models/enemies/enemy_drifter.tscn", 0.0) == &"death",
+		"a model with no variant always picks death")
+	var blasts: int = 0
+	for i: int in DEATH_ROLLS:
+		if EnemyCorpse.pick_death_clip(meshy_path, randf()) == &"death_blast":
+			blasts += 1
+	var share: float = float(blasts) / DEATH_ROLLS
+	check(absf(share - chance) < DEATH_SHARE_SLACK, "death_blast plays about %d%% of the time (%.1f%%)" % [roundi(chance * 100.0), share * 100.0])
+	# A real corpse with the chance forced each way plays the clip it picked.
+	for forced: float in [1.0, 0.0]:
+		variant["chance"] = forced
+		var model := (load(meshy_path) as PackedScene).instantiate() as Node3D
+		add_child(model)
+		var corpse := EnemyCorpse.new()
+		add_child(corpse)
+		corpse.setup(model, null, 0, 0.0)
+		var want: StringName = &"death_blast" if forced > 0.0 else &"death"
+		var anim: AnimationPlayer = EnemyAnimator.find_player(corpse.model)
+		check(corpse.clip == want and anim.current_animation == want, "corpse plays %s at chance %.0f" % [want, forced])
+		corpse.queue_free()
+		model.queue_free()
+	variant["chance"] = chance
+
+
+func _check_attack_mix() -> void:
+	var enemy: Enemy = _spawn_enemy(DRIFTER_SCENE, ENEMY_SPOT)
+	await wait_physics_frames(SETTLE_FRAMES)
+	var animator := enemy.get_node("Animator") as EnemyAnimator
+	var weights: Dictionary = Data.section("enemy_models", "animator.clip_mix.enemy_drifter_meshy.attack")
+	var share: float = float(weights["attack"]) / (float(weights["attack"]) + float(weights["attack_original"]))
+	check(animator.start_clip_for(EnemyAnimator.ATTACK, share * 0.5) == &"attack", "a low roll strikes with attack")
+	check(animator.start_clip_for(EnemyAnimator.ATTACK, minf(share + 0.01, 0.99)) == &"attack_original",
+		"a high roll strikes with attack_original")
+	var firsts: int = 0
+	for i: int in DEATH_ROLLS:
+		if animator.start_clip_for(EnemyAnimator.ATTACK, randf()) == &"attack":
+			firsts += 1
+	var got: float = float(firsts) / DEATH_ROLLS
+	check(absf(got - share) < DEATH_SHARE_SLACK, "attack plays about %d%% of strikes (%.1f%%)" % [roundi(share * 100.0), got * 100.0])
+	check(animator.start_clip_for(EnemyAnimator.MOVE, 0.0) == &"move_original", "a state with no mix keeps its clip choice")
+	enemy.state = Enemy.State.WINDUP
+	await wait_physics_frames(2)
+	var anim: AnimationPlayer = EnemyAnimator.find_player(enemy.get_node("Model") as Node3D)
+	check(animator.last_clip in [&"attack", &"attack_original"] and anim.current_animation == animator.last_clip,
+		"a wind-up plays one of the two strikes (%s)" % animator.last_clip)
+	enemy.queue_free()
 
 
 func _check_boss_clips() -> void:

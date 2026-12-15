@@ -19,11 +19,19 @@
     "clip_choice": {
       "_doc": "Per model scene (file name without .tscn): state clip -> the model's clip that plays for it, used only when the model has it. The Meshy Drifter has two of each: move (a small shuffle) and move_original (a hunched lurch, reads better from above), attack (an overhead swing over 0.9 s, fits the 0.7 s wind-up) and attack_original (a slower swipe over 1.5 s).",
       "enemy_drifter_meshy": { "move": "move_original", "attack": "attack" }
+    },
+    "clip_mix": {
+      "_doc": "Per model scene (file name without .tscn): state clip -> {model clip: weight}; one is picked by weight each time that state's clip starts (only clips the model has). The Meshy Drifter's two strikes: attack (overhead swing, 0.9 s) and attack_original (slower swipe, 1.5 s).",
+      "enemy_drifter_meshy": { "attack": { "attack": 0.5, "attack_original": 0.5 } }
     }
   },
   "corpse": {
     "snapshot_at": [0.35, 0.7, 1.0],
     "snapshot_points_mult": 0.7,
-    "linger_s": 0.3
+    "linger_s": 0.3,
+    "death_variants": {
+      "_doc": "Per model scene (file name without .tscn): another death clip and the chance (0 to 1) that it plays instead of death. The Meshy Drifter's death_blast is a body thrown back by a blast.",
+      "enemy_drifter_meshy": { "clip": "death_blast", "chance": 0.3 }
+    }
   }
 }
