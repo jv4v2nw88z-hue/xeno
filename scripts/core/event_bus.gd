@@ -108,3 +108,9 @@ signal camera_shake_requested(strength: float, duration_s: float)
 ## emits; the run scene ends the floor).
 @warning_ignore("unused_signal")
 signal floor_completed(floor_id: String)
+## The player starts going down the stairs from one floor to the next (RunScene emits).
+@warning_ignore("unused_signal")
+signal floor_transition_started(from_id: String, to_id: String)
+## The player is on a floor and in control: at run start and at the bottom of each descent (RunScene emits).
+@warning_ignore("unused_signal")
+signal floor_entered(floor_id: String)

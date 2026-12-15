@@ -51,6 +51,7 @@ func _ready() -> void:
 			enemy.global_position = level.call(SPAWN_METHOD, ENEMY_SPAWNS[enemy_name])
 	Events.floor_completed.connect(_on_floor_completed)
 	GameState.begin_run()
+	Events.floor_entered.emit(current_floor_id())
 
 
 ## The floor id of the Level now in place ("" for a level that isn't a FloorLevel).
@@ -86,6 +87,7 @@ func _go_to_floor(floor_id: String) -> void:
 			cloud.call(CLEAR_METHOD)
 	_changing_floor = false
 	floor_loaded.emit(floor_id)
+	Events.floor_entered.emit(floor_id)
 
 
 ## Frees the Level and puts floor `floor_id` in its place (same name, same child index).

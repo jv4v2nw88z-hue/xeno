@@ -127,6 +127,13 @@ for the short cooldown; `on_pulse_fired()` spends the Overclock charge instead o
 `Marker3D` named `PlayerSpawn` (like `GreyBoxLevel`). Agent 5's run scene loads the floor and places
 the player there. The interact point reads the `interact` input itself and emits
 `Events.objective_completed(id)`. Navigation maps sync a few physics frames after a floor loads (Godot 4.8), so path requests in the first frames come back empty; wait for `NavigationServer3D.map_changed` or a few frames.
+**Floor transition and objective HUD** (ruling 2026-12-14, the user's direction):
+- `Events.floor_transition_started(from_id, to_id)` and `Events.floor_entered(floor_id)`. RunScene emits both. `floor_entered` fires at run start and when a descent ends; the minimap and objective line re-read the floor then.
+- **Stairs:** each floor's `ExitZone` (group `exit_zone`) sits at the head of a down staircase. A floor's `PlayerSpawn` is at the foot of its arrival stairs.
+- **Objective target:**
+  - Until `Events.objective_completed` fires for the floor's objective, the target is the floor's `interact_point` (or the keycard: group `pickup` under `Objectives`) / `objective_spot`.
+  - After that, the target is the `exit_zone`.
+  - A live node in group `boss` overrides both (future).
 
 ## Input actions
 
