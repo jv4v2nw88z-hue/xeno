@@ -82,8 +82,12 @@ func run_checks() -> void:
 	check(lit == 1, "exactly one action row is lit in hazard stripes (%d)" % lit)
 	var pool := _hub.find_child("PoolPlate", true, false) as Control
 	check(pool != null and pool.visible and pool.theme_type_variation == UiTheme.HAZARD_PANEL, "the BASE tab shows the pool plate")
-	check(_hub.find_child("Room", true, false) is UiDerelictRoom, "the hub stands in the derelict room")
 	var preview: HubLookPreview = _hub.preview
+	var in_lab: bool = Data.flag("hub", "ui.lab_room")
+	if in_lab:
+		check(preview != null and preview.room_mode and preview.room is LabRoom, "the hub stands in the 3D lab")
+	else:
+		check(_hub.find_child("Room", true, false) is UiDerelictRoom, "the hub stands in the derelict room")
 	check(preview != null and preview.capsule != null and preview.capsule.get_node_or_null("Glass") is MeshInstance3D,
 		"the character stands in a glass capsule")
 	var outlined: int = 0
@@ -93,7 +97,10 @@ func run_checks() -> void:
 				var mat: Material = mi.get_active_material(i)
 				if mat != null and mat.next_pass == ToonStyle.model_outline():
 					outlined += 1
-	check(outlined == 0, "the capsule model has no ink outline pass (it would blank the model out; %d left)" % outlined)
+	if in_lab:
+		check(outlined > 0, "in the lab the model keeps its ink outline (the viewport is opaque)")
+	else:
+		check(outlined == 0, "the capsule model has no ink outline pass (it would blank the model out; %d left)" % outlined)
 
 	# The art follows the sensor palette.
 	for palette: String in SensorPalette.names():

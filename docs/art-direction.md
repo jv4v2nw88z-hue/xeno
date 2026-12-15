@@ -185,6 +185,31 @@ biome; the infection does **not** build up or spread act by act (Brian, Dec 15).
 - Characters in an action pose: always A-pose for rigging.
 - Over-budget files: remesh in Meshy rather than decimating hard later.
 
+## Hub and title lab (Dec 15, reference `docs/references/hub-reference.jpg`)
+
+The hub and the title stand in one 3D room, the derelict lab (`LabRoom`, `data/lab.json`): metal
+walls with a rust panel grid, beams, ribs, CRTs with green code rain, server racks, desks, pipes,
+sagging cable bundles, crates and barrels, and the hexagonal glass pod. The hub puts the chosen
+character in the pod; the title puts WARDEN-7 in front of it.
+
+- **Inked comic look.** On Forward+ a full-screen ink pass (`InkPost`, `shaders/ink_post.gdshader`,
+  `data/lab.json ink`) draws black lines where depth or normals jump, darkens with grime noise and a
+  vignette; it only darkens, so the pod glass stays see-through. Other renderers fall back to the
+  per-model ink outline. Painted bands come from the toon shading; grade (saturation, contrast) and
+  fog from `data/lab.json environment`.
+- **Palette:** the room paints in `data/lab.json paint` are the Station colours above, pushed toward
+  green-grey; rust panels every third panel; hazard yellow only on the pod bands.
+- **Pod:** six-sided bolted plinth and lid with hazard bands, six corner posts, clear glass with
+  fresnel edges and faint falling code, two holo rings, green glow from the floor and the lid.
+- **Panels (2D):** heavy steel frames with bolts at the corners and rivets along the edges, thick
+  slime drips at the corners and a few elsewhere, faint code falling behind the tinted glass
+  (`data/ui.json grunge.frame`).
+- **Fonts:** Xeno Block (bold condensed, `assets/fonts/xeno_sensor_block.ttf`) for titles, headers and
+  buttons; Xeno Sensor for body text. The XENO logo is heavy block letters with glitch bands and scan
+  gaps (`tools/gen_logo.py`).
+- **Meshy props:** prompts in [meshy-prompts/lab-room.md](meshy-prompts/lab-room.md); each drops in by
+  path and replaces every stand-in of its kind.
+
 ## Budgets
 
 From `data/meshy.json categories` and [meshy-remake-plan.md](meshy-remake-plan.md).

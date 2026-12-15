@@ -1,8 +1,8 @@
 class_name TitleStage
 extends SubViewportContainer
-## The title screen's 3D backdrop (docs/title-scene.md): WARDEN-7 stands guard in a dark pump hall
-## built from the level kit, lit by one flickering tube light behind him and a red warning beacon
-## turning on the back wall. His lidar puck sweeps the room in green points, and every few seconds
+## The title screen's 3D backdrop (docs/title-scene.md): WARDEN-7 stands guard in the derelict lab
+## the hub shares (LabRoom, data/lab.json), in front of the glowing pod, lit by one flickering tube
+## light above him and a red warning beacon turning on the back wall, all inked by InkPost. His lidar puck sweeps the room in green points, and every few seconds
 ## a pulse rings out from his head and paints the whole hall; a Drifter waiting in the far corner
 ## shows only as red points. The camera drifts slowly. Its own 3D world in a SubViewport, so it
 ## never touches a run's scene, groups or point cloud.
@@ -45,6 +45,8 @@ var beacon_light: SpotLight3D
 ## The node the beacon's spot turns on (about its upright axis).
 var beacon_spinner: Node3D
 var lidar: TitleLidar
+## The shared lab the stage stands in.
+var lab: LabRoom
 ## Row id -> the piece's root node.
 var pieces: Dictionary = {}
 var pulse_count: int = 0
@@ -165,26 +167,9 @@ func _physics_process(delta: float) -> void:
 
 # --- building ---------------------------------------------------------------------------------
 
+## The shared lab's environment (fog, glow, grade; data/lab.json environment).
 func _build_environment() -> void:
-	var e: String = KEY + "environment."
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Data.color(TITLE_FILE, e + "background")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Data.color(TITLE_FILE, e + "ambient_color")
-	env.ambient_light_energy = Data.num(TITLE_FILE, e + "ambient_energy")
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	env.fog_enabled = true
-	env.fog_light_color = Data.color(TITLE_FILE, e + "fog_color")
-	env.fog_density = Data.num(TITLE_FILE, e + "fog_density")
-	env.glow_enabled = true
-	env.glow_intensity = Data.num(TITLE_FILE, e + "glow_intensity")
-	env.glow_bloom = Data.num(TITLE_FILE, e + "glow_bloom")
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	var holder := WorldEnvironment.new()
-	holder.name = "Environment"
-	holder.environment = env
-	world_root.add_child(holder)
+	world_root.add_child(LabRoom.make_environment())
 
 
 ## One cel-shaded flat material per paint name in stage.paint, shared by every placeholder.
@@ -201,12 +186,11 @@ func _build_paints() -> void:
 		_paints[key] = mat
 
 
-## The floor: one slab under the whole hall, so the sweep paints a floor and the lights pool on it.
+## The room: the shared derelict lab (LabRoom, data/lab.json), with collision so the lidar paints
+## its walls, desks, racks and the pod.
 func _build_room() -> void:
-	var size: Vector3 = _vec3(KEY + "room.floor_size_m")
-	var floor_body: StaticBody3D = _primitive_body("Floor", _box(size), _box_shape(size), "floor")
-	floor_body.position = _vec3(KEY + "room.floor_center")
-	world_root.add_child(floor_body)
+	lab = LabRoom.new(true)
+	world_root.add_child(lab)
 
 
 ## Builds one stage.pieces row (format in this script's header) and returns its root, or null.
@@ -330,6 +314,8 @@ func _build_camera() -> void:
 	_camera_base = _vec3(c + "position")
 	_look_base = _vec3(c + "look_at")
 	camera.current = true
+	if InkPost.available():
+		camera.add_child(InkPost.new())
 	_drift_camera()
 
 

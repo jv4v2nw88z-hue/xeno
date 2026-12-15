@@ -80,9 +80,13 @@
     "min_value": 0.45
   },
   "preview": {
-    "_doc": "The turning look preview in the hub's character select (HubLookPreview): the character standing in a glowing glass capsule (docs/references/hub-reference.png). Sizes in pixels, metres and degrees; not tuning that affects play. look_at_height_m: where the camera aims. capsule: radius_m / height_m of the glass; base_height_m / cap_height_m: the steel plinth and lid; ring_height_m: their hazard-striped bands; rim_m: how far plinth and lid stick out past the glass. glow_*: the green light inside, near the top. glass: shaders/ui_capsule_glass.gdshader uniforms. Colours from the theme (steel, slime, code, hazard).",
+    "_doc": "The turning look preview in the hub's character select (HubLookPreview): the character standing in a glowing glass capsule (docs/references/hub-reference.png). Sizes in pixels, metres and degrees; not tuning that affects play. look_at_height_m: where the camera aims. capsule: radius_m / height_m of the glass; base_height_m / cap_height_m: the steel plinth and lid; ring_height_m: their hazard-striped bands; rim_m: how far plinth and lid stick out past the glass. glow_*: the green light inside, near the top. glass: shaders/ui_capsule_glass.gdshader uniforms. room_*: the hub's full-screen lab (HubLookPreview room mode): how fast the character turns in the pod, and a key light offset from the pod toward the camera. Colours from the theme (steel, slime, code, hazard).",
     "size_px": [540, 920],
     "turn_deg_s": 40.0,
+    "room_turn_deg_s": 14.0,
+    "room_key_energy": 2.4,
+    "room_key_range_m": 5.0,
+    "room_key_offset_m": [-0.9, 2.1, -2.0],
     "camera_distance_m": 4.1,
     "camera_height_m": 1.5,
     "camera_fov_deg": 50.0,

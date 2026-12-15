@@ -20,6 +20,7 @@ agents never call the Meshy API or spend credits.
 | THE ARRAY (Act 3) | [boss-array.md](boss-array.md) | P2, look not confirmed |
 | THE DEEP (Act 4) | [boss-deep.md](boss-deep.md) | P3, look not confirmed |
 | Title scene (WARDEN-7 `Title_Idle`, turbine, tube light, beacon) | [title-scene.md](title-scene.md) | Do first for the title |
+| Lab room props (hex pod, CRT, rack, desk, crate, barrel, junction box) | [lab-room.md](lab-room.md) | Hub and title backdrop; pod first |
 
 **Weapons, the scanner, props and pickups need no animation clips:** recoil, the shotgun pump, the
 reload, the scanner spinner and every spin are moved in code. Their prompts are in

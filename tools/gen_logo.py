@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the XENO logo (assets/ui/logo.svg) and the app icon (assets/ui/icon.svg) from the Xeno
-Sensor glyph strokes (tools/gen_font.py), widened and cut by thin horizontal scan gaps so the letters
-read like a lidar scan. White on transparent: the game tints it (TitleScreen, shaders/ui_logo_scan).
+Sensor glyph strokes (tools/gen_font.py): heavy chunky letters, sliced into horizontal bands with a few
+bands knocked sideways (a glitch, like a bad scan) and thin scan gaps. White on transparent: the game tints it (TitleScreen, shaders/ui_logo_scan).
 Own work, CC0. Usage: python3 tools/gen_logo.py   (needs shapely)
 """
 from pathlib import Path
@@ -14,13 +14,15 @@ import gen_font
 
 OUT = Path(__file__).resolve().parent.parent / "assets" / "ui"
 WORD = "XENO"
-UNIT_X = 46.0       # px per glyph grid unit across (wider than the font: a display face)
-UNIT_Y = 38.0       # px per grid unit up
-STROKE = 30.0
-LETTER_GAP = 70.0
-SCAN_STEP = 19.0    # a scan gap every SCAN_STEP px
-SCAN_GAP = 3.0
+UNIT_X = 44.0       # px per glyph grid unit across (wider than the font: a display face)
+UNIT_Y = 40.0       # px per grid unit up
+STROKE = 50.0       # heavy pen: chunky letters
+LETTER_GAP = 96.0   # more than STROKE, or neighbouring letters touch
+SCAN_STEP = 26.0    # a scan gap every SCAN_STEP px
+SCAN_GAP = 2.5
 MARGIN = 40.0
+# Glitch bands: (top, bottom) as shares of the letter height, and how far each slides (px).
+GLITCH_BANDS = [(0.2, 0.26, 14.0), (0.55, 0.6, -18.0), (0.83, 0.86, 8.0)]
 
 
 def letter(ch: str):
@@ -55,6 +57,16 @@ def scan_cut(shape, top: float, bottom: float):
     return shape.difference(unary_union(gaps))
 
 
+def glitch(shape, top: float, bottom: float):
+    """Slides a few horizontal bands of `shape` sideways."""
+    h = bottom - top
+    out = shape
+    for a, b, dx in GLITCH_BANDS:
+        band = box(-1e4, top + a * h, 1e4, top + b * h)
+        out = unary_union([out.difference(band), translate(shape.intersection(band), dx, 0.0)])
+    return out
+
+
 def build_logo() -> None:
     parts = []
     x = 0.0
@@ -65,6 +77,7 @@ def build_logo() -> None:
     minx, miny, maxx, maxy = word.bounds
     word = translate(word, MARGIN - minx, MARGIN - miny)
     h = maxy - miny
+    word = glitch(word, MARGIN, MARGIN + h)
     word = scan_cut(word, MARGIN, MARGIN + h)
     w = maxx - minx + MARGIN * 2
     total_h = h + MARGIN * 2
