@@ -11,6 +11,8 @@ extends Node3D
 ## reload_s; firing on an empty magazine starts a reload on its own, or clicks dry if the reserve is
 ## empty too. add_ammo() (ammo boxes) refills the reserve up to reserve_max.
 ## Tuning: data/weapons.json (one entry per weapon id); tracer look in data/view.json.
+## Run upgrades (RunUpgrades, data/mods.json) multiply damage, reload time and the fire interval
+## through set_upgrade_mults(); the multipliers stay when another weapon is loaded.
 
 signal shot_fired(from: Vector3, to: Vector3, hit_enemy: bool)
 signal reload_started(seconds: float)
@@ -59,6 +61,10 @@ var reserve: int = 0
 ## Seconds left on the reload now under way (0 if none).
 var reload_left: float = 0.0
 var dry_fires: int = 0
+## Multipliers the run's upgrades put on every weapon (1.0 = none; set_upgrade_mults()).
+var damage_mult: float = 1.0
+var reload_mult: float = 1.0
+var fire_interval_mult: float = 1.0
 
 var _impact_points: int
 var _impact_spread: float
@@ -121,10 +127,24 @@ func load_weapon(id: String) -> void:
 		_shot_stream = load(SOUND_PATH % Data.text(DATA_FILE, key + "sound")) as AudioStream
 	if _shot_audio != null:
 		_shot_audio.stream = _shot_stream
+	damage *= damage_mult
+	reload_time *= reload_mult
+	fire_interval *= fire_interval_mult
 	# A fresh weapon comes loaded, with its starting reserve.
 	magazine = magazine_size
 	reserve = mini(Data.integer(DATA_FILE, key + "reserve_start"), reserve_max)
 	reload_left = 0.0
+
+
+## Sets the run upgrades' multipliers. Each stat is divided by the old multiplier and times the new
+## one, so other changes to it (a perk, a buff) stay.
+func set_upgrade_mults(new_damage: float, new_reload: float, new_fire_interval: float) -> void:
+	damage = damage / damage_mult * new_damage
+	reload_time = reload_time / reload_mult * new_reload
+	fire_interval = fire_interval / fire_interval_mult * new_fire_interval
+	damage_mult = new_damage
+	reload_mult = new_reload
+	fire_interval_mult = new_fire_interval
 
 
 func is_reloading() -> bool:

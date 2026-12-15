@@ -13,7 +13,10 @@ extends Node
 ##   Effects: the stat keys of every held level multiply onto the player's own PulseEmitter
 ##     (range, wave speed, cooldown, wall dot lifetime) and PassiveSweep (radius); the auto
 ##     scanner, the echo and the ghost trail are child nodes (AutoScanner, PulseEcho, GhostTrail);
-##     ricochet and heatmap are fields on the player's PulseEmitter. The HUD list of held upgrades
+##     ricochet and heatmap are fields on the player's PulseEmitter. Weapon stats (damage, reload,
+##     fire interval) go to the player's Gun (Gun.set_upgrade_mults, kept across weapon swaps); move
+##     speed and max health to the Player, as ratios over what was applied before, so hub and
+##     character modifiers stay. A max health raise heals what it adds. The HUD list of held upgrades
 ##     (UpgradeList) and the safe room rest (SafeRoom) are children too.
 ## Death loses the picked upgrades (a new run scene starts empty); story ones stay.
 
@@ -35,6 +38,11 @@ const STAT_WAVE: String = "wave_speed_mult"
 const STAT_COOLDOWN: String = "cooldown_mult"
 const STAT_LIFETIME: String = "dot_lifetime_mult"
 const STAT_SWEEP: String = "sweep_radius_mult"
+const STAT_DAMAGE: String = "damage_mult"
+const STAT_RELOAD: String = "reload_mult"
+const STAT_FIRE_INTERVAL: String = "fire_interval_mult"
+const STAT_MOVE: String = "move_speed_mult"
+const STAT_HEALTH: String = "max_health_mult"
 const NO_PICK_INDEX: int = -1
 
 ## 0: a random seed each run. Anything else: the same picks every run (tests, playtests).
@@ -66,6 +74,9 @@ var screen: UpgradePickScreen
 
 ## Base stats of the player's emitter and sweep before any upgrade.
 var _base: Dictionary = {}
+## The move speed and max health multipliers last put on the player (apply() changes by the ratio).
+var _applied_move: float = 1.0
+var _applied_health: float = 1.0
 ## Story banners waiting for the next floor: [title, text].
 var _banners: Array[PackedStringArray] = []
 
@@ -173,14 +184,14 @@ func choose_offer(index: int) -> bool:
 	if current_offers.is_empty():
 		return false
 	if index == NO_PICK_INDEX:
-		_finish_pick()
+		_finish_pick(NO_PICK_INDEX)
 		return true
 	if index < 0 or index >= current_offers.size():
 		return false
 	var offer: Dictionary = current_offers[index]
 	levels[offer[UpgradeRules.OFFER_ID]] = int(offer[UpgradeRules.OFFER_LEVEL])
 	picks_taken += 1
-	_finish_pick()
+	_finish_pick(index)
 	apply()
 	return true
 
@@ -205,6 +216,10 @@ func apply() -> void:
 	emitter.dot_lifetime = float(_base["dot_lifetime"]) * UpgradeRules.stat_mult(levels, STAT_LIFETIME)
 	if sweep != null:
 		sweep.radius_m = float(_base["sweep_radius_m"]) * UpgradeRules.stat_mult(levels, STAT_SWEEP)
+	if player.gun != null:
+		player.gun.set_upgrade_mults(UpgradeRules.stat_mult(levels, STAT_DAMAGE),
+			UpgradeRules.stat_mult(levels, STAT_RELOAD), UpgradeRules.stat_mult(levels, STAT_FIRE_INTERVAL))
+	_apply_body()
 	auto_scanner.set_level(level_of(AUTO_SCANNER_ID))
 	echo.set_level(level_of(ECHO_ID))
 	ghost_trail.set_level(level_of(GHOST_TRAIL_ID))
@@ -216,6 +231,21 @@ func apply() -> void:
 	build_changed.emit()
 
 
+## Move speed and max health: by the ratio to what was applied before. Raising max health heals the
+## health it adds; lowering it (an upgrade dropped) keeps health under the new max.
+func _apply_body() -> void:
+	var move: float = UpgradeRules.stat_mult(levels, STAT_MOVE)
+	player.move_speed = player.move_speed / _applied_move * move
+	_applied_move = move
+	var health_mult: float = UpgradeRules.stat_mult(levels, STAT_HEALTH)
+	var old_max: float = player.max_health
+	player.max_health = old_max / _applied_health * health_mult
+	_applied_health = health_mult
+	if player.max_health > old_max and not player.dead:
+		player.health += player.max_health - old_max
+	player.health = minf(player.health, player.max_health)
+
+
 func _refresh_hud_list() -> void:
 	if hud_list != null:
 		hud_list.show_build(levels, story)
@@ -223,9 +253,10 @@ func _refresh_hud_list() -> void:
 			hud_list.visible = false
 
 
-func _finish_pick() -> void:
+## `chosen`: the offer taken (its card flies to the HUD list), or NO_PICK_INDEX.
+func _finish_pick(chosen: int) -> void:
 	current_offers = []
-	screen.close_pick()
+	screen.close_pick(chosen)
 
 
 func _on_screen_picked(index: int) -> void:
@@ -262,7 +293,7 @@ func _on_run_ended(_summary: Dictionary) -> void:
 	pick_pending = false
 	_banners.clear()
 	if not current_offers.is_empty():
-		_finish_pick()
+		_finish_pick(NO_PICK_INDEX)
 
 
 func _find_player() -> Player:
