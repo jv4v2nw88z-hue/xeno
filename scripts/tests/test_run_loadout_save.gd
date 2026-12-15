@@ -26,6 +26,8 @@ const DATA_HELD: int = 41
 const KILLS: int = 9
 const SETTLE_FRAMES: int = 10
 const OPEN_FRAMES: int = 4
+## Health that may come back (regeneration) in the few frames before the screen opens.
+const HEALTH_SLACK: float = 5.0
 const CHARACTERS_FILE_KEY: String = "characters"
 
 var _run: RunScene
@@ -111,16 +113,19 @@ func run_checks() -> void:
 	check(not GameState.has_saved_run() and GameState.selected_character == CHARACTER and GameState.heat_level == HEAT
 		and GameState.last_scene_request == GameState.RUN_SCENE,
 		"the save is used up, its character and heat are back, and the run scene is asked for")
+	# Checked as soon as the run scene is ready, before a physics frame lets the player pick
+	# anything up on the new floor.
 	_run = _add_run(load(GameState.RUN_SCENE) as PackedScene)
-	await wait_physics_frames(SETTLE_FRAMES)
 	player = _run.get_node("Player") as Player
 	upgrades = RunSave.find_upgrades(_run)
 	check(_run.current_floor_id() == NEXT_FLOOR and ActRules.current_act == 2 and _resumed == [NEXT_FLOOR],
 		"the resumed run starts on %s in Act 2 (Events.run_resumed)" % NEXT_FLOOR)
 	check(GameState.run_state == GameState.RunState.RUNNING and player.character_id == CHARACTER, "it runs, as %s" % CHARACTER)
-	check(is_equal_approx(player.health, health) and player.gun.magazine == magazine and player.gun.reserve == reserve
-		and player.power_ups.decoys == decoys,
-		"health %.0f, ammo %d + %d and %d decoys are kept" % [player.health, player.gun.magazine, player.gun.reserve, player.power_ups.decoys])
+	# Against the save itself: health can tick up between the snapshot above and the save.
+	var kept: Dictionary = save[RunSave.KEY_PLAYER]
+	check(is_equal_approx(player.health, float(kept["health"])) and absf(player.health - health) < HEALTH_SLACK
+		and player.gun.magazine == magazine and player.gun.reserve == reserve and player.power_ups.decoys == decoys,
+		"health %.0f, ammo %d + %d and %d decoys are kept (saved %.0f, %d + %d, %d)" % [player.health, player.gun.magazine, player.gun.reserve, player.power_ups.decoys, health, magazine, reserve, decoys])
 	check(upgrades.levels.get(PICKED, 0) == 1 and Array(upgrades.story) == Array(story_ids)
 		and upgrades.next_pick_at == next_pick_at and upgrades.floors_cleared == cleared,
 		"the picked upgrade, the story upgrade and the pick counters are kept")
@@ -128,7 +133,9 @@ func run_checks() -> void:
 	check(int(stats["data"]) > DATA_HELD and GameState.run_data == int(stats["data"]) and GameState.run_kills == KILLS
 		and _run.floors_cleared == int(save[RunSave.KEY_FLOORS_CLEARED]) and _run.floors_cleared > 0,
 		"salvaged data (%d, with the floor and act bonus), kills and floors cleared are kept" % GameState.run_data)
-	check(not _run.loadout.is_open() and not get_tree().paused, "no loadout screen on the way in")
+	await wait_physics_frames(SETTLE_FRAMES)
+	check(not _run.loadout.is_open() and not get_tree().paused and GameState.run_state == GameState.RunState.RUNNING,
+		"no loadout screen on the way in, and the run goes on")
 
 	check(not RunSave.is_valid({RunSave.KEY_VERSION: RunSave.VERSION, RunSave.KEY_FLOOR: "no_such_floor", RunSave.KEY_CHARACTER: CHARACTER})
 		and not RunSave.is_valid({RunSave.KEY_VERSION: 0, RunSave.KEY_FLOOR: NEXT_FLOOR, RunSave.KEY_CHARACTER: CHARACTER}),
