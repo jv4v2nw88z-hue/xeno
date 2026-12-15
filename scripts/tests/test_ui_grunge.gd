@@ -86,6 +86,14 @@ func run_checks() -> void:
 	var preview: HubLookPreview = _hub.preview
 	check(preview != null and preview.capsule != null and preview.capsule.get_node_or_null("Glass") is MeshInstance3D,
 		"the character stands in a glass capsule")
+	var outlined: int = 0
+	if preview != null and preview.rig != null:
+		for mi: MeshInstance3D in preview.rig.meshes():
+			for i: int in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+				var mat: Material = mi.get_active_material(i)
+				if mat != null and mat.next_pass == ToonStyle.model_outline():
+					outlined += 1
+	check(outlined == 0, "the capsule model has no ink outline pass (it would blank the model out; %d left)" % outlined)
 
 	# The art follows the sensor palette.
 	for palette: String in SensorPalette.names():

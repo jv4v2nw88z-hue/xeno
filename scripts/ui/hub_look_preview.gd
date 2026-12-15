@@ -159,6 +159,36 @@ func _show_model() -> void:
 		rig.build(PlayerAvatar._rig_id(character), weapon, CharacterRig._vec(Data.floats(CharacterRig.DATA_FILE, "default_mount_m")))
 	rig.wear_look(ShopRules.look(GameState.meta, character))
 	rig.set_silhouette(not CharacterUnlocks.is_unlocked(character))
+	_drop_ink_outlines()
+
+
+## The ink outline pass (ToonStyle) blanks the model out of this see-through viewport (the room
+## shows where the model should be), so the preview wears the cel shading without the outline: each
+## mesh gets its own copy with outline-free copies of its materials, and each override (outfit,
+## skin) its own copy too, so which surfaces are painted is unchanged. In game the outline stays.
+func _drop_ink_outlines() -> void:
+	var ink: Material = ToonStyle.model_outline()
+	for mi: MeshInstance3D in rig.meshes():
+		if mi.mesh == null:
+			continue
+		var copied: Mesh = null
+		for i: int in mi.mesh.get_surface_count():
+			var own: Material = mi.mesh.surface_get_material(i)
+			if own != null and own.next_pass == ink:
+				if copied == null:
+					copied = mi.mesh.duplicate() as Mesh
+				copied.surface_set_material(i, _without_outline(own))
+			var shown: Material = mi.get_surface_override_material(i)
+			if shown != null and shown.next_pass == ink:
+				mi.set_surface_override_material(i, _without_outline(shown))
+		if copied != null:
+			mi.mesh = copied
+
+
+func _without_outline(mat: Material) -> Material:
+	var out: Material = mat.duplicate()
+	out.next_pass = null
+	return out
 
 
 func _build_capsule() -> void:
