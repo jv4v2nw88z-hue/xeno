@@ -18,7 +18,8 @@ const NAV_SNAP_M: float = 0.6
 const WORLD_MASK: int = 1
 const RAY_HEIGHT_M: float = 0.9
 const TOLERANCE_M: float = 0.05
-## Where the door test ray starts, north of the locked exit in the exit corridor.
+## Where the door test ray starts: north of the locked exit, in the safe room (the exit corridor runs
+## north from the Valve room since the stairs down went in north of the safe room).
 const DOOR_RAY_BACK_M: float = 3.0
 const DOOR_SLAB_HALF_M: float = 0.1
 ## Frames of slack after a timed action (hold, door) should have finished.

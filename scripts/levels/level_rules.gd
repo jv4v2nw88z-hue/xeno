@@ -115,7 +115,9 @@ static func _is_pickup(node: Node) -> bool:
 static func wait_for_navigation(node: Node3D, point: Vector3, snap_m: float) -> bool:
 	var map: RID = node.get_world_3d().navigation_map
 	for _i: int in NAV_WAIT_MAX_FRAMES:
-		if NavigationServer3D.map_get_closest_point(map, point).distance_to(point) <= snap_m:
+		# A query before the map's first sync is an engine error, not an empty answer.
+		if NavigationServer3D.map_get_iteration_id(map) > 0 \
+				and NavigationServer3D.map_get_closest_point(map, point).distance_to(point) <= snap_m:
 			return true
 		await node.get_tree().physics_frame
 	return false

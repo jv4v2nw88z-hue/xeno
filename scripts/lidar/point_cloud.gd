@@ -27,6 +27,8 @@ const BOUNDS_HALF_EXTENT_M: float = 2000.0
 ## Drop expired live-count batches from the front of the queue once this many have piled up.
 const BATCH_COMPACT_THRESHOLD: int = 4096
 ## Shader colour uniforms named like their data/view.json keys, set through SensorPalette.
+## Shader uniforms of the floor-change fade (shaders/point_common.gdshaderinc): cutoff, start, seconds.
+const FADE_UNIFORMS: Array[StringName] = [&"fade_cutoff", &"fade_start", &"fade_s"]
 const PALETTE_UNIFORMS: Array[String] = ["wall_color_near", "wall_color_far", "enemy_color", "pickup_color", "ghost_color", "door_color"]
 
 ## Buffer size. 0 = data/pulse.json point_buffer_size.
@@ -42,6 +44,11 @@ var capacity: int = 0
 var total_written: int = 0
 ## True: hardware points (PointMesh). False: billboard quads. From data/view.json "point_mesh".
 var points_mode: bool = false
+## The last floor-change fade (fade_out_before): points spawned before fade_cutoff fade out over
+## fade_s from fade_start, all on this node's clock. -1 = no fade yet.
+var fade_cutoff: float = -1.0
+var fade_start: float = 0.0
+var fade_s: float = 1.0
 var history_positions: PackedVector3Array = PackedVector3Array()
 var history_types: PackedInt32Array = PackedInt32Array()
 var history_lifetimes: PackedFloat32Array = PackedFloat32Array()
@@ -120,6 +127,35 @@ func add_point(pos: Vector3, type: PointType, lifetime: float) -> void:
 	_frame_expiry = maxf(_frame_expiry, _clock + lifetime)
 
 
+## Fades out every point spawned before `cutoff` (a time on this node's clock, see now()) over
+## `seconds`, starting now. The shader does it (FADE_UNIFORMS), so no point is touched; points spawned
+## at or after `cutoff` keep their own life. A floor change uses it: the old floor's dots go, the
+## stairs painted for the descent stay.
+func fade_out_before(cutoff: float, seconds: float) -> void:
+	fade_cutoff = cutoff
+	fade_start = _clock
+	fade_s = seconds
+	apply_fade(_material)
+
+
+## Copies the current floor-change fade onto `material` (a material made by make_material, such as
+## the minimap's, that draws this cloud's buffer).
+func apply_fade(material: ShaderMaterial) -> void:
+	if material == null:
+		return
+	material.set_shader_parameter(FADE_UNIFORMS[0], fade_cutoff)
+	material.set_shader_parameter(FADE_UNIFORMS[1], fade_start)
+	material.set_shader_parameter(FADE_UNIFORMS[2], fade_s)
+
+
+## 1 for a point spawned at `spawn_time` that the floor-change fade leaves alone, falling to 0 as it
+## fades (the factor the shader applies; for tests and CPU-side checks).
+func fade_factor(spawn_time: float) -> float:
+	if spawn_time >= fade_cutoff:
+		return 1.0
+	return 1.0 - clampf((_clock - fade_start) / maxf(fade_s, 0.001), 0.0, 1.0)
+
+
 ## Approximate number of points still visible (not yet expired, not yet overwritten).
 func live_count() -> int:
 	return mini(_live + _frame_count, capacity)
@@ -130,6 +166,7 @@ func set_points_mode(enabled: bool) -> void:
 	points_mode = enabled
 	_mm.mesh = make_mesh(enabled)
 	_material = make_material(enabled)
+	apply_fade(_material)
 	material_override = _material
 
 

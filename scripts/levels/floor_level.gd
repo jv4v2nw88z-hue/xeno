@@ -23,6 +23,14 @@ const DATA_FILE: String = "levels"
 const ROOMS_NODE: String = "NavigationRegion3D/Rooms"
 
 const FLOORS_KEY: String = "floors.%s."
+## Stairwell rooms (tools/gen_rooms.py): the way down at the end of a floor, the way in at its start.
+const STAIRS_DOWN_KIND: String = "stairs_down"
+const STAIRS_UP_KIND: String = "stairs_up"
+const STAIRS_HEAD: String = "StairsHead"
+const STAIRS_FOOT: String = "StairsFoot"
+const GRID_NODE: String = "Grid"
+## sensor_grid.gdshader instance uniform: the hole over the down stairwell.
+const GRID_HOLE_PARAM: StringName = &"hole_rect"
 
 ## A key of data/levels.json "floors".
 @export var floor_id: String = "pump_halls_01"
@@ -39,6 +47,7 @@ func _ready() -> void:
 	for node: Node in find_children("*", "Area3D", true, false):
 		if node is ExitZone:
 			(node as ExitZone).reached.connect(_on_exit_reached)
+	_open_grid_over_stairs()
 
 
 ## The floor after `id` in data/levels.json, or "" if `id` is the last floor of its act.
@@ -78,6 +87,43 @@ func get_rooms() -> Array[RoomModule]:
 		if node is RoomModule:
 			out.append(node as RoomModule)
 	return out
+
+
+## The floor's first stairwell room of `kind` (STAIRS_DOWN_KIND or STAIRS_UP_KIND), or null.
+func get_stairwell(kind: String) -> RoomModule:
+	for room: RoomModule in get_rooms():
+		if room.room_kind == kind:
+			return room
+	return null
+
+
+## The StairsHead (top) or StairsFoot (bottom) marker of the stairwell of `kind`, or null.
+func get_stairs_marker(kind: String, marker_name: String) -> Marker3D:
+	var room := get_stairwell(kind)
+	return room.get_node_or_null(marker_name) as Marker3D if room != null else null
+
+
+## The floor grid is one opaque plane; the down flight drops below it. Cut the stairwell out so the
+## flight (and the player walking down it) shows from above.
+func _open_grid_over_stairs() -> void:
+	var grid := get_node_or_null(GRID_NODE) as GeometryInstance3D
+	var room := get_stairwell(STAIRS_DOWN_KIND)
+	var head := get_stairs_marker(STAIRS_DOWN_KIND, STAIRS_HEAD)
+	var foot := get_stairs_marker(STAIRS_DOWN_KIND, STAIRS_FOOT)
+	if grid == null or room == null or head == null or foot == null:
+		return
+	# The flight only (room width, head to foot); the landing keeps its grid.
+	var half_x: float = room.size_m().x / 2.0
+	var z0: float = head.position.z
+	var z1: float = foot.position.z
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for corner: Vector3 in [Vector3(-half_x, 0.0, z0), Vector3(half_x, 0.0, z0),
+			Vector3(-half_x, 0.0, z1), Vector3(half_x, 0.0, z1)]:
+		var p: Vector3 = room.to_global(corner)
+		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.z))
+		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.z))
+	grid.set_instance_shader_parameter(GRID_HOLE_PARAM, Vector4(lo.x, lo.y, hi.x, hi.y))
 
 
 func _on_objective_completed(id: String) -> void:

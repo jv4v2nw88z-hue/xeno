@@ -9,18 +9,19 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_large.tscn" id="7_room_large"]
 [ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_small.tscn" id="8_room_small"]
 [ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_safe.tscn" id="9_room_safe"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_generator.tscn" id="10_kit_generator"]
-[ext_resource type="PackedScene" path="res://scenes/levels/objectives/interact_point.tscn" id="11_interact_point"]
-[ext_resource type="PackedScene" path="res://scenes/levels/objectives/locked_exit.tscn" id="12_locked_exit"]
-[ext_resource type="PackedScene" path="res://scenes/levels/objectives/exit_zone.tscn" id="13_exit_zone"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="14_ammo"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="15_medkit"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/overcharge.tscn" id="16_overcharge"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="17_battery"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_stairs_down.tscn" id="10_room_stairs_down"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_generator.tscn" id="11_kit_generator"]
+[ext_resource type="PackedScene" path="res://scenes/levels/objectives/interact_point.tscn" id="12_interact_point"]
+[ext_resource type="PackedScene" path="res://scenes/levels/objectives/locked_exit.tscn" id="13_locked_exit"]
+[ext_resource type="PackedScene" path="res://scenes/levels/objectives/exit_zone.tscn" id="14_exit_zone"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="15_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="16_medkit"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/overcharge.tscn" id="17_overcharge"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="18_battery"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
 material = ExtResource("3_sensor_grid")
-size = Vector2(66, 80)
+size = Vector2(66, 106)
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_2"]
 geometry_parsed_geometry_type = 1
@@ -37,7 +38,7 @@ floor_id = "pump_halls_01"
 environment = ExtResource("2_sensor_dark")
 
 [node name="Grid" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.01, -24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.01, -37)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_1")
 
@@ -75,14 +76,17 @@ sealed_sockets = PackedStringArray("SocketN1", "SocketN2", "SocketW")
 
 [node name="ValveRoom" parent="NavigationRegion3D/Rooms" instance=ExtResource("4_room_medium")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -46)
-sealed_sockets = PackedStringArray("SocketE", "SocketN")
+sealed_sockets = PackedStringArray("SocketE", "SocketS")
 
 [node name="CorridorExit" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_corridor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -58)
 sealed_sockets = PackedStringArray("SocketE")
 
 [node name="SafeRoom" parent="NavigationRegion3D/Rooms" instance=ExtResource("9_room_safe")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0, -24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -68)
+
+[node name="StairsDown" parent="NavigationRegion3D/Rooms" instance=ExtResource("10_room_stairs_down")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -76)
 
 [node name="Locker" parent="NavigationRegion3D/Rooms" instance=ExtResource("8_room_small")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
@@ -90,41 +94,41 @@ sealed_sockets = PackedStringArray("SocketN")
 
 [node name="Machines" type="Node3D" parent="NavigationRegion3D"]
 
-[node name="Generator" parent="NavigationRegion3D/Machines" instance=ExtResource("10_kit_generator")]
+[node name="Generator" parent="NavigationRegion3D/Machines" instance=ExtResource("11_kit_generator")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -49)
 
 [node name="Objectives" type="Node3D" parent="."]
 
-[node name="RestorePower" parent="Objectives" instance=ExtResource("11_interact_point")]
+[node name="RestorePower" parent="Objectives" instance=ExtResource("12_interact_point")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, -50.6)
 objective_id = "restore_power"
 
-[node name="LockedExit" parent="Objectives" instance=ExtResource("12_locked_exit")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0, -28)
+[node name="LockedExit" parent="Objectives" instance=ExtResource("13_locked_exit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -64)
 required_objective = "restore_power"
 
-[node name="ExitZone" parent="Objectives" instance=ExtResource("13_exit_zone")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -24)
+[node name="ExitZone" parent="Objectives" instance=ExtResource("14_exit_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -74)
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/PumpHallWest/PickupSpawns/Pickup1" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/PumpHallWest/PickupSpawns/Pickup1" instance=ExtResource("15_ammo")]
 
-[node name="Medkit" parent="NavigationRegion3D/Rooms/PumpHallWest/PickupSpawns/Pickup3" instance=ExtResource("15_medkit")]
+[node name="Medkit" parent="NavigationRegion3D/Rooms/PumpHallWest/PickupSpawns/Pickup3" instance=ExtResource("16_medkit")]
 
-[node name="Overcharge" parent="NavigationRegion3D/Rooms/PumpHallWest/PickupSpawns/Pickup4" instance=ExtResource("16_overcharge")]
+[node name="Overcharge" parent="NavigationRegion3D/Rooms/PumpHallWest/PickupSpawns/Pickup4" instance=ExtResource("17_overcharge")]
 
-[node name="Battery" parent="NavigationRegion3D/Rooms/Storage/PickupSpawns/Pickup1" instance=ExtResource("17_battery")]
+[node name="Battery" parent="NavigationRegion3D/Rooms/Storage/PickupSpawns/Pickup1" instance=ExtResource("18_battery")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/Storage/PickupSpawns/Pickup2" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Storage/PickupSpawns/Pickup2" instance=ExtResource("15_ammo")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/GeneratorHall/PickupSpawns/Pickup1" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/GeneratorHall/PickupSpawns/Pickup1" instance=ExtResource("15_ammo")]
 
-[node name="Medkit" parent="NavigationRegion3D/Rooms/ValveRoom/PickupSpawns/Pickup1" instance=ExtResource("15_medkit")]
+[node name="Medkit" parent="NavigationRegion3D/Rooms/ValveRoom/PickupSpawns/Pickup1" instance=ExtResource("16_medkit")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/ValveRoom/PickupSpawns/Pickup2" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/ValveRoom/PickupSpawns/Pickup2" instance=ExtResource("15_ammo")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/Locker/PickupSpawns/Pickup1" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Locker/PickupSpawns/Pickup1" instance=ExtResource("15_ammo")]
 
-[node name="Medkit" parent="NavigationRegion3D/Rooms/Locker/PickupSpawns/Pickup2" instance=ExtResource("15_medkit")]
+[node name="Medkit" parent="NavigationRegion3D/Rooms/Locker/PickupSpawns/Pickup2" instance=ExtResource("16_medkit")]
 
 [node name="Spawns" type="Node3D" parent="."]
 

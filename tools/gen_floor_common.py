@@ -17,6 +17,11 @@
 #                                    keycard:  marker (a pickup spawn of the room it stands on)
 #   locked_exit                    (room, socket): the doorway the locked exit fills
 #   exit_zone_room                 the safe room behind it
+#
+# Stairs (docs/contracts.md, "Floor transition"): the layout holds one "stairs_down" room joined to
+# the safe room (the ExitZone stands on its landing, at the head of the flight) and, on every floor
+# but an act's first, one "stairs_up" room joined to the start room (the player arrives down it).
+# Both stand at yaw 0, so every descent heads towards screen up and RunScene can stack the floors.
 #   pickups                        [(room, pickup spawn marker, pickup id from data/pickups.json)]
 #   enemies                        [(room, enemy kind, room-local (x, z))]: placed by hand
 #                                  (Mimics and Listeners; the director spawns the rest)
@@ -25,7 +30,7 @@ import math
 
 from gen_common import GRID_MATERIAL, Scene, compose, v2, xform, yaw_xform
 from gen_kit import CELL_M, objective_path, piece_path
-from gen_rooms import NAV_MESH_PROPS, NAV_REGION, ROOMS, SIDE_YAW, room_path, side_point
+from gen_rooms import NAV_MESH_PROPS, NAV_REGION, ROOMS, SIDE_YAW, STAIRS_KINDS, room_path, side_point
 
 LEVEL_SCRIPT = "res://scripts/levels/floor_level.gd"
 ENVIRONMENT = "res://assets/environments/sensor_dark.tres"
@@ -105,6 +110,14 @@ def check_layout(spec):
     assert lo <= loops <= hi, "%s has %d loops, not %d to %d" % (spec["floor_id"], loops, lo, hi)
     safe = [n for n, k, _, _ in layout if ROOMS[k].get("safe")]
     assert safe == [spec["exit_zone_room"]], "one safe room, the exit zone room: %s" % safe
+    # Stairs: one way down, from the safe room; at most one way in, into the start room.
+    linked = {frozenset((a[0], b[0])) for a, b in links}
+    for kind, joined_to, count in (("stairs_down", spec["exit_zone_room"], (1,)), ("stairs_up", start, (0, 1))):
+        rooms = [(n, yaw) for n, k, _, yaw in layout if k == kind]
+        assert len(rooms) in count, "%s: %d %s rooms" % (spec["floor_id"], len(rooms), kind)
+        for name, yaw in rooms:
+            assert yaw == 0, "%s must stand at yaw 0 (descents head towards screen up)" % name
+            assert frozenset((name, joined_to)) in linked, "%s is not joined to %s" % (name, joined_to)
     return rects, sockets, links, sealed, loops
 
 
@@ -170,9 +183,11 @@ def build_floor(spec):
     exit_pos, exit_yaw = sockets[spec["locked_exit"]]
     s.node("LockedExit", parent="Objectives", instance=s.ext("PackedScene", objective_path("locked_exit")),
            props=[("transform", yaw_xform(exit_pos, exit_yaw)), ("required_objective", '"%s"' % o["objective_id"])])
-    zone_center, _ = centers[spec["exit_zone_room"]]
+    # The exit zone is the landing at the head of the down stairs, beyond the safe room.
+    down = [n for n, k, _, _ in layout if k == "stairs_down"][0]
+    zone = room_point(centers, down, ROOMS["stairs_down"]["exit_zone"])
     s.node("ExitZone", parent="Objectives", instance=s.ext("PackedScene", objective_path("exit_zone")),
-           props=[("transform", xform((zone_center[0], 0, zone_center[1])))])
+           props=[("transform", xform(zone))])
 
     # Pickups go straight under their room's pickup spawn markers.
     used = set()
@@ -199,5 +214,6 @@ def build_floor(spec):
     s.node("PlayerSpawn", "Marker3D", "Spawns", [("transform", xform(spawn))])
 
     s.write(spec["out"])
-    print(spec["floor_id"], "rooms", len(layout), "doorways", len(links), "loops", loops,
+    stairs = sum(1 for _, k, _, _ in layout if k in STAIRS_KINDS)
+    print(spec["floor_id"], "rooms", len(layout), "(stairwells %d)" % stairs, "doorways", len(links), "loops", loops,
           "sealed", sum(len(v) for v in sealed.values()), "pickups", len(spec["pickups"]), "placed enemies", len(enemies))

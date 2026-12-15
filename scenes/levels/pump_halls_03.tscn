@@ -9,22 +9,24 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_junction.tscn" id="7_room_junction"]
 [ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_large.tscn" id="8_room_large"]
 [ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_safe.tscn" id="9_room_safe"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_terminal.tscn" id="10_kit_terminal"]
-[ext_resource type="PackedScene" path="res://scenes/levels/objectives/interact_point.tscn" id="11_interact_point"]
-[ext_resource type="PackedScene" path="res://scenes/levels/objectives/locked_exit.tscn" id="12_locked_exit"]
-[ext_resource type="PackedScene" path="res://scenes/levels/objectives/exit_zone.tscn" id="13_exit_zone"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="14_ammo"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="15_medkit"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="16_battery"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/decoy.tscn" id="17_decoy"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/overcharge.tscn" id="18_overcharge"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/emp.tscn" id="19_emp"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/mimic.tscn" id="20_mimic"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/listener.tscn" id="21_listener"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_stairs_down.tscn" id="10_room_stairs_down"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_stairs_up.tscn" id="11_room_stairs_up"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_terminal.tscn" id="12_kit_terminal"]
+[ext_resource type="PackedScene" path="res://scenes/levels/objectives/interact_point.tscn" id="13_interact_point"]
+[ext_resource type="PackedScene" path="res://scenes/levels/objectives/locked_exit.tscn" id="14_locked_exit"]
+[ext_resource type="PackedScene" path="res://scenes/levels/objectives/exit_zone.tscn" id="15_exit_zone"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="16_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="17_medkit"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="18_battery"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/decoy.tscn" id="19_decoy"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/overcharge.tscn" id="20_overcharge"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/emp.tscn" id="21_emp"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mimic.tscn" id="22_mimic"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/listener.tscn" id="23_listener"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
 material = ExtResource("3_sensor_grid")
-size = Vector2(60, 128)
+size = Vector2(60, 144)
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_2"]
 geometry_parsed_geometry_type = 1
@@ -52,7 +54,6 @@ navigation_mesh = SubResource("NavigationMesh_2")
 
 [node name="Intake" parent="NavigationRegion3D/Rooms" instance=ExtResource("4_room_medium")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-sealed_sockets = PackedStringArray("SocketS")
 
 [node name="Locker" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_small")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
@@ -118,80 +119,86 @@ sealed_sockets = PackedStringArray("SocketE")
 [node name="SafeRoom" parent="NavigationRegion3D/Rooms" instance=ExtResource("9_room_safe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -98)
 
+[node name="StairsDown" parent="NavigationRegion3D/Rooms" instance=ExtResource("10_room_stairs_down")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -106)
+
+[node name="StairsUp" parent="NavigationRegion3D/Rooms" instance=ExtResource("11_room_stairs_up")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
 [node name="Machines" type="Node3D" parent="NavigationRegion3D"]
 
-[node name="Terminal" parent="NavigationRegion3D/Machines" instance=ExtResource("10_kit_terminal")]
+[node name="Terminal" parent="NavigationRegion3D/Machines" instance=ExtResource("12_kit_terminal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -49)
 
 [node name="Objectives" type="Node3D" parent="."]
 
-[node name="ExtractLog" parent="Objectives" instance=ExtResource("11_interact_point")]
+[node name="ExtractLog" parent="Objectives" instance=ExtResource("13_interact_point")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -50.2)
 objective_id = "extract_log"
 
-[node name="LockedExit" parent="Objectives" instance=ExtResource("12_locked_exit")]
+[node name="LockedExit" parent="Objectives" instance=ExtResource("14_locked_exit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -94)
 required_objective = "extract_log"
 
-[node name="ExitZone" parent="Objectives" instance=ExtResource("13_exit_zone")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -98)
+[node name="ExitZone" parent="Objectives" instance=ExtResource("15_exit_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -104)
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/Locker/PickupSpawns/Pickup1" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Locker/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
 
-[node name="Medkit" parent="NavigationRegion3D/Rooms/Locker/PickupSpawns/Pickup2" instance=ExtResource("15_medkit")]
+[node name="Medkit" parent="NavigationRegion3D/Rooms/Locker/PickupSpawns/Pickup2" instance=ExtResource("17_medkit")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/PumpRoom/PickupSpawns/Pickup1" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/PumpRoom/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
 
-[node name="Battery" parent="NavigationRegion3D/Rooms/PumpRoom/PickupSpawns/Pickup2" instance=ExtResource("16_battery")]
+[node name="Battery" parent="NavigationRegion3D/Rooms/PumpRoom/PickupSpawns/Pickup2" instance=ExtResource("18_battery")]
 
-[node name="Decoy" parent="NavigationRegion3D/Rooms/PumpRoom/PickupSpawns/Pickup3" instance=ExtResource("17_decoy")]
+[node name="Decoy" parent="NavigationRegion3D/Rooms/PumpRoom/PickupSpawns/Pickup3" instance=ExtResource("19_decoy")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/Valve/PickupSpawns/Pickup1" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Valve/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
 
-[node name="Medkit" parent="NavigationRegion3D/Rooms/Workshop/PickupSpawns/Pickup1" instance=ExtResource("15_medkit")]
+[node name="Medkit" parent="NavigationRegion3D/Rooms/Workshop/PickupSpawns/Pickup1" instance=ExtResource("17_medkit")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/Workshop/PickupSpawns/Pickup2" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Workshop/PickupSpawns/Pickup2" instance=ExtResource("16_ammo")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/ArchiveHall/PickupSpawns/Pickup1" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/ArchiveHall/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
 
-[node name="Battery" parent="NavigationRegion3D/Rooms/ArchiveHall/PickupSpawns/Pickup2" instance=ExtResource("16_battery")]
+[node name="Battery" parent="NavigationRegion3D/Rooms/ArchiveHall/PickupSpawns/Pickup2" instance=ExtResource("18_battery")]
 
-[node name="Overcharge" parent="NavigationRegion3D/Rooms/Records/PickupSpawns/Pickup1" instance=ExtResource("18_overcharge")]
+[node name="Overcharge" parent="NavigationRegion3D/Rooms/Records/PickupSpawns/Pickup1" instance=ExtResource("20_overcharge")]
 
-[node name="Medkit" parent="NavigationRegion3D/Rooms/Records/PickupSpawns/Pickup2" instance=ExtResource("15_medkit")]
+[node name="Medkit" parent="NavigationRegion3D/Rooms/Records/PickupSpawns/Pickup2" instance=ExtResource("17_medkit")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/Records/PickupSpawns/Pickup3" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Records/PickupSpawns/Pickup3" instance=ExtResource("16_ammo")]
 
-[node name="Battery" parent="NavigationRegion3D/Rooms/Storage/PickupSpawns/Pickup1" instance=ExtResource("16_battery")]
+[node name="Battery" parent="NavigationRegion3D/Rooms/Storage/PickupSpawns/Pickup1" instance=ExtResource("18_battery")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/Storage/PickupSpawns/Pickup2" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Storage/PickupSpawns/Pickup2" instance=ExtResource("16_ammo")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/CorridorNW/PickupSpawns/Pickup1" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/CorridorNW/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
 
-[node name="Emp" parent="NavigationRegion3D/Rooms/Cistern/PickupSpawns/Pickup1" instance=ExtResource("19_emp")]
+[node name="Emp" parent="NavigationRegion3D/Rooms/Cistern/PickupSpawns/Pickup1" instance=ExtResource("21_emp")]
 
-[node name="Medkit" parent="NavigationRegion3D/Rooms/Cistern/PickupSpawns/Pickup3" instance=ExtResource("15_medkit")]
+[node name="Medkit" parent="NavigationRegion3D/Rooms/Cistern/PickupSpawns/Pickup3" instance=ExtResource("17_medkit")]
 
-[node name="Ammo" parent="NavigationRegion3D/Rooms/Cistern/PickupSpawns/Pickup4" instance=ExtResource("14_ammo")]
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Cistern/PickupSpawns/Pickup4" instance=ExtResource("16_ammo")]
 
 [node name="Enemies" type="Node3D" parent="."]
 
-[node name="MimicJunction" parent="Enemies" instance=ExtResource("20_mimic")]
+[node name="MimicJunction" parent="Enemies" instance=ExtResource("22_mimic")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -19)
 
-[node name="MimicArchiveHall" parent="Enemies" instance=ExtResource("20_mimic")]
+[node name="MimicArchiveHall" parent="Enemies" instance=ExtResource("22_mimic")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, -51.3)
 
-[node name="MimicCistern" parent="Enemies" instance=ExtResource("20_mimic")]
+[node name="MimicCistern" parent="Enemies" instance=ExtResource("22_mimic")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0, -68.7)
 
-[node name="ListenerRecords" parent="Enemies" instance=ExtResource("21_listener")]
+[node name="ListenerRecords" parent="Enemies" instance=ExtResource("23_listener")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -48)
 
-[node name="ListenerStorage" parent="Enemies" instance=ExtResource("21_listener")]
+[node name="ListenerStorage" parent="Enemies" instance=ExtResource("23_listener")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -44.5)
 
 [node name="Spawns" type="Node3D" parent="."]
 
 [node name="PlayerSpawn" type="Marker3D" parent="Spawns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9)

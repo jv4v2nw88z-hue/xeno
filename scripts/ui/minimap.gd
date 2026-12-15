@@ -184,6 +184,8 @@ func _sync_points(centre: Vector3) -> void:
 	var cloud_material := _cloud.material_override as ShaderMaterial
 	if cloud_material != null:
 		_material.set_shader_parameter(NOW_PARAM, cloud_material.get_shader_parameter(NOW_PARAM))
+	# A floor change fades the old floor's dots in the game view; fade them on the map the same way.
+	_cloud.apply_fade(_material)
 	_material.set_shader_parameter(PLAYER_POS_PARAM, centre)
 
 

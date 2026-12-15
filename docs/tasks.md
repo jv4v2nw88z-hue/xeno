@@ -145,7 +145,9 @@ Contracts: `docs/contracts.md`.
 - [x] Generator notes (`docs/agents/4-levels.md`)
 - [x] Floors 2 and 3 of the Pump halls (find a keycard; extract a log)
 - [x] Floor to floor in a run: 01 -> 02 -> 03, then the act is cleared
-- [ ] Point cloud clear() on a floor change (Agent 1; RunScene already calls it)
+- [x] Point cloud on a floor change: the old floor's points fade out in the shader (`PointCloud.fade_out_before`), no clear() needed
+- [x] Stairs between floors: stairwell rooms, floors 01-03 end at a down staircase and 02-03 begin at arrival stairs (`test_level_rooms`, `test_level_floor`)
+- [x] The descent: next floor stacked below, the player walks down (step bob, lean), stairwells painted, old floor fades and is freed, then `floor_entered` (`test_run_floor`)
 - [x] HUD objective line: the floor's objective on screen, with a minimap and objective marker (Agent 7, `test_hud_minimap`)
 - [ ] On-screen marker for live survey beacons (Agent 3)
 - [ ] Safe room and mod pick between floors
@@ -171,3 +173,7 @@ Contracts: `docs/contracts.md`.
 - [ ] A boss joins group `boss` (and exposes `dead` or leaves the tree when killed) so the minimap and line switch to "KILL THE BOSS" (Agents 2 and 7)
 - [ ] Last-seen ghosts on the minimap, if playtests want them (Agents 1 and 7)
 - [ ] Playtest the minimap radius (24 m), size (220 px) and dot size; all placeholders (Agent 7)
+- [ ] Playtest the descent: `data/run.json floor_transition` (5 s walk, 2 s fade, bob, lean) are all placeholders
+- [ ] Old stairs paint and sweep dots of the old floor painted during the descent outlive it by a few seconds; check they read well
+- [ ] `live_count()` still counts faded-out points until they expire (debug HUD only)
+- [ ] **Flaky on Linux:** `test_drifter` "the pulse draws its whole body once" fails about 3 runs in 8 when the suite runs one scene at a time (also on main before the stairs work; passes when run alone or with `-j 4`). Agent 2

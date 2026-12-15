@@ -35,6 +35,9 @@ const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 ## Per-character pulse rules (docs/contracts.md, "Per-character pulse rules"): data/characters.json
 ## "<character>.pulse" holds any of these keys; a missing one means this shared default.
 const PULSE_RULES_KEY: String = ".pulse."
+## The walk down the stairs between floors (data/run.json floor_transition.walk_*).
+const DESCENT_FILE: String = "run"
+const DESCENT_KEY: String = "floor_transition."
 const PULSE_RULE_DEFAULTS: Dictionary = {
 	"range_mult": 1.0,
 	"density_mult": 1.0,
@@ -59,6 +62,15 @@ var hurt_invulnerable_s: float
 var aim_direction: Vector3 = Vector3.FORWARD
 var health: float = 0.0
 var dead: bool = false
+## True while RunScene walks the player down the stairs between floors (docs/contracts.md, Floor
+## transition): no control and no damage; RunScene moves the body itself, and the body walks: it
+## turns to the way it goes, bobs a step at a time and leans into the flight (data/run.json
+## floor_transition.walk_*). Setting it false puts the pose back.
+var descending: bool = false:
+	set = set_descending
+var _descent_last: Vector3 = Vector3.ZERO
+var _descent_walked: float = 0.0
+var _descent_lean: float = 0.0
 ## Seconds left in which further hits do nothing.
 var invulnerable_left: float = 0.0
 ## Healing still to come from start_regen(), and how fast it arrives.
@@ -152,6 +164,9 @@ func _physics_process(delta: float) -> void:
 	invulnerable_left = maxf(invulnerable_left - delta, 0.0)
 	dodge_cooldown_left = maxf(dodge_cooldown_left - delta, 0.0)
 	_tick_regen(delta)
+	if descending:
+		_animate_descent(delta)
+		return
 	if dead:
 		_fall(delta)
 		# In a run, death ends the run and RunSummary takes the restart key back to the hub.
@@ -174,6 +189,41 @@ func _physics_process(delta: float) -> void:
 		try_dodge()
 	if Input.is_action_just_pressed(&"toggle_sweep"):
 		sweep.enabled = not sweep.enabled
+
+
+func set_descending(value: bool) -> void:
+	if value == descending:
+		return
+	descending = value
+	_descent_last = global_position
+	_descent_walked = 0.0
+	_descent_lean = 0.0
+	if _pivot != null:
+		_pivot.position.y = 0.0
+		_pivot.rotation.x = 0.0
+
+
+## The walk down the stairs, from how far RunScene moved the body since the last frame.
+func _animate_descent(delta: float) -> void:
+	var step: Vector3 = global_position - _descent_last
+	_descent_last = global_position
+	var flat := Vector3(step.x, 0.0, step.z)
+	var length: float = step.length()
+	_descent_walked += length
+	if flat.length() > MIN_AIM_DISTANCE_M * delta:
+		aim_direction = flat.normalized()
+		var target_yaw: float = atan2(-aim_direction.x, -aim_direction.z)
+		_pivot.rotation.y = rotate_toward(_pivot.rotation.y, target_yaw, turn_speed_rad * delta)
+	var stride: float = Data.num(DESCENT_FILE, DESCENT_KEY + "walk_stride_m")
+	var bob: float = Data.num(DESCENT_FILE, DESCENT_KEY + "walk_bob_m")
+	# Down a step each stride: the body dips as the foot lands and rises as it steps off.
+	_pivot.position.y = -bob * absf(sin(PI * _descent_walked / stride)) if stride > 0.0 else 0.0
+	# Lean forward (top towards the way it walks, local -Z) as steeply as the path drops.
+	var slope: float = clampf(-step.y / length, 0.0, 1.0) if length > 0.0 else 0.0
+	var lean_goal: float = -deg_to_rad(Data.num(DESCENT_FILE, DESCENT_KEY + "walk_lean_deg")) * slope
+	var rate: float = Data.num(DESCENT_FILE, DESCENT_KEY + "walk_lean_rate")
+	_descent_lean = lerpf(_descent_lean, lean_goal, 1.0 - exp(-rate * delta))
+	_pivot.rotation.x = _descent_lean
 
 
 ## Fires the pulse if cooldown and scanner allow it. The emitter asks the scanner_power node
@@ -273,7 +323,7 @@ func refresh_overcharge() -> void:
 ## Takes a hit from something at `source_position`. Returns false if it did nothing (dead, or
 ## still invulnerable from the last hit).
 func take_damage(amount: float, source_position: Vector3) -> bool:
-	if dead or invulnerable_left > 0.0:
+	if dead or descending or invulnerable_left > 0.0:
 		return false
 	# Report the health actually lost, not overkill.
 	var lost: float = minf(amount, health)
