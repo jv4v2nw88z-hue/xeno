@@ -7,8 +7,8 @@
 # layouts are placeholders for Brian to replace; nothing here is design. Every floor (Pump halls
 # pattern): an objective, a safe room behind a locked exit, pickups on markers, stairs down at the
 # end, and arrival stairs at the start (so the descent runs act to act). Each act's third floor
-# holds a BOSS STUB: an interact point standing in for the act boss (data/levels.json
-# objectives.boss_stub_act_N), until real bosses exist (agent/boss builds Act 1's).
+# is its boss floor (BossFloor): the act's PLACEHOLDER boss (scenes/enemies/boss_actN.tscn) sleeps
+# in the BossArena, and its death (objective kill_boss) opens the locked exit to the stairs down.
 # Run tools/gen_kit.py and tools/gen_rooms.py first.
 # Usage (from the project root): python -B tools/gen_acts_2_4.py [floor_id ...]   (no ids = all nine)
 import sys
@@ -16,6 +16,11 @@ import sys
 from gen_floor_common import build_floor
 from gen_kit import CELL_M
 from gen_rooms import ROOMS
+
+BOSS_SCENE = "res://scenes/enemies/boss_act%d.tscn"
+BOSS_OBJECTIVE = "kill_boss"
+# Where each act's boss sleeps: the arena's north end, room-local (x, z), as on Act 1's boss floor.
+BOSS_SPOT = (0, -4)
 
 
 def size_m(kind, yaw=0):
@@ -149,8 +154,8 @@ def crew_quarters_02():
 
 
 def boss_floor(floor_id, root, act, side_kind, pickup_rows, enemies):
-    """An act's third floor: a short run of rooms to a large Boss arena holding the BOSS STUB
-    (an interact point on the arena's objective spot), then the exit."""
+    """An act's third floor: a short run of rooms to a large Boss arena where the act's boss sleeps
+    at the north end, then the locked exit, the safe room and the stairs down."""
     p = Plan()
     start(p)
     p.west("Start", "Armoury", "small")
@@ -164,8 +169,8 @@ def boss_floor(floor_id, root, act, side_kind, pickup_rows, enemies):
     p.spine("StairsDown", "stairs_down", 4)
     return dict(
         floor_id=floor_id, root=root, layout=p.layout,
-        objective=dict(kind="interact", room="BossArena", spot=(0, -3, 0), piece="generator", interact=(-0.4, 0, -1.6),
-                       objective_id="boss_stub_act_%d" % act),
+        objective=dict(kind="boss", room="BossArena", local=BOSS_SPOT, objective_id=BOSS_OBJECTIVE,
+                       scene=BOSS_SCENE % act, node="BossAct%d" % act),
         pickups=pickups(*pickup_rows), enemies=enemies, rooms=(15, 20), loops=(1, 2))
 
 

@@ -13,7 +13,7 @@
     "floors.pump_halls_boss.display_name",
     "objectives.*.noise_radius_m (Acts 2-4)",
     "objectives.*.hold_s (Acts 2-4)",
-    "objectives.boss_stub_act_* (the whole entry: a stand-in for each act's boss)",
+    "act_screen (every key: the act-cleared banner and card between acts)",
     "acts.* (every key: names, difficulty multipliers)",
     "floors.crew_quarters_* / survey_labs_* / cavern_* (every key)"
   ],
@@ -58,7 +58,7 @@
       "noise_radius_m": 18.0
     },
     "kill_boss": {
-      "_doc": "The act's boss floor (BossFloor): kill the boss. No interact point and no exit; the act is cleared when the boss dies. PLACEHOLDER. The on-screen line comes from data/hud.json state_text.boss while the boss lives."
+      "_doc": "The act's boss floor (BossFloor): kill the boss (Acts 1 to 4: boss_act1..boss_act4 in data/enemies.json). No interact point; its death opens the locked exit, and the player walks down the stairs into the next act. On the run's last floor the run is cleared when the boss dies. PLACEHOLDER. The on-screen line comes from data/hud.json state_text.boss while the boss lives."
     },
     "find_bunk_keycard": {
       "_doc": "PLACEHOLDER: Crew quarters 1: a keycard in the west bunk room (works like find_keycard).",
@@ -98,34 +98,10 @@
       "_doc": "PLACEHOLDER: Cavern 2: a core key somewhere in the cavern (works like find_keycard).",
       "display_name": "CORE KEY",
       "collect_radius_m": 0.8
-    },
-    "boss_stub_act_2": {
-      "_doc": "PLACEHOLDER: BOSS STUB for Act 2 (Crew Quarters). No boss is built yet: holding E on the machine in the boss arena stands in for the fight. Replace with the real boss (agent/boss pattern) when it exists.",
-      "prompt": "BOSS STUB (ACT 2)  HOLD [E] TO SKIP",
-      "progress": "SKIPPING BOSS  %d%%",
-      "done": "BOSS STUB SKIPPED",
-      "hold_s": 2.0,
-      "noise_radius_m": 40.0
-    },
-    "boss_stub_act_3": {
-      "_doc": "PLACEHOLDER: BOSS STUB for Act 3 (Survey Labs). No boss is built yet: holding E on the machine in the boss arena stands in for the fight. Replace with the real boss (agent/boss pattern) when it exists.",
-      "prompt": "BOSS STUB (ACT 3)  HOLD [E] TO SKIP",
-      "progress": "SKIPPING BOSS  %d%%",
-      "done": "BOSS STUB SKIPPED",
-      "hold_s": 2.0,
-      "noise_radius_m": 40.0
-    },
-    "boss_stub_act_4": {
-      "_doc": "PLACEHOLDER: BOSS STUB for Act 4 (The Cavern). No boss is built yet: holding E on the machine in the boss arena stands in for the fight. Replace with the real boss (agent/boss pattern) when it exists.",
-      "prompt": "BOSS STUB (ACT 4)  HOLD [E] TO SKIP",
-      "progress": "SKIPPING BOSS  %d%%",
-      "done": "BOSS STUB SKIPPED",
-      "hold_s": 2.0,
-      "noise_radius_m": 40.0
     }
   },
   "boss_floor": {
-    "_doc": "BossFloor: seconds between the boss's death and Events.floor_completed (the act-cleared summary), so the death burst plays out. PLACEHOLDER.",
+    "_doc": "BossFloor: on the run's last floor (or a boss floor with no ExitZone), seconds between the boss's death and Events.floor_completed (RUN CLEARED), so the death burst plays out. Boss floors with stairs end at their ExitZone like any floor. PLACEHOLDER.",
     "clear_delay_s": 2.5
   },
   "locked_exit": {
@@ -190,7 +166,7 @@
       "act": 2,
       "floor": 3,
       "scene": "res://scenes/levels/crew_quarters_03.tscn",
-      "objective": "boss_stub_act_2",
+      "objective": "kill_boss",
       "next": "survey_labs_01",
       "placeholder": true
     },
@@ -217,7 +193,7 @@
       "act": 3,
       "floor": 3,
       "scene": "res://scenes/levels/survey_labs_03.tscn",
-      "objective": "boss_stub_act_3",
+      "objective": "kill_boss",
       "next": "cavern_01",
       "placeholder": true
     },
@@ -244,12 +220,12 @@
       "act": 4,
       "floor": 3,
       "scene": "res://scenes/levels/cavern_03.tscn",
-      "objective": "boss_stub_act_4",
+      "objective": "kill_boss",
       "next": "",
       "placeholder": true
     }
   },
-  "_acts_doc": "acts: one entry per act (key = the act number of floors.<id>.act). PLACEHOLDER numbers: a simple difficulty step per act, read by ActRules (scripts/levels/act_rules.gd) for the act of the floor the player is on. enemy_health_mult and enemy_speed_mult scale every enemy's max_health and move_speed when it spawns (Enemy); director_pressure_mult scales how fast the director's threat meter builds; director_max_alive_bonus adds to the director's cap of live enemies. boss: the act boss; stub true means it is only the boss_stub_act_N objective on the act's last floor (Act 1's real boss is agent/boss's).",
+  "_acts_doc": "acts: one entry per act (key = the act number of floors.<id>.act). PLACEHOLDER numbers: a simple difficulty step per act, read by ActRules (scripts/levels/act_rules.gd) for the act of the floor the player is on. enemy_health_mult and enemy_speed_mult scale every enemy's max_health and move_speed when it spawns (Enemy); director_pressure_mult scales how fast the director's threat meter builds; director_max_alive_bonus adds to the director's cap of live enemies. boss: the act boss: id is the objective of the act's last floor (kill_boss), stub true would mean a stand-in objective instead of a real boss (none left: Acts 2 to 4 have placeholder bosses since agent/bosses-2-4).",
   "acts": {
     "1": {
       "display_name": "PUMP HALLS",
@@ -269,8 +245,8 @@
       "director_pressure_mult": 1.15,
       "director_max_alive_bonus": 1,
       "boss": {
-        "id": "boss_stub_act_2",
-        "stub": true
+        "id": "kill_boss",
+        "stub": false
       }
     },
     "3": {
@@ -280,8 +256,8 @@
       "director_pressure_mult": 1.3,
       "director_max_alive_bonus": 2,
       "boss": {
-        "id": "boss_stub_act_3",
-        "stub": true
+        "id": "kill_boss",
+        "stub": false
       }
     },
     "4": {
@@ -291,8 +267,8 @@
       "director_pressure_mult": 1.5,
       "director_max_alive_bonus": 3,
       "boss": {
-        "id": "boss_stub_act_4",
-        "stub": true
+        "id": "kill_boss",
+        "stub": false
       }
     }
   }

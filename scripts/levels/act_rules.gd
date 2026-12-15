@@ -7,7 +7,8 @@ extends RefCounted
 ##     spawns (Enemy._ready).
 ##   director_pressure_mult: scales how fast the director's threat meter builds (Director).
 ##   director_max_alive_bonus: added to the director's cap of live enemies (Director).
-##   boss: the act boss; stub true = only the boss_stub_act_N objective on the act's last floor.
+##   boss: the act boss (id = the last floor's objective, kill_boss); stub true would mean a stand-in
+##   objective instead of a real boss (none since Acts 2 to 4 got placeholder bosses).
 ## The act in play (current_act) follows the floor: RunScene calls enter_floor() when a floor is
 ## loaded, and at the start of a descent, so the next floor's placed enemies spawn with its act's
 ## numbers. Outside a run (test scenes) it stays at act 1, whose multipliers are 1 and bonus 0.

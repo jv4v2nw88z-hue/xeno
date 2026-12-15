@@ -52,9 +52,6 @@
     "find_lab_keycard": "FIND THE LAB KEYCARD",
     "plant_survey_beacon": "PLANT THE SURVEY BEACON",
     "find_core_key": "FIND THE CORE KEY",
-    "boss_stub_act_2": "BOSS STUB: HOLD E IN THE ARENA",
-    "boss_stub_act_3": "BOSS STUB: HOLD E IN THE ARENA",
-    "boss_stub_act_4": "BOSS STUB: HOLD E IN THE ARENA",
     "default": "COMPLETE THE OBJECTIVE"
   },
   "state_text": {

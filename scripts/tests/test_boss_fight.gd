@@ -1,15 +1,16 @@
 extends XenoTestScene
 ## Test: the Act 1 boss fight (Boss, BossProjectile, BossHealthBar, BossFloor) on the boss floor
 ## (scenes/levels/pump_halls_boss.tscn, made by tools/gen_pump_halls_boss.py).
-## - The floor follows Pump halls 3, is Act 1's last (Act 2 follows), has no exit and holds one boss in group
-##   `boss` with a `dead` property; the objective is kill_boss.
+## - The floor follows Pump halls 3, is Act 1's last (Act 2 follows), holds one boss in group `boss` with a
+##   `dead` property, and has a locked exit and stairs down; the objective is kill_boss.
 ## - The boss sleeps until the player comes within wake_radius_m; the health bar shows from then.
 ## - Its pattern: a slam (ring telegraph, hits in a radius, shakes the camera, makes a noise), a
 ##   charge (line telegraph, a rush that hits once) and a spit (a fan of globs).
 ## - Armour: hits do armour_damage_mult unless a pulse or the focus beam exposed it (gold bar);
 ##   an EMP does emp_damage. Phase 2 at phase2.health_frac adds globs and a name suffix.
-## - Its death: defeated, Events.objective_completed(kill_boss), then floor_completed after
-##   boss_floor.clear_delay_s. The sound hooks (sound_cue) fire for the audio agent.
+## - Its death: defeated, Events.objective_completed(kill_boss); the locked exit opens and the floor ends
+##   only when the player reaches the ExitZone by the stairs (no auto-complete, as on any floor with
+##   stairs). The sound hooks (sound_cue) fire for the audio agent.
 ## Play (F6): the boss floor. WASD, mouse aims, LMB fires, Space pulses (exposes it), RMB focus beam.
 ## F1 shows the meshes. All boss numbers are placeholders (data/enemies.json boss_act1).
 
@@ -74,7 +75,12 @@ func _check_floor() -> void:
 	check(ActRules.is_last_floor_of_act(BOSS_FLOOR_ID) and ActRules.act_of(FloorLevel.next_floor_id(BOSS_FLOOR_ID)) == 2,
 		"the boss floor is Act 1's last, and Act 2 follows it")
 	check(_floor.floor_id == BOSS_FLOOR_ID and _floor.objective_id == "kill_boss", "its objective is kill_boss")
-	check(_floor.find_children("*", "ExitZone", true, false).is_empty(), "it has no exit to walk to")
+	var exits: Array[Node] = _floor.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is ExitZone)
+	var doors: Array[Node] = get_tree().get_nodes_in_group(LockedExit.GROUP)
+	check(exits.size() == 1 and doors.size() == 1, "it has one locked exit and one exit zone")
+	if not doors.is_empty():
+		check((doors[0] as LockedExit).required_objective == "kill_boss" and not (doors[0] as LockedExit).is_open, "the exit is shut until the boss dies")
+	check(_floor.get_stairwell(FloorLevel.STAIRS_DOWN_KIND) != null and not _floor.ends_on_boss_death(), "it has stairs down, so the boss's death does not end the floor by itself")
 	var bosses: Array[Node] = get_tree().get_nodes_in_group(&"boss")
 	check(bosses.size() == 1 and bosses[0] is Boss and _floor.get_bosses().size() == 1, "one boss in group boss")
 	if bosses.is_empty() or not bosses[0] is Boss:
@@ -191,10 +197,14 @@ func _check_death() -> void:
 	check(_objectives == PackedStringArray(["kill_boss"]) and _floor.objective_done, "its death completes the kill_boss objective")
 	await get_tree().process_frame
 	check(get_tree().get_nodes_in_group(&"boss").is_empty(), "the dead boss leaves the boss group (freed)")
+	var door := get_tree().get_nodes_in_group(LockedExit.GROUP)[0] as LockedExit
+	check(door.is_open, "its death opens the locked exit")
 	var delay: int = _seconds(Data.num(LEVELS_FILE, BossFloor.CLEAR_DELAY_KEY))
-	await wait_physics_frames(delay / 2)
-	check(_completed.is_empty(), "the floor is not over at once: the death burst plays first")
-	check(await _wait_until(func() -> bool: return not _completed.is_empty(), delay + SLACK_FRAMES), "after the delay the floor is completed")
+	await wait_physics_frames(delay + SLACK_FRAMES)
+	check(_completed.is_empty() and not _floor.completed, "the floor does not end by itself: the player walks to the stairs")
+	var exit := _floor.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is ExitZone)[0] as ExitZone
+	_put_player(exit.global_position)
+	check(await _wait_until(func() -> bool: return not _completed.is_empty(), SLACK_FRAMES * 3), "reaching the exit zone completes the floor")
 	check(_completed == PackedStringArray([BOSS_FLOOR_ID]) and _floor.completed, "Events.floor_completed(pump_halls_boss), once")
 	check(not _player.dead, "the player lived through the test")
 

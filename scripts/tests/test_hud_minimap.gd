@@ -2,8 +2,8 @@ extends XenoTestScene
 ## Test: the HUD minimap and the objective line above it (Minimap, ObjectiveTracker).
 ## - The map camera draws the seen render layer only, in its own world holding only the points.
 ## - The objective text and marker follow the states: objective, then stairs, a boss overrides,
-##   on the boss floor nothing once the boss is dead, and on the run's last floor (no next floor in
-##   data/levels.json) "reach the exit".
+##   on the boss floor the stairs once the boss is dead, and on the run's last floor (no next floor in
+##   data/levels.json, Act 4's boss floor) the boss, then "reach the exit".
 ## - The marker sits on the map near the target and clamps to the edge (pointing at it) when far.
 ## - The floor is re-read on Events.floor_entered; a freed floor leaves no stale marker.
 ## - No guide line anywhere.
@@ -213,7 +213,7 @@ func _check_floor_swaps() -> void:
 	check(_map.tracker.state() == ObjectiveTracker.State.STAIRS and _map.tracker.floor_id == "pump_halls_03",
 			"floor_entered with no id re-reads whatever floor is loaded, keeping its objective done")
 
-	# The act's last floor is the boss floor: no exit, the boss is the target, nothing after it.
+	# The act's last floor is the boss floor: the boss is the target, then its stairs down.
 	var three := get_node(LEVEL_NODE)
 	remove_child(three)
 	three.queue_free()
@@ -227,15 +227,24 @@ func _check_floor_swaps() -> void:
 	boss.dead = true
 	Events.objective_completed.emit("kill_boss")
 	_map.refresh()
-	check(_map.tracker.state() == ObjectiveTracker.State.NONE and _map.objective_text() == "" and not _map.marker_visible,
-			"with the boss dead the boss floor shows no line and no marker (state %d)" % _map.tracker.state())
+	check(_map.tracker.state() == ObjectiveTracker.State.STAIRS and _map.objective_text() == "REACH THE STAIRS"
+			and _map.tracker.target() is ExitZone and boss_floor.is_ancestor_of(_map.tracker.target()),
+			"with the boss dead the boss floor points to its stairs down (state %d)" % _map.tracker.state())
 
-	# The run's last floor (Act 4's third, a placeholder) ends at the exit.
+	# The run's last floor (Act 4's boss floor, a placeholder): the boss, then the exit.
 	var current := get_node(LEVEL_NODE)
 	remove_child(current)
 	current.queue_free()
 	var last: FloorLevel = _add_floor(LAST_FLOOR)
 	Events.floor_entered.emit(LAST_FLOOR)
+	_map.refresh()
+	var last_boss: Boss = null
+	for node: Node in get_tree().get_nodes_in_group(&"boss"):
+		if last.is_ancestor_of(node):
+			last_boss = node as Boss
+	check(last_boss != null and _map.objective_text() == "KILL THE BOSS", "the run's last floor is Act 4's boss: KILL THE BOSS")
+	if last_boss != null:
+		last_boss.dead = true
 	Events.objective_completed.emit(last.objective_id)
 	_map.refresh()
 	target = _map.tracker.target()
