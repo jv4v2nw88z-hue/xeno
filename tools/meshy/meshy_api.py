@@ -11,7 +11,7 @@ Usage (from the project root):
     python -B tools/meshy/meshy_api.py text-to-3d "rusted pump valve, industrial" --kind gear
     python -B tools/meshy/meshy_api.py image-to-3d concept.png --kind char --pose t-pose
     python -B tools/meshy/meshy_api.py remesh --task <id> --polycount 2000
-    python -B tools/meshy/meshy_api.py rig --task <id>            (or --model file.glb)
+    python -B tools/meshy/meshy_api.py rig --task <id> --height-m 1.7   (or --model file.glb; --no-fingers)
     python -B tools/meshy/meshy_api.py animate <rig_task_id> 1 4 12   (library action_ids, up to 10)
     python -B tools/meshy/meshy_api.py get <task_id>
     python -B tools/meshy/meshy_api.py list --type rig
@@ -161,10 +161,11 @@ class Client:
         body.update(self._input(task_id, model))
         return self.request("POST", "/remesh", body)
 
-    def rig(self, task_id=None, model=None, height_m=None, skeleton=None):
+    def rig(self, task_id=None, model=None, height_m=None, skeleton=None, fingers=None):
         body = {"animation_type": "biped",
                 "skeleton_template": skeleton or self.cfg["rig_skeleton"],
-                "height_meters": height_m if height_m is not None else self.cfg["rig_height_m"]}
+                "height_meters": height_m if height_m is not None else self.cfg["rig_height_m"],
+                "include_fingers": bool(self.cfg.get("rig_fingers", False) if fingers is None else fingers)}
         body.update(self._input(task_id, model))
         return self.request("POST", "/rigging", body)
 
@@ -277,6 +278,9 @@ def build_parser():
     s.add_argument("--model", help=".glb path or URL (textures embedded, facing +Z, T- or A-pose)")
     s.add_argument("--height-m", type=float)
     s.add_argument("--skeleton")
+    s.add_argument("--fingers", dest="fingers", action="store_true", default=None,
+                   help="add finger bones (include_fingers; default from data/meshy.json api.rig_fingers)")
+    s.add_argument("--no-fingers", dest="fingers", action="store_false", help="no finger bones (like WARDEN-7)")
     s = sub.add_parser("animate", help="library clips on a rig task, one GLB (spends credits)")
     s.add_argument("rig_task_id")
     s.add_argument("action_ids", type=int, nargs="+")
@@ -310,7 +314,7 @@ def run(argv=None, out=sys.stdout):
     elif cmd == "remesh":
         result = client.remesh(opts.polycount, opts.task, opts.model)
     elif cmd == "rig":
-        result = client.rig(opts.task, opts.model, opts.height_m, opts.skeleton)
+        result = client.rig(opts.task, opts.model, opts.height_m, opts.skeleton, opts.fingers)
     elif cmd == "animate":
         result = client.animate(opts.rig_task_id, opts.action_ids, opts.fps)
     elif cmd == "get":

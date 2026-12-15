@@ -12,7 +12,7 @@ reflective strips are the accent.
 Prompt:
 
 ```
-middle-aged station security sergeant, broad shoulders, stern tired face, navy peaked cap, dark navy uniform, thick dented armour vest with off-white reflective strips, chunky motion tracker strapped to the left wrist, utility belt with pouches, heavy boots, grungy industrial horror game asset, worn dirty fabric, scuffed armour, chunky readable shapes, flat matte colours, no baked lighting, no shadows, full body, A-pose, arms held out from the body, legs apart, facing forward
+middle-aged station security sergeant, broad shoulders, stern tired face, navy peaked cap, dark navy uniform, thick dented armour vest with off-white reflective strips, chunky motion tracker strapped to the left wrist, utility belt with pouches, bare hands open with fingers apart, heavy boots, grungy industrial horror game asset, worn dirty fabric, scuffed armour, chunky readable shapes, flat matte colours, no baked lighting, no shadows, full body, A-pose, arms held out from the body, legs apart, facing forward
 ```
 
 Negative prompt:
@@ -37,7 +37,7 @@ full body character concept sheet, front view, orthographic, A-pose, middle-aged
 | Symmetry | On (the wrist tracker breaks it a little; fine) |
 | Remesh | Triangles, **9,000** |
 | Texture | 2K, PBR off |
-| Rig | Humanoid, Mixamo, **no fingers**, height **1.85 m** (proposed) |
+| Rig | Humanoid, Mixamo, **fingers on** (`include_fingers`), height **1.85 m** |
 | Colours to check | Navy about `#1f2a3d`, dark navy `#141b27`, strips `#d8d8c8`; the tracker's small screen may glow, but not sensor green |
 
 ## Animation clips
@@ -47,14 +47,14 @@ full body character concept sheet, front view, orthographic, A-pose, middle-aged
 | `Idle` | **Plays today** (`anims.idle`) | idle, guard idle, alert | Standing guard, heavy and still, slow breathing, loops |
 | `Walking` | **Plays today** (`anims.walk`) | walk, patrol walk | Steady heavy walk, upright, loops |
 | `Running` | **Plays today** (`anims.run`) | run | Heavy run, leaning forward, loops |
-| `Strafe_Left` | Wanted (loop clip; no code yet) | strafe left | Side steps left, facing forward, loops |
-| `Strafe_Right` | Wanted (loop clip; no code yet) | strafe right | Side steps right, facing forward, loops |
-| `Walk_Back` | Wanted (loop clip; no code yet) | walk backward | Backing off slowly, facing forward, loops |
-| `Hit_Flinch` | Wanted (open task) | hit reaction | Absorbs a hit in the chest, half a step back, 0.4 s |
-| `Dodge_Roll` | Wanted (open task) | dodge, roll | Heavy shoulder roll forward back to standing, 0.6 s |
-| `Death_Fall` | Wanted (code tips the body today) | death, fall forward | Drops to his knees, then falls forward, stays still |
-| `Stairs_Down` | Wanted (open task) | walk down stairs | Walking down steep stairs |
-| `Dead_Lying` | Wanted (his body on the floor; the body is a rigid prop today) | dead, lying, sleeping on floor | One still frame: lying on his side against a wall, one arm out, head down |
+| `Strafe_Left` | Plays when present (loops) | strafe left | Side steps left, facing forward, loops |
+| `Strafe_Right` | Plays when present (loops) | strafe right | Side steps right, facing forward, loops |
+| `Walk_Back` | Plays when present (loops) | walk backward | Backing off slowly, facing forward, loops |
+| `Hit_Flinch` | Plays when present | hit reaction | Absorbs a hit in the chest, half a step back, 0.4 s |
+| `Dodge_Roll` | Optional: the game has no dodge yet, nothing plays it | dodge, roll | Heavy shoulder roll forward back to standing, 0.6 s |
+| `Death_Fall` | Plays when present (in place of the code topple) | death, fall forward | Drops to his knees, then falls forward, stays still |
+| `Stairs_Down` | Plays when present (loops) | walk down stairs | Walking down steep stairs |
+| `Dead_Lying` | Wanted, not wired yet (his body on the floor is a rigid prop today) | dead, lying, sleeping on floor | One still frame: lying on his side against a wall, one arm out, head down |
 
 **Stays in code:** aiming and torso twist, both arms to the shotgun (IK), recoil, the pump action,
 reload, equip, raising the wrist tracker on a ping, firing the flare gun.

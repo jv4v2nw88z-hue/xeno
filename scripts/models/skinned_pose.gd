@@ -131,7 +131,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if sk == null or rig == null or twist_bone < 0 or head_bone < 0:
 		return
 	runs += 1
-	if rig.dead:
+	# Dead, or an ability clip that moves the arms itself (CharacterRig.arms_free): the clip's pose stands.
+	if rig.dead or rig.arms_free():
 		_keep_pose()
 		return
 	if not is_zero_approx(twist):

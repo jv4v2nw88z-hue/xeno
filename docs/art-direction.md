@@ -161,8 +161,8 @@ the white hat and olive read first (open question).
 
 ## Looks by faction and act
 
-Act biomes are from [07-story-world.md](07-story-world.md). The deeper you go, the more the
-infection takes over (**proposed**, open question).
+Act biomes are from [07-story-world.md](07-story-world.md). Each act's look comes from its own
+biome; the infection does **not** build up or spread act by act (Brian, Dec 15).
 
 | Act / group | Surfaces | Colours | Enemies there look like |
 | --- | --- | --- | --- |
@@ -191,15 +191,16 @@ From `data/meshy.json categories` and [meshy-remake-plan.md](meshy-remake-plan.m
 
 | Kind | Prefix and folder | Triangles | Make at | Imported at | Rig |
 | --- | --- | --- | --- | --- | --- |
-| Playable character | `char_`, `assets/models/characters/` | 10,000 max (Ines, Okafor 9,000; Subject 9 8,000) | 2K | 1024 px (`texture_px`) | Shared 24-bone rig |
+| Playable character | `char_`, `assets/models/characters/` | 10,000 max (Ines, Okafor 9,000; Subject 9 8,000) | 2K | 2048 px (`texture_px`; WARDEN-7 keeps 1024) | Shared 24-bone rig, finger bones allowed |
 | Enemy | `enemy_`, `assets/models/enemies/` | 6,000 (plan); file cap 10,000 | 2K | 1024 px | See each enemy's file |
 | Boss | `enemy_`, `assets/models/enemies/` | 10,000 | 2K | 1024 px | See each boss's file |
 | Weapon | `wpn_`, `assets/models/weapons/` | 2,000 | 2K | 1024 px | None |
 | Device (scanner) | `dev_`, `assets/models/devices/` | 2,000 | 2K | 512 px | None |
 | Prop, pickup | `prop_`, `assets/models/props/` | 2,000 (pickups about 500) | 2K | 1024 px | None |
 
-Characters are seen big in the hub capsule (about 60% of the screen height). Importing them at
-2048 px instead of 1024 is an open question.
+Characters are seen big in the hub capsule (about 60% of the screen height), so they import at
+2048 px (Brian, Dec 15). WARDEN-7 stays at 1024: he is finished, and the import step never raises a
+limit already set lower.
 
 ## Base Meshy prompt (paste after the model's own description)
 

@@ -117,6 +117,24 @@ static func bone_names(root: Node) -> PackedStringArray:
 	return out
 
 
+## Whether `bone` is a finger bone (its name starts with one of rig.finger_bone_prefixes), which a
+## category with fingers true may carry on top of the shared rig.
+static func is_finger_bone(bone: String, rig: Dictionary) -> bool:
+	for prefix: String in rig.get("finger_bone_prefixes", []):
+		if bone.begins_with(prefix):
+			return true
+	return false
+
+
+## How many finger bones the first Skeleton3D under root has.
+static func finger_count(root: Node, rig: Dictionary) -> int:
+	var count: int = 0
+	for bone: String in bone_names(root):
+		if is_finger_bone(bone, rig):
+			count += 1
+	return count
+
+
 ## Clip names of the first AnimationPlayer under root.
 static func clip_names(root: Node) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -129,7 +147,8 @@ static func clip_names(root: Node) -> PackedStringArray:
 
 ## What is wrong with a model for its category (empty = fine): over the triangle budget, textures
 ## bigger than the import limit, and for skinned categories no skeleton or clips, or bones that
-## differ from the shared rig. check_textures false skips the texture size (a file read straight
+## differ from the shared rig (finger bones are allowed where the category has fingers true).
+## check_textures false skips the texture size (a file read straight
 ## from disk has its full-size textures; the limit only applies once Godot imports it).
 static func check(root: Node, category: Dictionary, rig: Dictionary, check_textures: bool = true) -> PackedStringArray:
 	var problems := PackedStringArray()
@@ -153,8 +172,9 @@ static func check(root: Node, category: Dictionary, rig: Dictionary, check_textu
 				if not bones.has(bone):
 					missing.append(bone)
 			var extra := PackedStringArray()
+			var fingers_ok: bool = bool(category.get("fingers", false))
 			for bone: String in bones:
-				if not (rig.get("bone_names", []) as Array).has(bone):
+				if not (rig.get("bone_names", []) as Array).has(bone) and not (fingers_ok and is_finger_bone(bone, rig)):
 					extra.append(bone)
 			if not missing.is_empty() or not extra.is_empty():
 				problems.append("not the shared rig: missing bones %s, extra bones %s" % [", ".join(missing), ", ".join(extra)])

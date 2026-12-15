@@ -31,11 +31,14 @@ reload, the scanner spinner and every spin are moved in code. Their prompts are 
 - **Played from Meshy clips today:** `idle`, `walk`, `run`, picked by ground speed
   (`data/models.json characters.<id>.skinned.anims`).
 - **Always code, never a clip:** aiming and torso twist, both arms reaching to the weapon's grips
-  (IK), recoil, fire, reload, equip, the pulse (scanner raise, lidar spin), and today the death
-  fall (the body tips over).
-- **Wanted, but no code plays them yet** (open tasks in [../tasks.md](../tasks.md)): strafe, walk
-  back, hit flinch, dodge roll, death fall, stairs descent. Make them now and an agent wires them
-  in; until then they sit unused in the file.
+  (IK), recoil, fire, reload, equip, the pulse (scanner raise, lidar spin), and the death fall
+  when the model has no `Death_Fall`.
+- **Played when the model has them** (`data/models.json skinned_extras`; Brian, Dec 15): `Strafe_Left`,
+  `Strafe_Right`, `Walk_Back` (from which way the body moves against its facing), `Stairs_Down`,
+  `Hit_Flinch` (once, on a hit), `Death_Fall` (in place of the code topple), and the ability clips
+  `Beacon_Drop` (Ines) and `Scream` (Subject 9), during which the arms follow the clip. A missing
+  clip falls back to the walk, the topple or nothing. `Dodge_Roll`: the game has no dodge yet.
+  `Dead_Lying` (Okafor's body): not wired yet.
 - Clips are **whole-body, lower-body led**: keep the arms in a relaxed "holding something at the
   waist" place, because code moves them to the weapon anyway.
 
@@ -47,8 +50,10 @@ reload, the scanner spinner and every spin are moved in code. Their prompts are 
 - **Code, not clips:** frozen (a Stalker in a pulse holds its pose; speed 0), disguised (the Mimic
   plays `idle` as the folded locker), the boss crown spin, burrowing (the boss is hidden, not
   animated).
-- **Wanted, no code yet:** `flinch` on a hit (open task), per-attack boss clips (`slam`, `charge`,
-  `lash`...), THE DEEP's burrow and erupt.
+- **Played when the model has them** (Brian, Dec 15): `flinch` on a hit (once per
+  `animator.flinch_cooldown_s`, not while attacking), a boss's own clip per attack named as the
+  attack (`slam`, `charge`, `spit`, `lash`, `blink`, `summon`, `beam`, `nova`, `burrow`, `erupt`,
+  `pools`; else `attack`), and `wake` when a boss wakes.
 - **Skinned enemies need a code fix first** (`ModelShell` reads rigid parts, so a skinned enemy's red
   shell would freeze in its rest pose; [../meshy-remake-plan.md](../meshy-remake-plan.md) P0.2).
   Non-humanoid enemies are planned as **mesh only, cut into rigid parts in Blender**, with clips
@@ -73,7 +78,7 @@ reload, the scanner spinner and every spin are moved in code. Their prompts are 
 | Symmetry | On (Auto for asymmetric enemies) |
 | Remesh | Triangle topology, the model's target (see its file) |
 | Texture | 2K, **PBR off** (albedo only), no baked light |
-| Rig | **Humanoid, Mixamo skeleton, no fingers** (the shared 24-bone rig; `meshy_check.gd` refuses any other), height from the file |
+| Rig | **Humanoid, Mixamo skeleton** on the shared 24-bone rig; **fingers on for Ines, Okafor and Subject 9** (`include_fingers`; finger bones are allowed for `char_` only), no fingers for enemies; height from the file |
 | Export | GLB, 30 fps |
 
 Meshy text prompts are capped at about 600 characters; every prompt here is under that.

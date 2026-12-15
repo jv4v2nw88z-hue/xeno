@@ -431,4 +431,7 @@ Style guide: [art-direction.md](art-direction.md). Prompts per model: [meshy-pro
 - [x] Style guide for every Meshy and Blender model (palette, silhouettes, shape language, acts, budgets, base prompt)
 - [x] Prompt files with every animation clip for WARDEN-7, Ines, Okafor, Subject 9, Drifter, Stalker, Mimic, Listener and the four bosses
 - [ ] Brian: generate Ines, Okafor and Subject 9 in Meshy from their prompt files
-- [ ] Play the wanted clips once they exist: strafes, walk back, flinch, dodge, death fall, stairs (characters); flinch and per-attack clips (bosses); Scream, Beacon_Drop, Dead_Lying
+- [x] Play the extra clips when a model has them (Brian, Dec 15): strafes, walk back, Hit_Flinch, Death_Fall, Stairs_Down, Beacon_Drop, Scream (characters, `data/models.json skinned_extras`); flinch, wake and per-attack clips (enemies and bosses); test `test_anim_extras`
+- [x] Finger bones for `char_` models and 2048 px character textures (Brian, Dec 15)
+- [ ] Dodge: no dodge in the game, so `Dodge_Roll` plays nowhere (design first)
+- [ ] Okafor's `Dead_Lying`: pose his body prop from the clip once his model exists

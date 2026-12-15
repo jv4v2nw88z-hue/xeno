@@ -28,11 +28,11 @@ cut into rigid parts.
 | `move` | **Plays today** | heavy walk, giant walk | Slow stomping walk, dragging the hammer, loops (1.5 s) |
 | `attack` | **Plays today** (every attack's wind-up) | heavy attack, overhead smash | Raises the hammer high over its head, then slams it into the floor, 1.4 s |
 | `death` | **Plays today** | death, fall forward | Staggers, drops to its knees, falls forward onto the hammer, 2.4 s |
-| `flinch` | Wanted (open task) | hit reaction | Plates rattle, half a step back, 0.4 s |
-| `slam` | Wanted (per-attack clips need code) | overhead smash | As `attack` |
-| `charge` | Wanted | charge, run, shoulder charge | Lowers its head and shoulder, heavy sprint forward, loops |
-| `spit` | Wanted | roar, throw | Rears back, then heaves its chest forward, spraying from its mouth, 0.8 s |
-| `wake` | Wanted | stand up, roar | Lifts its head from a slump, rises, roars, 1.5 s |
+| `flinch` | Plays when present | hit reaction | Plates rattle, half a step back, 0.4 s |
+| `slam` | Plays when present (else `attack`) | overhead smash | As `attack` |
+| `charge` | Plays when present (else `attack`) | charge, run, shoulder charge | Lowers its head and shoulder, heavy sprint forward, loops |
+| `spit` | Plays when present (else `attack`) | roar, throw | Rears back, then heaves its chest forward, spraying from its mouth, 0.8 s |
+| `wake` | Plays when present (once, when it wakes) | stand up, roar | Lifts its head from a slump, rises, roars, 1.5 s |
 
 **Stays in code:** phase 2 speed-up, the red rings and lines, the glob spray, armour exposure
 (the health bar turns gold).

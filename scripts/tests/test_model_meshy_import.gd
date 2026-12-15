@@ -19,12 +19,18 @@ const TRIANGLES_WORD: String = "triangles"
 const RIG_WORD: String = "shared rig"
 const RENAMED_BONE: String = "not_on_the_rig"
 const SKINNED_ANIMS: PackedStringArray = ["idle", "walk", "run"]
+## Meshy's include_fingers adds Mixamo finger bones under each hand (Brian, Dec 15: fingers for the
+## main characters); a bone for hair or clothing is still off the rig.
+const FINGER_BONES: PackedStringArray = ["mixamorig_LeftHandIndex1", "mixamorig_LeftHandIndex2", "mixamorig_RightHandThumb1"]
+const HAND_BONES: PackedStringArray = ["mixamorig_LeftHand", "mixamorig_LeftHandIndex1", "mixamorig_RightHand"]
+const HAIR_BONE: String = "hair_01"
 
 
 func run_checks() -> void:
 	_check_config()
 	_check_categories()
 	_check_character()
+	_check_fingers()
 	_check_rifle()
 	await get_tree().process_frame
 
@@ -94,6 +100,32 @@ func _check_character() -> void:
 	var off_rig: PackedStringArray = MeshyRules.check(scene, cats["char"], rig)
 	check(off_rig.size() == 1 and off_rig[0].contains(RIG_WORD) and off_rig[0].contains(RENAMED_BONE),
 		"a model with a bone off the shared rig is caught")
+	scene.free()
+
+
+## Finger bones on top of the shared rig pass for characters (fingers true), not for a category
+## without them; any other extra bone is still caught.
+func _check_fingers() -> void:
+	var cats: Dictionary = Data.section(DATA_FILE, MeshyRules.CATEGORIES_KEY)
+	var rig: Dictionary = Data.section(DATA_FILE, MeshyRules.RIG_KEY)
+	check(bool(cats["char"].get("fingers", false)), "characters may have finger bones")
+	var scene := (load(CHAR_GLB) as PackedScene).instantiate() as Node3D
+	var skeleton := scene.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	for i: int in FINGER_BONES.size():
+		var bone: int = skeleton.get_bone_count()
+		skeleton.add_bone(FINGER_BONES[i])
+		skeleton.set_bone_parent(bone, skeleton.find_bone(HAND_BONES[i]))
+	check(MeshyRules.finger_count(scene, rig) == FINGER_BONES.size(), "the finger bones are counted")
+	var problems: PackedStringArray = MeshyRules.check(scene, cats["char"], rig)
+	check(problems.is_empty(), "a character with finger bones passes (%s)" % "; ".join(problems))
+	var no_fingers: Dictionary = (cats["char"] as Dictionary).duplicate()
+	no_fingers["fingers"] = false
+	var refused: PackedStringArray = MeshyRules.check(scene, no_fingers, rig)
+	check(refused.size() == 1 and refused[0].contains(RIG_WORD), "without fingers in the category they are off the rig")
+	skeleton.add_bone(HAIR_BONE)
+	var hair: PackedStringArray = MeshyRules.check(scene, cats["char"], rig)
+	check(hair.size() == 1 and hair[0].contains(HAIR_BONE) and not hair[0].contains(FINGER_BONES[0]),
+		"another extra bone is still caught, and the fingers are not")
 	scene.free()
 
 

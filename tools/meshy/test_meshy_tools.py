@@ -37,6 +37,8 @@ class ImportSettingsTest(unittest.TestCase):
 
     def test_apply_then_clean(self):
         glb = self.tmp / (BASE + ".glb")
+        before = {t.name: ais.read_param(t.read_text(encoding="utf-8"), ais.SIZE_LIMIT_KEY)
+                  for t in self.tmp.glob(BASE + "_Image_*.png.import")}
         changes = ais.apply(glb, self.cfg)
         scene = (self.tmp / (BASE + ".glb.import")).read_text(encoding="utf-8")
         self.assertIn('import_script/path="res://scripts/models/meshy_import.gd"', scene)
@@ -45,7 +47,10 @@ class ImportSettingsTest(unittest.TestCase):
         self.assertEqual(scene.count("import_script/path="), 1)
         px = self.cfg["categories"]["char"]["texture_px"]
         for tex in self.tmp.glob(BASE + "_Image_*.png.import"):
-            self.assertIn("process/size_limit=%d" % px, tex.read_text(encoding="utf-8"))
+            # A limit already lower than the category's (WARDEN-7's 1024) is kept, never raised.
+            old = int(before[tex.name] or 0)
+            want = min(px, old) if old else px
+            self.assertIn("process/size_limit=%d" % want, tex.read_text(encoding="utf-8"))
         self.assertTrue(any(k.endswith(BASE + ".glb.import") for k in changes))
         self.assertEqual(ais.apply(glb, self.cfg), {}, "a second run changes nothing")
 
@@ -107,6 +112,9 @@ class ApiDryRunTest(unittest.TestCase):
         rig = c.rig(task_id="t1")["body"]
         self.assertEqual(rig["skeleton_template"], "mixamo")
         self.assertEqual(rig["height_meters"], self.cfg["rig_height_m"])
+        self.assertEqual(rig["include_fingers"], self.cfg["rig_fingers"])
+        self.assertFalse(c.rig(task_id="t1", fingers=False)["body"]["include_fingers"])
+        self.assertTrue(c.rig(task_id="t1", fingers=True)["body"]["include_fingers"])
         self.assertEqual(c.animate("r1", [3])["body"], {"rig_task_id": "r1", "action_id": 3})
         self.assertEqual(c.animate("r1", [3, 4])["body"]["action_ids"], [3, 4])
         t = c.text_to_3d("x", "char", pose="t-pose")["body"]

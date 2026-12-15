@@ -31,7 +31,7 @@ Names must be exactly these (`EnemyAnimator` contract).
 | `move` | **Plays today** (speed follows its walk) | zombie walk, limp walk | Dragging limp: good leg steps, bad leg drags, arms swinging loose, loops (1.3 s) |
 | `attack` | **Plays today** (every wind-up) | zombie attack, lunge, swipe | Rears back, then lunges forward with a two-arm downward swipe, 0.9 s |
 | `death` | **Plays today** (the corpse copy) | zombie death, fall | Knees give way, slumps forward onto its face, stays still, 1.5 s |
-| `flinch` | Wanted (open task; no code) | hit reaction | Jerks back from a hit, 0.3 s |
+| `flinch` | Plays when present | hit reaction | Jerks back from a hit, 0.3 s |
 
 **Stays in code:** the freeze when scanned (pose holds), its speed, turning to face its target.
 

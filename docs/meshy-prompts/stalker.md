@@ -25,6 +25,6 @@ Same shell fix needed as the Drifter (P0.2).
 | `move` | **Plays today** | sneak walk, crawl fast, creature run | Long fast loping strides, low to the ground, loops (0.62 s) |
 | `attack` | **Plays today** | lunge, pounce | Coils down, then a long forward lunge with both claws, 0.8 s |
 | `death` | **Plays today** | death, collapse | Folds up limb by limb and drops in a heap, 1.6 s |
-| `flinch` | Wanted (open task) | hit reaction | Recoils and hisses, 0.3 s |
+| `flinch` | Plays when present | hit reaction | Recoils and hisses, 0.3 s |
 
 **Stays in code:** the freeze in a pulse (animation speed 0), speed and turning.

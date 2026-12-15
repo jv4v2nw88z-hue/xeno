@@ -50,7 +50,7 @@ From `data/meshy.json` `categories` (the same as [11-asset-pipeline.md](11-asset
 
 | Prefix | Kind | Folder | Triangles | Texture (imported) | Layers | Rig |
 | --- | --- | --- | --- | --- | --- | --- |
-| `char_` | playable character | `assets/models/characters/` | 10,000 | 1024 px | kept (CharacterRig) | shared rig, clips |
+| `char_` | playable character | `assets/models/characters/` | 10,000 | 2048 px | kept (CharacterRig) | shared rig (+ finger bones), clips |
 | `enemy_` | enemy, boss | `assets/models/enemies/` | 10,000 | 1024 px | render layer 2 only | - |
 | `wpn_` | weapon | `assets/models/weapons/` | 2,000 | 1024 px | kept (CharacterRig) | - |
 | `prop_` | prop, set dressing | `assets/models/props/` | 2,000 | 1024 px | render layer 2 only | - |
@@ -69,12 +69,15 @@ From `data/meshy.json` `categories` (the same as [11-asset-pipeline.md](11-asset
 
 Every Meshy character and clip uses the rig of `assets/models/characters/char_warden_7_meshy.glb`:
 24 bones from Meshy's **mixamo** skeleton template (`mixamorig:Hips` ... `mixamorig:RightToeBase`,
-plus `headfront`), no finger bones. Godot shows them as `mixamorig_Hips` and so on; the list is in
+plus `headfront`). Characters (`char_`) may also carry Mixamo finger bones (`data/meshy.json
+categories.char.fingers`, `rig.finger_bone_prefixes`); `meshy_check.gd` counts them. Godot shows them as `mixamorig_Hips` and so on; the list is in
 `data/meshy.json` `rig.bone_names`, and `CharacterRig` finds the twist, head and arm bones by these
 names (`data/models.json characters.<id>.skinned.bones`). A model on any other rig is refused by
 `meshy_check.gd`, `meshy_prepare.py` and the import hook.
 
-When rigging in Meshy: **humanoid (biped)**, skeleton **Mixamo**, **no fingers**, height 2 m. Meshy
+When rigging in Meshy: **humanoid (biped)**, skeleton **Mixamo**, **fingers on** for Ines, Okafor
+and Subject 9 (`meshy_api.py rig` sends `include_fingers` from `api.rig_fingers`; `--no-fingers` turns
+it off), the character's height. WARDEN-7 has no fingers and stays that way. Meshy
 rigs best from a T-pose or A-pose model, facing forward (+Z for the API). Up to 380,000 triangles can
 be rigged, so remesh first anyway (see below).
 
@@ -85,7 +88,7 @@ be rigged, so remesh first anyway (see below).
    avoid baked light, ambient occlusion and shiny metal (the world has no reflections; full metal
    reads black).
 2. **Remesh** to **10,000 triangles** (Topology: triangle). Meshy's default is 30,000.
-3. **Texture** at the default 2K. PBR maps are optional; Godot will limit textures to 1024 px.
+3. **Texture** at the default 2K. PBR maps are optional; Godot limits character textures to 2048 px (others to 1024).
 4. **Rig** on the shared rig (above).
 5. **Animate** on that rig (next section) and download each result as **GLB**.
 6. Bring it in ("Bringing a model into the project" below).

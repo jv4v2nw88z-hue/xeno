@@ -11,7 +11,7 @@ character with no gear on top, so she reads as small and exposed.
 Prompt:
 
 ```
-thin young test subject woman, gaunt face, shaved head, pale skin, stained grey hospital test gown to the knees, broken metal restraint cuffs on both wrists with short chain stubs, small metal implant on the throat, bare feet, bruises and dried blood stains, grungy industrial horror game asset, chunky readable shapes, flat matte colours, no baked lighting, no shadows, full body, A-pose, arms held out from the body, legs apart, facing forward
+thin young test subject woman, gaunt face, shaved head, pale skin, stained grey hospital test gown to the knees, broken metal restraint cuffs on both wrists with short chain stubs, small metal implant on the throat, thin bare hands open with fingers apart, bare feet, bruises and dried blood stains, grungy industrial horror game asset, chunky readable shapes, flat matte colours, no baked lighting, no shadows, full body, A-pose, arms held out from the body, legs apart, facing forward
 ```
 
 Negative prompt:
@@ -36,7 +36,7 @@ full body character concept sheet, front view, orthographic, A-pose, thin young 
 | Symmetry | On |
 | Remesh | Triangles, **8,000** |
 | Texture | 2K, PBR off |
-| Rig | Humanoid, Mixamo, **no fingers**, height **1.65 m** (proposed) |
+| Rig | Humanoid, Mixamo, **fingers on** (`include_fingers`), height **1.65 m** |
 | Colours to check | Gown about `#9aa6a6`, pale skin `#cfc4bc`, dried blood `#3a0f0c` (small patches only), steel cuffs `#6b7178` |
 
 ## Animation clips
@@ -46,14 +46,14 @@ full body character concept sheet, front view, orthographic, A-pose, thin young 
 | `Idle` | **Plays today** (`anims.idle`) | idle, nervous idle, scared | Hunched, shivering a little, shifting weight from foot to foot, glancing around, loops |
 | `Walking` | **Plays today** (`anims.walk`) | walk, sneak, barefoot walk | Quiet barefoot steps, hunched, loops |
 | `Running` | **Plays today** (`anims.run`) | run, panic run | Fast, light, a little unsteady run, loops |
-| `Strafe_Left` | Wanted (loop clip; no code yet) | strafe left | Light side steps left, loops |
-| `Strafe_Right` | Wanted (loop clip; no code yet) | strafe right | Light side steps right, loops |
-| `Walk_Back` | Wanted (loop clip; no code yet) | walk backward | Backing away, hunched, loops |
-| `Hit_Flinch` | Wanted (open task) | hit reaction | Sharp flinch, shoulders up, 0.4 s |
-| `Dodge_Roll` | Wanted (open task) | dodge, roll, evade | Fast low dive and roll, 0.5 s |
-| `Death_Fall` | Wanted (code tips the body today) | death, collapse | Crumples to the floor on her side, stays still |
-| `Stairs_Down` | Wanted (open task) | walk down stairs | Quick light steps down steep stairs |
-| `Scream` | Wanted (her ability; no code plays it yet) | scream, roar, shout | Leans forward, arms pulled back, head forward, screaming, holds 0.8 s, back to idle |
+| `Strafe_Left` | Plays when present (loops) | strafe left | Light side steps left, loops |
+| `Strafe_Right` | Plays when present (loops) | strafe right | Light side steps right, loops |
+| `Walk_Back` | Plays when present (loops) | walk backward | Backing away, hunched, loops |
+| `Hit_Flinch` | Plays when present | hit reaction | Sharp flinch, shoulders up, 0.4 s |
+| `Dodge_Roll` | Optional: the game has no dodge yet, nothing plays it | dodge, roll, evade | Fast low dive and roll, 0.5 s |
+| `Death_Fall` | Plays when present (in place of the code topple) | death, collapse | Crumples to the floor on her side, stays still |
+| `Stairs_Down` | Plays when present (loops) | walk down stairs | Quick light steps down steep stairs |
+| `Scream` | Plays when present (her Scream; arms follow the clip) | scream, roar, shout | Leans forward, arms pulled back, head forward, screaming, holds 0.8 s, back to idle |
 
 **Stays in code:** aiming and torso twist, the right arm to the bolt pistol (IK), recoil, reload,
 equip. Her left hand is free and hangs in the clip's pose.

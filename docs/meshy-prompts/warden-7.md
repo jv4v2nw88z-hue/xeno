@@ -1,5 +1,7 @@
 # WARDEN-7 (maintenance robot, starter)
 
+> **Brian, Dec 15: WARDEN-7 is finished.** Nothing here is planned; the list stays for reference. If his clips are ever made, the code already plays the strafes, walk back, flinch, death and stairs ones.
+
 The model is done: `assets/models/characters/char_warden_7_meshy.glb` (Meshy, rigged on the shared
 24-bone rig, clips `Idle_02`, `Walking`, `Running`). This file lists the clips still to add. New clips
 are made on **this same rigged model** in the Meshy web app (open the rigged WARDEN-7 > Animate), then

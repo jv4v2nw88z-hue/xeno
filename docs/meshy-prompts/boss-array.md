@@ -27,7 +27,7 @@ enemy).
 | `move` | **Plays today** | Tripod walk: one leg at a time steps, body level, loops (1.6 s) |
 | `attack` | **Plays today** (every wind-up) | Crouches on its legs, dishes all turn forward, lens tilts down, holds, 1.6 s |
 | `death` | **Plays today** | One leg folds, it tips over, crown crashes to the floor, 2.2 s |
-| `flinch` | Wanted (open task) | Whole rig shudders, dishes jolt, 0.3 s |
-| `beam` / `nova` / `summon` | Wanted (per-attack clips need code) | Beam: lens aims and sweeps. Nova: legs brace, dishes flare outward. Summon: mast lowers, crown opens |
+| `flinch` | Plays when present | Whole rig shudders, dishes jolt, 0.3 s |
+| `beam` / `nova` / `summon` | Plays when present (else `attack`) | Beam: lens aims and sweeps. Nova: legs brace, dishes flare outward. Summon: mast lowers, crown opens |
 
 **Stays in code:** the crown spin, the beam sweep and globs, answering a pulse, phase 2.

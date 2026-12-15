@@ -23,6 +23,10 @@ extends Node3D
 ## fire, reload and equip (the weapon's own moves on the Kick node) carry the hands as before. The
 ## model has no fire, reload, equip, pulse or death clips: those stay code-driven (the weapon moves,
 ## the arms follow; the body topples on death). use_skinned false brings back the rigid model.
+## Extra clips (data/models.json skinned_extras; docs/meshy-prompts/): when the model has them, the
+## rig strafes, walks backwards and takes the stairs with their own clips, plays a hit flinch and the
+## ability clips once (play_action), and plays its death clip instead of the topple. A missing clip
+## falls back to what played before, so WARDEN-7's three-clip model is unchanged.
 ## Tuning: data/models.json.
 
 const DATA_FILE: String = "models"
@@ -69,6 +73,15 @@ const ANIM_IDLE: String = "idle"
 const ANIM_WALK: String = "walk"
 const ANIM_RUN: String = "run"
 const ANIM_DEAD: String = "dead"
+const ANIM_HIT: String = "hit"
+const ANIM_DEATH: String = "death"
+const ANIM_STRAFE_LEFT: String = "strafe_left"
+const ANIM_STRAFE_RIGHT: String = "strafe_right"
+const ANIM_WALK_BACK: String = "walk_back"
+const ANIM_STAIRS_DOWN: String = "stairs_down"
+## The ability one-shots are "ability_" + Abilities.kind.
+const ANIM_ABILITY_PREFIX: String = "ability_"
+const EXTRAS_KEY: String = "skinned_extras."
 const SKINNED_KEY: String = "skinned"
 const BODY_NODE: String = "Body"
 ## Meshy weapons (weapons.<id>.use_meshy, weapons.<id>.meshy): marker node -> its data key, and the
@@ -142,6 +155,15 @@ var anim_state: String = ""
 ## Smoothed ground speed (m/s) and its part along the facing (negative: backing off).
 var move_speed: float = 0.0
 var _forward_speed: float = 0.0
+## Smoothed sideways part of the ground speed (m/s; positive: to the rig's right).
+var _side_speed: float = 0.0
+## Set by PlayerAvatar while RunScene walks the player down the stairs (stairs_down clip).
+var descending: bool = false
+## The one-shot playing now (play_action) and how long it has left; empty when none.
+var action_state: String = ""
+var _action_left: float = 0.0
+## True when the death clip plays instead of the code topple.
+var death_clip: bool = false
 
 
 ## Builds the rig for `id` (a key of data/models.json characters) holding weapon `weapon`, with the
@@ -150,6 +172,8 @@ func build(id: String, weapon: String, mount_position: Vector3) -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
+	# The old weapon went with the old mount.
+	self.weapon = null
 	character_id = id
 	var key: String = "characters." + id + "."
 	left_hand = Data.text(DATA_FILE, key + "left_hand")
@@ -266,6 +290,10 @@ func _build_skinned() -> void:
 			push_error("CharacterRig: %s's skinned model has no clip %s for %s" % [character_id, clip, state])
 			continue
 		anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	var loops: PackedStringArray = Data.texts(DATA_FILE, EXTRAS_KEY + "loop")
+	for state: String in Data.section(DATA_FILE, EXTRAS_KEY + "clips").keys():
+		if has_clip(state):
+			anim.get_animation(clip_for(state)).loop_mode = Animation.LOOP_LINEAR if state in loops else Animation.LOOP_NONE
 	pose = SkinnedPose.new()
 	pose.name = "UpperBody"
 	pose.twist = deg_to_rad(Data.num(DATA_FILE, _skin_key("torso_twist_deg")))
@@ -279,7 +307,51 @@ func _build_skinned() -> void:
 	anim_state = ""
 	move_speed = 0.0
 	_forward_speed = 0.0
+	_side_speed = 0.0
+	action_state = ""
+	_action_left = 0.0
+	death_clip = false
 	_play(ANIM_IDLE, 0.0)
+
+
+## Skinned mode: the clip name for `state`: the character's own skinned.anims.<state>, else the
+## shared skinned_extras.clips.<state>; empty when neither names one.
+func clip_for(state: String) -> String:
+	if Data.has_value(DATA_FILE, _skin_key("anims." + state)):
+		return Data.text(DATA_FILE, _skin_key("anims." + state))
+	if Data.has_value(DATA_FILE, EXTRAS_KEY + "clips." + state):
+		return Data.text(DATA_FILE, EXTRAS_KEY + "clips." + state)
+	return ""
+
+
+## Skinned mode: whether the model has a clip for `state`.
+func has_clip(state: String) -> bool:
+	var clip: String = clip_for(state)
+	return anim != null and not clip.is_empty() and anim.has_animation(clip)
+
+
+## Skinned mode: plays the one-shot clip for `state` (hit, ability_<kind>) once, over the walk; the
+## walk comes back when it ends. False (and nothing plays) when the model has no such clip, the rig
+## is dead or an ability clip is playing and this is a hit.
+func play_action(state: String) -> bool:
+	if not skinned or dead or not has_clip(state):
+		return false
+	if state == ANIM_HIT and not action_state.is_empty() and action_state != ANIM_HIT:
+		return false
+	var blend: float = Data.num(DATA_FILE, EXTRAS_KEY + ("hit_blend_s" if state == ANIM_HIT else "action_blend_s"))
+	anim.speed_scale = 1.0
+	anim.play(clip_for(state), blend)
+	anim.seek(0.0, true)
+	anim_state = state
+	action_state = state
+	_action_left = anim.get_animation(clip_for(state)).length
+	return true
+
+
+## Skinned mode: true while a one-shot plays that moves the arms itself (skinned_extras.arms_free):
+## SkinnedPose then leaves the torso and arms to the clip.
+func arms_free() -> bool:
+	return not action_state.is_empty() and action_state in Data.texts(DATA_FILE, EXTRAS_KEY + "arms_free")
 
 
 ## Skinned mode: plays the clip for `state` (ANIM_*), blending over `blend` seconds.
@@ -287,43 +359,75 @@ func _play(state: String, blend: float) -> void:
 	anim_state = state
 	if anim == null:
 		return
-	var clip: String = Data.text(DATA_FILE, _skin_key("anims." + state))
+	var clip: String = clip_for(state)
 	if anim.has_animation(clip):
 		anim.play(clip, blend)
 
 
 ## Skinned mode: idle, walk or run from the smoothed speed, the walk and run sped up to the ground
-## speed (backwards when backing off); frozen where it is on death.
-func _animate() -> void:
+## speed (backwards when backing off); the strafe, walk-back and stairs clips where the model has
+## them; a one-shot (play_action) until it ends. On death: the death clip once, or frozen where it is.
+func _animate(delta: float) -> void:
 	if anim == null:
 		return
 	if dead:
 		if anim_state != ANIM_DEAD:
 			anim_state = ANIM_DEAD
-			anim.pause()
+			action_state = ""
+			if death_clip:
+				anim.speed_scale = 1.0
+				anim.play(clip_for(ANIM_DEATH), Data.num(DATA_FILE, EXTRAS_KEY + "action_blend_s"))
+				anim.seek(0.0, true)
+			else:
+				anim.pause()
 		return
-	var state: String = ANIM_IDLE
-	if move_speed >= Data.num(DATA_FILE, _skin_key("run_above_mps")):
-		state = ANIM_RUN
-	elif move_speed >= Data.num(DATA_FILE, _skin_key("walk_above_mps")):
-		state = ANIM_WALK
+	if not action_state.is_empty():
+		_action_left -= delta
+		if _action_left > 0.0:
+			return
+		action_state = ""
+		anim_state = ""
+	var state: String = _locomotion_state()
 	if state != anim_state:
 		_play(state, Data.num(DATA_FILE, _skin_key("blend_s")))
 	var rate: float = 1.0
-	if state != ANIM_IDLE:
+	if state == ANIM_RUN or state == ANIM_WALK:
 		rate = clampf(move_speed / Data.num(DATA_FILE, _skin_key(state + "_clip_mps")),
 			Data.num(DATA_FILE, _skin_key("anim_rate_min")), Data.num(DATA_FILE, _skin_key("anim_rate_max")))
 		if _forward_speed < -Data.num(DATA_FILE, _skin_key("walk_above_mps")):
 			rate = -rate
+	elif state != ANIM_IDLE:
+		rate = clampf(move_speed / Data.num(DATA_FILE, _skin_key("walk_clip_mps")),
+			Data.num(DATA_FILE, _skin_key("anim_rate_min")), Data.num(DATA_FILE, _skin_key("anim_rate_max")))
 	anim.speed_scale = rate
 
 
+## Skinned mode: which locomotion clip fits how the rig moves now (ANIM_*), falling back to idle,
+## walk or run where the model lacks the stairs, walk-back or strafe clip.
+func _locomotion_state() -> String:
+	if descending and has_clip(ANIM_STAIRS_DOWN):
+		return ANIM_STAIRS_DOWN
+	if move_speed < Data.num(DATA_FILE, _skin_key("walk_above_mps")):
+		return ANIM_IDLE
+	if _forward_speed < -Data.num(DATA_FILE, EXTRAS_KEY + "back_ratio") * move_speed and has_clip(ANIM_WALK_BACK):
+		return ANIM_WALK_BACK
+	if absf(_side_speed) > Data.num(DATA_FILE, EXTRAS_KEY + "side_ratio") * move_speed:
+		var side: String = ANIM_STRAFE_RIGHT if _side_speed > 0.0 else ANIM_STRAFE_LEFT
+		if has_clip(side):
+			return side
+	if move_speed >= Data.num(DATA_FILE, _skin_key("run_above_mps")):
+		return ANIM_RUN
+	return ANIM_WALK
+
+
 ## Skinned mode: the body tips over backwards about its feet, lifted so its back lies on the floor.
+## With a death clip the clip does the fall and only the weapon drops.
 func _pose_death_skinned(delta: float) -> void:
 	_death_t = minf(_death_t + delta / Data.num(DATA_FILE, "death_s"), 1.0)
 	var t: float = _death_t * _death_t
-	model.rotation.x = deg_to_rad(Data.num(DATA_FILE, _skin_key("death_fall_deg"))) * t
-	model.position.y = Data.num(DATA_FILE, _skin_key("death_lift_m")) * t
+	if not death_clip:
+		model.rotation.x = deg_to_rad(Data.num(DATA_FILE, _skin_key("death_fall_deg"))) * t
+		model.position.y = Data.num(DATA_FILE, _skin_key("death_lift_m")) * t
 	var d: String = "death_pose."
 	var drop: Vector3 = _vec(Data.floats(DATA_FILE, d + "weapon_drop_m"))
 	kick.position = Vector3(drop.x, drop.y - mount.position.y, drop.z) * t
@@ -499,6 +603,7 @@ func play_death() -> void:
 	dead = true
 	_death_t = 0.0
 	_reload_left = 0.0
+	death_clip = skinned and has_clip(ANIM_DEATH)
 	if flash != null:
 		flash.visible = false
 
@@ -670,7 +775,7 @@ func _update_pose(delta: float) -> void:
 	_update_walk(delta)
 	if skinned:
 		# The clips pose the body; SkinnedPose reaches the arms after them, each frame.
-		_animate()
+		_animate(delta)
 		_pose_weapon()
 		_pose_scanner()
 		_spin(delta)
@@ -691,11 +796,13 @@ func _update_walk(delta: float) -> void:
 	var pos: Vector3 = global_position
 	var speed: float = 0.0
 	var forward: float = 0.0
+	var side: float = 0.0
 	if _has_last_position and delta > 0.0:
 		var step := pos - _last_position
 		step.y = 0.0
 		speed = step.length() / delta
 		forward = step.dot(-global_basis.z.normalized()) / delta
+		side = step.dot(global_basis.x.normalized()) / delta
 		_walk_phase += step.length() / Data.num(DATA_FILE, "walk_stride_m") * TAU
 	_last_position = pos
 	_has_last_position = true
@@ -704,10 +811,12 @@ func _update_walk(delta: float) -> void:
 		target = 0.0
 		speed = 0.0
 		forward = 0.0
+		side = 0.0
 	var k: float = 1.0 - exp(-Data.num(DATA_FILE, "walk_smoothing") * delta) if delta > 0.0 else 1.0
 	walk_amount = lerpf(walk_amount, target, k)
 	move_speed = lerpf(move_speed, speed, k)
 	_forward_speed = lerpf(_forward_speed, forward, k)
+	_side_speed = lerpf(_side_speed, side, k)
 
 
 func _pose_body() -> void:

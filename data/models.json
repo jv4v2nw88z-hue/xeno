@@ -382,5 +382,24 @@
       0.05,
       0.4
     ]
+  },
+  "skinned_extras": {
+    "_doc": "Extra clips a skinned character plays when its model has them (docs/meshy-prompts/: Hit_Flinch, Strafe_Left, Strafe_Right, Walk_Back, Death_Fall, Stairs_Down and the ability clips). clips: state -> clip name; a character's own skinned.anims.<state> wins. A missing clip is skipped: the walk plays instead (strafe, back, stairs), the code topple plays on death, nothing plays for a hit or an ability. loop: the states that loop (the rest play once and hand back to the walk). Strafe when the sideways part of the speed is over side_ratio of it, walk back when the backwards part is over back_ratio of it (both at the walk_clip_mps rate). arms_free: one-shots during which SkinnedPose leaves the arms and torso to the clip (the weapon stays on its mount). hit_blend_s / action_blend_s: blend into a one-shot; a hit never cuts an ability clip short. Dodge_Roll has no state yet: there is no dodge in the game.",
+    "clips": {
+      "hit": "Hit_Flinch",
+      "death": "Death_Fall",
+      "strafe_left": "Strafe_Left",
+      "strafe_right": "Strafe_Right",
+      "walk_back": "Walk_Back",
+      "stairs_down": "Stairs_Down",
+      "ability_survey_beacon": "Beacon_Drop",
+      "ability_scream": "Scream"
+    },
+    "loop": ["strafe_left", "strafe_right", "walk_back", "stairs_down"],
+    "arms_free": ["ability_survey_beacon", "ability_scream"],
+    "side_ratio": 0.6,
+    "back_ratio": 0.6,
+    "hit_blend_s": 0.05,
+    "action_blend_s": 0.15
   }
 }

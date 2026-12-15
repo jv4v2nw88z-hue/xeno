@@ -11,7 +11,7 @@ overalls. Hi-vis orange only as vest panels and straps, so she doesn't read as W
 Prompt (paste as one line):
 
 ```
-female survey engineer in her forties, tired determined face, scuffed white hard hat with a chunky headlamp, olive green work overalls, hi-vis orange vest with wide off-white reflective strips, thick work gloves, heavy boots, compact survey backpack with a short thick antenna mast, grungy industrial horror game asset, worn dirty paint, chunky readable shapes, flat matte colours, no baked lighting, no shadows, full body, A-pose, arms held out from the body, legs apart, facing forward
+female survey engineer in her forties, tired determined face, scuffed white hard hat with a chunky headlamp, olive green work overalls, hi-vis orange vest with wide off-white reflective strips, thick work gloves with separate fingers, hands open with fingers apart, heavy boots, compact survey backpack with a short thick antenna mast, grungy industrial horror game asset, worn dirty paint, chunky readable shapes, flat matte colours, no baked lighting, no shadows, full body, A-pose, arms held out from the body, legs apart, facing forward
 ```
 
 Negative prompt (if the field is there):
@@ -38,7 +38,7 @@ full body character concept sheet, front view, orthographic, A-pose, female surv
 | Symmetry | On |
 | Remesh | Triangles, **9,000** |
 | Texture | 2K, PBR off |
-| Rig | Humanoid, Mixamo, **no fingers** (see open question on fingers), height **1.70 m** (proposed) |
+| Rig | Humanoid, Mixamo, **fingers on** (`include_fingers`; `meshy_api.py rig` sends it by default), height **1.70 m** |
 | Colours to check | Hat white, overalls olive about `#3f4630`, vest orange about `#f0701e`, strips `#d8d8c8` |
 
 ## Animation clips
@@ -50,14 +50,14 @@ Name each clip as in the first column when merging (`--anim file.glb=Name`).
 | `Idle` | **Plays today** (`anims.idle`) | idle, breathing, alert idle | Standing, weight on both feet, slow breathing, head turns a little, arms loose at waist height, loops |
 | `Walking` | **Plays today** (`anims.walk`) | walk, cautious walk | Careful walk, slightly crouched, short steps, loops |
 | `Running` | **Plays today** (`anims.run`) | run, jog | Steady jog, upright, loops |
-| `Strafe_Left` | Wanted (loop clip; no code yet) | strafe left, side step | Side steps to her left, facing forward, loops |
-| `Strafe_Right` | Wanted (loop clip; no code yet) | strafe right, side step | Side steps to her right, facing forward, loops |
-| `Walk_Back` | Wanted (loop clip; no code yet) | walk backward | Walking backwards, looking forward, loops |
-| `Hit_Flinch` | Wanted (open task) | hit reaction, flinch | A short hit from the front, torso jerks back, recovers in 0.4 s |
-| `Dodge_Roll` | Wanted (open task) | dodge, roll, dive roll | Quick forward roll back to standing in about 0.6 s |
-| `Death_Fall` | Wanted (code tips the body today) | death, fall backward | Hit hard, knees buckle, falls on her back, stays still |
-| `Stairs_Down` | Wanted (open task) | walk down stairs | Walking down steep stairs, hand reaching for a rail |
-| `Beacon_Drop` | Wanted, optional (her ability) | kneel, place object, crouch | Quick crouch, sets something on the floor in front, stands up, about 0.8 s |
+| `Strafe_Left` | Plays when present (loops) | strafe left, side step | Side steps to her left, facing forward, loops |
+| `Strafe_Right` | Plays when present (loops) | strafe right, side step | Side steps to her right, facing forward, loops |
+| `Walk_Back` | Plays when present (loops) | walk backward | Walking backwards, looking forward, loops |
+| `Hit_Flinch` | Plays when present | hit reaction, flinch | A short hit from the front, torso jerks back, recovers in 0.4 s |
+| `Dodge_Roll` | Optional: the game has no dodge yet, nothing plays it | dodge, roll, dive roll | Quick forward roll back to standing in about 0.6 s |
+| `Death_Fall` | Plays when present (in place of the code topple) | death, fall backward | Hit hard, knees buckle, falls on her back, stays still |
+| `Stairs_Down` | Plays when present (loops) | walk down stairs | Walking down steep stairs, hand reaching for a rail |
+| `Beacon_Drop` | Plays when present (her survey beacon; arms follow the clip) | kneel, place object, crouch | Quick crouch, sets something on the floor in front, stands up, about 0.8 s |
 
 **Stays in code:** aiming and torso twist, both arms reaching to the nail gun and the scanner (IK),
 recoil, reload, equip, raising the scanner on a pulse, the scanner's spin.

@@ -10,6 +10,14 @@ extends Node
 ##  - otherwise move while it walks faster than animator.move_threshold_mps, at a speed that follows
 ##    its ground speed, else idle.
 ## Death is EnemyCorpse's (Enemy._burst), because the enemy itself is freed at once.
+## Extra clips, played only when the model has them (Brian, Dec 15: make them now; prompts in
+## docs/meshy-prompts/), otherwise it falls back to the four above:
+##  - flinch: when its health drops and it is not attacking (at most once per flinch_cooldown_s);
+##  - a boss's own clip per attack (Boss.attack_started: slam, charge, spit, lash, blink, summon,
+##    beam, nova, burrow, erupt, pools) in place of attack, started by the boss's signal so a burrow
+##    that ends in an erupt plays both;
+##  - wake: when a boss wakes, before it walks.
+## A flinch or a wake plays once through, then idle or move take over again.
 ## Tuning: data/enemy_models.json "animator".
 
 const DATA_FILE: String = "enemy_models"
@@ -17,6 +25,8 @@ const IDLE: StringName = &"idle"
 const MOVE: StringName = &"move"
 const ATTACK: StringName = &"attack"
 const DEATH: StringName = &"death"
+const FLINCH: StringName = &"flinch"
+const WAKE: StringName = &"wake"
 const ATTACK_STATES: Array[Enemy.State] = [Enemy.State.WINDUP, Enemy.State.LUNGING, Enemy.State.CHARGING]
 
 @export var model_path: NodePath = ^"../Model"
@@ -24,6 +34,7 @@ const ATTACK_STATES: Array[Enemy.State] = [Enemy.State.WINDUP, Enemy.State.LUNGI
 ## The animation playing now, and how many attacks it has started (tests and debug).
 var current: StringName = &""
 var attacks_played: int = 0
+var flinches_played: int = 0
 
 var _enemy: Enemy
 var _player: AnimationPlayer
@@ -32,6 +43,15 @@ var _move_threshold: float
 var _move_speed_min: float
 var _move_speed_max: float
 var _blend: float
+var _flinch_cooldown: float
+## A boss starts its attack clips from its own signal, not from the state.
+var _boss: Boss
+## Seconds left of a flinch or wake playing through, and of the wait before the next flinch.
+var _oneshot_left: float = 0.0
+var _flinch_wait: float = 0.0
+var _last_health: float = 0.0
+## True from a boss's attack_started until it stops attacking.
+var _signalled: bool = false
 
 
 func _ready() -> void:
@@ -41,6 +61,13 @@ func _ready() -> void:
 	_move_speed_min = Data.num(DATA_FILE, "animator.move_speed_scale_min")
 	_move_speed_max = Data.num(DATA_FILE, "animator.move_speed_scale_max")
 	_blend = Data.num(DATA_FILE, "animator.blend_s")
+	_flinch_cooldown = Data.num(DATA_FILE, "animator.flinch_cooldown_s")
+	_boss = _enemy as Boss
+	if _enemy != null:
+		_last_health = _enemy.health
+	if _boss != null:
+		_boss.attack_started.connect(_on_attack_started)
+		_boss.woke.connect(_on_woke)
 	if _player != null:
 		_play(IDLE)
 
@@ -52,20 +79,36 @@ static func find_player(model: Node3D) -> AnimationPlayer:
 	return model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _player == null or _enemy == null or _enemy.dead:
 		return
+	_oneshot_left = maxf(_oneshot_left - delta, 0.0)
+	_flinch_wait = maxf(_flinch_wait - delta, 0.0)
 	var state: Enemy.State = _enemy.state
 	var attacking: bool = state in ATTACK_STATES
-	if attacking and not _was_attacking:
+	# A boss's signal starts its clip (Boss sets WINDUP just before it); a wind-up without one,
+	# or any other enemy's, starts the plain attack clip.
+	if attacking and not _was_attacking and not _signalled:
 		attacks_played += 1
 		_play(ATTACK, true)
 	_was_attacking = attacking
+	if not attacking:
+		_signalled = false
+	var hurt: bool = _enemy.health < _last_health
+	_last_health = _enemy.health
 	if attacking:
+		_oneshot_left = 0.0
 		_player.speed_scale = 1.0
 		return
 	if state == Enemy.State.FROZEN:
 		_player.speed_scale = 0.0
+		return
+	if hurt and _flinch_wait <= 0.0 and _player.has_animation(FLINCH):
+		flinches_played += 1
+		_flinch_wait = _flinch_cooldown
+		_play_once(FLINCH)
+	if _oneshot_left > 0.0:
+		_player.speed_scale = 1.0
 		return
 	var speed: float = Vector2(_enemy.velocity.x, _enemy.velocity.z).length()
 	if state != Enemy.State.DISGUISED and speed > _move_threshold:
@@ -75,6 +118,33 @@ func _physics_process(_delta: float) -> void:
 	else:
 		_play(IDLE)
 		_player.speed_scale = 1.0
+
+
+## The clip a boss plays for attack `attack_name`: its own if the model has one, else attack.
+func attack_clip(attack_name: StringName) -> StringName:
+	return attack_name if _player != null and _player.has_animation(attack_name) else ATTACK
+
+
+func _on_attack_started(attack_name: StringName) -> void:
+	if _player == null or _enemy.dead:
+		return
+	attacks_played += 1
+	_signalled = true
+	_oneshot_left = 0.0
+	_player.speed_scale = 1.0
+	_play(attack_clip(attack_name), true)
+
+
+func _on_woke() -> void:
+	if _player != null and _player.has_animation(WAKE):
+		_play_once(WAKE)
+
+
+## Plays `anim` once through from the start; idle or move take over when it ends.
+func _play_once(anim: StringName) -> void:
+	_oneshot_left = _player.get_animation(anim).length
+	_player.speed_scale = 1.0
+	_play(anim, true)
 
 
 func _play(anim: StringName, restart: bool = false) -> void:

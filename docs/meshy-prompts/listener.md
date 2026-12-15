@@ -26,6 +26,6 @@ ear membranes thick (5 cm or more) or they vanish.
 | `move` | **Plays today** | dog walk | Slow deliberate creep, limbs lifting high, fan held up, loops (1.4 s) |
 | `attack` | **Plays today** (its charge) | dog run, pounce | Fan folds back flat, body drops low and lunges forward, 0.9 s |
 | `death` | **Plays today** | (none; key it) | Fan collapses, limbs splay out, falls flat, 1.3 s |
-| `flinch` | Wanted (open task) | (key it) | Fan snaps shut, 0.3 s |
+| `flinch` | Plays when present | (key it) | Fan snaps shut, 0.3 s |
 
 **Stays in code:** charging at a pulse (speed and path), turning.

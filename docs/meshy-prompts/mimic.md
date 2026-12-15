@@ -29,6 +29,6 @@ style).
 | `move` | **Plays today** | Legs unfold and skitter, body low and level, door flapping a little, loops (0.7 s) |
 | `attack` | **Plays today** | Rears up on the back legs, door swings open, maw lunges forward, 1.0 s |
 | `death` | **Plays today** | Legs buckle, slams down on its back, door falls open, 1.4 s |
-| `flinch` | Wanted (open task) | Door snaps shut, whole body jolts, 0.3 s |
+| `flinch` | Plays when present | Door snaps shut, whole body jolts, 0.3 s |
 
 **Stays in code:** when it is disguised (it plays `idle`), speed and turning.

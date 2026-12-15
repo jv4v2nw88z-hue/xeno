@@ -53,7 +53,7 @@ func _check(file: String, forced: String, categories: Dictionary, rig: Dictionar
 	print("  size       %.3f x %.3f x %.3f m (X, Y up, Z; facing -Z is forward)" % [size.x, size.y, size.z])
 	print("  triangles  %d" % MeshyRules.triangle_count(scene))
 	print("  texture    %d px (largest, before the import limit)" % MeshyRules.largest_texture_px(scene))
-	print("  bones      %d" % MeshyRules.bone_names(scene).size())
+	print("  bones      %d (%d finger bones)" % [MeshyRules.bone_names(scene).size(), MeshyRules.finger_count(scene, rig)])
 	print("  clips      %s" % ", ".join(MeshyRules.clip_names(scene)))
 	var ok: bool = not key.is_empty() and categories.has(key)
 	if ok:

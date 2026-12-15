@@ -1,14 +1,15 @@
 {
   "_doc": "Meshy AI workflow (docs/meshy-workflow.md): the import rules for Meshy GLBs (scripts/models/meshy_rules.gd, scripts/models/meshy_import.gd, tools/meshy/apply_import_settings.py), the Blender helper's defaults (tools/blender/meshy_prepare.py) and the REST client's defaults (tools/meshy/meshy_api.py). Budgets are the ones in docs/11-asset-pipeline.md. Lengths in metres, times in seconds, texture sizes in pixels.",
   "categories": {
-    "_doc": "One entry per file-name prefix (char_warden_7_meshy.glb is 'char'). layers: 'keep' leaves render layers to the code that builds the model (CharacterRig puts characters and weapons on the seen and avatar layers); 'unseen' puts every mesh on render layer 2 only, like level art (LevelRules.apply_layer_rules), so only the lit copies show it. skinned: the file must hold a Skeleton3D and an AnimationPlayer. texture_px: the largest size Godot imports each extracted texture at (process/size_limit). generate_lods: meshes/generate_lods in the .import file.",
+    "_doc": "One entry per file-name prefix (char_warden_7_meshy.glb is 'char'). layers: 'keep' leaves render layers to the code that builds the model (CharacterRig puts characters and weapons on the seen and avatar layers); 'unseen' puts every mesh on render layer 2 only, like level art (LevelRules.apply_layer_rules), so only the lit copies show it. skinned: the file must hold a Skeleton3D and an AnimationPlayer. texture_px: the largest size Godot imports each extracted texture at (process/size_limit). generate_lods: meshes/generate_lods in the .import file. fingers: the model may also carry finger bones (rig.finger_bone_prefixes) on top of the shared rig.",
     "char": {
       "folder": "res://assets/models/characters/",
       "max_tris": 10000,
-      "texture_px": 1024,
+      "texture_px": 2048,
       "layers": "keep",
       "skinned": true,
-      "generate_lods": true
+      "generate_lods": true,
+      "fingers": true
     },
     "wpn": {
       "folder": "res://assets/models/weapons/",
@@ -16,7 +17,8 @@
       "texture_px": 1024,
       "layers": "keep",
       "skinned": false,
-      "generate_lods": true
+      "generate_lods": true,
+      "fingers": false
     },
     "enemy": {
       "folder": "res://assets/models/enemies/",
@@ -24,7 +26,8 @@
       "texture_px": 1024,
       "layers": "unseen",
       "skinned": false,
-      "generate_lods": true
+      "generate_lods": true,
+      "fingers": false
     },
     "prop": {
       "folder": "res://assets/models/props/",
@@ -32,7 +35,8 @@
       "texture_px": 1024,
       "layers": "unseen",
       "skinned": false,
-      "generate_lods": false
+      "generate_lods": false,
+      "fingers": false
     },
     "dev": {
       "folder": "res://assets/models/devices/",
@@ -40,11 +44,12 @@
       "texture_px": 512,
       "layers": "keep",
       "skinned": false,
-      "generate_lods": false
+      "generate_lods": false,
+      "fingers": false
     }
   },
   "rig": {
-    "_doc": "The shared rig every Meshy character and clip must use: the 24 bones of WARDEN-7's Meshy model (Meshy's 'mixamo' skeleton template, Godot renames 'mixamorig:' to 'mixamorig_'). bone_names are as Godot sees them.",
+    "_doc": "The shared rig every Meshy character and clip must use: the 24 bones of WARDEN-7's Meshy model (Meshy's 'mixamo' skeleton template, Godot renames 'mixamorig:' to 'mixamorig_'). bone_names are as Godot sees them. finger_bone_prefixes: a category with fingers true may add bones whose names start with one of these (Meshy's include_fingers adds Mixamo finger bones such as LeftHandThumb1; it may add fewer on mitten-like hands). Clips must be made on the same rig as their model, fingers included.",
     "reference": "res://assets/models/characters/char_warden_7_meshy.glb",
     "bone_names": [
       "mixamorig_Hips",
@@ -72,6 +77,18 @@
       "mixamorig_RightFoot",
       "mixamorig_RightToeBase"
     ],
+    "finger_bone_prefixes": [
+      "mixamorig_LeftHandThumb",
+      "mixamorig_LeftHandIndex",
+      "mixamorig_LeftHandMiddle",
+      "mixamorig_LeftHandRing",
+      "mixamorig_LeftHandPinky",
+      "mixamorig_RightHandThumb",
+      "mixamorig_RightHandIndex",
+      "mixamorig_RightHandMiddle",
+      "mixamorig_RightHandRing",
+      "mixamorig_RightHandPinky"
+    ],
     "loop_clips": [
       "Idle_02",
       "Walking",
@@ -79,7 +96,8 @@
       "Rifle_Idle",
       "Strafe_Left",
       "Strafe_Right",
-      "Walk_Back"
+      "Walk_Back",
+      "Stairs_Down"
     ]
   },
   "blender": {
@@ -89,7 +107,7 @@
     "fps": 30
   },
   "api": {
-    "_doc": "tools/meshy/meshy_api.py, Meshy's REST API v2 (docs.meshy.ai/en/api/v2). The key is read from the MESHY_API_KEY environment variable only. poll_s is the wait between polls when the server sends no Retry-After. rig_height_m matches characters.warden_7.skinned.height_m in models.json; rig_skeleton is the template WARDEN-7's bones come from.",
+    "_doc": "tools/meshy/meshy_api.py, Meshy's REST API v2 (docs.meshy.ai/en/api/v2). The key is read from the MESHY_API_KEY environment variable only. poll_s is the wait between polls when the server sends no Retry-After. rig_height_m matches characters.warden_7.skinned.height_m in models.json; rig_skeleton is the template WARDEN-7's bones come from. rig_fingers: whether `rig` asks Meshy for finger bones (include_fingers) unless --fingers or --no-fingers says otherwise; WARDEN-7 has none.",
     "base_url": "https://api.meshy.ai/openapi/v2",
     "poll_s": 5,
     "wait_timeout_s": 1800,
@@ -100,6 +118,7 @@
     "target_polycount_char": 10000,
     "target_polycount_gear": 2000,
     "texture_model": "meshy-7",
-    "drop_folder": "assets/_incoming"
+    "drop_folder": "assets/_incoming",
+    "rig_fingers": true
   }
 }

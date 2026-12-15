@@ -5,7 +5,9 @@
     "move_threshold_mps": 0.25,
     "move_speed_scale_min": 0.5,
     "move_speed_scale_max": 1.8,
-    "blend_s": 0.15
+    "blend_s": 0.15,
+    "_doc_extras": "Optional clips, played only when the model has them (docs/meshy-prompts/): flinch on a hit (not during an attack; at most once per flinch_cooldown_s), wake when a boss wakes, and a boss's own clip per attack (slam, charge, spit, lash, blink, summon, beam, nova, burrow, erupt, pools) in place of attack.",
+    "flinch_cooldown_s": 0.6
   },
   "corpse": {
     "snapshot_at": [0.35, 0.7, 1.0],

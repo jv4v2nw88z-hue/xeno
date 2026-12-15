@@ -2,7 +2,8 @@ class_name PlayerAvatar
 extends Node3D
 ## The player's visible body: puts a CharacterRig for the player's character under its aim Pivot,
 ## hides the old stand-in capsule and gun box, and plays the rig's animations from what the player
-## does (Gun signals, pulses, floors, death). The tracer starts at the model's muzzle; the shot itself
+## does (Gun signals, pulses, floors, death; and, where the model has the clips, hits, abilities and
+## the stairs). The tracer starts at the model's muzzle; the shot itself
 ## still starts at the Gun node, so aiming and hits are unchanged. A small lamp lights the model,
 ## since the world has no ambient light. The model's meshes are also on render layer 3 ("avatar")
 ## and the lamp lights that layer only, so it never lights the lit copies of monsters and props:
@@ -55,6 +56,9 @@ func _build() -> void:
 	Events.pulse_emitted.connect(_on_pulse)
 	Events.floor_entered.connect(_on_floor_entered)
 	Events.player_died.connect(_on_player_died)
+	Events.player_damaged.connect(_on_player_damaged)
+	if _player.abilities != null:
+		_player.abilities.ability_used.connect(_on_ability_used)
 
 
 ## Dresses the rig in the character's equipped outfit and weapon skin (ShopRules.look). The skin
@@ -101,6 +105,21 @@ func _on_floor_entered(_floor_id: String) -> void:
 
 func _on_player_died(_position: Vector3) -> void:
 	rig.play_death()
+
+
+## Extra clips (data/models.json skinned_extras): a hit flinch, the ability clips, the stairs. Each
+## plays only where the character's model has the clip.
+func _on_player_damaged(_amount: float, _health: float, _source_position: Vector3) -> void:
+	rig.play_action(CharacterRig.ANIM_HIT)
+
+
+func _on_ability_used(kind: String) -> void:
+	rig.play_action(CharacterRig.ANIM_ABILITY_PREFIX + kind)
+
+
+func _process(_delta: float) -> void:
+	if rig != null and _player != null:
+		rig.descending = _player.descending
 
 
 ## Puts the model's seen meshes on the avatar layer too (stand-ins on the unseen layer stay as they are).

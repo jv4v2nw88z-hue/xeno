@@ -27,9 +27,9 @@ height 2.8 m, with the extra arms as rigid parts on the upper spine. Keep the co
 | `move` | **Plays today** | slow walk, creepy walk | Slow even gliding steps, upper body still, loops (1.2 s) |
 | `attack` | **Plays today** (every wind-up) | swipe, slash | Extra arms unfold, then all lash forward in a wide swipe, 1.1 s |
 | `death` | **Plays today** | death, fall backward | Mask slips, arms go limp, falls straight back, 2.2 s |
-| `flinch` | Wanted (open task) | hit reaction | Mask jerks to one side, 0.3 s |
-| `lash` | Wanted (per-attack clips need code) | swipe | As `attack` |
-| `blink` | Wanted | (key it) | Folds in on itself to nothing, 0.3 s (the teleport is code) |
-| `summon` | Wanted | cast, arms raise | Arms spread wide, head back, 1.0 s |
+| `flinch` | Plays when present | hit reaction | Mask jerks to one side, 0.3 s |
+| `lash` | Plays when present (else `attack`) | swipe | As `attack` |
+| `blink` | Plays when present (else `attack`) | (key it) | Folds in on itself to nothing, 0.3 s (the teleport is code) |
+| `summon` | Plays when present (else `attack`) | cast, arms raise | Arms spread wide, head back, 1.0 s |
 
 **Stays in code:** the blink move itself, red fans and rings, spawning adds, phase 2.
