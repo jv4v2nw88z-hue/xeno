@@ -1,7 +1,8 @@
 extends XenoTestScene
 ## Test: the F3 debug overlay. Off at the start; F3 (action debug_overlay) shows the director's
 ## threat meter, phase and next spawn, and over every enemy (a disguised Mimic too) its name, state,
-## health and target; F3 again hides it.
+## health and target; F3 again hides it. The debug HUD (FPS, points) follows the same key and is
+## hidden at the start too (data/view.json debug_hud_visible).
 ## Play (F6): press F3. Pulse (Space): the Drifter in the corridor switches to INVESTIGATING with a
 ## line to where you pulsed, and the threat goes up. The Mimic in Room B shows as DISGUISED.
 
@@ -13,6 +14,7 @@ const INPUT_FRAMES: int = 3
 @onready var _drifter: Drifter = $Drifter
 @onready var _mimic: Mimic = $Mimic
 @onready var _level: GreyBoxLevel = $GreyBox01
+@onready var _hud: DebugHud = $DebugHud
 
 
 func setup() -> void:
@@ -23,9 +25,12 @@ func run_checks() -> void:
 	await wait_physics_frames(SETTLE_FRAMES)
 	var overlay: EnemyDebugOverlay = _director.overlay
 	check(overlay != null and not overlay.shown and not overlay.visible, "the director's overlay starts hidden")
+	check(_hud.visible == Data.flag("view", "debug_hud_visible"), "the debug HUD starts as data/view.json says (%s)" % _hud.visible)
+	var hud_before: bool = _hud.visible
 
 	await _press_f3()
 	check(overlay.shown and overlay.visible, "F3 shows it")
+	check(_hud.visible != hud_before, "F3 toggles the debug HUD too")
 	var header: String = "\n".join(overlay.header_lines())
 	check(header.contains("THREAT %.2f" % _director.threat) and header.contains(_director.phase_name()),
 		"it shows the threat meter and the phase:\n%s" % header)
@@ -48,6 +53,7 @@ func run_checks() -> void:
 
 	await _press_f3()
 	check(not overlay.shown and not overlay.visible, "F3 again hides it")
+	check(_hud.visible == hud_before, "and puts the debug HUD back")
 
 
 func _press_f3() -> void:

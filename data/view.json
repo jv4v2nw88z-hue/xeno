@@ -188,6 +188,8 @@
   "tag_label_pixel_size": 0.0006,
   "tag_label_height_m": 2.3,
   "hud_refresh_s": 0.25,
+  "_debug_hud_doc": "debug_hud_visible: whether the debug HUD (FPS, points, pulse state, key hints) shows when a scene starts. Off, so it doesn't cover the boss bar and the safe room message; F3 (action debug_overlay) shows and hides it, with the director overlay.",
+  "debug_hud_visible": false,
 
   "sweep_color": "#2fbf68",
   "sweep_trail_deg": 40.0,
