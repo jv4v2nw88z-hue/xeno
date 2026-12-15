@@ -293,6 +293,10 @@ func _draw_brackets(at: Vector2, color: Color) -> void:
 
 ## A filled triangle with its tip at `tip`, pointing along `dir`.
 func _draw_arrow(tip: Vector2, dir: Vector2, size: float, color: Color) -> void:
+	# No direction, or a tip far off the screen (a ground point projected near the horizon, as when
+	# the camera is still catching up after a floor swap): Godot can't fill that triangle.
+	if not dir.is_finite() or dir.is_zero_approx() or not Rect2(Vector2.ZERO, _overlay.size).grow(size).has_point(tip):
+		return
 	var side: Vector2 = Vector2(-dir.y, dir.x) * size * 0.5
 	var back: Vector2 = tip - dir * size
 	_overlay.draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), color)

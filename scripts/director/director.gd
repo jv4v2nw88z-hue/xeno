@@ -82,6 +82,9 @@ var _relief_pressure_mult: float
 var _relief_noise_mult: float
 var _spawn_min_distance: float
 var _max_alive: int
+## The act's difficulty step (ActRules), read again at every reset (each floor).
+var _act_pressure_mult: float = 1.0
+var _act_max_alive_bonus: int = 0
 var _group_spread: float
 var _drifter_noise_max_threat: float
 var _drifter_cooldown_s: float
@@ -123,6 +126,8 @@ func _ready() -> void:
 
 ## Back to the start of a floor: empty meter, BUILD, timers from the top.
 func reset() -> void:
+	_act_pressure_mult = ActRules.num("director_pressure_mult")
+	_act_max_alive_bonus = ActRules.integer("director_max_alive_bonus")
 	threat = 0.0
 	pressure = 0.0
 	heat = 0.0
@@ -181,7 +186,7 @@ func is_hidden(marker: Node3D) -> bool:
 
 ## Spawns one enemy of `type` at `marker` (offset by `offset`). Returns it, or null at the cap.
 func spawn(type: StringName, marker: Node3D, offset: Vector3 = Vector3.ZERO) -> Enemy:
-	if alive_count() >= _max_alive or not ENEMY_SCENES.has(type):
+	if alive_count() >= _max_alive + _act_max_alive_bonus or not ENEMY_SCENES.has(type):
 		return null
 	var enemy := (ENEMY_SCENES[type] as PackedScene).instantiate() as Enemy
 	enemy.name = "%s%d" % [String(type).capitalize(), spawn_counts.get(type, 0) + 1]
@@ -200,7 +205,7 @@ func _physics_process(delta: float) -> void:
 	drifter_cooldown_left = maxf(drifter_cooldown_left - delta, 0.0)
 	match phase:
 		Phase.BUILD:
-			pressure += (_time_gain + _low_health_gain * (1.0 - player.health_fraction())) * delta
+			pressure += (_time_gain + _low_health_gain * (1.0 - player.health_fraction())) * _act_pressure_mult * delta
 			_cool(delta)
 			_tick_stalkers(delta)
 			if pressure + heat >= _surge_threshold:

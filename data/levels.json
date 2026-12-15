@@ -9,7 +9,12 @@
     "objectives.extract_log.hold_s",
     "objectives.extract_log.noise_radius_m",
     "boss_floor.clear_delay_s",
-    "floors.pump_halls_boss.display_name"
+    "floors.pump_halls_boss.display_name",
+    "objectives.*.noise_radius_m (Acts 2-4)",
+    "objectives.*.hold_s (Acts 2-4)",
+    "objectives.boss_stub_act_* (the whole entry: a stand-in for each act's boss)",
+    "acts.* (every key: names, difficulty multipliers)",
+    "floors.crew_quarters_* / survey_labs_* / cavern_* (every key)"
   ],
   "interact": {
     "_doc": "Stand within radius_m of an interact point and hold interact (E / A) for hold_s. 0 = instant.",
@@ -40,6 +45,69 @@
     },
     "kill_boss": {
       "_doc": "The act's boss floor (BossFloor): kill the boss. No interact point and no exit; the act is cleared when the boss dies. PLACEHOLDER. The on-screen line comes from data/hud.json state_text.boss while the boss lives."
+    },
+    "find_bunk_keycard": {
+      "_doc": "PLACEHOLDER: Crew quarters 1: a keycard in the west bunk room (works like find_keycard).",
+      "display_name": "BUNK KEYCARD",
+      "collect_radius_m": 0.8
+    },
+    "read_crew_log": {
+      "_doc": "PLACEHOLDER: Crew quarters 2: read a crew log off the commons terminal (works like extract_log).",
+      "prompt": "HOLD [E]  READ CREW LOG",
+      "progress": "READING LOG  %d%%",
+      "done": "LOG READ",
+      "hold_s": 3.0,
+      "noise_radius_m": 20.0
+    },
+    "restart_scanner_array": {
+      "_doc": "PLACEHOLDER: Survey labs 1: restart the scanner array (works like restore_power).",
+      "prompt": "HOLD [E]  RESTART SCANNER ARRAY",
+      "progress": "RESTARTING  %d%%",
+      "done": "SCANNER ARRAY ONLINE",
+      "hold_s": 3.0,
+      "noise_radius_m": 32.0
+    },
+    "find_lab_keycard": {
+      "_doc": "PLACEHOLDER: Survey labs 2: a lab keycard in Subject 9's cell (works like find_keycard).",
+      "display_name": "LAB KEYCARD",
+      "collect_radius_m": 0.8
+    },
+    "plant_survey_beacon": {
+      "_doc": "PLACEHOLDER: Cavern 1: plant a survey beacon in the chamber (works like extract_log).",
+      "prompt": "HOLD [E]  PLANT BEACON",
+      "progress": "PLANTING  %d%%",
+      "done": "BEACON PLANTED",
+      "hold_s": 4.0,
+      "noise_radius_m": 34.0
+    },
+    "find_core_key": {
+      "_doc": "PLACEHOLDER: Cavern 2: a core key somewhere in the cavern (works like find_keycard).",
+      "display_name": "CORE KEY",
+      "collect_radius_m": 0.8
+    },
+    "boss_stub_act_2": {
+      "_doc": "PLACEHOLDER: BOSS STUB for Act 2 (Crew Quarters). No boss is built yet: holding E on the machine in the boss arena stands in for the fight. Replace with the real boss (agent/boss pattern) when it exists.",
+      "prompt": "BOSS STUB (ACT 2)  HOLD [E] TO SKIP",
+      "progress": "SKIPPING BOSS  %d%%",
+      "done": "BOSS STUB SKIPPED",
+      "hold_s": 2.0,
+      "noise_radius_m": 40.0
+    },
+    "boss_stub_act_3": {
+      "_doc": "PLACEHOLDER: BOSS STUB for Act 3 (Survey Labs). No boss is built yet: holding E on the machine in the boss arena stands in for the fight. Replace with the real boss (agent/boss pattern) when it exists.",
+      "prompt": "BOSS STUB (ACT 3)  HOLD [E] TO SKIP",
+      "progress": "SKIPPING BOSS  %d%%",
+      "done": "BOSS STUB SKIPPED",
+      "hold_s": 2.0,
+      "noise_radius_m": 40.0
+    },
+    "boss_stub_act_4": {
+      "_doc": "PLACEHOLDER: BOSS STUB for Act 4 (The Cavern). No boss is built yet: holding E on the machine in the boss arena stands in for the fight. Replace with the real boss (agent/boss pattern) when it exists.",
+      "prompt": "BOSS STUB (ACT 4)  HOLD [E] TO SKIP",
+      "progress": "SKIPPING BOSS  %d%%",
+      "done": "BOSS STUB SKIPPED",
+      "hold_s": 2.0,
+      "noise_radius_m": 40.0
     }
   },
   "boss_floor": {
@@ -51,7 +119,7 @@
     "open_s": 1.5,
     "sink_m": 2.6
   },
-  "_floors_doc": "floors: every hand-built floor, keyed by id. act and floor number from docs/02-core-loop.md (3 floors per act); objective is a key of objectives; scene is the floor scene (root script FloorLevel); next is the floor that follows this one (\"\" = the act ends here). FloorLevel.next_floor_id() and FloorLevel.scene_path() read them.",
+  "_floors_doc": "floors: every hand-built floor, keyed by id. act and floor number from docs/02-core-loop.md (3 floors per act); objective is a key of objectives; scene is the floor scene (root script FloorLevel); next is the floor that follows this one (\"\" = the run ends here; the act changes where the next floor has a higher act). Acts 2 to 4 floors carry \"placeholder\": true. FloorLevel.next_floor_id() and FloorLevel.scene_path() read them.",
   "floors": {
     "pump_halls_01": {
       "display_name": "PUMP HALLS 1",
@@ -83,7 +151,135 @@
       "floor": 4,
       "scene": "res://scenes/levels/pump_halls_boss.tscn",
       "objective": "kill_boss",
-      "next": ""
+      "next": "crew_quarters_01"
+    },
+    "crew_quarters_01": {
+      "display_name": "CREW QUARTERS 1",
+      "act": 2,
+      "floor": 1,
+      "scene": "res://scenes/levels/crew_quarters_01.tscn",
+      "objective": "find_bunk_keycard",
+      "next": "crew_quarters_02",
+      "placeholder": true
+    },
+    "crew_quarters_02": {
+      "display_name": "CREW QUARTERS 2",
+      "act": 2,
+      "floor": 2,
+      "scene": "res://scenes/levels/crew_quarters_02.tscn",
+      "objective": "read_crew_log",
+      "next": "crew_quarters_03",
+      "placeholder": true
+    },
+    "crew_quarters_03": {
+      "display_name": "CREW QUARTERS 3",
+      "act": 2,
+      "floor": 3,
+      "scene": "res://scenes/levels/crew_quarters_03.tscn",
+      "objective": "boss_stub_act_2",
+      "next": "survey_labs_01",
+      "placeholder": true
+    },
+    "survey_labs_01": {
+      "display_name": "SURVEY LABS 1",
+      "act": 3,
+      "floor": 1,
+      "scene": "res://scenes/levels/survey_labs_01.tscn",
+      "objective": "restart_scanner_array",
+      "next": "survey_labs_02",
+      "placeholder": true
+    },
+    "survey_labs_02": {
+      "display_name": "SURVEY LABS 2",
+      "act": 3,
+      "floor": 2,
+      "scene": "res://scenes/levels/survey_labs_02.tscn",
+      "objective": "find_lab_keycard",
+      "next": "survey_labs_03",
+      "placeholder": true
+    },
+    "survey_labs_03": {
+      "display_name": "SURVEY LABS 3",
+      "act": 3,
+      "floor": 3,
+      "scene": "res://scenes/levels/survey_labs_03.tscn",
+      "objective": "boss_stub_act_3",
+      "next": "cavern_01",
+      "placeholder": true
+    },
+    "cavern_01": {
+      "display_name": "THE CAVERN 1",
+      "act": 4,
+      "floor": 1,
+      "scene": "res://scenes/levels/cavern_01.tscn",
+      "objective": "plant_survey_beacon",
+      "next": "cavern_02",
+      "placeholder": true
+    },
+    "cavern_02": {
+      "display_name": "THE CAVERN 2",
+      "act": 4,
+      "floor": 2,
+      "scene": "res://scenes/levels/cavern_02.tscn",
+      "objective": "find_core_key",
+      "next": "cavern_03",
+      "placeholder": true
+    },
+    "cavern_03": {
+      "display_name": "THE CAVERN 3",
+      "act": 4,
+      "floor": 3,
+      "scene": "res://scenes/levels/cavern_03.tscn",
+      "objective": "boss_stub_act_4",
+      "next": "",
+      "placeholder": true
+    }
+  },
+  "_acts_doc": "acts: one entry per act (key = the act number of floors.<id>.act). PLACEHOLDER numbers: a simple difficulty step per act, read by ActRules (scripts/levels/act_rules.gd) for the act of the floor the player is on. enemy_health_mult and enemy_speed_mult scale every enemy's max_health and move_speed when it spawns (Enemy); director_pressure_mult scales how fast the director's threat meter builds; director_max_alive_bonus adds to the director's cap of live enemies. boss: the act boss; stub true means it is only the boss_stub_act_N objective on the act's last floor (Act 1's real boss is agent/boss's).",
+  "acts": {
+    "1": {
+      "display_name": "PUMP HALLS",
+      "enemy_health_mult": 1.0,
+      "enemy_speed_mult": 1.0,
+      "director_pressure_mult": 1.0,
+      "director_max_alive_bonus": 0,
+      "boss": {
+        "id": "kill_boss",
+        "stub": false
+      }
+    },
+    "2": {
+      "display_name": "CREW QUARTERS",
+      "enemy_health_mult": 1.2,
+      "enemy_speed_mult": 1.05,
+      "director_pressure_mult": 1.15,
+      "director_max_alive_bonus": 1,
+      "boss": {
+        "id": "boss_stub_act_2",
+        "stub": true
+      }
+    },
+    "3": {
+      "display_name": "SURVEY LABS",
+      "enemy_health_mult": 1.45,
+      "enemy_speed_mult": 1.1,
+      "director_pressure_mult": 1.3,
+      "director_max_alive_bonus": 2,
+      "boss": {
+        "id": "boss_stub_act_3",
+        "stub": true
+      }
+    },
+    "4": {
+      "display_name": "THE CAVERN",
+      "enemy_health_mult": 1.75,
+      "enemy_speed_mult": 1.15,
+      "director_pressure_mult": 1.5,
+      "director_max_alive_bonus": 3,
+      "boss": {
+        "id": "boss_stub_act_4",
+        "stub": true
+      }
     }
   }
 }

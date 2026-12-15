@@ -141,14 +141,17 @@ func run_checks() -> void:
 	check(not upgrades.screen.is_picking() and not get_tree().paused and upgrades.levels == full, "Skip closes it and changes nothing")
 
 	# The run ends while a pick is open: it closes, nothing stays paused. Floor 3 leads to the act's
-	# boss floor, its last.
+	# boss floor, and Acts 2 to 4 follow it, so finish the run's last floor.
 	Events.floor_completed.emit(_run.current_floor_id())
 	await _wait_for_floor("pump_halls_boss")
 	check(_run.current_floor_id() == "pump_halls_boss" and GameState.run_state == GameState.RunState.RUNNING,
 		"floor 3 leads on to the boss floor")
 	upgrades.open_pick()
-	Events.floor_completed.emit(_run.current_floor_id())
-	check(GameState.run_state == GameState.RunState.ENDED, "finishing the boss floor ends the run")
+	var last_id: String = _run.current_floor_id()
+	while not FloorLevel.next_floor_id(last_id).is_empty():
+		last_id = FloorLevel.next_floor_id(last_id)
+	Events.floor_completed.emit(last_id)
+	check(GameState.run_state == GameState.RunState.ENDED, "finishing the run's last floor ends the run")
 	check(not upgrades.screen.is_picking() and not get_tree().paused, "the open pick closed with the run")
 
 	# The next run: the story upgrade stays, the picks don't.

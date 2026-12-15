@@ -13,7 +13,7 @@ const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
 const TITLE_COLOR: Color = Color(1.0, 0.35, 0.3, 1.0)
 const CLEARED_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
 const TITLE_DEAD: String = "SIGNAL LOST"
-const TITLE_CLEARED: String = "ACT CLEARED"
+const TITLE_CLEARED: String = "RUN CLEARED"
 
 var shown: bool = false
 
@@ -60,7 +60,8 @@ static func summary_text(summary: Dictionary) -> String:
 		"PULSES %d   PICKUPS %d   DAMAGE TAKEN %d" % [summary["pulses"], summary["pickups"], roundi(summary["damage_taken"])],
 		"",
 		"DATA SALVAGED +%d   (KEPT: %d BANKED)" % [summary["data"], summary["data_banked"]],
-		"ACT 1 CLEARED: THE BOSS IS DOWN" if cleared else "BUILD LOST",
+		"ALL 4 ACTS CLEARED (Acts 2 to 4 and their boss stubs are placeholders)" if cleared
+			else "BUILD LOST IN ACT %d: %s" % [ActRules.current_act, ActRules.display_name()],
 		"",
 		"R / Back: return to the hub",
 	])

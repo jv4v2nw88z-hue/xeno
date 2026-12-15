@@ -2,7 +2,8 @@ extends XenoTestScene
 ## Test: the HUD minimap and the objective line above it (Minimap, ObjectiveTracker).
 ## - The map camera draws the seen render layer only, in its own world holding only the points.
 ## - The objective text and marker follow the states: objective, then stairs, a boss overrides,
-##   and on the act's last floor (the boss floor) nothing once the boss is dead.
+##   on the boss floor nothing once the boss is dead, and on the run's last floor (no next floor in
+##   data/levels.json) "reach the exit".
 ## - The marker sits on the map near the target and clamps to the edge (pointing at it) when far.
 ## - The floor is re-read on Events.floor_entered; a freed floor leaves no stale marker.
 ## - No guide line anywhere.
@@ -10,6 +11,8 @@ extends XenoTestScene
 ## the map; the amber marker shows the generator, then (hold E there) the stairs.
 
 const HUD_FILE: String = "hud"
+## The run's last floor (data/levels.json: no next floor).
+const LAST_FLOOR: String = "cavern_03"
 const LEVEL_NODE: String = "Level"
 const SETTLE_FRAMES: int = 4
 const ONE_SECOND_FRAMES: int = 60
@@ -226,6 +229,19 @@ func _check_floor_swaps() -> void:
 	_map.refresh()
 	check(_map.tracker.state() == ObjectiveTracker.State.NONE and _map.objective_text() == "" and not _map.marker_visible,
 			"with the boss dead the boss floor shows no line and no marker (state %d)" % _map.tracker.state())
+
+	# The run's last floor (Act 4's third, a placeholder) ends at the exit.
+	var current := get_node(LEVEL_NODE)
+	remove_child(current)
+	current.queue_free()
+	var last: FloorLevel = _add_floor(LAST_FLOOR)
+	Events.floor_entered.emit(LAST_FLOOR)
+	Events.objective_completed.emit(last.objective_id)
+	_map.refresh()
+	target = _map.tracker.target()
+	check(_map.tracker.state() == ObjectiveTracker.State.EXIT and _map.objective_text() == "REACH THE EXIT",
+			"on the run's last floor the line reads REACH THE EXIT (got '%s')" % _map.objective_text())
+	check(target is ExitZone and last.is_ancestor_of(target), "the marker is on the last floor's exit")
 
 
 func _check_dead_hides() -> void:

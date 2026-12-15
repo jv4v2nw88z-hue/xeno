@@ -6,8 +6,10 @@ extends XenoTestScene
 ## below, its arrival stairs meeting the old floor's down stairs; the same player walks down (no
 ## control, no damage, bobbing and leaning), the stairwells are painted, the old floor's points fade
 ## once the player is off its flight, the old floor is freed, then Events.floor_entered fires and
-## the player stands on the new PlayerSpawn (floor 2, 3, then the boss floor); finishing the boss
-## floor, the act's last, ends the run as cleared, banks the data and shows ACT CLEARED.
+## the player stands on the new PlayerSpawn (floor 2, 3, then the boss floor). The boss floor has no
+## stairs down, so finishing it swaps at once to Act 2's first floor, where the act in play becomes 2;
+## finishing the run's last floor (Act 4's third: the test skips there) ends the run as cleared,
+## banks the data and shows RUN CLEARED.
 ## Uses its own save file and doesn't change scene.
 ## Play (F6): this is the real run. Better: play the project (F5), which starts at the hub.
 
@@ -19,6 +21,12 @@ const SURVIVE_S: float = 30.0
 const SUMMARY_SPARE_FRAMES: int = 3
 const SPAWN_TOLERANCE_M: float = 0.1
 const NEXT_FLOORS: Array[String] = ["pump_halls_02", "pump_halls_03", "pump_halls_boss"]
+## The boss floor has no stairs down, so the run swaps at once into Act 2's first floor.
+const NEW_ACT_FLOOR: String = "crew_quarters_01"
+const NEW_ACT: int = 2
+## No upgrade pick in this test: an open pick pauses the game, which would stop the next descent
+## (test_upgrades_run covers the picks).
+const NO_PICK_FLOORS: int = 999
 ## Physics frames for the deferred start of the descent and the stairs painting.
 const FLOOR_SWAP_FRAMES: int = 5
 ## Seconds past descent_s + old_floor_fade_s before a descent counts as stuck.
@@ -71,6 +79,9 @@ func run_checks() -> void:
 	check(director.threat > 0.0, "the director's threat meter rises with time on the floor (%.3f)" % director.threat)
 
 	# Floor to floor: 01 -> 02 -> 03 -> boss (data/levels.json), the same Player node throughout.
+	var upgrades := _run.get_node_or_null(^"Upgrades") as RunUpgrades
+	if upgrades != null:
+		upgrades.next_pick_at = NO_PICK_FLOORS
 	Events.floor_transition_started.connect(func(from_id: String, to_id: String) -> void:
 		_transitions.append(PackedStringArray([from_id, to_id])))
 	Events.floor_entered.connect(_on_floor_entered)
@@ -148,10 +159,23 @@ func run_checks() -> void:
 			"the director wakes and starts %s from a low threat (%.3f)" % [next_id, director.threat])
 		check(old_enemies.all(func(w: WeakRef) -> bool: return w.get_ref() == null),
 			"no enemy of the old floor is left (%d were there)" % old_enemies.size())
-	Events.floor_completed.emit(_run.current_floor_id())
-	check(GameState.run_state == GameState.RunState.ENDED, "finishing the act's last floor ends the run")
-	check(_summaries.size() == 1 and bool(_summaries[0].get("cleared", false)), "the summary says the act was cleared")
-	check(int(_summaries[0].get("floors", 0)) == NEXT_FLOORS.size() + 1, "the summary counts %d floors" % (NEXT_FLOORS.size() + 1))
+	# Act 1's boss floor leads on into Act 2: no stairs down, so the floor swaps at once.
+	Events.floor_completed.emit(NEXT_FLOORS[-1])
+	await wait_physics_frames(FLOOR_SWAP_FRAMES)
+	var act_floor := _run.get_node(^"Level") as FloorLevel
+	check(act_floor != null and act_floor.floor_id == NEW_ACT_FLOOR and GameState.run_state == GameState.RunState.RUNNING,
+		"finishing the boss floor goes on to %s" % NEW_ACT_FLOOR)
+	check(act_floor != null and player.global_position.distance_to(act_floor.get_spawn("PlayerSpawn")) < SPAWN_TOLERANCE_M,
+		"the same player stands on %s's PlayerSpawn" % NEW_ACT_FLOOR)
+	check(ActRules.current_act == NEW_ACT, "entering %s puts the run in Act %d" % [NEW_ACT_FLOOR, NEW_ACT])
+	# Skip to the run's last floor: finishing it ends the run.
+	var last_id: String = _run.current_floor_id()
+	while not FloorLevel.next_floor_id(last_id).is_empty():
+		last_id = FloorLevel.next_floor_id(last_id)
+	Events.floor_completed.emit(last_id)
+	check(GameState.run_state == GameState.RunState.ENDED, "finishing the run's last floor (%s) ends the run" % last_id)
+	check(_summaries.size() == 1 and bool(_summaries[0].get("cleared", false)), "the summary says the run was cleared")
+	check(int(_summaries[0].get("floors", 0)) == NEXT_FLOORS.size() + 2, "the summary counts %d floors" % (NEXT_FLOORS.size() + 2))
 	check(int(GameState.meta["runs"]) == 1, "the cleared run is saved in the meta progress")
 	var summary := _run.get_node(^"RunSummary") as RunSummary
 	await wait_physics_frames(roundi(Data.num("run", "summary_delay_s") * Engine.physics_ticks_per_second) + SUMMARY_SPARE_FRAMES)

@@ -97,3 +97,13 @@ date and reason.
   - Should the boss arena be lit or set-dressed differently from a normal floor?
   - Does killing the boss unlock Ines (see "Ines unlock" above)? Nothing unlocks today.
   - Should the boss drop anything, or show a story log, when it dies?
+
+
+## Found with Acts 2 to 4 (agent/acts-2-4)
+
+- [ ] **Difficulty per act.** Placeholder steps today (health 1.0 / 1.2 / 1.45 / 1.75, speed up to 1.15,
+      pressure up to 1.5, up to 3 more enemies alive). What should each act really ask of the player?
+- [ ] **Bosses for Acts 2 to 4.** Who are they, and does every act end in a boss?
+- [ ] **Between acts.** Straight down the stairs today. Should the hub, a safe room or a story beat sit between acts?
+- [ ] **The cavern's look.** Organic rooms, a different grid colour, or the same kit?
+- [ ] **The end of Act 4.** Which ending plays, and is a cleared run saved as a win in the meta save?

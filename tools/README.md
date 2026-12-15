@@ -8,3 +8,4 @@ Helper scripts that are not part of the game: the headless test runner, the stre
 | `run_stress_test.ps1` | Windowed 200,000-point stress test at 1080p; writes `docs/stress-test-latest.md` |
 | `gen_sfx.py` | Regenerates the placeholder sounds in `assets/audio/sfx/` (`python tools/gen_sfx.py`, needs numpy). Synthesized, no samples |
 | `gen_grey_box_01.py` | Regenerates `scenes/levels/grey_box_01.tscn` (`python tools/gen_grey_box_01.py scenes/levels/grey_box_01.tscn`) |
+| `gen_acts_2_4.py` | Regenerates the placeholder floors of Acts 2 to 4 in `scenes/levels/` (`python -B tools/gen_acts_2_4.py [floor_id ...]`), built from the room kit with `gen_floor_common.py` |

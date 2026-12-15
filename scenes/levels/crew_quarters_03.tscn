@@ -1,0 +1,162 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/floor_level.gd" id="1_floor_level"]
+[ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="2_sensor_dark"]
+[ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="3_sensor_grid"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_stairs_up.tscn" id="4_room_stairs_up"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_medium.tscn" id="5_room_medium"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_small.tscn" id="6_room_small"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_corridor.tscn" id="7_room_corridor"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_junction.tscn" id="8_room_junction"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_large.tscn" id="9_room_large"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_safe.tscn" id="10_room_safe"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_stairs_down.tscn" id="11_room_stairs_down"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_generator.tscn" id="12_kit_generator"]
+[ext_resource type="PackedScene" path="res://scenes/levels/objectives/interact_point.tscn" id="13_interact_point"]
+[ext_resource type="PackedScene" path="res://scenes/levels/objectives/locked_exit.tscn" id="14_locked_exit"]
+[ext_resource type="PackedScene" path="res://scenes/levels/objectives/exit_zone.tscn" id="15_exit_zone"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="16_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="17_medkit"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="18_battery"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/emp.tscn" id="19_emp"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mimic.tscn" id="20_mimic"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/listener.tscn" id="21_listener"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
+material = ExtResource("3_sensor_grid")
+size = Vector2(56, 140)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_2"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_radius = 0.5
+agent_height = 2.0
+agent_max_climb = 0.25
+
+[node name="CrewQuarters03" type="Node3D"]
+script = ExtResource("1_floor_level")
+floor_id = "crew_quarters_03"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_sensor_dark")
+
+[node name="Grid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -52)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_1")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_2")
+
+[node name="Rooms" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="StairsUp" parent="NavigationRegion3D/Rooms" instance=ExtResource("4_room_stairs_up")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Start" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+
+[node name="Armoury" parent="NavigationRegion3D/Rooms" instance=ExtResource("6_room_small")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -6)
+sealed_sockets = PackedStringArray("SocketN")
+
+[node name="Corridor1" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
+sealed_sockets = PackedStringArray("SocketE")
+
+[node name="Hall" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+
+[node name="WingA" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -6)
+sealed_sockets = PackedStringArray("SocketE", "SocketS")
+
+[node name="WingLink" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -18)
+sealed_sockets = PackedStringArray("SocketE")
+
+[node name="WingB" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -30)
+sealed_sockets = PackedStringArray("SocketE", "SocketN")
+
+[node name="Side" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_medium")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -30)
+sealed_sockets = PackedStringArray("SocketN", "SocketS", "SocketW")
+
+[node name="Corridor2" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42)
+sealed_sockets = PackedStringArray("SocketE")
+
+[node name="Antechamber" parent="NavigationRegion3D/Rooms" instance=ExtResource("8_room_junction")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -52)
+sealed_sockets = PackedStringArray("SocketE", "SocketW")
+
+[node name="Corridor3" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -62)
+sealed_sockets = PackedStringArray("SocketE")
+
+[node name="BossArena" parent="NavigationRegion3D/Rooms" instance=ExtResource("9_room_large")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -76)
+sealed_sockets = PackedStringArray("SocketE", "SocketN1", "SocketW")
+
+[node name="CorridorExit" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_corridor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -90)
+sealed_sockets = PackedStringArray("SocketE")
+
+[node name="SafeRoom" parent="NavigationRegion3D/Rooms" instance=ExtResource("10_room_safe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -100)
+
+[node name="StairsDown" parent="NavigationRegion3D/Rooms" instance=ExtResource("11_room_stairs_down")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -108)
+
+[node name="Machines" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Generator" parent="NavigationRegion3D/Machines" instance=ExtResource("12_kit_generator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -79)
+
+[node name="Objectives" type="Node3D" parent="."]
+
+[node name="BossStubAct2" parent="Objectives" instance=ExtResource("13_interact_point")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, -80.6)
+objective_id = "boss_stub_act_2"
+
+[node name="LockedExit" parent="Objectives" instance=ExtResource("14_locked_exit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -96)
+required_objective = "boss_stub_act_2"
+
+[node name="ExitZone" parent="Objectives" instance=ExtResource("15_exit_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -106)
+
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Armoury/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
+
+[node name="Medkit" parent="NavigationRegion3D/Rooms/Armoury/PickupSpawns/Pickup2" instance=ExtResource("17_medkit")]
+
+[node name="Ammo" parent="NavigationRegion3D/Rooms/WingA/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
+
+[node name="Battery" parent="NavigationRegion3D/Rooms/WingB/PickupSpawns/Pickup1" instance=ExtResource("18_battery")]
+
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Side/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
+
+[node name="Emp" parent="NavigationRegion3D/Rooms/Antechamber/PickupSpawns/Pickup1" instance=ExtResource("19_emp")]
+
+[node name="Ammo" parent="NavigationRegion3D/Rooms/BossArena/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
+
+[node name="Medkit" parent="NavigationRegion3D/Rooms/BossArena/PickupSpawns/Pickup2" instance=ExtResource("17_medkit")]
+
+[node name="Ammo" parent="NavigationRegion3D/Rooms/SafeRoom/PickupSpawns/Pickup1" instance=ExtResource("16_ammo")]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="MimicHall" parent="Enemies" instance=ExtResource("20_mimic")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -34.5)
+
+[node name="MimicWingB" parent="Enemies" instance=ExtResource("20_mimic")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0, -34.5)
+
+[node name="ListenerSide" parent="Enemies" instance=ExtResource("21_listener")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -32)
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="PlayerSpawn" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
