@@ -19,6 +19,7 @@ State summary (2026-12-14, start of task list 1):
 - 2026-12-14 (after merging main 9b1f019) Agent 4's request: bodies in group "door" (LockedExit) are painted as a new point type `DOOR` (4): deep amber (`view.json door_color`, one per palette), drawn as flat dashes (`door_dash_height_frac`). The pulse, the sweep and the focus beam all ask `PointCloud.surface_type()`. `test_lidar_targets`, readability pairs for doors (8a0e519)
 - 2026-12-14 Agent 2's request (thin targets): every ray height now casts in its own third of its 2° bin, at a fresh random angle per pulse (`pulse.json stratify_heights`), so the ring samples 540 directions instead of 180, at the same ray count. Stalker-sized posts at 20 m: crossed on 73 % of pulses before, 100 % after; rays a pulse 37,814 vs 37,931. `test_lidar_targets` (8a0e519)
 - 2026-12-14 Task 6 proposal step 1 (approved), built: slots are walked with interleaved bins, `max_bin_rays_per_frame` 540 -> 180 (each slot advances every 3rd frame, all round the ring), `max_jitter_rays_per_frame` 600 -> 150, and helper emitters (Floodlight, survey beacon) run after the player's pulse and share what is left of `shared_rays_per_frame` 400. Results in the task 6 table; new cap check in `test_lidar_profile` (8a0e519)
+- 2026-12-14 Per-character pulse rules (docs/contracts.md): `PulseEmitter` applies `range_mult`, `density_mult` and `lifetime_mult` from its own parent's `pulse_rules()` at the start of each pulse (`pulse_range_m`, `pulse_jitter_per_hit`, `pulse_lifetime_s`). No method (tests, grey box, Floodlight, beacons): exactly as before. `test_lidar_pulse_rules` with a stand-in parent (13 checks).
 
 ## Task 6: ray-cost profile
 Setup: Lab room, player pulsing every cooldown, three Drifters, two Decoys pinging, Floodlight running, focus beam held, sweep on. Time measured between a first-priority and a last-priority physics probe node (Godot's `TIME_PHYSICS_PROCESS` monitor updates too coarsely). Run headless with `-Only test_lidar_profile`; windowed bench with `godot --path . res://scenes/tests/test_lidar_profile.tscn -- --bench` (writes `user://lidar_profile_result.md` and a screenshot). Godot 4.8, Jolt, this PC.
@@ -62,6 +63,7 @@ Proposal (not built), in order:
 - 2026-12-14: Doors are their own point type, not pickup-coloured wall: deep amber `#d08a10` (pickups stay `#ffb020`), and flat dashes, so a door differs from a pickup by shape as well as shade. Palette door colours pass the colour-blind gap rule: red_green `#a08060`, blue_yellow `#c0c000` (at least 0.24 from every other type). Echoes still count door hits like wall hits.
 - 2026-12-14: Thin targets: stratify the existing rays (each height its own slice of the bin) rather than add rays or an "enemy neighbour" jitter ray. Why: free, and every enemy is taller than the 0.3-1.5 m ray band, so any height that crosses it counts. Alternatives: alternating half-bin offset per pulse (helps across pulses, not within one); extra jitter rays around enemy hits (only helps once the enemy is already hit).
 - 2026-12-14: Ray budget: the player's pulse (`uses_battery`) has first call; helper emitters get `process_physics_priority` 1 and take what is left of `shared_rays_per_frame`. A starved helper loses nothing because slots cast from where they last checked to the current front. Alternatives: a timer offset for the Floodlight (cannot know when the player will pulse).
+- 2026-12-14: `density_mult` scales `jitter_rays_per_hit` only (6 -> 12 at 2.0), so each slot hit spreads more points around it; the slot rays (one point per hit) and the per-frame budgets (180 slot + 150 jitter) are unchanged, so a denser pulse costs no more per frame, its fill-in just finishes a few frames later. Measured: 2.0 gives 1.8x the points on a wall, peak 330 rays a frame (the budget). `lifetime_mult` scales the emitter's own points (walls, doors, pickup hit dots), not enemy tags or pickup shells (Agent 2's and Agent 3's). The Floodlight and survey beacon have no rules of their own: their parents have no `pulse_rules()`.
 - 2026-12-14: A palette overrides only the colour keys it lists and falls back to the top-level keys, which stay the default palette (other agents' code reads `enemy_color` etc. directly). Palettes are checked in `test_lidar_readability` against the Machado (2009) colour-blindness simulation: every pair of point types differs by at least 0.2 (sRGB distance) for the eyes the palette is for. Under deuteranopia the default palette's enemies vs far walls differ by only 0.37; `red_green` gets 0.97.
 - 2026-12-14: Shapes come from the point type in the shader (no new per-point data): walls round, enemies diamonds drawn 1.4x larger (same area), pickups squares, ghosts hollow rings. Hardware-point mode cuts the same shapes with `POINT_COORD`.
 - 2026-12-14: Enemy points blink in step on one rhythm (the shader does not know enemy types); HUD markers blink per type (Drifter 1.0 s at 70 %, Stalker a fast 0.35 s flicker, Mimic almost steady, Listener a slow short beat). A fake blip borrows the name and type of a random live enemy, so its rhythm cannot give it away.
@@ -75,6 +77,11 @@ Proposal (not built), in order:
 
 ## Requests to Agent 5
 - (done 9b1f019) Physics interpolation is on in `project.godot`.
+- Proposal, `tag_after_pulses` (for your ruling; not built):
+  1. Count in `PulseEmitter` (per player, since the emitter is): a per-enemy count of this emitter's pulses that hit it, at most +1 per pulse, kept by instance id for the floor.
+  2. While count < `tag_after_pulses`, the emitter calls a new optional `on_pulse_hit_untagged(world_pos, origin)` instead of `on_pulse_hit`; from the Nth pulse on, `on_pulse_hit` as today. An enemy without the new method gets `on_pulse_hit` (no change).
+  3. Agent 2: add `on_pulse_hit_untagged` to `Enemy`: the same reaction to being hit (it hears and hunts you), but no `PulseTag` outline and no `Events.enemy_tagged`. Agent 1: the count and the switch, plus a test.
+  4. Why: the enemy still learns where you are on the first pulse (pillar 1), and `PulseTag` needs no notion of pulses. The sweep and focus beam are not pulses: they keep tagging as today unless you rule otherwise.
 - `docs/open-questions.md` "Camera framing": proposed answer in my Decisions (lean + pulse zoom-out + edge arrows); numbers are in `view.json _placeholder`.
 
 ## Requests to other agents
@@ -93,7 +100,8 @@ Proposal (not built), in order:
 ## Blocked
 
 ## Status
-- Done: tasks 1-6; scanner_power fix (bfcf79a); director fake blips on the HUD; amber door points (Agent 4), stratified ray heights for thin targets (Agent 2), task 6 step 1 ray budget (lidar max about 2 ms, was 5.3-6.3), all in 8a0e519. Full suite 39/39.
+- Done: tasks 1-6; scanner_power fix; doors, thin targets, ray budget (8a0e519); per-character pulse rules range/density/lifetime (`test_lidar_pulse_rules`).
 - In progress: nothing.
-- Blocked: nothing. Waiting on Agent 2: palette colour for the `PulseTag` label, and a call on the HUD/PulseTag label overlap.
-- Next: palette as a player setting (needs Agent 3's pause menu to save it); blue grid for the red_green palette (Agent 4's material).
+- Blocked: `tag_after_pulses` waits for Agent 5's ruling on the proposal in "Requests to Agent 5". When `Player.pulse_rules()` lands (Agent 3), the real player's pulse follows it; tests that check pulse.json values on the player assume the default character's multipliers are 1.
+- Waiting on Agent 2: palette colour for the `PulseTag` label; the HUD/PulseTag label overlap.
+- Next: build `tag_after_pulses` once ruled; palette as a player setting.

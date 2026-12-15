@@ -33,7 +33,8 @@ const PALETTE_UNIFORMS: Array[String] = ["wall_color_near", "wall_color_far", "e
 @export var capacity_override: int = 0
 ## Walls are coloured by distance from this node. Empty: the first node in the "player" group.
 @export var track_path: NodePath
-## Also keep every written point in CPU arrays (history_positions, history_types). Tests only:
+## Also keep every point written by add_point in CPU arrays (history_positions, history_types,
+## history_lifetimes). Tests only:
 ## headless runs use a dummy renderer that cannot read MultiMesh instances back.
 @export var record_history: bool = false
 
@@ -43,6 +44,7 @@ var total_written: int = 0
 var points_mode: bool = false
 var history_positions: PackedVector3Array = PackedVector3Array()
 var history_types: PackedInt32Array = PackedInt32Array()
+var history_lifetimes: PackedFloat32Array = PackedFloat32Array()
 
 var _mm: MultiMesh
 var _material: ShaderMaterial
@@ -113,6 +115,7 @@ func add_point(pos: Vector3, type: PointType, lifetime: float) -> void:
 	if record_history:
 		history_positions.append(pos)
 		history_types.append(type)
+		history_lifetimes.append(lifetime)
 	_frame_count += 1
 	_frame_expiry = maxf(_frame_expiry, _clock + lifetime)
 

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/test_lidar_pulse_rules.gd" id="1_test"]
+[ext_resource type="Script" path="res://scripts/lidar/point_cloud.gd" id="2_cloud"]
+[ext_resource type="Script" path="res://scripts/player/top_down_camera.gd" id="3_camera"]
+
+[node name="TestLidarPulseRules" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("3_camera")
+
+[node name="PointCloud" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("2_cloud")
+record_history = true
