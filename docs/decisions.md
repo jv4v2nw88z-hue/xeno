@@ -719,3 +719,26 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** headless test scenes now use their own meta file per scene (`XenoTestScene`), so running the suite never writes to the player's real `user://meta.json` (before, `test_run_floor` banked its data into the real save).
 - **Why:** the user asked to fly through the plan with placeholders everywhere for an Act 1 playtest. Perks and rooms change only numbers the player already has, so nothing in another agent's system had to change.
 - **Alternatives:** a walkable 3D hub (more work, no gameplay yet); perks that change pulse rules (needs Agent 3's `pulse_rules()`; left for when the numbers are designed); a separate data cache pickup as the only data source (needs level and pickup work).
+
+## 2026-12-15: Raised floors, cave rooms and camera smoothing (agent/levels-camera, the user's "placeholders everywhere" request)
+- **The pulse follows the ground.** Before the pulse starts, a short down ray finds the floor under the player, and
+  every ray height is measured from it. When a ray hits a tilted surface (normal y between `ground_normal_min_y`
+  and nearly flat), it leaves a dot, lifts to the same height above that point and carries on, up to
+  `ground_max_climbs` times. Flat tops (a crate, a ledge top seen edge-on) count as plain hits, and enemies,
+  pickups and absorbers never climb. All numbers in `data/pulse.json` are placeholders; `ground_follow: false`
+  restores the old flat pulse. *Why:* the kit's ramp was unused because flat rays stopped on its slope.
+  *Alternatives:* rays that follow a height map of the floor (needs a baked map per floor); a second ring of
+  rays aimed downwards (doubles ray cost). *Limits:* rays don't come back down off a ledge, a high ray doesn't
+  climb a low ramp, and the passive sweep and focus beam stay flat.
+- **Cave rooms reuse the station layouts.** `cave_small`, `cave_medium`, `cave_large`, `cave_corridor` and
+  `cave_junction` copy the size, sockets and spawns of a station room and line the walls with seeded rock
+  shapes (`kit_rock_wall` for sealed sockets, boulders, mounds and corner rocks), keeping doorways and spawns
+  clear. `cave_large` swaps the water tank for a 0.5 m ledge with the kit ramp up. `RoomModule.seal_wall_scene`
+  picks the sealing wall. *Why:* the cavern floors keep working with the floor generator and its tests while
+  looking organic. *Alternatives:* fully procedural cave rooms (new layouts, new sockets, new tests per floor);
+  a different grid colour only. Doorways stay the station `kit_wall_doorway`.
+- **Camera smoothing above 60 Hz: keep physics interpolation.** It was already on (`project.godot` and
+  `data/view.json`); a new test runs physics at 30 Hz under a 60 fps render and shows the camera moves every
+  rendered frame in even steps, and that turning interpolation off leaves half the frames still. *Why:* it
+  already does the job, so no camera code changed. *Alternative:* follow the target in `_process` (would
+  duplicate interpolation and jitter against the interpolated player).

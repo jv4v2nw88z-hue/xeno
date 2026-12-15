@@ -67,7 +67,9 @@ date and reason.
 - [ ] **Director spawns.** The director never spawns Mimics or Listeners; levels place them. Should it?
 - [ ] **Disguised Mimic.** It can't be shot and is immune to the EMP until it moves (it is not in group
       `enemy`). Fits "trust the map", or unfair?
-- [ ] **Raised floors.** The kit has a ramp, but the pulse assumes flat floors; raised floors need a lidar check.
+- [x] **Raised floors.** The kit has a ramp, but the pulse assumes flat floors; raised floors need a lidar check.
+      Done 2026-12-15 (agent/levels-camera): rays climb tilted floors; see `decisions.md`. Still open: should rays drop
+      back down when the player walks off a ledge mid-pulse?
 - [ ] **Objective risk.** Restoring power is a 2 s hold that makes a 30 m noise (placeholders).
 
 ## Found with Ines Varga's kit and Pump halls floors 2 and 3
@@ -113,7 +115,8 @@ date and reason.
 - [ ] **The act-cleared screen.** A banner and a card on the stairs today, with placeholder lines. Should it show story, stats or a choice instead?
 - [ ] **The run's last floor.** Cavern 3 has stairs down that lead nowhere; the run ends 2.5 s after THE DEEP dies. Keep the stairs (for an ending scene) or drop them?
 - [ ] **Between acts.** Straight down the stairs today. Should the hub, a safe room or a story beat sit between acts?
-- [ ] **The cavern's look.** Organic rooms, a different grid colour, or the same kit?
+- [ ] **The cavern's look.** Organic rooms, a different grid colour, or the same kit? (Placeholder since agent/levels-camera:
+      rock-lined rooms on the station layouts, same grid colour, station doorways.)
 - [ ] **The end of Act 4.** Which ending plays, and is a cleared run saved as a win in the meta save?
 
 ## Found with the Sponge and pickup drops (drops and Sponge agent)
