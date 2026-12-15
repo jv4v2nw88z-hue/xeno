@@ -67,8 +67,8 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 | `docs/open-questions.md` | Undecided design questions |
 | `docs/playtest-log.md` | Playtest notes |
 | `docs/asset-licences.md` | Every third-party asset and its licence |
-| `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `pickups`, `drops`, `run`, `audio`, `mods`, `safe_room`, `view` |
-| `scripts/core/` | Autoloads: `data_loader.gd`, `event_bus.gd`, `game_state.gd` (run state, meta save); `RunScene` |
+| `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `pickups`, `drops`, `run`, `audio`, `mods`, `safe_room`, `view`, `hub` (rooms, perks), `story` (logs) |
+| `scripts/core/` | Autoloads: `data_loader.gd`, `event_bus.gd`, `game_state.gd` (run state, meta save, salvaged data); `RunScene`; `HubRules` (rooms, perks, story logs) |
 | `scenes/hub/`, `scenes/run/` | Hub screen (main scene) and run scenes; tuning in `data/run.json` |
 | `scripts/lidar/` | Pulse emitter, passive sweep, point cloud ring buffer |
 | `scripts/enemies/` | `Drifter`, `Sponge`, `PulseTag` (red tag and full-body shells) |

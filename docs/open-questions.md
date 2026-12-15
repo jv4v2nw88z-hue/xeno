@@ -40,8 +40,14 @@ date and reason.
       stays for later), and whether healing left over at max health should be kept (prototype: lost).
 - [ ] **Weapon numbers.** Damage, fire rate, range and noise radius for the rifle (all placeholders),
       magazine size, starting and maximum reserve, reload time, and how much ammo a floor gives.
-- [ ] **Salvaged data.** Where it comes from (prototype: 5 per kill; the docs say "salvaged"), and
-      whether a run's data is kept in full on death or only partly.
+- [ ] **Salvaged data.** Built with placeholders (2026-12-15): kills by enemy type, objectives,
+      floors and an act bonus (`data/run.json salvage`). Still open: the amounts, whether data caches or
+      scanned rooms should pay too, and whether a run's data is kept in full on death
+      (`death_keep_fraction`, today 1.0) or only partly.
+- [ ] **Hub rooms and perks.** Costs, effect sizes, the perk trees' contents (today two branches of four
+      per character, only stats), and whether perks should change how a character scans (pillar 4).
+- [ ] **Story logs.** The script, who speaks, and how logs are found (today: first boot, after N runs,
+      objectives, floors, acts). Should a log found in a run you died in be kept (today: yes)?
 - [ ] **Arcade power-ups.** How rare (drop rates), and their numbers: Overcharge cooldown, Floodlight
       range, Decoy throw distance, ping noise and how many you can carry, EMP radius. Should the EMP
       also knock out your own scanner for a moment? Should a Decoy be thrown, or dropped?
@@ -70,7 +76,7 @@ date and reason.
       `characters.json _unlock_all_for_playtest` keeps everyone open for now.
 - [ ] **Survey beacons.** Can enemies destroy a beacon? Do beacon pings count towards her second-pulse tagging?
       (Today: no, and beacons tag on the first ping.)
-- [ ] **Floor 3's log.** Does it carry story text (pillar 3), and where is that shown?
+- [ ] **Floor 3's log.** Does it carry story text (pillar 3), and where is that shown? (2026-12-15: extracting it finds the placeholder log `survey_extract`, readable in the hub's comms.)
 - [ ] **Floor 2's keycard.** Should picking it up make noise, or should it be guarded?
 - [ ] **Placed enemies and the director.** Should the director count the Mimics and Listeners a floor places
       against its cap and threat?

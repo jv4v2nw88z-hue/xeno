@@ -83,9 +83,13 @@ are found.
 - [x] Pickup drops: where medkits come from in a generated floor (`scenes/tests/test_pickup_drops.tscn`, rates in `data/drops.json`, all placeholders) (2026-12-15)
 - [ ] Playtest the drop rates: spawn fill 35 %, kill drops 5 % to 60 % by enemy, pity drop after 6 dry kills, medkit x3 below 35 % health
 - [x] Death ends the run properly (back to the hub, keep data, lose the build): hub screen is the main scene, run scene, run summary, meta progress saved to `user://meta.json` (`scenes/tests/test_run.tscn`)
-- [ ] The real hub: base rooms bought with salvaged data, perks, story logs (docs/06-progression.md)
-- [ ] Where salvaged data really comes from (placeholder: 5 per kill)
-      the scene
+- [x] The real hub: base rooms bought with salvaged data, perks, story logs (docs/06-progression.md): BASE / PERKS / LOGS tabs, `HubRules`, `data/hub.json`, `data/story.json` (`scenes/tests/test_core_hub.tscn`)
+- [x] Where salvaged data really comes from: kills by enemy type, objectives, floors, act bonus, death keep share (`data/run.json salvage`, `scenes/tests/test_core_salvage.tscn`)
+- [ ] Hub: write the real story logs, hints and hub lines (every text in `data/story.json` is a placeholder)
+- [ ] Hub: set real room and perk costs and effect sizes (`data/hub.json`), after a playtest of how much data a run earns
+- [ ] Hub: Agent 8's upgrade picks (`UpgradeRules.offers`) should skip `HubRules.locked_mods(meta)`, so the workshop really unlocks Echo and Long memory
+- [ ] Hub: map memory (docs/06-progression.md) is not built
+- [ ] Hub: show "+N DATA" in the run HUD on `Events.data_salvaged` (Agent 3's `PlayerHud`)
 - [x] Show which side a hit came from (`PlayerHud` damage arrows, `test_player_hit_feedback`)
 - [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free
 - [x] Inputs `focus_beam`, `ability`, `interact` and `pause`: all four work (focus beam on RMB, the character's ability on Q, objectives and the hub on E, the pause menu on Esc); checked 2026-12-15, nothing left to build

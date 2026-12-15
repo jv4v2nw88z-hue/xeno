@@ -16,12 +16,26 @@ var _checks: int = 0
 var _failures: PackedStringArray = PackedStringArray()
 
 
+## Headless test runs never touch the player's real save (user://meta.json): each scene gets its own
+## fresh meta file (named by project folder hash and scene), deleted when it finishes.
+const SCENE_META_PATTERN: String = "user://test_meta_%d_%s.json"
+
+
 func _ready() -> void:
 	# Character unlock progress goes to a file of this scene's own, never the player's save.
 	CharacterUnlocks.save_path = CharacterUnlocks.TEST_SAVE_PATTERN % scene_file_path.get_file().get_basename()
+	if is_headless():
+		_use_test_meta()
 	setup()
 	if is_headless():
 		_run_headless.call_deferred()
+
+
+func _use_test_meta() -> void:
+	GameState.meta_path = SCENE_META_PATTERN % [ProjectSettings.globalize_path("res://").hash(), scene_file_path.get_file().get_basename()]
+	if FileAccess.file_exists(GameState.meta_path):
+		DirAccess.remove_absolute(GameState.meta_path)
+	GameState.load_meta()
 
 
 func is_headless() -> bool:
@@ -56,6 +70,8 @@ func _run_headless() -> void:
 	print("TEST ", scene_file_path)
 	await run_checks()
 	print("RESULT %s: %d checks, %d failed" % [scene_file_path, _checks, _failures.size()])
+	if GameState.meta_path != GameState.DEFAULT_META_PATH and FileAccess.file_exists(GameState.meta_path):
+		DirAccess.remove_absolute(GameState.meta_path)
 	await _stop_audio()
 	get_tree().quit(_failures.size())
 
