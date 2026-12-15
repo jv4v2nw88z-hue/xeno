@@ -13,7 +13,8 @@ State: built and tested. Every name, number and line is a placeholder.
 - Heat levels (`scripts/core/heat_rules.gd`, `data/heat.json`): 0 to 5, up / down in the hub, folded
   into `ActRules` and `PickupDrops`, data banked x (1 + bonus). Test: `test_core_heat` (23 checks).
 - `test_drifter` flake: the exit leak of a moan that started while the test drained audio.
-  `XenoTestScene._stop_audio` disables the tree first.
+  `XenoTestScene._stop_audio` disables the tree first. 1,000 fuzzed runs before: 3 leaks; after: none.
+  A rarer engine crash at quit (about 1 in 500 runs under heavy load) remains; it is Godot's, see `docs/tasks.md`.
 
 ## Next
 
