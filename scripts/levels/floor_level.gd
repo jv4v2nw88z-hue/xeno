@@ -12,9 +12,17 @@ extends GreyBoxLevel
 ##
 ## The floor is complete when the player reaches an ExitZone after the objective is done:
 ## Events.floor_completed(floor_id), once.
+##
+## Floor order: data/levels.json floors.<id>.next names the floor that follows ("" ends the act);
+## next_floor_id() and scene_path() read it, so the run scene can load the next floor on
+## Events.floor_completed without knowing the list.
+## Floors: pump_halls_01 (restore power), pump_halls_02 (find a keycard), pump_halls_03 (extract
+## a log), each made by tools/gen_pump_halls_0N.py.
 
 const DATA_FILE: String = "levels"
 const ROOMS_NODE: String = "NavigationRegion3D/Rooms"
+
+const FLOORS_KEY: String = "floors.%s."
 
 ## A key of data/levels.json "floors".
 @export var floor_id: String = "pump_halls_01"
@@ -26,11 +34,21 @@ var completed: bool = false
 
 func _ready() -> void:
 	super._ready()
-	objective_id = Data.text(DATA_FILE, "floors.%s.objective" % floor_id)
+	objective_id = Data.text(DATA_FILE, FLOORS_KEY % floor_id + "objective")
 	Events.objective_completed.connect(_on_objective_completed)
 	for node: Node in find_children("*", "Area3D", true, false):
 		if node is ExitZone:
 			(node as ExitZone).reached.connect(_on_exit_reached)
+
+
+## The floor after `id` in data/levels.json, or "" if `id` is the last floor of its act.
+static func next_floor_id(id: String) -> String:
+	return Data.text(DATA_FILE, FLOORS_KEY % id + "next")
+
+
+## The scene of floor `id` (res:// path), from data/levels.json.
+static func scene_path(id: String) -> String:
+	return Data.text(DATA_FILE, FLOORS_KEY % id + "scene")
 
 
 ## World position of a spawn marker: Spawns/<name> first, then any Marker3D of that name in the

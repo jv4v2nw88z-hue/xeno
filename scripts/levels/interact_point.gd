@@ -1,8 +1,9 @@
 class_name InteractPoint
 extends Area3D
 ## A spot where the player finishes a floor objective (docs/02-core-loop.md), such as restoring
-## power at the Pump halls generator. Stand inside it and hold `interact` (E / A) for
-## data/levels.json interact.hold_s; letting go starts over. When it is done it emits
+## power at the Pump halls generator or extracting a log from a terminal. Stand inside it and hold
+## `interact` (E / A) for data/levels.json objectives.<id>.hold_s (or interact.hold_s if the
+## objective has none); letting go starts over. When it is done it emits
 ## Events.objective_completed(objective_id) (locked exits, the director and the run scene listen)
 ## and a noise (objectives.<id>.noise_radius_m), since a generator starting up is loud.
 ## An amber prompt shows above it only while the player is inside, so it never gives the room away.
@@ -34,7 +35,9 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = PLAYER_LAYER_BIT
 	monitorable = false
-	_hold_s = Data.num(DATA_FILE, "interact.hold_s")
+	# An objective may set its own hold time (objectives.<id>.hold_s); otherwise interact.hold_s.
+	var own_hold: String = "objectives.%s.hold_s" % objective_id
+	_hold_s = Data.num(DATA_FILE, own_hold if Data.has_value(DATA_FILE, own_hold) else "interact.hold_s")
 	_build_shape(Data.num(DATA_FILE, "interact.radius_m"))
 	_build_label()
 	body_entered.connect(_on_body_entered)
