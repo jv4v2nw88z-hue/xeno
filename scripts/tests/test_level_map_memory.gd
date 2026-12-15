@@ -4,12 +4,12 @@ extends XenoTestScene
 ##   max_rooms cap, and a reload from disk keeps it.
 ## - Recording: a scan wave (Events.scan_started) that starts inside a room during a run remembers
 ##   that room by floor id and room name; outside a run, or outside every room, nothing is kept.
-## - Showing: nothing on a floor's first visit, nor for rooms scanned during this visit. The next
-##   load of the floor draws the remembered room only: flat strips on its floor along its wall
-##   pieces, on the seen render layer only, never across a doorway, in the palette's memory_color.
-##   The minimap mirrors the same mesh.
-## Play (F6): Pump halls 1. WASD, Space pulses: rooms you pulse in are remembered; R reloads the
-## floor and they show as faint dotted lines near you, and on the minimap.
+## - Showing (Brian, Dec 15: on the minimap only, permanently, no outline on the ground): nothing
+##   before a room is scanned; a scanned room shows at once and again on the next load of the floor,
+##   as flat strips along its wall pieces, never across a doorway. Nothing is drawn in the game
+##   view; the minimap mirrors the mesh in the palette's memory_color.
+## Play (F6): Pump halls 1. WASD, Space pulses: rooms you pulse in stay on the minimap; R reloads the
+## floor and they are still there.
 
 const FLOOR_ID: String = "pump_halls_01"
 const ROOM_A: String = "Intake"
@@ -73,7 +73,8 @@ func _check_recording() -> void:
 	check(memory != null and memory.is_in_group(MapMemory.GROUP), "the floor brings a map memory (group map_memory)")
 	if memory == null:
 		return
-	check(memory.mesh == null and memory.outline() == null, "first visit: nothing remembered, nothing drawn")
+	check(memory.mesh == null, "first visit: nothing remembered, nothing drawn")
+	check(memory.find_children("*", "VisualInstance3D", true, false).is_empty(), "nothing is ever drawn in the game view")
 	var room_a := _room(ROOM_A)
 	var room_b := _room(ROOM_B)
 	check(room_a != null and room_b != null, "the floor has rooms %s and %s" % [ROOM_A, ROOM_B])
@@ -89,8 +90,8 @@ func _check_recording() -> void:
 	check(MapMemoryRules.rooms(GameState.meta, FLOOR_ID).size() == 1, "scanning it again adds nothing")
 	check(memory.record_at(NOWHERE).is_empty() and MapMemoryRules.count(GameState.meta) == 1, "a scan outside every room remembers nothing")
 	check(not MapMemoryRules.remembers(GameState.meta, FLOOR_ID, ROOM_B), "%s, never scanned, is not remembered" % ROOM_B)
-	await get_tree().process_frame
-	check(memory.mesh == null, "a room scanned during this visit doesn't show until the next one")
+	check(memory.mesh != null and memory.shown_rooms == PackedStringArray([ROOM_A]), "a room scanned during this visit shows at once")
+	check(memory.find_children("*", "VisualInstance3D", true, false).is_empty(), "still nothing in the game view")
 	GameState.save_meta()
 	GameState.load_meta()
 	check(MapMemoryRules.rooms(GameState.meta, FLOOR_ID) == PackedStringArray([ROOM_A]), "the memory survives a save and a reload")
@@ -102,9 +103,7 @@ func _check_showing() -> void:
 	var memory: MapMemory = _level.map_memory
 	check(memory.shown_rooms == PackedStringArray([ROOM_A]), "the next visit shows the remembered room")
 	check(memory.mesh != null and memory.strip_count > 0, "it is drawn (%d wall strips)" % memory.strip_count)
-	var outline: MeshInstance3D = memory.outline()
-	check(outline != null and outline.layers == 1, "on the seen render layer only")
-	if memory.mesh == null or outline == null:
+	if memory.mesh == null:
 		return
 	var room_a := _room(ROOM_A)
 	var verts: PackedVector3Array = memory.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -122,20 +121,6 @@ func _check_showing() -> void:
 	for socket: Marker3D in room_a.get_open_sockets():
 		door_free = door_free and not _covered(verts, memory.global_transform.affine_inverse() * socket.global_position)
 	check(door_free and not room_a.get_open_sockets().is_empty(), "no strip crosses a doorway (%d checked)" % room_a.get_open_sockets().size())
-	var material := outline.material_override as ShaderMaterial
-	check(material != null and bool(material.get_shader_parameter(&"dotted")), "the game view draws it dotted")
-	check(material != null and (material.get_shader_parameter(&"memory_color") as Color).is_equal_approx(SensorPalette.color("memory_color")),
-		"in the palette's memory_color")
-	SensorPalette.set_active("red_green")
-	check(material != null and (material.get_shader_parameter(&"memory_color") as Color).is_equal_approx(SensorPalette.color_in("red_green", "memory_color")),
-		"and follows a palette change")
-	SensorPalette.clear_choice()
-	_player.global_position = room_a.global_position
-	# process_frame fires before the frame's _process calls: wait two, so MapMemory has run once.
-	await get_tree().process_frame
-	await get_tree().process_frame
-	check(material != null and (material.get_shader_parameter(&"player_pos") as Vector3).is_equal_approx(_player.global_position),
-		"the fade follows the player")
 	var hud := _player.get_node_or_null("Hud") as PlayerHud
 	var map: Minimap = hud.minimap() if hud != null else null
 	check(map != null, "the player's HUD has a minimap")
@@ -143,6 +128,13 @@ func _check_showing() -> void:
 		map.follow = _player
 		map.refresh()
 		check(map.memory_mirror_count() == 1, "the minimap mirrors the floor's memory")
+		var material := MapMemory.make_material()
+		check((material.get_shader_parameter(&"memory_color") as Color).is_equal_approx(SensorPalette.color("memory_color")),
+			"in the palette's memory_color")
+		SensorPalette.set_active("red_green")
+		check((material.get_shader_parameter(&"memory_color") as Color).is_equal_approx(SensorPalette.color_in("red_green", "memory_color")),
+			"and follows a palette change")
+		SensorPalette.clear_choice()
 
 
 func _load_floor() -> void:

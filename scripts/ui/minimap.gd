@@ -7,8 +7,9 @@ extends Control
 ## its own World3D holding one MultiMeshInstance3D that shares the PointCloud's MultiMesh (the same
 ## GPU buffer, nothing copied), on the seen render layer, and an orthographic camera that draws
 ## that layer only. No wall, prop or enemy body is ever in that world, so the unscanned layout
-## cannot show. The one exception is map memory: rooms scanned in an earlier run show as a faint
-## line (MapMemory's outline mesh, mirrored into the map's world), since they were scanned too.
+## cannot show. The one exception is map memory: every room you have scanned on this floor, in this
+## run or an earlier one, stays as a faint line (MapMemory's outline mesh, mirrored into the map's
+## world), since it was scanned too.
 ## The map's dots are drawn bigger than the game's (hud.json minimap_point_size_*), or at map scale
 ## they would be smaller than a pixel.
 ##
@@ -304,7 +305,7 @@ func _build() -> void:
 	_points.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_viewport.add_child(_points)
 	if MapMemoryRules.enabled() and Data.flag(MAP_MEMORY_FILE, "show_on_minimap"):
-		_memory_material = MapMemory.make_material(false)
+		_memory_material = MapMemory.make_material()
 
 	var map := TextureRect.new()
 	map.name = "Map"

@@ -1,22 +1,22 @@
 {
-  "_doc": "Map memory (docs/06-progression.md, 'Between runs'): rooms you scanned in earlier runs show as faint outlines on later visits. A room counts as scanned when a scan wave (a pulse, the auto scanner, a Floodlight) starts inside its box during a run. It is kept in the meta save under floor id and room name, and shows from the next time that floor loads: a dotted line along the room's walls on the floor, in the palette's memory_color, fading out away from the player, and a faint solid line on the minimap. Placeholder look; see docs/open-questions.md.",
+  "_doc": "Map memory (docs/06-progression.md, 'Between runs'; Brian, Dec 15: areas you've scanned stay on the minimap permanently, no outline on the ground). A room counts as scanned when a scan wave (a pulse, the auto scanner, a Floodlight) starts inside its box during a run. It is kept in the meta save under floor id and room name, and shows at once and on every later visit as a faint solid line along the room's walls on the minimap only, in the palette's memory_color. Placeholder look; see docs/open-questions.md.",
   "_placeholder": true,
   "enabled": true,
-  "show_in_world": true,
   "show_on_minimap": true,
   "_cap_doc": "max_rooms: the most rooms kept in the save, over every floor; past it no new room is added (a safety cap on the save's size, far above the game's room count).",
   "max_rooms": 1024,
   "_pieces_doc": "wall_pieces: kit pieces (their metadata kit_piece) that make a room's outline. Props are left out, so the memory shows the room's shape and nothing inside it.",
-  "wall_pieces": ["wall", "corner", "wall_doorway", "rock_wall", "rock_doorway"],
+  "wall_pieces": [
+    "wall",
+    "corner",
+    "wall_doorway",
+    "rock_wall",
+    "rock_doorway"
+  ],
   "_bottom_doc": "max_bottom_m: a wall piece's collision shape whose bottom is more than this above the room's floor (a doorway's lintel) is left out, so doorways stay open in the outline.",
   "max_bottom_m": 0.5,
-  "_look_doc": "line_width_m: the line's width on the floor (the dots' biggest size). dot_spacing_m and dot_radius_m: the dots along it in the game view. lift_m: height above the room's floor. strength: memory_color is multiplied by this (0..1; it is drawn opaque, so this is how faint it is). fade_start_m / fade_end_m: the dots shrink from full size at fade_start_m from the player to nothing at fade_end_m, so the memory stays near you and never lays out the whole floor on screen. minimap_strength: the minimap line's brightness.",
-  "line_width_m": 0.3,
-  "dot_spacing_m": 0.6,
-  "dot_radius_m": 0.09,
+  "_look_doc": "line_width_m: the line's width (metres, drawn at map scale). lift_m: height above the room's floor. strength: memory_color is multiplied by this on the minimap (0..1; it is drawn opaque, so this is how faint it is).",
+  "line_width_m": 0.6,
   "lift_m": 0.03,
-  "strength": 0.55,
-  "fade_start_m": 6.0,
-  "fade_end_m": 16.0,
-  "minimap_strength": 0.45
+  "strength": 0.5
 }

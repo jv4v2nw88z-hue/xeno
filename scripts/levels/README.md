@@ -7,7 +7,7 @@ Level scripts: grey-box setup (navigation bake, debug reveal) now, floor generat
 on every floor change.
 
 `map_memory.gd` (`MapMemory`): one per floor (added by `FloorLevel`). Remembers rooms you pulse in during a run
-(`GameState.meta.map_memory`, rules in `scripts/core/map_memory_rules.gd`) and draws rooms from earlier runs as faint
-dotted wall lines near the player (`shaders/map_memory.gdshader`); the minimap mirrors the same mesh. Tuning in
+(`GameState.meta.map_memory`, rules in `scripts/core/map_memory_rules.gd`) and keeps an outline mesh of their walls,
+which only the minimap draws (`shaders/map_memory.gdshader`), in this run and every later one. Tuning in
 `data/map_memory.json`. Test: `scenes/tests/test_level_map_memory.tscn`. Screenshot helper:
 `tools/godot/map_memory_shot.gd`.

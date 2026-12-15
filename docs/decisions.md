@@ -1237,3 +1237,11 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   distance keeps the screen dark and still gives a hint of the layout near you. One mesh per floor, no per-frame
   GDScript loops. **Alternatives:** full-height wall outlines (clutter); minimap only (less "the world remembers");
   ghost points written into the point cloud (would eat its ring buffer).
+
+## 2026-12-15: Map memory on the minimap only (Brian: "only be able to see areas you've scanned permanently on the mini map. And not a dotted outline the ground")
+
+- **Decision:** map memory draws nothing in the game view. Every room scanned on a floor, in this run or an earlier one,
+  stays on the minimap as a faint solid wall line in `memory_color`; the mesh is rebuilt when a new room is kept, so it
+  shows at once. `show_in_world`, the dots and the distance fade are gone from `data/map_memory.json` and the shader.
+  **Why:** Brian's change. **Alternatives:** keep the dotted floor lines as an option (he asked for none); keep the
+  real scanned dots on the map (needs an accumulation texture; open question).

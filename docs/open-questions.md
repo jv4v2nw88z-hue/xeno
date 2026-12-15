@@ -98,8 +98,8 @@ date and reason.
   Built (agent/minimap, merged 2026-12-15): the map shows the point cloud's live dots, so walls fade after 30 s and the
   map clears on a new floor. Two questions for the team:
   - Should the map keep what you have scanned on this floor (a persistent, slowly fading map memory) instead of only
-    the live dots? That needs its own accumulation texture. (Map memory across runs is built: see "Map memory" below.
-    It shows rooms from earlier runs only, not this run.)
+    the live dots? That needs its own accumulation texture. (Built as map memory, see "Map memory" below: every room
+    you scan stays on the map as a wall line, in this run and later ones. The live dots still fade.)
   - Should the objective marker stay hidden until the objective has been scanned once (stricter pillar 1), or always
     show (the request as written; built)?
 
@@ -361,15 +361,16 @@ date and reason.
 
 ## Map memory (Dec 15, 2026, docs/06-progression.md)
 
-Built with first-guess answers; every number is in `data/map_memory.json` and `data/view.json memory_color`.
+Brian (Dec 15): scanned areas stay on the minimap permanently, no outline on the ground. Built that way with first-guess
+answers to the rest; every number is in `data/map_memory.json` and `data/view.json memory_color`.
 
-- [ ] **What counts as scanned.** Today a room is remembered when you fire a pulse while standing in it. Should rooms the
-      pulse wave reaches from a doorway count too (more generous, costs a per-room hit check)?
+- [ ] **What counts as scanned.** Today a room is kept when you fire a pulse while standing in it. Should rooms the pulse
+      wave reaches from a doorway count too (more generous, costs a per-room hit check)?
+- [ ] **Room outline or the real dots.** The map keeps the room's wall outline, not the scanned dots themselves.
+      Keeping the dots would need an accumulation texture per floor. Is the outline enough?
 - [ ] **Unlock.** Always on today. Should it be a hub room or perk you buy (for example comms or a "cartographer" perk)?
 - [ ] **Heat.** Should a heat level turn map memory off for a harder run?
-- [ ] **Minimap.** The minimap draws remembered walls as a faint line. Keep, or world only (stricter pillar 1)?
-- [ ] **Look.** Dotted wall lines on the floor, fading from 6 m to 16 m around the player, colour `#1f6e3c` (palettes
-      follow). Too faint, too strong, or outlines on the walls' tops instead?
-- [ ] **Does memory fade.** Should a room fade from memory if you skip it for a few runs?
+- [ ] **Look.** A solid line `line_width_m` 0.6 at `strength` 0.5 in `#1f6e3c` (palettes follow). Brighter or fainter?
+- [ ] **Does memory fade.** Should a room fade from the map if you skip it for a few runs?
 - [ ] **Generated floors.** Rooms are named by floor id and room node name. If floors are ever generated, rooms need a
       stable id from the generator seed.

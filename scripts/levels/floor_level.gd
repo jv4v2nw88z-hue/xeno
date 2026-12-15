@@ -12,8 +12,8 @@ extends GreyBoxLevel
 ##
 ## Pickups (data/drops.json): a PickupDrops child fills some empty pickup_spawn markers and drops
 ## pickups on kills, once the run enters this floor (Events.floor_entered); see PickupDrops.
-## Map memory (data/map_memory.json): a MapMemory child draws the rooms scanned in earlier runs and
-## remembers the rooms scanned in this one; see MapMemory.
+## Map memory (data/map_memory.json): a MapMemory child remembers the rooms you scan and keeps their
+## outline for the minimap, in this run and every later one; see MapMemory.
 ##
 ## The floor is complete when the player reaches an ExitZone after the objective is done:
 ## Events.floor_completed(floor_id), once.
@@ -46,7 +46,7 @@ var objective_id: String
 var objective_done: bool = false
 var completed: bool = false
 var drops: PickupDrops
-## Rooms scanned in earlier runs, drawn faintly; records this run's scans (MapMemory).
+## Rooms scanned on this floor in any run, kept on the minimap (MapMemory).
 var map_memory: MapMemory
 
 

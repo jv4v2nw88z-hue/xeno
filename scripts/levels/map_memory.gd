@@ -1,30 +1,24 @@
 class_name MapMemory
 extends Node3D
-## Map memory (docs/06-progression.md, "Between runs"): rooms you scanned in earlier runs show as
-## faint outlines on later visits. FloorLevel adds one under itself. Tuning: data/map_memory.json;
-## the save: MapMemoryRules (GameState.meta["map_memory"]).
+## Map memory (docs/06-progression.md, "Between runs"; Brian, Dec 15: "only be able to see areas
+## you've scanned permanently on the mini map", no outline on the ground). FloorLevel adds one under
+## itself. Tuning: data/map_memory.json; the save: MapMemoryRules (GameState.meta["map_memory"]).
 ##
 ## Records: during a run, a scan wave (Events.scan_started: a pulse, the auto scanner, a Floodlight)
 ## that starts inside a room's box (RoomTracker.box_contains) remembers that room, by floor id and
 ## room node name, in GameState.meta at once. GameState saves it with the run's end; a run paused
 ## at the loadout screen saves it too.
-## Shows: what the save held when the floor loaded (so only earlier runs, never this one), as flat
-## strips on the floor along each wall piece of each remembered room (data wall_pieces; props are
-## left out, so nothing inside a room is given away). One ArrayMesh, built once at load, on the seen
-## render layer: dots along the strips in the palette's memory_color (data/view.json), shrinking
-## to nothing away from the player (shaders/map_memory.gdshader). The minimap draws the same mesh as
-## a faint solid line (Minimap, group "map_memory"). Each frame only the player position uniform is
-## set; nothing loops over rooms or points.
+## Shows: every remembered room of this floor, from earlier runs and this one, as flat strips along
+## each wall piece (data wall_pieces; props are left out, so nothing inside a room is given away).
+## One ArrayMesh, rebuilt only when a new room is remembered. It is never drawn in the game view:
+## the minimap mirrors it (Minimap, group "map_memory") as a faint solid line in the palette's
+## memory_color (data/view.json, shaders/map_memory.gdshader). Nothing runs per frame.
 
 const DATA_FILE: String = "map_memory"
 const RUN_FILE: String = "run"
 const GROUP: StringName = &"map_memory"
-const PLAYER_GROUP: StringName = &"player"
 const SHADER: Shader = preload("res://shaders/map_memory.gdshader")
-const OUTLINE_NODE: String = "Outline"
 const KIT_PIECE_META: StringName = &"kit_piece"
-const SEEN_RENDER_LAYER_BIT: int = 1
-const PLAYER_POS_PARAM: StringName = &"player_pos"
 ## Shader colour uniform -> data/view.json colour key (SensorPalette).
 const PALETTE_UNIFORMS: Dictionary = {"memory_color": "memory_color"}
 const HALF: float = 0.5
@@ -33,7 +27,7 @@ const MIN_AXIS_M: float = 0.001
 
 ## The floor this memory belongs to (data/levels.json floors key).
 var floor_id: String = ""
-## Room node names remembered when the floor loaded (the save, from earlier runs).
+## Room node names drawn in the mesh (every room of this floor in the save).
 var shown_rooms: PackedStringArray = PackedStringArray()
 ## Room node names remembered during this visit (new to the save).
 var recorded_rooms: PackedStringArray = PackedStringArray()
@@ -43,21 +37,14 @@ var mesh: ArrayMesh
 var strip_count: int = 0
 
 var _floor: FloorLevel
-var _outline: MeshInstance3D
-var _material: ShaderMaterial
-var _player: Node3D
 var _height_m: float = 0.0
 
 
-## The material of the outline: dotted with a distance fade (the game view) or solid (the minimap,
-## at data minimap_strength). Its colour follows the sensor palette.
-static func make_material(dotted: bool) -> ShaderMaterial:
+## The minimap's material for the outline: solid, at data strength, in the palette's memory_color.
+static func make_material() -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
-	material.set_shader_parameter(&"dotted", dotted)
-	material.set_shader_parameter(&"strength", Data.num(DATA_FILE, "strength" if dotted else "minimap_strength"))
-	for key: String in ["dot_spacing_m", "dot_radius_m", "fade_start_m", "fade_end_m"]:
-		material.set_shader_parameter(StringName(key), Data.num(DATA_FILE, key))
+	material.set_shader_parameter(&"strength", Data.num(DATA_FILE, "strength"))
 	SensorPalette.follow(material, PALETTE_UNIFORMS)
 	return material
 
@@ -76,34 +63,20 @@ func _ready() -> void:
 			floor_id = _floor.floor_id
 	if _floor == null or not MapMemoryRules.enabled():
 		return
-	shown_rooms = MapMemoryRules.rooms(GameState.meta, floor_id)
-	if Data.flag(DATA_FILE, "show_in_world") or Data.flag(DATA_FILE, "show_on_minimap"):
-		_build_outline()
+	_rebuild()
 	Events.scan_started.connect(_on_scan_started)
 	Events.run_paused.connect(_on_run_paused)
 
 
-func _process(_delta: float) -> void:
-	if _material == null:
-		return
-	if _player == null or not is_instance_valid(_player):
-		_player = get_tree().get_first_node_in_group(PLAYER_GROUP) as Node3D
-	if _player != null:
-		_material.set_shader_parameter(PLAYER_POS_PARAM, _player.global_position)
-
-
-## The game-view outline node (null when nothing is remembered or show_in_world is off).
-func outline() -> MeshInstance3D:
-	return _outline
-
-
-## Remembers the room that holds world point `origin`, if any. Returns the room's name or "".
+## Remembers the room that holds world point `origin`, if any, and redraws when it is new.
+## Returns the room's name or "".
 func record_at(origin: Vector3) -> String:
 	for room: RoomModule in _floor.get_rooms():
 		if room.is_queued_for_deletion() or not RoomTracker.box_contains(room, origin, _height_m):
 			continue
 		if MapMemoryRules.remember(GameState.meta, floor_id, room.name):
 			recorded_rooms.append(room.name)
+			_rebuild()
 		return room.name
 	return ""
 
@@ -118,7 +91,12 @@ func _on_run_paused(_next_floor_id: String) -> void:
 		GameState.save_meta()
 
 
-func _build_outline() -> void:
+func _rebuild() -> void:
+	shown_rooms = MapMemoryRules.rooms(GameState.meta, floor_id)
+	strip_count = 0
+	mesh = null
+	if shown_rooms.is_empty() or not Data.flag(DATA_FILE, "show_on_minimap"):
+		return
 	var to_floor: Transform3D = _floor.global_transform.affine_inverse()
 	var pieces: PackedStringArray = Data.texts(DATA_FILE, "wall_pieces")
 	var width: float = Data.num(DATA_FILE, "line_width_m")
@@ -155,17 +133,6 @@ func _build_outline() -> void:
 	arrays[Mesh.ARRAY_INDEX] = indices
 	mesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	if not Data.flag(DATA_FILE, "show_in_world"):
-		return
-	_material = make_material(true)
-	_outline = MeshInstance3D.new()
-	_outline.name = OUTLINE_NODE
-	_outline.mesh = mesh
-	_outline.material_override = _material
-	_outline.layers = SEEN_RENDER_LAYER_BIT
-	_outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_outline.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	add_child(_outline)
 
 
 ## The local box a collision shape fills (zero size for a shape with no footprint).

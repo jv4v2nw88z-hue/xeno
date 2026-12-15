@@ -1,5 +1,5 @@
 extends SceneTree
-## Saves a screenshot of a run floor with map memory (docs/06-progression.md): the rooms named
+## Saves a screenshot of a run floor with map memory on its minimap (docs/06-progression.md): the rooms named
 ## are put in a throwaway meta save first, so they show as remembered. Never touches the player's
 ## save. Needs a real renderer: on Linux run it under xvfb-run. Usage:
 ##   godot --path . -s res://tools/godot/map_memory_shot.gd -- <run scene> <floor id> <out.png> [rooms=A,B] [pulse=1]
