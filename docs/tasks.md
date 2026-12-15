@@ -225,7 +225,9 @@ Contracts: `docs/contracts.md`.
 - [ ] Playtest "once per room": which room kinds recharge (`data/levels.json rooms.recharge_on_entry`, placeholder)
 - [ ] Music survives scene changes and plays in the hub: move `MusicDirector` out of the player scene (Agents 3 and 5)
 - [x] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4). Rays now climb tilted floors and ray heights are measured from the ground under the player (`data/pulse.json ground_*`, `test_lidar_ramp`, agent/levels-camera)
-- [ ] Raised floors, left over: rays stay high when the player walks off a ledge (heights come from the ground where the pulse starts); a high ray doesn't climb a low ramp; no floor grid on the ledge top; passive sweep and focus beam don't follow the ground
+- [x] Raised floors, left over: rays drop back down off a ledge or down a ramp (raised ground looks down, `ground_drop_*`), the ledge top and the ramp carry their own floor grid, and the passive sweep and focus beam follow the ground too (`GroundRay`, `test_lidar_ramp`, agent/levels-camera)
+- [ ] Raised floors: a high ray still passes over a low ramp and keeps its height from the floor below (fine for a 0.5 m ledge; check taller ledges in a playtest)
+- [x] Cave doorways: `kit_rock_doorway` (the station doorway's walls and lintel, rocks in place of the jambs) in every cave room's socket (`test_level_rooms`)
 - [x] A boss joins group `boss` (and exposes `dead` or leaves the tree when killed) so the minimap and line switch to "KILL THE BOSS" (Agents 2 and 7; done by Agent 9, 2026-12-15)
 - [x] Act 1 boss (placeholder): THE FOREMAN on its own floor after Pump halls 3 (`pump_halls_boss`), slam / charge / spit, armour that a scan exposes, phase 2, health bar, ACT CLEARED on its death; `test_boss_fight` (Agent 9)
 - [ ] Boss sounds: hook `Boss.sound_cue(cue, position)` to real sounds and music (audio agent)

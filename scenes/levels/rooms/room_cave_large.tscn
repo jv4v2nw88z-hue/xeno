@@ -8,8 +8,9 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="6_kit_crate"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_barrel.tscn" id="7_kit_barrel"]
 [ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="8_sensor_black"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_ramp.tscn" id="9_kit_ramp"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_wall_doorway.tscn" id="10_kit_wall_doorway"]
+[ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="9_sensor_grid"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_ramp.tscn" id="10_kit_ramp"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_rock_doorway.tscn" id="11_kit_rock_doorway"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_1"]
 geometry_parsed_geometry_type = 1
@@ -188,6 +189,10 @@ size = Vector3(3.6, 0.5, 4)
 [sub_resource type="BoxMesh" id="BoxMesh_56"]
 material = ExtResource("8_sensor_black")
 size = Vector3(3.6, 0.5, 4)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_57"]
+material = ExtResource("9_sensor_grid")
+size = Vector2(3.6, 4)
 
 [node name="RoomCaveLarge" type="Node3D"]
 script = ExtResource("1_room_module")
@@ -1081,7 +1086,7 @@ layers = 2
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_3")
 
-[node name="Ledge" type="StaticBody3D" parent="NavigationRegion3D"]
+[node name="Ledge" type="StaticBody3D" parent="NavigationRegion3D" groups=["raised_ground"]]
 collision_mask = 0
 
 [node name="Shape0" type="CollisionShape3D" parent="NavigationRegion3D/Ledge"]
@@ -1094,9 +1099,14 @@ layers = 2
 cast_shadow = 0
 mesh = SubResource("BoxMesh_56")
 
+[node name="LedgeGrid" type="MeshInstance3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.51, 4)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_57")
+
 [node name="Ramps" type="Node3D" parent="NavigationRegion3D"]
 
-[node name="Ramp1" parent="NavigationRegion3D/Ramps" instance=ExtResource("9_kit_ramp")]
+[node name="Ramp1" parent="NavigationRegion3D/Ramps" instance=ExtResource("10_kit_ramp")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.2, 0, 4)
 
 [node name="Sockets" type="Node3D" parent="NavigationRegion3D"]
@@ -1104,27 +1114,27 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.2, 0, 4)
 [node name="SocketN1" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8)
 
-[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketN1" instance=ExtResource("10_kit_wall_doorway")]
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketN1" instance=ExtResource("11_kit_rock_doorway")]
 
 [node name="SocketN2" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -8)
 
-[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketN2" instance=ExtResource("10_kit_wall_doorway")]
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketN2" instance=ExtResource("11_kit_rock_doorway")]
 
 [node name="SocketS" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 8)
 
-[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketS" instance=ExtResource("10_kit_wall_doorway")]
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketS" instance=ExtResource("11_kit_rock_doorway")]
 
 [node name="SocketE" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, 0)
 
-[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketE" instance=ExtResource("10_kit_wall_doorway")]
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketE" instance=ExtResource("11_kit_rock_doorway")]
 
 [node name="SocketW" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 0, 0)
 
-[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketW" instance=ExtResource("10_kit_wall_doorway")]
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketW" instance=ExtResource("11_kit_rock_doorway")]
 
 [node name="EnemySpawns" type="Node3D" parent="."]
 

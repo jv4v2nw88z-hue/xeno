@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="1_sensor_black"]
+[ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="2_sensor_grid"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_1"]
 points = PackedVector3Array(-1, 0, 2, 1, 0, 2, -1, 0, -2, 1, 0, -2, -1, 0.5, -2, 1, 0.5, -2)
@@ -10,7 +11,11 @@ material = ExtResource("1_sensor_black")
 left_to_right = 0
 size = Vector3(4, 0.5, 2)
 
-[node name="KitRamp" type="StaticBody3D"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_3"]
+material = ExtResource("2_sensor_grid")
+size = Vector2(2, 4.0311)
+
+[node name="KitRamp" type="StaticBody3D" groups=["raised_ground"]]
 collision_mask = 0
 metadata/kit_piece = "ramp"
 metadata/footprint_cells = Vector2i(1, 2)
@@ -23,3 +28,8 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.25, 0)
 layers = 2
 cast_shadow = 0
 mesh = SubResource("PrismMesh_2")
+
+[node name="Grid1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9923, -0.124, 0, 0.124, 0.9923, 0, 0.27, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_3")

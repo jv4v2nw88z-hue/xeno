@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="1_sensor_black"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(2, 0.6, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = ExtResource("1_sensor_black")
+size = Vector3(2, 0.6, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(1, 3, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = ExtResource("1_sensor_black")
+size = Vector3(1, 3, 0.4)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_5"]
+points = PackedVector3Array(0.3455, 0, 0.0156, 0.149, 0, 0.2614, -0.1458, 0, 0.2224, -0.3139, 0, -0.0078, -0.0952, 0, -0.2378, 0.1138, 0, -0.2291, 0.1904, 2.7, 0.0287, 0.1354, 2.7, 0.1622, -0.1278, 2.7, 0.1405, -0.1574, 2.7, -0.0108, -0.1181, 2.7, -0.1383, 0.0562, 2.7, -0.1497)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
+material = ExtResource("1_sensor_black")
+top_radius = 0.6
+bottom_radius = 1
+height = 1
+radial_segments = 6
+rings = 0
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_7"]
+points = PackedVector3Array(0.2163, 0, -0.0192, 0.1054, 0, 0.2235, -0.138, 0, 0.1854, -0.2315, 0, -0.0251, -0.085, 0, -0.1837, 0.1931, 0, -0.173, 0.1374, 2.2, 0.0352, 0.0564, 2.2, 0.105, -0.0577, 2.2, 0.0955, -0.1242, 2.2, -0.0277, -0.0338, 2.2, -0.122, 0.1089, 2.2, -0.1009)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_8"]
+points = PackedVector3Array(0.343, 0, 0.0301, 0.113, 0, 0.3332, -0.1616, 0, 0.1958, -0.3187, 0, -0.086, -0.102, 0, -0.2342, 0.2154, 0, -0.276, 0.1475, 2.7, 0.0484, 0.0629, 2.7, 0.1407, -0.1039, 2.7, 0.17, -0.1833, 2.7, -0.0136, -0.0528, 2.7, -0.151, 0.1152, 2.7, -0.1053)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_9"]
+points = PackedVector3Array(0.2085, 0, -0.0468, 0.1306, 0, 0.1538, -0.1497, 0, 0.1927, -0.248, 0, 0.0355, -0.1371, 0, -0.1612, 0.1328, 0, -0.1893, 0.1512, 2.2, -0.035, 0.078, 2.2, 0.0919, -0.0676, 2.2, 0.1038, -0.1105, 2.2, 0.0162, -0.0932, 2.2, -0.0989, 0.0477, 2.2, -0.1282)
+
+[node name="KitRockDoorway" type="StaticBody3D"]
+collision_mask = 0
+metadata/kit_piece = "rock_doorway"
+metadata/footprint_cells = Vector2i(2, 0)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.5, 0)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.5, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.5, 0)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Mesh2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.5, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0, 0.3386)
+shape = SubResource("ConvexPolygonShape3D_5")
+
+[node name="Mesh3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2999, 0, -0.006, 0, 2.7, 0, 0.006, 0, 0.2999, -1.55, 1.35, 0.3386)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_6")
+
+[node name="Shape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.72, 0, 0.2265)
+shape = SubResource("ConvexPolygonShape3D_7")
+
+[node name="Mesh4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2187, 0, -0.0237, 0, 2.2, 0, 0.0237, 0, 0.2187, -1.72, 1.1, 0.2265)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_6")
+
+[node name="Shape5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0, 0.2668)
+shape = SubResource("ConvexPolygonShape3D_8")
+
+[node name="Mesh5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2935, 0, -0.0623, 0, 2.7, 0, 0.0623, 0, 0.2935, 1.55, 1.35, 0.2668)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_6")
+
+[node name="Shape6" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 0, 0.2573)
+shape = SubResource("ConvexPolygonShape3D_9")
+
+[node name="Mesh6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2196, 0, 0.0132, 0, 2.2, 0, -0.0132, 0, 0.2196, 1.72, 1.1, 0.2573)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_6")

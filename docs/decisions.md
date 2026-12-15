@@ -742,6 +742,19 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   rendered frame in even steps, and that turning interpolation off leaves half the frames still. *Why:* it
   already does the job, so no camera code changed. *Alternative:* follow the target in `_process` (would
   duplicate interpolation and jitter against the interpolated player).
+- **Rays drop back down; sweep and beam follow the ground (2026-12-15, agent/levels-camera, follow-up).** A ray
+  over raised ground (group `raised_ground`: the kit ramp and the cave ledge) looks down every
+  `ground_drop_step_m` and drops to ground at least `ground_drop_min_m` lower. Only raised ground looks down, so
+  a pulse on a flat floor casts no extra rays. The rules live in `GroundRay`, shared by the pulse, the passive
+  sweep and the focus beam. *Why:* from a ledge the low rays missed low things on the floor below; the sweep and
+  beam stopped on ramps. *Alternatives:* look down from every ray everywhere (about a third more rays on every
+  floor); slant the low rays downwards (misses the walls on the ledge itself).
+- **Floor grid on raised ground.** The cave ledge has its own grid plane on its top, and the kit ramp carries one
+  on its slope. *Why:* the floor's single grid plane stays at y 0, so the ledge read as a hole in the floor.
+- **Cave doorways.** `kit_rock_doorway`: the station doorway's walls (run up to the opening) and lintel with rocks
+  in place of the jambs, on the room side only, kept 1.1 m from the doorway's middle so the 2 m opening stays
+  clear. Every cave socket uses it. *Why:* the station door frames were the last steel in the caves.
+  *Alternative:* irregular openings (would need new socket and clearance rules on every floor).
 
 
 ## 2026-12-15: The grey-box navigation flake, and prop models as text meshes (agent/props-flakes)
