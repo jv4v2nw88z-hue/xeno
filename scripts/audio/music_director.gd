@@ -10,7 +10,9 @@ extends Node
 ## everything to silence in music_cut_s; it fades back in when the Stalker is gone. drop_out() is
 ## a hook for a scare: silence for a moment, then back. Death fades everything out.
 ## Layers fade in over music_fade_in_s and out over music_fade_out_s. All on the Music bus.
-## Child of the Player (the Stalker distance is measured from its parent).
+## Child of the Player (the Stalker distance is measured from its parent). It also sets up the rest
+## of the player's soundscape: the room reverb on the buses (RoomAcoustics) and the room tone, drips
+## and distant groans around the player (AmbientDread, child "Dread").
 ## Tuning: data/audio.json music_*. Loops: assets/audio/music/ (tools/gen_sfx.py).
 
 const DATA_FILE: String = "audio"
@@ -41,10 +43,16 @@ var _stalker_check_s: float
 var _stalker_wait: float = 0.0
 var _drop_left: float = 0.0
 var _body: Node3D
+var dread: AmbientDread
 
 
 func _ready() -> void:
 	_body = get_parent() as Node3D
+	RoomAcoustics.apply()
+	dread = AmbientDread.new()
+	dread.name = "Dread"
+	dread.body = _body
+	add_child(dread)
 	_fade_in_s = Data.num(DATA_FILE, "music_fade_in_s")
 	_fade_out_s = Data.num(DATA_FILE, "music_fade_out_s")
 	_cut_s = Data.num(DATA_FILE, "music_cut_s")

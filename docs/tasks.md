@@ -151,7 +151,10 @@ Contracts: `docs/contracts.md`.
 - [ ] Okafor's body beside his dog tags, and a hub line for a locked character (the hub agent's screen)
 - [ ] Sounds for the new hooks: `audio.json motion_tracker_ping_sound`, `heartbeat_sound`, `ability_flare_gun_sound`, `ability_scream_sound` (audio agent)
 - [ ] Playtest Okafor and Subject 9: every number in their `characters.json` and `weapons.json` entries is a placeholder
-- [ ] Music kept across scene changes; room tone on the Ambience bus
+- [ ] Music kept across scene changes (room tone on the Ambience bus: done in the horror sound pass)
+- [x] Horror sound pass: bus reverb, deep echoing scan ping, wet footsteps with variations, room tone, 3D drips and groans, everything darker (`test_audio_horror`)
+- [ ] Listen on headphones and speakers and tune `data/audio.json` (bus_effects, groan_*, drip_*, footstep volumes)
+- [ ] Swap in CC0/CC-BY recordings where they beat the synthesized ones (footsteps, groans); sound libraries weren't reachable from the build machine
 
 ## Agent 4: Levels and assets
 - [x] Modular kit on a 2 m grid

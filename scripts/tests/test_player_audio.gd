@@ -92,7 +92,8 @@ func run_checks() -> void:
 	check(echo.bus == &"SFX", "and so are the pulse echoes")
 
 	# Music: three loops on the Music bus, playing together.
-	var players: Array[Node] = music.get_children()
+	# Its AudioStreamPlayer children are the layers (Dread, the room's own sounds, is a separate node).
+	var players: Array[Node] = music.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer)
 	check(players.size() == MusicDirector.LAYERS.size(), "the music has %d layers" % MusicDirector.LAYERS.size())
 	var all_ok: bool = true
 	for node: Node in players:
