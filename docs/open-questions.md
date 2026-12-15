@@ -63,3 +63,16 @@ date and reason.
       `enemy`). Fits "trust the map", or unfair?
 - [ ] **Raised floors.** The kit has a ramp, but the pulse assumes flat floors; raised floors need a lidar check.
 - [ ] **Objective risk.** Restoring power is a 2 s hold that makes a 30 m noise (placeholders).
+
+## Found with Ines Varga's kit and Pump halls floors 2 and 3
+
+- [ ] **Ines unlock.** The design unlocks her "after the first act boss". There is no act boss or unlock
+      progression yet; today the hub lets you pick her.
+- [ ] **Survey beacons.** Can enemies destroy a beacon? Do beacon pings count towards her second-pulse tagging?
+      (Today: no, and beacons tag on the first ping.)
+- [ ] **Floor 3's log.** Does it carry story text (pillar 3), and where is that shown?
+- [ ] **Floor 2's keycard.** Should picking it up make noise, or should it be guarded?
+- [ ] **Placed enemies and the director.** Should the director count the Mimics and Listeners a floor places
+      against its cap and threat?
+- [ ] **Between floors.** The design puts a safe room and a mod pick between floors. Today the next floor
+      loads at once.

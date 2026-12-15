@@ -111,7 +111,7 @@ Contracts: `docs/contracts.md`.
 - [x] Amber door points (group `door`)
 - [x] Thin targets: stratified ray heights (Stalker at 20 m: 73% -> 100%)
 - [ ] Palette as a player setting (pause menu)
-- [ ] Per-character pulse rules (Ines Varga)
+- [x] Per-character pulse rules (Ines Varga): range, density, lifetime, tag from the 2nd pulse
 
 ## Agent 2: Enemies and director
 - [x] Enemy base class refactor (Drifter behaviour unchanged)
@@ -135,7 +135,7 @@ Contracts: `docs/contracts.md`.
 - [x] Audio: footsteps, threat-driven music drone, enemy voices
 - [x] Pause menu and settings
 - [x] Ines Varga stub
-- [ ] Ines Varga's full kit (roadmap)
+- [x] Ines Varga's full kit (survey beacon x2, quiet nail gun, silent steps, pulse rules)
 - [ ] Music kept across scene changes; room tone on the Ambience bus
 
 ## Agent 4: Levels and assets
@@ -143,7 +143,12 @@ Contracts: `docs/contracts.md`.
 - [x] Room scenes with sockets, spawns, navigation
 - [x] Pump halls floor 1 (objective, safe room, locked exit, pickups)
 - [x] Generator notes (`docs/agents/4-levels.md`)
-- [ ] Floors 2 and 3 of the Pump halls (roadmap)
+- [x] Floors 2 and 3 of the Pump halls (find a keycard; extract a log)
+- [x] Floor to floor in a run: 01 -> 02 -> 03, then the act is cleared
+- [ ] Point cloud clear() on a floor change (Agent 1; RunScene already calls it)
+- [ ] HUD objective line: the floor's objective on screen (Agent 3)
+- [ ] On-screen marker for live survey beacons (Agent 3)
+- [ ] Safe room and mod pick between floors
 - [x] Blender export pipeline scripts and import hook (checked end to end with Blender 5.3.1)
 - [ ] Model the generator and water tank over the block-outs (`tools/blender/build_pump_hall_props.py`)
 - [ ] CC0 lit-moment art test (shortlist done, pick Kenney Factory Kit; download and import need a person)

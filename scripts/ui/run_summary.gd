@@ -13,7 +13,7 @@ const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
 const TITLE_COLOR: Color = Color(1.0, 0.35, 0.3, 1.0)
 const CLEARED_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
 const TITLE_DEAD: String = "SIGNAL LOST"
-const TITLE_CLEARED: String = "FLOOR CLEARED"
+const TITLE_CLEARED: String = "ACT CLEARED"
 
 var shown: bool = false
 
@@ -56,11 +56,11 @@ static func summary_text(summary: Dictionary) -> String:
 	var cleared: bool = summary.get("cleared", false)
 	return "\n".join([
 		"RUN %d   TIME %s" % [summary["run"], GameState.format_time(summary["time_s"])],
-		"DRIFTERS KILLED %d" % summary["kills"],
+		"FLOORS CLEARED %d   KILLS %d" % [int(summary.get("floors", 0)), summary["kills"]],
 		"PULSES %d   PICKUPS %d   DAMAGE TAKEN %d" % [summary["pulses"], summary["pickups"], roundi(summary["damage_taken"])],
 		"",
 		"DATA SALVAGED +%d   (KEPT: %d BANKED)" % [summary["data"], summary["data_banked"]],
-		"EXIT REACHED (floors 2 and 3 are not built yet)" if cleared else "BUILD LOST",
+		"ACT 1 CLEARED (the act boss is not built yet)" if cleared else "BUILD LOST",
 		"",
 		"R / Back: return to the hub",
 	])

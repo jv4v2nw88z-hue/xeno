@@ -30,6 +30,8 @@ var run_data: int = 0
 var run_pulses: int = 0
 var run_pickups: int = 0
 var run_damage: float = 0.0
+## Floors finished this run (RunScene counts them).
+var run_floors: int = 0
 ## The summary of the run that ended last (Events.run_ended).
 var last_summary: Dictionary = {}
 
@@ -85,6 +87,7 @@ func begin_run() -> void:
 	run_pulses = 0
 	run_pickups = 0
 	run_damage = 0.0
+	run_floors = 0
 	Events.run_started.emit()
 
 
@@ -109,6 +112,7 @@ func end_run(cleared: bool = false) -> void:
 		"pickups": run_pickups,
 		"damage_taken": run_damage,
 		"cleared": cleared,
+		"floors": run_floors,
 	}
 	Events.run_ended.emit(last_summary)
 
