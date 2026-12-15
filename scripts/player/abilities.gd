@@ -5,13 +5,16 @@ extends Node
 ##   overclock (WARDEN-7): the next overclock_pulses pulses cost no heat and cool down in only
 ##     overclock_pulse_cooldown_s. They must be used within overclock_window_s.
 ##   survey_beacon (Ines Varga): drops a SurveyBeacon where she stands; it pulses on its own and
-##     draws enemies to it.
+##     draws enemies to it. She carries beacon_carry of them; each one used comes back after
+##     ability_recharge_s. Standing within beacon_pickup_radius_m of a live beacon, the same input
+##     picks it back up (the beacon comes back at once, no recharge).
 ## The design says "once per room"; until rooms exist it recharges in ability_recharge_s
-## (reset_recharge() is the hook for room changes).
+## (reset_recharge() is the hook for room changes: it also refills the beacons).
 ## Child of the Player; the player calls setup() once its character is known.
 
 signal ability_used(kind: String)
 signal ability_ended(kind: String)
+signal beacon_picked_up(beacon: SurveyBeacon)
 
 const DATA_FILE: String = "characters"
 const OVERCLOCK: String = "overclock"
@@ -36,10 +39,18 @@ var _window_left: float = 0.0
 
 ## Survey beacons dropped so far, and the latest one (null once it is gone).
 var beacons_dropped: int = 0
+var beacons_picked_up: int = 0
 var last_beacon: SurveyBeacon
+## Beacons she carries at most, and has now.
+var beacon_carry: int = 0
+var beacons_left: int = 0
+var beacon_pickup_radius: float = 0.0
+## Her beacons still out in the level.
+var live_beacons: Array[SurveyBeacon] = []
 
 var _player: Player
 var _audio: AudioStreamPlayer
+var _pickup_audio: AudioStreamPlayer
 
 
 func setup(player: Player) -> void:
@@ -51,6 +62,10 @@ func setup(player: Player) -> void:
 		overclock_pulses = Data.integer(DATA_FILE, key + "overclock_pulses")
 		overclock_cooldown_s = Data.num(DATA_FILE, key + "overclock_pulse_cooldown_s")
 		overclock_window_s = Data.num(DATA_FILE, key + "overclock_window_s")
+	elif kind == SURVEY_BEACON:
+		beacon_carry = Data.integer(DATA_FILE, key + "beacon_carry")
+		beacons_left = beacon_carry
+		beacon_pickup_radius = Data.num(DATA_FILE, key + "beacon_pickup_radius_m")
 	_audio = AudioStreamPlayer.new()
 	_audio.name = "AbilitySound"
 	_audio.bus = SFX_BUS
@@ -58,9 +73,18 @@ func setup(player: Player) -> void:
 		_audio.stream = load(SOUND_PATH % Data.text(AUDIO_FILE, "ability_%s_sound" % kind)) as AudioStream
 		_audio.volume_db = Data.num(AUDIO_FILE, "ability_%s_volume_db" % kind)
 	add_child(_audio)
+	_pickup_audio = AudioStreamPlayer.new()
+	_pickup_audio.name = "PickupSound"
+	_pickup_audio.bus = SFX_BUS
+	if Data.has_value(AUDIO_FILE, "ability_%s_pickup_sound" % kind):
+		_pickup_audio.stream = load(SOUND_PATH % Data.text(AUDIO_FILE, "ability_%s_pickup_sound" % kind)) as AudioStream
+		_pickup_audio.volume_db = Data.num(AUDIO_FILE, "ability_%s_pickup_volume_db" % kind)
+	add_child(_pickup_audio)
 
 
 func is_ready() -> bool:
+	if kind == SURVEY_BEACON:
+		return beacons_left > 0 or nearby_beacon() != null
 	return not kind.is_empty() and recharge_left <= 0.0 and not is_active()
 
 
@@ -72,6 +96,10 @@ func is_active() -> bool:
 func try_use() -> bool:
 	if _player == null or _player.dead or not is_ready():
 		return false
+	if kind == SURVEY_BEACON:
+		var near: SurveyBeacon = nearby_beacon()
+		if near != null:
+			return _pick_up(near)
 	var used: bool = false
 	match kind:
 		OVERCLOCK:
@@ -81,7 +109,8 @@ func try_use() -> bool:
 	if not used:
 		return false
 	uses += 1
-	recharge_left = recharge_s
+	if kind != SURVEY_BEACON or recharge_left <= 0.0:
+		recharge_left = recharge_s
 	if _audio.stream != null:
 		_audio.play()
 	ability_used.emit(kind)
@@ -91,13 +120,37 @@ func try_use() -> bool:
 ## A new room: the ability is ready again ("once per room").
 func reset_recharge() -> void:
 	recharge_left = 0.0
+	beacons_left = beacon_carry
+
+
+## Her live beacon within beacon_pickup_radius_m, or null.
+func nearby_beacon() -> SurveyBeacon:
+	if _player == null:
+		return null
+	_forget_dead_beacons()
+	for beacon: SurveyBeacon in live_beacons:
+		if beacon.is_queued_for_deletion():
+			continue
+		var flat: Vector3 = beacon.global_position - _player.global_position
+		flat.y = 0.0
+		if flat.length() <= beacon_pickup_radius:
+			return beacon
+	return null
 
 
 ## "OVERCLOCK READY [Q]", "OVERCLOCK x3" while running, "OVERCLOCK 42" while recharging.
+## Survey beacon: "SURVEY BEACON [Q] x2" (beacons left), "PICK UP BEACON [Q]" beside one of hers,
+## "SURVEY BEACON x0 32" while the next one comes back.
 func status_text() -> String:
 	if kind.is_empty():
 		return ""
 	var label: String = kind.replace("_", " ").to_upper()
+	if kind == SURVEY_BEACON:
+		if nearby_beacon() != null:
+			return "PICK UP BEACON [Q]"
+		if beacons_left > 0:
+			return "%s [Q] x%d" % [label, beacons_left]
+		return "%s x0 %d" % [label, ceili(recharge_left)]
 	if overclock_active:
 		return "%s x%d" % [label, _player.heat.free_pulses if _player.heat != null else 0]
 	if recharge_left > 0.0:
@@ -111,8 +164,22 @@ func _physics_process(delta: float) -> void:
 		var heat: ScannerHeat = _player.heat
 		if _window_left <= 0.0 or heat == null or heat.free_pulses <= 0:
 			_end_overclock()
+	elif kind == SURVEY_BEACON:
+		_tick_beacons(delta)
 	elif recharge_left > 0.0:
 		recharge_left = maxf(recharge_left - delta, 0.0)
+
+
+## A used beacon comes back every ability_recharge_s until she carries beacon_carry again.
+func _tick_beacons(delta: float) -> void:
+	_forget_dead_beacons()
+	if beacons_left >= beacon_carry:
+		recharge_left = 0.0
+		return
+	recharge_left -= delta
+	if recharge_left <= 0.0:
+		beacons_left += 1
+		recharge_left = recharge_s if beacons_left < beacon_carry else 0.0
 
 
 func _start_overclock() -> bool:
@@ -128,6 +195,9 @@ func _start_overclock() -> bool:
 
 
 func _drop_beacon() -> bool:
+	if beacons_left <= 0:
+		return false
+	beacons_left -= 1
 	var beacon := SurveyBeacon.new()
 	beacons_dropped += 1
 	beacon.name = "SurveyBeacon%d" % beacons_dropped
@@ -135,6 +205,29 @@ func _drop_beacon() -> bool:
 	get_tree().current_scene.add_child(beacon)
 	beacon.global_position = _player.global_position
 	last_beacon = beacon
+	live_beacons.append(beacon)
+	return true
+
+
+## Drops beacons that died (lifetime over) from live_beacons. Freed ones can't be typed, so this
+## walks the list by index.
+func _forget_dead_beacons() -> void:
+	for i: int in range(live_beacons.size() - 1, -1, -1):
+		var entry: Variant = live_beacons[i]
+		if not is_instance_valid(entry) or (entry as Node).is_queued_for_deletion():
+			live_beacons.remove_at(i)
+
+
+func _pick_up(beacon: SurveyBeacon) -> bool:
+	live_beacons.erase(beacon)
+	beacon.queue_free()
+	beacons_left = mini(beacons_left + 1, beacon_carry)
+	if beacons_left >= beacon_carry:
+		recharge_left = 0.0
+	beacons_picked_up += 1
+	if _pickup_audio.stream != null:
+		_pickup_audio.play()
+	beacon_picked_up.emit(beacon)
 	return true
 
 

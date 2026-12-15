@@ -1,9 +1,9 @@
 # Agent 3: Player, combat and audio
 
-State summary (2026-12-14, after tasks 1-7 and the enemy voices):
-1. All seven tasks are on main (9b1f019); agent/player has main merged back in.
-2. Last job (Agent 2's request): placeholder voices for the Stalker, Mimic, Listener and Swarm, made by `tools/gen_sfx.py`. Agent 2 wires them in (see "Requests to other agents").
-3. My earlier requests to Agent 5, Agent 1 and Agent 2 are done or passed on. The camera reads `shake_strength` from the file and key the pause menu writes (checked in `test_player_hit_feedback`).
+State summary (2026-12-14, Ines Varga's full kit):
+1. Tasks 1-7 and the enemy voices are on main; agent/player has main merged in (per-character pulse rules contract, 9e86cc7).
+2. Ines Varga's kit is built on agent/player: Survey beacon (carry 2, pick-up, recharge per beacon, HUD read-out), `Player.pulse_rules()` and the `pulse` blocks in data/characters.json, lighter and quicker movement, her own dodge, hurt and beacon sounds, `test_player_ines`.
+3. Agents 1 and 2 still have to apply the pulse rules (see "Requests to other agents"); until then the rules are data only.
 4. All tuning numbers are placeholders listed under `_placeholder` in data/characters.json, weapons.json, pickups.json and feedback.json.
 
 ## Done
@@ -18,6 +18,9 @@ State summary (2026-12-14, after tasks 1-7 and the enemy voices):
 - 2026-12-14 Task 2: Overclock on the ability input, HUD read-out, overclock sound, `test_player_overclock` (85a98ed)
 
 - 2026-12-14 Merged main (9b1f019). Enemy voices for Agent 2: 13 placeholder sounds (Stalker, Mimic incl. reveal, Listener, Swarm) in `tools/gen_sfx.py`; `test_player_audio` checks they all load; `test_player_hit_feedback` checks the camera reads the pause menu's shake setting.
+- 2026-12-14 Ines Varga's full kit: Survey beacon (carries 2, picks one back up, one comes back every 45 s, pings tag and draw enemies), `Player.pulse_rules()` / `Player.pulse_rules_for(id)` with `pulse` blocks for Ines and WARDEN-7, quicker movement and dodge, own sounds (`dodge_light`, `player_hurt_light`, `beacon_drop`, `beacon_pickup`), `test_player_ines`. The beacon checks moved out of `test_player_characters`.
+
+- 2026-12-14 Merged main (Agent 1 applies `pulse_rules()`). WARDEN-7's `range_mult` 1.25 broke `test_pulse` (Agent 1's), which assumed the shared `range_m`. The orchestrator allowed me to fix it, so `test_pulse` now takes its reach from `range_m` times the player's `range_mult` and checks `emitter.pulse_range_m`. Its wave-time check is now a band: at least the shared range / wave speed, at most the stretched reach / wave speed. The wave ends early once every ray hits a wall, and room A's farthest wall is nearer than 37.5 m.
 
 ## Decisions
 - 2026-12-14: WARDEN-7 heat is a `ScannerHeat` node the player adds when its character has `"scanner": "heat"` (data/characters.json); battery characters get none. Heat 0..100, +30 a pulse, +12 per second of focus beam, cools 12/s after 1 s without heat; at 100 the scanner is off for 5 s (design) while the heat bleeds to 0, so it comes back cold. Why: the 5 s is the only design number; the rest are placeholders sized so four quick pulses overheat. Alternatives: heat stays at max and cools normally after the shutdown (could chain overheats).
@@ -38,8 +41,24 @@ State summary (2026-12-14, after tasks 1-7 and the enemy voices):
 - 2026-12-14: Ines Varga is a data-only character plus one ability: `"scanner": "battery"`, `nail_gun` (14 damage, 4 shots/s, 5 m noise, 16-round magazine), 70 hp (lowest), 5.2 m/s, silent steps and dodge. Survey beacon (`SurveyBeacon`): dropped at her feet, a loud 15 m pulse of its own every 3 s for 12 s (20 m noise, so enemies go to it), no battery; recharges in 45 s. All placeholders. Not built: her "densest, longest-lasting map" and "never tags enemies until the second sweep" (pulse rules, Agent 1's emitter).
 - 2026-12-14: A weapon may name its own shot sound (`weapons.json <id>.sound`); without one it uses the rifle's gunshot.
 
+- 2026-12-14: Survey beacon numbers (all placeholders).
+  - She carries `beacon_carry` = 2. Why: one is a lure, two let her lure and map at once; more would make the ability a spam button.
+  - Each used beacon comes back after `ability_recharge_s` (45 s), one at a time; `reset_recharge()` (a new room) refills both.
+  - She can pick one back up: Q within `beacon_pickup_radius_m` (1.5 m) of a live one. It comes back at once, no recharge. Why: walking back to where the enemies are headed is the price. Side effect: standing on a beacon, Q picks it up rather than dropping the second; step away first.
+  - It lasts `beacon_lifetime_s` = 15 s (5 pings, one every 3 s); its pulse reaches 15 m.
+  - Each ping is `beacon_noise_radius_m` = 25 m, louder than her own pulse (20 m), so enemies who hear both go to the beacon.
+  - Alternatives: one beacon on a short recharge (no choice to make); no pick-up (less map control); a beacon that lasts until picked up (too strong a lure).
+- 2026-12-14: The beacon's emitter asks its own parent, the `SurveyBeacon`, for `pulse_rules()`. It gets her `density_mult` and `lifetime_mult` (her dense, long-lasting map), the shared `range_mult` (its reach is `beacon_range_m`), and `tag_after_pulses` = 1. Why: the beacon is how the scout spots enemies early. Her own pulse still tags only from the second sweep. Alternative: beacon pings follow her rule too, which would leave her no way to tag on the first look.
+- 2026-12-14: Pulse rules (placeholders): Ines `density_mult` 1.5, `lifetime_mult` 1.5, `tag_after_pulses` 2; WARDEN-7 `range_mult` 1.25. A missing key means the default (`Player.PULSE_RULE_DEFAULTS`); `tag_after_pulses` is returned as an int.
+- 2026-12-14: Ines moves lighter and quicker than WARDEN-7: 5.4 m/s (vs 4.5), acceleration 42 (vs 30), deceleration 52 (vs 40), dodge 13 m/s for 0.18 s with a 0.7 s cooldown (vs 1.0 s). Her steps and dodge make no noise. All placeholders.
+- 2026-12-14: Nail gun checked against "quiet" and left as it is. 5 m noise is a third of the rifle and a quarter of her pulse, so only an enemy already at arm's length hears it. 16 nails at 4 shots/s is 4 s of fire, with a slow 2.2 s reload. Fine for picking off one enemy; poor in a crowd, which suits a scout.
+- 2026-12-14: Per-character player sounds are optional audio.json keys `<sound>_<character>_sound` / `_volume_db` (today `dodge` and `player_hurt` for `ines_varga`); without one the shared sound plays. The beacon pick-up sound is `ability_survey_beacon_pickup_sound`.
+
 ## Found tasks
-- [ ] Per-character pulse rules (Agent 1): WARDEN-7's "longest pulse range", Ines' "densest, longest-lasting map" and "never tags enemies until the second sweep". Suggest per-character overrides read by `PulseEmitter` from `characters.json` (e.g. `pulse_range_m`, `pulse_dot_lifetime_s`, `pulse_tags_on_second_sweep`).
+- [x] Per-character pulse rules, data and read hook (done; applying them is Agents 1 and 2, below).
+- [ ] Beacon marker: she only knows where her beacons are from the map they paint. A small HUD or edge marker per live beacon (with seconds left) would help the pick-up. Mine, next.
+- [ ] Beacons and the EMP or enemies: nothing can destroy a beacon yet. Does a Drifter that reaches one smash it? (open question below)
+- [ ] Unlock: Ines is selectable from the start; "after the first act boss" waits for progression (open question below).
 - [ ] Music in the hub and between scenes: if the music should survive scene changes, it needs to move out of the player scene (Agent 5: run scene or an autoload).
 - [ ] Ambience bus is unused: no room tone yet.
 - [ ] Rooms: call `Abilities.reset_recharge()` when the player enters a new room (Agent 4/5 room events), then drop `ability_recharge_s`.
@@ -55,8 +74,21 @@ State summary (2026-12-14, after tasks 1-7 and the enemy voices):
 - Open question to log: does a battery case vent heat for a heat character (prototype: yes, 40 heat), and the heat numbers (`warden_7.heat_*`, placeholders).
 
 - Copy the fourth licence row (enemy voices: Stalker, Mimic, Listener, Swarm) into `docs/asset-licences.md`.
+- Copy the fifth licence row (Ines' sounds) into `docs/asset-licences.md`.
+- Open questions to log in `docs/open-questions.md`:
+  - Ines' unlock ("after the first act boss", docs/04-characters.md) needs act and boss progression that doesn't exist yet. Until then she is selectable from the start. How is she unlocked, and should the hub show her locked?
+  - Can enemies destroy a Survey beacon (a Drifter that reaches it, an EMP)? Today it only dies of age or when she picks it up.
+  - Do the beacon's pings count towards her "second sweep" (`tag_after_pulses`)? My proposal: no, the beacon tags on its own first ping and keeps its own count.
 
 ## Requests to other agents
+- Agent 1 (FYI): I changed your `scripts/tests/test_pulse.gd` for WARDEN-7's `range_mult` (see Done). Please check it reads as you want. The request below is done on main (8587186); kept for the record.
+- Agent 1 (apply the pulse rules, docs/contracts.md): in `PulseEmitter`, if `get_parent().has_method(&"pulse_rules")`, read the Dictionary at pulse start.
+  - `range_mult` scales `range_m`. Apply it at pulse start, not in `_ready`: the beacon sets its own `range_m` after your `_ready`, and its `range_mult` is 1.0.
+  - `density_mult` scales jitter rays and points per hit, inside the ray budget.
+  - `lifetime_mult` scales the wall and enemy dot lifetimes.
+  - Parents that provide it: `Player` (its `PulseEmitter` is a direct child) and `SurveyBeacon` (child "BeaconEmitter"). The Floodlight and the EMP flash have no rules, so defaults apply.
+  - Whether the FocusBeam uses `lifetime_mult` and `density_mult` is your call.
+- Agent 2 (ruled 2026-12-14: Agent 1 counts, Agent 2 adds `Enemy.on_pulse_hit_untagged`): `PulseTag` tags an enemy only from the `tag_after_pulses`-th pulse of the same emitter owner that hits it. Ines' own pulse: from the second; her beacon: from the first (its own count). Until then every pulse tags, as today.
 - Agent 2 (your request, done): own placeholder voices for each enemy, all in `res://assets/audio/sfx/`. Swap the three preloads in each script:
 
   | Enemy | `MOAN` | `ATTACK_SNARL` | `DEATH_CRY` | Extra |
@@ -80,13 +112,14 @@ State summary (2026-12-14, after tasks 1-7 and the enemy voices):
 | Placeholder SFX: Overclock, WARDEN-7 footstep, Drifter footstep, dodge | `assets/audio/sfx/overclock.wav`, `footstep_warden.wav`, `footstep_drifter.wav`, `dodge.wav` | Synthesized for this project by `tools/gen_sfx.py` (no samples or third-party material) | CC0 (our own work) | - | None needed |
 | Placeholder SFX: nail gun, light footstep, survey beacon ping | `assets/audio/sfx/nail_gun.wav`, `footstep_light.wav`, `beacon_ping.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
 | Placeholder SFX: enemy voices (Stalker, Mimic, Listener, Swarm: moan, attack, death; Mimic reveal) | `assets/audio/sfx/stalker_*.wav`, `mimic_*.wav`, `listener_*.wav`, `swarm_*.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
+| Placeholder SFX: Ines Varga's dodge and hurt, survey beacon drop and pick-up | `assets/audio/sfx/dodge_light.wav`, `player_hurt_light.wav`, `beacon_drop.wav`, `beacon_pickup.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
 | Placeholder music loops: drone, percussion 1, percussion 2 | `assets/audio/music/music_drone.wav`, `music_perc_1.wav`, `music_perc_2.wav` | Synthesized for this project by `tools/gen_sfx.py` | CC0 (our own work) | - | None needed |
 
 ## Blocked
 - Nothing. (`test_lidar_sensor_hud` failed once in a full run and passed on rerun: flaky under load.)
 
 ## Status
-- Done: tasks 1-7 (heat, Overclock, loud footsteps, hit feedback and dodge, music and buses, pause menu, Ines Varga stub), all on main; main merged back (9b1f019); enemy voices for Agent 2 (13 sounds).
+- Done: tasks 1-7 and the enemy voices (on main). Ines Varga's full kit on agent/player: beacon (carry 2, pick-up, recharge per beacon, HUD), `Player.pulse_rules()` and pulse data, lighter and quicker movement, silent steps and dodge, own sounds, `test_player_ines`.
 - In progress: nothing.
-- Blocked: nothing.
-- Next: Agent 2 wires the enemy voices (table above); Agent 5 copies the fourth licence row; found tasks above (per-character pulse rules, music across scenes, ambience, ability recharge per room).
+- Blocked: nothing. On main, range, density and lifetime already follow her rules; `tag_after_pulses` waits for Agents 1 and 2.
+- Next: beacon marker on the HUD; Agent 5 logs the open questions (unlock, beacon destruction, beacon tag count) and copies the licence row.

@@ -50,9 +50,15 @@ func run_checks() -> void:
 	while emitter.active and frames < MAX_WAVE_FRAMES:
 		await get_tree().physics_frame
 		frames += 1
-	var expected_frames: int = ceili(Data.num("pulse", "range_m") / Data.num("pulse", "wave_speed_mps") * Engine.physics_ticks_per_second)
+	# The player's character may stretch the range (pulse_rules(): WARDEN-7's range_mult).
+	var reach: float = Data.num("pulse", "range_m") * float(_player.pulse_rules()["range_mult"])
+	check(is_equal_approx(emitter.pulse_range_m, reach), "the pulse reaches range_m x the character's range_mult (%.1f m)" % reach)
+	var expected_frames: int = ceili(reach / Data.num("pulse", "wave_speed_mps") * Engine.physics_ticks_per_second)
 	check(not emitter.active, "the wave finishes (%d frames, about %d expected)" % [frames, expected_frames])
-	check(frames >= expected_frames - 2, "the wave takes range / wave speed to expand")
+	# It ends early once every ray has hit a wall; room A's farthest wall is past the shared
+	# range_m but nearer than WARDEN-7's stretched reach.
+	var base_frames: int = ceili(Data.num("pulse", "range_m") / Data.num("pulse", "wave_speed_mps") * Engine.physics_ticks_per_second)
+	check(frames >= base_frames - 2 and frames <= expected_frames + 2, "the wave expands at wave speed and stops by range / wave speed")
 	check(emitter.pulse_points >= MIN_POINTS, "the pulse paints at least %d points (%d)" % [MIN_POINTS, emitter.pulse_points])
 	# Pickups the pulse touched add their whole case on top (Pickup._paint_shell).
 	var shell_points: int = 0
@@ -65,7 +71,7 @@ func run_checks() -> void:
 
 	# One-off pass over the recorded points, to check occlusion. Tests only; never do this per frame.
 	var origin: Vector3 = _heard_origin
-	var max_dist: float = Data.num("pulse", "range_m") + Data.num("pulse", "jitter_reach_m") + TOLERANCE_M
+	var max_dist: float = reach + Data.num("pulse", "jitter_reach_m") + TOLERANCE_M
 	var too_far: int = 0
 	var behind_walls: int = 0
 	var too_close: int = 0

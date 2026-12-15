@@ -487,6 +487,56 @@ def swarm_death():
     return normalize(pop + squeak, 0.75)
 
 
+
+# --- Ines Varga's kit (Agent 3): lighter, human sounds next to WARDEN-7's machine ones. ---
+
+
+def dodge_light():
+    # Ines' dodge: a quick cloth swish and a soft boot scuff, no motor.
+    r = own_rng("dodge_light")
+    t = t_axis(0.3)
+    swish = lowpass(r.standard_normal(len(t)), 3500.0) * np.sin(np.pi * np.clip(t / 0.18, 0.0, 1.0)) ** 2
+    scuff = lowpass(r.standard_normal(len(t)), 1200.0) * env_ad(np.maximum(t - 0.17, 0.0), 0.005, 0.03) * (t >= 0.17)
+    return normalize(swish * 0.7 + scuff, 0.55)
+
+
+def player_hurt_light():
+    # Ines hurt: a dull hit on cloth and a short, breathy grunt (a voiced buzz through a low-pass).
+    r = own_rng("player_hurt_light")
+    t = t_axis(0.5)
+    hit = lowpass(r.standard_normal(len(t)), 1500.0) * env_ad(t, 0.001, 0.025) * 1.2
+    local = np.maximum(t - 0.03, 0.0)
+    freq = 210.0 - 60.0 * np.clip(local / 0.3, 0.0, 1.0)
+    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
+    voice = sum(np.sin(k * phase) / k for k in range(1, 8))
+    breath = lowpass(r.standard_normal(len(t)), 2500.0) * 0.4
+    grunt = lowpass(voice + breath, 1600.0) * env_ad(local, 0.02, 0.1) * (t >= 0.03)
+    return normalize(hit + grunt * 0.8, 0.8)
+
+
+def beacon_drop():
+    # The beacon set down: a plastic clack, then a two-note start-up chirp.
+    r = own_rng("beacon_drop")
+    t = t_axis(0.6)
+    clack = lowpass(r.standard_normal(len(t)), 5000.0) * env_ad(t, 0.001, 0.012)
+    chirp = np.zeros(len(t))
+    for start, f in ((0.12, 660.0), (0.24, 990.0)):
+        local = np.maximum(t - start, 0.0)
+        chirp += (t >= start) * np.sin(2.0 * np.pi * f * local) * np.exp(-local / 0.06) * np.clip(local / 0.003, 0.0, 1.0)
+    return normalize(clack + chirp * 0.5, 0.7)
+
+
+def beacon_pickup():
+    # Picked back up: the chirp falling (power-down) and a latch click.
+    r = own_rng("beacon_pickup")
+    t = t_axis(0.5)
+    out = np.zeros(len(t))
+    for start, f in ((0.0, 990.0), (0.1, 660.0)):
+        local = np.maximum(t - start, 0.0)
+        out += (t >= start) * np.sin(2.0 * np.pi * f * local) * np.exp(-local / 0.05) * np.clip(local / 0.003, 0.0, 1.0)
+    latch = lowpass(r.standard_normal(len(t)), 4000.0) * env_ad(np.maximum(t - 0.22, 0.0), 0.001, 0.01) * (t >= 0.22)
+    return normalize(out * 0.5 + latch, 0.65)
+
 # --- Music loops: LOOP_S long, a whole number of beats at MUSIC_BPM, so the layers stay in step. ---
 MUSIC_BPM = 90.0
 LOOP_S = 8.0  # 12 beats at 90 bpm
@@ -594,6 +644,10 @@ NEW_SOUNDS = {
     "swarm_moan": (swarm_moan, OUT_DIR, True),
     "swarm_attack": (swarm_attack, OUT_DIR, True),
     "swarm_death": (swarm_death, OUT_DIR, True),
+    "dodge_light": (dodge_light, OUT_DIR, True),
+    "player_hurt_light": (player_hurt_light, OUT_DIR, True),
+    "beacon_drop": (beacon_drop, OUT_DIR, True),
+    "beacon_pickup": (beacon_pickup, OUT_DIR, True),
 }
 
 

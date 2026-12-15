@@ -31,6 +31,16 @@ const SCANNER_HEAT: String = "heat"
 const SFX_BUS: StringName = &"SFX"
 const DODGE_ACTION: StringName = &"dodge"
 const DODGE_SOUND: AudioStream = preload("res://assets/audio/sfx/dodge.wav")
+const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
+## Per-character pulse rules (docs/contracts.md, "Per-character pulse rules"): data/characters.json
+## "<character>.pulse" holds any of these keys; a missing one means this shared default.
+const PULSE_RULES_KEY: String = ".pulse."
+const PULSE_RULE_DEFAULTS: Dictionary = {
+	"range_mult": 1.0,
+	"density_mult": 1.0,
+	"lifetime_mult": 1.0,
+	"tag_after_pulses": 1,
+}
 
 ## Key into data/characters.json. Empty: the character picked in the hub (GameState).
 @export var character_id: String = ""
@@ -120,14 +130,14 @@ func _ready() -> void:
 	_add_ears()
 	_hurt_audio = AudioStreamPlayer.new()
 	_hurt_audio.name = "HurtSound"
-	_hurt_audio.stream = HURT_SOUND
-	_hurt_audio.volume_db = Data.num(AUDIO_FILE, "player_hurt_volume_db")
+	_hurt_audio.stream = _own_sound("player_hurt", HURT_SOUND)
+	_hurt_audio.volume_db = _own_volume("player_hurt")
 	_hurt_audio.bus = SFX_BUS
 	add_child(_hurt_audio)
 	_dodge_audio = AudioStreamPlayer.new()
 	_dodge_audio.name = "DodgeSound"
-	_dodge_audio.stream = DODGE_SOUND
-	_dodge_audio.volume_db = Data.num(AUDIO_FILE, "dodge_volume_db")
+	_dodge_audio.stream = _own_sound("dodge", DODGE_SOUND)
+	_dodge_audio.volume_db = _own_volume("dodge")
 	_dodge_audio.bus = SFX_BUS
 	add_child(_dodge_audio)
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -180,6 +190,43 @@ func remove_heat() -> void:
 	heat.remove_from_group(ScannerHeat.GROUP)
 	heat.queue_free()
 	heat = null
+
+
+## This character's pulse rules (docs/contracts.md): range_mult, density_mult, lifetime_mult and
+## tag_after_pulses, with the shared defaults filled in. PulseEmitter asks its parent for these.
+func pulse_rules() -> Dictionary:
+	return Player.pulse_rules_for(character_id)
+
+
+## The pulse rules of `id` in data/characters.json ("<id>.pulse"), defaults filled in.
+static func pulse_rules_for(id: String) -> Dictionary:
+	var rules: Dictionary = PULSE_RULE_DEFAULTS.duplicate()
+	for key: String in PULSE_RULE_DEFAULTS:
+		var path: String = id + PULSE_RULES_KEY + key
+		if id.is_empty() or not Data.has_value(DATA_FILE, path):
+			continue
+		if PULSE_RULE_DEFAULTS[key] is int:
+			rules[key] = Data.integer(DATA_FILE, path)
+		else:
+			rules[key] = Data.num(DATA_FILE, path)
+	return rules
+
+
+## The character's own version of a player sound (data/audio.json "<sound>_<character>_sound"),
+## or `fallback`.
+func _own_sound(sound: String, fallback: AudioStream) -> AudioStream:
+	var key: String = "%s_%s_sound" % [sound, character_id]
+	if Data.has_value(AUDIO_FILE, key):
+		return load(SOUND_PATH % Data.text(AUDIO_FILE, key)) as AudioStream
+	return fallback
+
+
+## Its volume: "<sound>_<character>_volume_db" if the character has one, else "<sound>_volume_db".
+func _own_volume(sound: String) -> float:
+	var key: String = "%s_%s_volume_db" % [sound, character_id]
+	if Data.has_value(AUDIO_FILE, key):
+		return Data.num(AUDIO_FILE, key)
+	return Data.num(AUDIO_FILE, sound + "_volume_db")
 
 
 ## Dashes along `direction` (default: the move input, or the aim when standing still). Returns

@@ -12,13 +12,10 @@ const INES: String = "ines_varga"
 const WARDEN: String = "warden_7"
 const SETTLE_FRAMES: int = 10
 const WALK_FRAMES: int = 90
-const SPARE_FRAMES: int = 3
 const LOW_BATTERY: float = 20.0
 const WALK_AWAY_M: float = 6.0
-const DROP_TOLERANCE_M: float = 0.1
 
 var _player: Player
-var _pulses: Array[Dictionary] = []
 var _noises: int = 0
 
 
@@ -29,8 +26,6 @@ func setup() -> void:
 
 
 func run_checks() -> void:
-	Events.pulse_emitted.connect(func(origin: Vector3, radius: float, source: Node) -> void:
-		_pulses.append({"origin": origin, "radius": radius, "source": source}))
 	Events.noise_made.connect(func(_o: Vector3, _r: float, source: Node) -> void:
 		if source == _player:
 			_noises += 1)
@@ -75,31 +70,8 @@ func run_checks() -> void:
 	Input.action_release(&"move_right")
 	check(_player.footsteps.steps > 0 and _noises == 0, "her steps make no noise (%d steps)" % _player.footsteps.steps)
 
-	# The Survey beacon.
-	var abilities: Abilities = _player.abilities
-	check(abilities.kind == Abilities.SURVEY_BEACON and abilities.status_text() == "SURVEY BEACON READY [Q]", "her ability is the Survey beacon")
-	_pulses.clear()
-	var drop_at: Vector3 = _player.global_position
-	var battery_before: float = emitter.battery_pct
-	check(abilities.try_use() and is_instance_valid(abilities.last_beacon), "it drops a beacon")
-	var beacon: SurveyBeacon = abilities.last_beacon
-	check(beacon.global_position.distance_to(drop_at) < DROP_TOLERANCE_M, "where she stands")
-	await wait_physics_frames(SPARE_FRAMES)
-	var interval: float = Data.num("characters", INES + ".beacon_pulse_interval_s")
-	var lifetime: float = Data.num("characters", INES + ".beacon_lifetime_s")
-	var from_beacon: Array[Dictionary] = _pulses.filter(func(p: Dictionary) -> bool: return p["source"] == beacon.emitter)
-	check(from_beacon.size() == 1, "it pulses at once")
-	if not from_beacon.is_empty():
-		check(is_equal_approx(from_beacon[0]["radius"], Data.num("characters", INES + ".beacon_noise_radius_m")),
-			"loud: enemies within beacon_noise_radius_m hear it (%.0f m)" % from_beacon[0]["radius"])
-	check(is_equal_approx(beacon.emitter.range_m, Data.num("characters", INES + ".beacon_range_m")), "its pulse reaches beacon_range_m")
-	# Only the prototype's battery regeneration moves it.
-	check(emitter.battery_pct >= battery_before, "it costs her no battery")
-	await wait_physics_frames(ceili(interval * Engine.physics_ticks_per_second) + SPARE_FRAMES)
-	check(beacon.pulses == 2, "and again every beacon_pulse_interval_s (%.0f s)" % interval)
-	check(not abilities.is_ready(), "the ability recharges (%s)" % abilities.status_text())
-	await wait_physics_frames(ceili(lifetime * Engine.physics_ticks_per_second))
-	check(not is_instance_valid(beacon), "the beacon dies after beacon_lifetime_s (%.0f s)" % lifetime)
+	# Her ability (the whole kit: test_player_ines).
+	check(_player.abilities.kind == Abilities.SURVEY_BEACON, "her ability is the Survey beacon")
 
 	# WARDEN-7 from the same scene, by character_id.
 	_player.queue_free()
