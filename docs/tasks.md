@@ -344,3 +344,15 @@ Contracts: `docs/contracts.md`.
 - [ ] Upgrade card faces still use `mods.json cards.colors`, not the theme palettes
 - [ ] The capsule model has no ink outline (see decisions.md); find why the outline pass blanks it in a see-through viewport
 - [ ] Painted textures if the procedural rust reads too clean next to the reference
+
+## WARDEN-7 Meshy model in game (2026-12-15, agent/meshy-warden)
+
+- [x] WARDEN-7 drawn with the skinned Meshy model in runs, the hub capsule and character select (`CharacterRig` skinned mode, `data/models.json characters.warden_7.skinned`)
+- [x] Idle_02 / Walking / Running mapped to idle, walk and run; torso twist and arm IK onto the weapon (`SkinnedPose`); code-driven death
+- [x] Same scale, facing, layers, lamp and cel look as the rigid model; outline width fixed for scaled models
+- [x] Rigid model kept as the fallback (`use_skinned` false)
+- [x] Textures limited to 1024 px on import
+- [x] `test_model_skinned`; `test_weapon_models` covers both kinds of model
+- [ ] Look at it on a real screen: every `skinned` number is a placeholder (clip speeds, twist, palm, metallic, tint mix)
+- [ ] Lidar puck, fire/reload/death clips, outfit paint mask, strafe clips (open-questions.md)
+

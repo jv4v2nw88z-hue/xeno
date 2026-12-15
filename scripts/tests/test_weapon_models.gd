@@ -7,6 +7,8 @@ extends XenoTestScene
 ## lidar; walking swings the legs; death lays the body down. The character select's close-up builds
 ## a model, and shows a locked one as a silhouette. Okafor's body lies beside his dog tags, dark to
 ## the camera (layer 2) but solid to the lidar (layer 1). Every model keeps to its triangle budget.
+## WARDEN-7 wears the skinned Meshy model (its own checks: test_model_skinned); the same checks
+## run on it, with its clips standing in for the legs' code walk.
 ## Play (F6): WARDEN-7 stands in the light. WASD walks, left mouse fires, R reloads, Space pulses.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -140,12 +142,16 @@ func _check_character(id: String) -> void:
 		_player.global_position.x += WALK_STEP_M
 		rig._update_pose(STEP_S)
 	rig.set_process(true)
-	check(rig.walk_amount > 0.5 and absf((rig.parts["LegUpperL"] as Node3D).rotation.x) > 0.0, "%s walks (%.2f)" % [id, rig.walk_amount])
+	if rig.skinned:
+		# The skinned model (test_model_skinned) plays its baked walk or run clip instead.
+		check(rig.walk_amount > 0.5 and rig.anim_state in [CharacterRig.ANIM_WALK, CharacterRig.ANIM_RUN], "%s walks (%.2f, %s)" % [id, rig.walk_amount, rig.anim_state])
+	else:
+		check(rig.walk_amount > 0.5 and absf((rig.parts["LegUpperL"] as Node3D).rotation.x) > 0.0, "%s walks (%.2f)" % [id, rig.walk_amount])
 	# Death lays the body down.
-	var standing: float = (rig.parts["Head"] as Node3D).global_position.y
+	var standing: float = rig.head_position().y
 	Events.player_died.emit(_player.global_position)
 	await _seconds(Data.num(MODELS, "death_s") + SPARE_S)
-	var lying: float = (rig.parts["Head"] as Node3D).global_position.y
+	var lying: float = rig.head_position().y
 	check(rig.dead and lying < standing * 0.5, "%s falls when killed (head %.2f -> %.2f m)" % [id, standing, lying])
 	_player.queue_free()
 	await get_tree().process_frame

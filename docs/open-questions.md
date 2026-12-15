@@ -242,3 +242,18 @@ date and reason.
 - [ ] **Flare-lit rooms are a bit darker** now that the avatar lamp no longer adds to them. Raise flare
       energy, or is the darker look right?
 - [ ] **Hand-painted model textures and slime drips** as in the reference image, or keep flat colours?
+
+## Found with the Meshy WARDEN-7 model (2026-12-15, agent/meshy-warden)
+
+- [ ] **WARDEN-7's lidar puck.** The rigid model had a spinning puck on its head that spun up on a
+      pulse; the Meshy model has none, so a pulse shows nothing on the body. Add a puck on a head
+      `BoneAttachment3D`, ask for one in the Meshy model, or leave it?
+- [ ] **Fire, reload, equip, pulse and death clips.** The model only has idle, walk and run. Today the
+      weapon moves in code and the arms follow it (IK); death tips the frozen body over. Make clips in
+      Meshy/Mixamo (a death fall, a hit flinch, a strafe), or keep the code-driven upper body?
+- [ ] **Outfits on a textured model.** One material, so an outfit tints the whole body (mixed 45% over
+      the texture) and the accent colour has nowhere to go. A mask texture for the paint, a separate
+      paint mesh, or hand-made textures per outfit?
+- [ ] **Strafing legs.** Walking sideways plays the forward walk (backwards plays it in reverse). Strafe
+      clips, or is it fine from the top-down camera?
+- [ ] **Skinned models for the other three characters**, or keep them rigid?

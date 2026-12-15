@@ -31,7 +31,16 @@
     "death_s",
     "death_pose",
     "mount_raise_m",
-    "torso_twist_deg"
+    "torso_twist_deg",
+    "skinned.metallic",
+    "skinned.palm_m",
+    "skinned.outfit_tint_mix",
+    "skinned.walk_clip_mps",
+    "skinned.run_clip_mps",
+    "skinned.run_above_mps",
+    "skinned.death_lift_m",
+    "skinned.shoulder_reach_m",
+    "skinned.torso_twist_deg"
   ],
   "light_energy": 2.2,
   "light_range_m": 7.0,
@@ -70,6 +79,48 @@
   "characters": {
     "warden_7": {
       "model": "res://assets/models/characters/char_warden_7.tscn",
+      "use_skinned": true,
+      "skinned": {
+        "_doc": "The Meshy AI model (agent/meshy-warden), used while use_skinned is true; false brings back the rigid model above. Clips from the model's own AnimationPlayer play idle/walk/run (picked by the smoothed ground speed, sped up to it); SkinnedPose turns the torso (torso_twist_deg) and reaches the arms to the weapon's grips. outfit_primary: the materials an outfit tints, mixed over the texture by outfit_tint_mix; metallic and roughness are set on them (the world has no reflections, so the texture's full metal reads black).",
+        "model": "res://assets/models/characters/char_warden_7_meshy.glb",
+        "height_m": 2.0,
+        "yaw_deg": 180,
+        "metallic": 0.35,
+        "roughness": 0.6,
+        "palm_m": 0.08,
+        "shoulder_reach_m": 0.2,
+        "torso_twist_deg": 48,
+        "spinner": "",
+        "outfit_primary": [
+          "Material_0"
+        ],
+        "outfit_accent": [],
+        "outfit_tint_mix": 0.45,
+        "anims": {
+          "idle": "Idle_02",
+          "walk": "Walking",
+          "run": "Running"
+        },
+        "walk_above_mps": 0.3,
+        "run_above_mps": 2.8,
+        "walk_clip_mps": 1.4,
+        "run_clip_mps": 4.4,
+        "anim_rate_min": 0.5,
+        "anim_rate_max": 1.6,
+        "blend_s": 0.2,
+        "death_fall_deg": 90,
+        "death_lift_m": 0.26,
+        "bones": {
+          "twist": "mixamorig_Spine1",
+          "head": "mixamorig_Head",
+          "upper_arm_L": "mixamorig_LeftArm",
+          "forearm_L": "mixamorig_LeftForeArm",
+          "hand_L": "mixamorig_LeftHand",
+          "upper_arm_R": "mixamorig_RightArm",
+          "forearm_R": "mixamorig_RightForeArm",
+          "hand_R": "mixamorig_RightHand"
+        }
+      },
       "left_hand": "weapon",
       "torso_twist_deg": 36,
       "elbow_pole": [

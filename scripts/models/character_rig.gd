@@ -14,6 +14,15 @@ extends Node3D
 ## spins, the scanner is raised) and death (the body falls). Gameplay never reads the rig.
 ## Outfits and weapon skins (agent/cosmetics-buffs): set_material_variant() swaps materials by name.
 ## Cel look (data/fx.json toon): every material it draws with goes through ToonStyle.toonify().
+##
+## Skinned mode (agent/meshy-warden; characters.<id>.use_skinned with a characters.<id>.skinned
+## section): the model is a rigged, skinned mesh (WARDEN-7's Meshy model) instead of rigid parts.
+## Its AnimationPlayer plays the baked idle, walk and run clips (picked and sped up from how fast the
+## rig moves, played backwards when it backs off); a SkinnedPose modifier on its skeleton then turns
+## the torso into the rifle stance and reaches both arms to the weapon's grips with two-bone IK, so
+## fire, reload and equip (the weapon's own moves on the Kick node) carry the hands as before. The
+## model has no fire, reload, equip, pulse or death clips: those stay code-driven (the weapon moves,
+## the arms follow; the body topples on death). use_skinned false brings back the rigid model.
 ## Tuning: data/models.json.
 
 const DATA_FILE: String = "models"
@@ -55,6 +64,13 @@ const LOOK_ROUGHNESS: String = "roughness"
 const LOOK_EMISSION: String = "emission"
 const FLASH_SCALE_MIN: float = 0.8
 const FLASH_SCALE_MAX: float = 1.25
+## Skinned mode: the animation states, and the keys of skinned.anims naming their clips.
+const ANIM_IDLE: String = "idle"
+const ANIM_WALK: String = "walk"
+const ANIM_RUN: String = "run"
+const ANIM_DEAD: String = "dead"
+const SKINNED_KEY: String = "skinned"
+const BODY_NODE: String = "Body"
 
 var character_id: String = ""
 var weapon_id: String = ""
@@ -109,6 +125,17 @@ var _has_last_position: bool = false
 var _variant_materials: Dictionary = {}
 var _silhouette_material: StandardMaterial3D
 
+## Skinned mode (null / false otherwise): the skeleton, its clips and the upper-body modifier.
+var skinned: bool = false
+var skeleton: Skeleton3D
+var anim: AnimationPlayer
+var pose: SkinnedPose
+## The animation state playing now (ANIM_*); empty for a rigid model.
+var anim_state: String = ""
+## Smoothed ground speed (m/s) and its part along the facing (negative: backing off).
+var move_speed: float = 0.0
+var _forward_speed: float = 0.0
+
 
 ## Builds the rig for `id` (a key of data/models.json characters) holding weapon `weapon`, with the
 ## gun line at `mount_position` (rig space). Safe to call again to rebuild.
@@ -121,22 +148,13 @@ func build(id: String, weapon: String, mount_position: Vector3) -> void:
 	left_hand = Data.text(DATA_FILE, key + "left_hand")
 	_twist = deg_to_rad(Data.num(DATA_FILE, key + "torso_twist_deg"))
 	_pole = _vec(Data.floats(DATA_FILE, key + "elbow_pole")).normalized()
-	model = (load(Data.text(DATA_FILE, key + "model")) as PackedScene).instantiate() as Node3D
-	model.name = "Model"
-	add_child(model)
-	_model_rest_y = model.position.y
 	parts.clear()
 	_rest.clear()
-	for part: String in PART_PATHS:
-		var node := model.get_node_or_null(PART_PATHS[part]) as Node3D
-		if node == null:
-			push_error("CharacterRig: %s has no %s" % [id, PART_PATHS[part]])
-			continue
-		parts[part] = node
-		_rest[part] = node.transform
-	for side: String in SIDES:
-		_upper_len[side] = (parts["ArmLower" + side] as Node3D).position.length()
-		_lower_len[side] = (parts["Grip" + side] as Node3D).position.length()
+	skinned = uses_skinned(id)
+	if skinned:
+		_build_skinned()
+	else:
+		_build_rigid(key)
 	mount = Node3D.new()
 	mount.name = "Mount"
 	mount_raise = Data.num(DATA_FILE, key + "mount_raise_m")
@@ -155,7 +173,7 @@ func build(id: String, weapon: String, mount_position: Vector3) -> void:
 		var grip := scanner.find_child("GripR", true, false) as Node3D
 		_scanner_grip = grip.position if grip != null else Vector3.ZERO
 		scanner.position = _scanner_hold - _scanner_grip
-	var spinner_path: String = Data.text(DATA_FILE, key + "spinner")
+	var spinner_path: String = Data.text(DATA_FILE, look_key() + "spinner")
 	spinner = get_node_or_null(spinner_path) as Node3D if not spinner_path.is_empty() else null
 	_has_last_position = false
 	dead = false
@@ -165,6 +183,149 @@ func build(id: String, weapon: String, mount_position: Vector3) -> void:
 		set_silhouette(true)
 	ToonStyle.toonify_meshes(meshes())
 	_update_pose(0.0)
+
+
+## Whether character `id` is drawn with its skinned model: its use_skinned switch is on and the
+## model file is there (else the rigid model, the fallback).
+static func uses_skinned(id: String) -> bool:
+	var key: String = "characters." + id + "."
+	if not Data.has_value(DATA_FILE, key + "use_skinned") or not Data.flag(DATA_FILE, key + "use_skinned"):
+		return false
+	return ResourceLoader.exists(Data.text(DATA_FILE, key + SKINNED_KEY + ".model"))
+
+
+## Where this character's look keys (spinner, outfit_primary, outfit_accent, outfit_tint_mix) are:
+## the skinned section when the skinned model is in use, else the character itself.
+func look_key() -> String:
+	var key: String = "characters." + character_id + "."
+	return key + SKINNED_KEY + "." if skinned else key
+
+
+func _skin_key(name_: String) -> String:
+	return "characters." + character_id + "." + SKINNED_KEY + "." + name_
+
+
+func _build_rigid(key: String) -> void:
+	model = (load(Data.text(DATA_FILE, key + "model")) as PackedScene).instantiate() as Node3D
+	model.name = "Model"
+	add_child(model)
+	_model_rest_y = model.position.y
+	for part: String in PART_PATHS:
+		var node := model.get_node_or_null(PART_PATHS[part]) as Node3D
+		if node == null:
+			push_error("CharacterRig: %s has no %s" % [character_id, PART_PATHS[part]])
+			continue
+		parts[part] = node
+		_rest[part] = node.transform
+	for side: String in SIDES:
+		_upper_len[side] = (parts["ArmLower" + side] as Node3D).position.length()
+		_lower_len[side] = (parts["Grip" + side] as Node3D).position.length()
+
+
+## The skinned model: a Model node in rig space (facing -Z, feet at its origin; it tips over on
+## death) holding the imported scene, turned and scaled to stand height_m tall facing screen up.
+func _build_skinned() -> void:
+	model = Node3D.new()
+	model.name = "Model"
+	add_child(model)
+	_model_rest_y = 0.0
+	var body := (load(Data.text(DATA_FILE, _skin_key("model"))) as PackedScene).instantiate() as Node3D
+	body.name = BODY_NODE
+	model.add_child(body)
+	for node: Node in body.find_children("*", "Skeleton3D", true, false):
+		skeleton = node as Skeleton3D
+		break
+	for node: Node in body.find_children("*", "AnimationPlayer", true, false):
+		anim = node as AnimationPlayer
+		break
+	var height: float = 0.0
+	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
+		height = maxf(height, (node as MeshInstance3D).get_aabb().end.y)
+	var scale_: float = Data.num(DATA_FILE, _skin_key("height_m")) / height if height > 0.0 else 1.0
+	body.basis = Basis(Vector3.UP, deg_to_rad(Data.num(DATA_FILE, _skin_key("yaw_deg")))).scaled(Vector3.ONE * scale_)
+	var own: Dictionary = own_materials()
+	for name_: String in Data.texts(DATA_FILE, _skin_key("outfit_primary")):
+		var mat := own.get(name_, null) as BaseMaterial3D
+		if mat != null:
+			mat.metallic = Data.num(DATA_FILE, _skin_key("metallic"))
+			mat.roughness = Data.num(DATA_FILE, _skin_key("roughness"))
+	if skeleton == null or anim == null:
+		push_error("CharacterRig: %s's skinned model needs a Skeleton3D and an AnimationPlayer" % character_id)
+		return
+	for state: String in [ANIM_IDLE, ANIM_WALK, ANIM_RUN]:
+		var clip: String = Data.text(DATA_FILE, _skin_key("anims." + state))
+		if not anim.has_animation(clip):
+			push_error("CharacterRig: %s's skinned model has no clip %s for %s" % [character_id, clip, state])
+			continue
+		anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	pose = SkinnedPose.new()
+	pose.name = "UpperBody"
+	pose.twist = deg_to_rad(Data.num(DATA_FILE, _skin_key("torso_twist_deg")))
+	pose.pole = _pole
+	pose.palm_m = Data.num(DATA_FILE, _skin_key("palm_m"))
+	pose.shoulder_reach_m = Data.num(DATA_FILE, _skin_key("shoulder_reach_m"))
+	pose.setup(self, skeleton, Data.section(DATA_FILE, _skin_key("bones")))
+	skeleton.add_child(pose)
+	anim_state = ""
+	move_speed = 0.0
+	_forward_speed = 0.0
+	_play(ANIM_IDLE, 0.0)
+
+
+## Skinned mode: plays the clip for `state` (ANIM_*), blending over `blend` seconds.
+func _play(state: String, blend: float) -> void:
+	anim_state = state
+	if anim == null:
+		return
+	var clip: String = Data.text(DATA_FILE, _skin_key("anims." + state))
+	if anim.has_animation(clip):
+		anim.play(clip, blend)
+
+
+## Skinned mode: idle, walk or run from the smoothed speed, the walk and run sped up to the ground
+## speed (backwards when backing off); frozen where it is on death.
+func _animate() -> void:
+	if anim == null:
+		return
+	if dead:
+		if anim_state != ANIM_DEAD:
+			anim_state = ANIM_DEAD
+			anim.pause()
+		return
+	var state: String = ANIM_IDLE
+	if move_speed >= Data.num(DATA_FILE, _skin_key("run_above_mps")):
+		state = ANIM_RUN
+	elif move_speed >= Data.num(DATA_FILE, _skin_key("walk_above_mps")):
+		state = ANIM_WALK
+	if state != anim_state:
+		_play(state, Data.num(DATA_FILE, _skin_key("blend_s")))
+	var rate: float = 1.0
+	if state != ANIM_IDLE:
+		rate = clampf(move_speed / Data.num(DATA_FILE, _skin_key(state + "_clip_mps")),
+			Data.num(DATA_FILE, _skin_key("anim_rate_min")), Data.num(DATA_FILE, _skin_key("anim_rate_max")))
+		if _forward_speed < -Data.num(DATA_FILE, _skin_key("walk_above_mps")):
+			rate = -rate
+	anim.speed_scale = rate
+
+
+## Skinned mode: the body tips over backwards about its feet, lifted so its back lies on the floor.
+func _pose_death_skinned(delta: float) -> void:
+	_death_t = minf(_death_t + delta / Data.num(DATA_FILE, "death_s"), 1.0)
+	var t: float = _death_t * _death_t
+	model.rotation.x = deg_to_rad(Data.num(DATA_FILE, _skin_key("death_fall_deg"))) * t
+	model.position.y = Data.num(DATA_FILE, _skin_key("death_lift_m")) * t
+	var d: String = "death_pose."
+	var drop: Vector3 = _vec(Data.floats(DATA_FILE, d + "weapon_drop_m"))
+	kick.position = Vector3(drop.x, drop.y - mount.position.y, drop.z) * t
+	var turn: Vector3 = _vec(Data.floats(DATA_FILE, d + "weapon_turn_deg"))
+	kick.rotation = Vector3(deg_to_rad(turn.x), deg_to_rad(turn.y), deg_to_rad(turn.z)) * t
+
+
+## Where the head is now (global): the Head part, or the skinned model's head bone.
+func head_position() -> Vector3:
+	if skinned:
+		return pose.head_position() if pose != null else global_position
+	return (parts["Head"] as Node3D).global_position
 
 
 ## Swaps the held weapon's model (a key of data/models.json weapons) and plays the equip.
@@ -306,22 +467,26 @@ func wear_look(look: Dictionary) -> void:
 	var skin: Dictionary = look.get("skin", {}) as Dictionary
 	var variant: Dictionary = {}
 	var key: String = "characters." + character_id + "."
+	key = look_key()
+	# A textured model (the skinned WARDEN-7) has one material for everything: the colour is mixed
+	# over its texture by outfit_tint_mix instead of replacing it.
+	var mix: float = Data.num(DATA_FILE, key + "outfit_tint_mix") if Data.has_value(DATA_FILE, key + "outfit_tint_mix") else 1.0
 	if not outfit.is_empty():
-		_tint(variant, Data.texts(DATA_FILE, key + "outfit_primary"), outfit, LOOK_PRIMARY)
-		_tint(variant, Data.texts(DATA_FILE, key + "outfit_accent"), outfit, LOOK_ACCENT if outfit.has(LOOK_ACCENT) else LOOK_PRIMARY)
+		_tint(variant, Data.texts(DATA_FILE, key + "outfit_primary"), outfit, LOOK_PRIMARY, mix)
+		_tint(variant, Data.texts(DATA_FILE, key + "outfit_accent"), outfit, LOOK_ACCENT if outfit.has(LOOK_ACCENT) else LOOK_PRIMARY, mix)
 	if not skin.is_empty():
-		_tint(variant, Data.texts(DATA_FILE, weapon_key("skin_primary")), skin, LOOK_PRIMARY)
+		_tint(variant, Data.texts(DATA_FILE, weapon_key("skin_primary")), skin, LOOK_PRIMARY, 1.0)
 	set_material_variant(variant)
 
 
-func _tint(variant: Dictionary, names: PackedStringArray, entry: Dictionary, field: String) -> void:
+func _tint(variant: Dictionary, names: PackedStringArray, entry: Dictionary, field: String, mix: float) -> void:
 	var own: Dictionary = own_materials()
 	for name_: String in names:
 		var source := own.get(name_, null) as BaseMaterial3D
 		if source == null:
 			continue
 		var mat := source.duplicate() as BaseMaterial3D
-		mat.albedo_color = Color.html(String(entry[field]))
+		mat.albedo_color = source.albedo_color.lerp(Color.html(String(entry[field])), mix)
 		if entry.has(LOOK_METALLIC):
 			mat.metallic = float(entry[LOOK_METALLIC])
 		if entry.has(LOOK_ROUGHNESS):
@@ -354,8 +519,11 @@ func meshes() -> Array[MeshInstance3D]:
 	return out
 
 
-## Where the Grip marker of hand `side` ("L" / "R") is now (tests: the IK reached its target).
+## Where the Grip marker (skinned: the palm) of hand `side` ("L" / "R") is now (tests: the IK
+## reached its target).
 func hand_position(side: String) -> Vector3:
+	if skinned:
+		return pose.palm_position(side) if pose != null else global_position
 	return (parts["Grip" + side] as Node3D).global_position
 
 
@@ -400,6 +568,15 @@ func _update_pose(delta: float) -> void:
 	if _reload_left > 0.0:
 		_reload_left = maxf(_reload_left - delta, 0.0)
 	_update_walk(delta)
+	if skinned:
+		# The clips pose the body; SkinnedPose reaches the arms after them, each frame.
+		_animate()
+		_pose_weapon()
+		_pose_scanner()
+		_spin(delta)
+		if dead:
+			_pose_death_skinned(delta)
+		return
 	_pose_body()
 	_pose_weapon()
 	_pose_scanner()
@@ -413,17 +590,24 @@ func _update_pose(delta: float) -> void:
 func _update_walk(delta: float) -> void:
 	var pos: Vector3 = global_position
 	var speed: float = 0.0
+	var forward: float = 0.0
 	if _has_last_position and delta > 0.0:
 		var step := pos - _last_position
 		step.y = 0.0
 		speed = step.length() / delta
+		forward = step.dot(-global_basis.z.normalized()) / delta
 		_walk_phase += step.length() / Data.num(DATA_FILE, "walk_stride_m") * TAU
 	_last_position = pos
 	_has_last_position = true
 	var target: float = clampf(speed / Data.num(DATA_FILE, "walk_full_speed_mps"), 0.0, 1.0)
 	if dead:
 		target = 0.0
-	walk_amount = lerpf(walk_amount, target, 1.0 - exp(-Data.num(DATA_FILE, "walk_smoothing") * delta)) if delta > 0.0 else target
+		speed = 0.0
+		forward = 0.0
+	var k: float = 1.0 - exp(-Data.num(DATA_FILE, "walk_smoothing") * delta) if delta > 0.0 else 1.0
+	walk_amount = lerpf(walk_amount, target, k)
+	move_speed = lerpf(move_speed, speed, k)
+	_forward_speed = lerpf(_forward_speed, forward, k)
 
 
 func _pose_body() -> void:
