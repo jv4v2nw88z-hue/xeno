@@ -20,6 +20,7 @@ State summary (2026-12-14, start of task list 1):
 - 2026-12-14 Agent 2's request (thin targets): every ray height now casts in its own third of its 2° bin, at a fresh random angle per pulse (`pulse.json stratify_heights`), so the ring samples 540 directions instead of 180, at the same ray count. Stalker-sized posts at 20 m: crossed on 73 % of pulses before, 100 % after; rays a pulse 37,814 vs 37,931. `test_lidar_targets` (8a0e519)
 - 2026-12-14 Task 6 proposal step 1 (approved), built: slots are walked with interleaved bins, `max_bin_rays_per_frame` 540 -> 180 (each slot advances every 3rd frame, all round the ring), `max_jitter_rays_per_frame` 600 -> 150, and helper emitters (Floodlight, survey beacon) run after the player's pulse and share what is left of `shared_rays_per_frame` 400. Results in the task 6 table; new cap check in `test_lidar_profile` (8a0e519)
 - 2026-12-14 Per-character pulse rules (docs/contracts.md): `PulseEmitter` applies `range_mult`, `density_mult` and `lifetime_mult` from its own parent's `pulse_rules()` at the start of each pulse (`pulse_range_m`, `pulse_jitter_per_hit`, `pulse_lifetime_s`). No method (tests, grey box, Floodlight, beacons): exactly as before. `test_lidar_pulse_rules` with a stand-in parent (13 checks).
+- 2026-12-14 `tag_after_pulses` (Agent 5's ruling, 435b784), my half: `PulseEmitter` counts, per enemy, its pulses that hit it (+1 at most a pulse, by instance id, forgotten on `tree_exiting`, so per floor). Below N it calls `on_pulse_hit_untagged` if the enemy has it, otherwise and from the Nth pulse on `on_pulse_hit`. Sweep and focus beam unchanged. `test_lidar_pulse_rules` now 22 checks (stand-in enemies: N=1 as today, N=2 untagged then tagged, no hook = tagged, forgotten on exit).
 
 ## Task 6: ray-cost profile
 Setup: Lab room, player pulsing every cooldown, three Drifters, two Decoys pinging, Floodlight running, focus beam held, sweep on. Time measured between a first-priority and a last-priority physics probe node (Godot's `TIME_PHYSICS_PROCESS` monitor updates too coarsely). Run headless with `-Only test_lidar_profile`; windowed bench with `godot --path . res://scenes/tests/test_lidar_profile.tscn -- --bench` (writes `user://lidar_profile_result.md` and a screenshot). Godot 4.8, Jolt, this PC.
@@ -77,7 +78,7 @@ Proposal (not built), in order:
 
 ## Requests to Agent 5
 - (done 9b1f019) Physics interpolation is on in `project.godot`.
-- Proposal, `tag_after_pulses` (for your ruling; not built):
+- Proposal, `tag_after_pulses` (approved 435b784; my half built, see Done):
   1. Count in `PulseEmitter` (per player, since the emitter is): a per-enemy count of this emitter's pulses that hit it, at most +1 per pulse, kept by instance id for the floor.
   2. While count < `tag_after_pulses`, the emitter calls a new optional `on_pulse_hit_untagged(world_pos, origin)` instead of `on_pulse_hit`; from the Nth pulse on, `on_pulse_hit` as today. An enemy without the new method gets `on_pulse_hit` (no change).
   3. Agent 2: add `on_pulse_hit_untagged` to `Enemy`: the same reaction to being hit (it hears and hunts you), but no `PulseTag` outline and no `Events.enemy_tagged`. Agent 1: the count and the switch, plus a test.
@@ -100,8 +101,8 @@ Proposal (not built), in order:
 ## Blocked
 
 ## Status
-- Done: tasks 1-6; scanner_power fix; doors, thin targets, ray budget (8a0e519); per-character pulse rules range/density/lifetime (`test_lidar_pulse_rules`).
+- Done: tasks 1-6; scanner_power fix; doors, thin targets, ray budget; per-character pulse rules (range, density, lifetime) and `tag_after_pulses` (emitter count and hook switch).
 - In progress: nothing.
-- Blocked: `tag_after_pulses` waits for Agent 5's ruling on the proposal in "Requests to Agent 5". When `Player.pulse_rules()` lands (Agent 3), the real player's pulse follows it; tests that check pulse.json values on the player assume the default character's multipliers are 1.
+- Blocked: nothing. Ines's untagged first pulse needs Agent 2's `Enemy.on_pulse_hit_untagged` (until then her enemies are tagged on the first pulse) and Agent 3's `Player.pulse_rules()`.
 - Waiting on Agent 2: palette colour for the `PulseTag` label; the HUD/PulseTag label overlap.
-- Next: build `tag_after_pulses` once ruled; palette as a player setting.
+- Next: palette as a player setting.
