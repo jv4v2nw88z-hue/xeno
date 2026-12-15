@@ -32,6 +32,8 @@ const MODEL_DIRS: Dictionary = {
 }
 const SEEN_LAYER: int = 1
 const UNSEEN_LAYER: int = 2
+## The player's own model also draws on render layer 3 (avatar), the only layer its lamp lights.
+const AVATAR_LAYER: int = 4
 const WORLD_LAYER_BIT: int = 1
 
 var _player: Player
@@ -80,10 +82,10 @@ func _check_character(id: String) -> void:
 		"%s: the stand-in capsule and gun box are hidden" % id)
 	check(rig.weapon_id == _player.gun.weapon_id, "%s holds the %s" % [id, rig.weapon_id])
 	for mi: MeshInstance3D in rig.meshes():
-		if mi.layers != SEEN_LAYER:
-			check(false, "%s: %s draws on layer 1 only" % [id, mi.name])
+		if mi.layers != SEEN_LAYER | AVATAR_LAYER:
+			check(false, "%s: %s draws on the seen and avatar layers only" % [id, mi.name])
 			break
-	check(avatar.lamp != null and avatar.lamp.light_cull_mask == SEEN_LAYER, "%s: the lamp lights only seen things" % id)
+	check(avatar.lamp != null and avatar.lamp.light_cull_mask == AVATAR_LAYER, "%s: the lamp lights only the avatar" % id)
 	# Equip settles; then the muzzle is on the gun line, ahead of the gun node, and the tracer starts
 	# there; both hands reach their grips.
 	await _seconds(Data.num(MODELS, "equip_s") * 2.0)

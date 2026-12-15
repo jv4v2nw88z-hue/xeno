@@ -13,6 +13,7 @@ extends Node3D
 ## equip (the weapon comes up), a pulse flourish (the lidar puck or the handheld scanner's head
 ## spins, the scanner is raised) and death (the body falls). Gameplay never reads the rig.
 ## Outfits and weapon skins (agent/cosmetics-buffs): set_material_variant() swaps materials by name.
+## Cel look (data/fx.json toon): every material it draws with goes through ToonStyle.toonify().
 ## Tuning: data/models.json.
 
 const DATA_FILE: String = "models"
@@ -162,6 +163,7 @@ func build(id: String, weapon: String, mount_position: Vector3) -> void:
 	_variant_materials.clear()
 	if silhouette:
 		set_silhouette(true)
+	ToonStyle.toonify_meshes(meshes())
 	_update_pose(0.0)
 
 
@@ -197,6 +199,7 @@ func set_weapon(id: String) -> void:
 	_reload_left = 0.0
 	if silhouette:
 		set_silhouette(true)
+	ToonStyle.toonify_meshes(meshes())
 	play_equip()
 
 
@@ -290,6 +293,7 @@ func set_material_variant(materials: Dictionary) -> void:
 			var own: Material = mi.mesh.surface_get_material(i)
 			var name_: String = own.resource_name if own != null else ""
 			mi.set_surface_override_material(i, materials.get(name_, null) as Material)
+	ToonStyle.toonify_meshes(meshes())
 
 
 ## Wears a shop look (ShopRules.look(): {"outfit": entry, "skin": entry}, data/shop.json): the
