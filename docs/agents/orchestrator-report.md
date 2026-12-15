@@ -6,8 +6,7 @@ slice is built, but no one outside the developers has played the grey box or the
 
 ## 1. Is the slice complete? How to play
 
-**Yes, every vertical-slice item is on `main` and passes the headless suite** (39 of 39 test scenes). The only
-exception is the `.exe` build, which needs the export templates (see section 5).
+**Yes, every vertical-slice item is on `main` and passes the headless suite** (39 of 39 test scenes). The Windows build is `builds/windows/Xeno.exe` (added after the run, with your OK).
 
 | Slice item | Where | Built by |
 | --- | --- | --- |
@@ -57,7 +56,7 @@ E interact (hold), R reload, G decoy, Esc pause, F3 director overlay, F1 debug r
 - Modular kit on a 2 m grid (walls, doorways, pillars, props on pulse slot heights) and six `RoomModule` rooms with sockets.
 - Pump halls floor 1 (`tools/gen_pump_halls_01.py`): the restore-power objective, a locked exit, a safe room, and 16 enemy spawn markers.
 - `FloorLevel` emits `Events.floor_completed`. One navigation bake per floor.
-- Blender export and block-out scripts, with a glTF import hook that puts meshes on render layer 2. Neither has run in Blender, which is not installed.
+- Blender export and block-out scripts, with a glTF import hook that puts meshes on render layer 2. Both were checked end to end with Blender 5.3.1 after the run.
 - CC0 shortlist for lit moments (pick: Kenney Factory Kit), not downloaded. Made `test_level_kit` deterministic.
 
 **Agent 5, integration (me)**
@@ -103,7 +102,7 @@ E interact (hold), R reload, G decoy, Esc pause, F3 director overlay, F1 debug r
 1. **Permissions.** I wrote only *deny* rules into `.claude/settings.local.json` (git push, git remote, `rm -rf`, recursive `Remove-Item`). I did not add allow rules for myself. Your broad allow list is unchanged.
 2. **Stashed sounds.** At the start, 17 regenerated `assets/audio/sfx/*.wav` files were uncommitted on `main`. They are in `git stash` as stash@{0} ("pre-orchestrator: regenerated sfx wavs…"), not dropped. Agent 3 found the cause: rerunning `tools/gen_sfx.py` rewrote every old wav with different bytes. The script now writes only the sounds you name. So the stash is probably the same sounds with new random noise, and safe to drop, but that's your call.
 3. **Git identity.** No git identity is configured. I committed with `-c user.name=Claude -c user.email=noreply@anthropic.com`; the agents committed as "Claude (Agent N)". Your git config is unchanged.
-4. **The `.exe` build is not done.** The Godot 4.8 export templates are not installed, and downloading them needs your OK. The preset is ready and a `--export-pack` test contained every data file.
+4. **The `.exe` is built** (after the run, with your OK): Godot 4.8.stable export templates from the official release, SHA-512 checked, in `%APPDATA%\Godot\export_templates\4.8.stable`. `builds/windows/Xeno.exe` runs headless and windowed with no errors. Blender 5.3.1 (Steam) ran Agent 4's pipeline end to end.
 5. **Physics interpolation is on.** Agent 1's bench measured no cost.
 6. **A cleared floor ends the run** ("FLOOR CLEARED") because floors 2 and 3 don't exist yet. Is that the behaviour you want for the slice?
 7. **A disguised Mimic can't be shot or EMP'd** until it moves, because it leaves group `enemy`. This was my ruling to avoid touching the lidar and the gun.
@@ -126,5 +125,5 @@ None of these block the slice, but they block tuning it. All are in `docs/open-q
 - **Agent 1:** palette as a player setting (pause menu); floor grid colours following the palette; per-character pulse rules (Ines); lit-layer light mask (roadmap).
 - **Agent 2:** Sponge (not started); director spawning Mimics and Listeners, if wanted; tune after the playtest.
 - **Agent 3:** Ines Varga's full kit (roadmap); music kept across scene changes; room tone on the Ambience bus.
-- **Agent 4:** Pump halls floors 2 and 3 from the same rooms; a room-entered hook (resets Overclock per room); a person to run the Blender scripts and import 5–10 Kenney Factory Kit pieces (steps in `docs/agents/4-levels.md`).
-- **Agent 5:** the `.exe` (after your OK), then the playtest sessions in `docs/playtest-plan.md`.
+- **Agent 4:** Pump halls floors 2 and 3 from the same rooms; a room-entered hook (resets Overclock per room); model the generator and water tank over the Blender block-outs; import 5–10 Kenney Factory Kit pieces (a download) (steps in `docs/agents/4-levels.md`).
+- **Agent 5:** the playtest sessions in `docs/playtest-plan.md`.

@@ -144,14 +144,15 @@ Contracts: `docs/contracts.md`.
 - [x] Pump halls floor 1 (objective, safe room, locked exit, pickups)
 - [x] Generator notes (`docs/agents/4-levels.md`)
 - [ ] Floors 2 and 3 of the Pump halls (roadmap)
-- [x] Blender export pipeline scripts and import hook (not yet run in Blender: needs a person with Blender)
+- [x] Blender export pipeline scripts and import hook (checked end to end with Blender 5.3.1)
+- [ ] Model the generator and water tank over the block-outs (`tools/blender/build_pump_hall_props.py`)
 - [ ] CC0 lit-moment art test (shortlist done, pick Kenney Factory Kit; download and import need a person)
 - [x] `test_level_kit` deterministic (pieces on pulse bin centres)
 
 ## Agent 5: Integration
 - [x] `docs/contracts.md`, slice signals, F3 action, audio buses
 - [x] Windows export preset with `data/*.json`; hub character select
-- [ ] Build the `.exe` (needs Godot 4.8 export templates installed)
+- [x] Build the `.exe` (`builds/windows/Xeno.exe`, git-ignored; templates 4.8.stable installed)
 - [x] Run scene loads floor 1 with the director, new enemies, WARDEN-7 and the sensor HUD; 30 s headless run test
 - [x] Stress test and floor-1 surge performance after big merges (`docs/bench-floor-surge-latest.md`)
 - [x] `docs/playtest-plan.md`

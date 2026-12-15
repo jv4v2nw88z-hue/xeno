@@ -20,6 +20,8 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14 Physics interpolation on (Agent 1's bench: free); saved volumes apply at boot (9b1f019)
 - 2026-12-14 Task 5: stress test re-run on the slice build; floor 1 surge bench `scenes/tests/bench_floor_surge.tscn` (results below)
 - 2026-12-14 Task 6: `docs/playtest-plan.md` (563b3a8)
+- 2026-12-14 Task 4: with the owner's OK, installed the Godot 4.8.stable export templates (official release, SHA-512 checked against SHA512-SUMS.txt) and built `builds/windows/Xeno.exe` (99.7 MB + 1.4 MB `.pck`). The release build starts headless and windowed (Vulkan, RTX 3070 Ti) with no errors; the pack holds `data/*.json`.
+- 2026-12-14 Blender: already installed through Steam (5.3.1, latest; winget's download from blender.org got 403). Ran Agent 4's pipeline end to end; see `docs/11-asset-pipeline.md`.
 
 ## Found tasks
 - [ ] `test_power_ups` printed one engine error/warning once while five suites ran at the same time; it passed 2 of 2 reruns alone. Likely the known Jolt job-limit flake under load. Capture the full line if it repeats.
@@ -60,7 +62,7 @@ State summary (2026-12-14, start of the multi-agent run):
 - 2026-12-14 After Agent 1's ray budget (d51eeac), same bench: 245 fps average, 1% low 226 (surge only), worst frame 5.5-5.9 ms, physics 1.65 ms, 59 draw calls, 35,274 live points, 14 enemies (`docs/bench-floor-surge-latest.md`). Stress test PASS, 245 fps, 1% low 241.
 
 ## Status
-- Done: tasks 1, 3, 5, 6; task 4 except the `.exe` (needs export templates, owner's OK)
+- Done: tasks 1, 3, 4, 5, 6
 - In progress: final merges of Agents 1 and 2, the orchestrator report
-- Blocked: `.exe` build (templates)
-- Next: `.exe` after the owner's OK; run the playtest plan
+- Blocked: nothing
+- Next: run the playtest plan
