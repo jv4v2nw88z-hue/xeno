@@ -18,7 +18,8 @@ const ROOM_A_WEST_FACE_X: float = -11.8
 const CORRIDOR_INNER_FACE_Z: float = 1.3
 const CORRIDOR_SPOT: Vector3 = Vector3(5.0, 0.0, 0.0)
 ## A Drifter's body radius plus a little: every red point must land within this of it.
-const DRIFTER_CLEARANCE_M: float = 0.5
+## Its Meshy model idles with its arms out, hands about 0.55 m from its middle.
+const DRIFTER_CLEARANCE_M: float = 0.7
 ## A shell point this far behind the Drifter's centre (away from the player) is on its back.
 const BACK_SIDE_M: float = 0.2
 const LOW_POINT_M: float = 0.3
@@ -116,6 +117,8 @@ func run_checks() -> void:
 	check(lead.distance_to(Vector3(cos(sweep.angle), 0.0, sin(sweep.angle))) < ANGLE_TOLERANCE, "the radar wedge points along the sweep line")
 	check(Vector2(wedge.global_position.x - origin.x, wedge.global_position.z - origin.z).length() < TOLERANCE_M,
 		"the radar wedge is centred on the player")
+	check(wedge.visible == Data.flag("view", "sweep_wedge_visible"),
+		"the radar wedge shows only when view.json sweep_wedge_visible is on (visible: %s)" % wedge.visible)
 
 	# Low density: dots expire, so the live count stays near one turn's worth.
 	await wait_physics_frames(ceili(lifetime * Engine.physics_ticks_per_second) + EXTRA_FRAMES)

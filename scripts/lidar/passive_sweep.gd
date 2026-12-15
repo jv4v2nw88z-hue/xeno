@@ -11,8 +11,8 @@ extends Node3D
 ##
 ## The line turns at a constant rate. Each physics frame it casts one ray for every angle step it
 ## passed, at a random height, from wherever the owner stands now; hits become short-lived wall
-## points. A few rays a frame, so the cost stays flat. A dim radar wedge on the floor shows where
-## the line is.
+## points. A few rays a frame, so the cost stays flat. A dim radar wedge on the floor can show where
+## the line is (data/view.json sweep_wedge_visible; off since Dec 15, 2026, for a darker screen).
 ## On raised floors its rays follow the ground like the pulse's (GroundRay: up ramps, down off
 ## ledges), measured from the ground under the owner, found once a frame.
 ## Tuning: data/pulse.json (passive_sweep_*) and data/view.json (sweep_*).
@@ -62,6 +62,9 @@ var _ground_hits: Array[Dictionary] = []
 var _point_cloud: PointCloud
 var _wedge: MeshInstance3D
 var _wedge_height: float
+## data/view.json sweep_wedge_visible: the radar wedge is drawn only when on. Off, the sweep still
+## scans and paints its dots; only the green wedge on the floor is hidden.
+var _wedge_visible: bool = true
 
 
 func _ready() -> void:
@@ -93,7 +96,7 @@ func _ready() -> void:
 func set_enabled(value: bool) -> void:
 	enabled = value
 	if _wedge != null:
-		_wedge.visible = value
+		_wedge.visible = value and _wedge_visible
 	if not value:
 		last_frame_rays = 0
 		last_frame_usec = 0
@@ -176,6 +179,7 @@ func _update_wedge() -> void:
 
 
 func _build_wedge() -> void:
+	_wedge_visible = Data.flag(VIEW_FILE, "sweep_wedge_visible")
 	_wedge_height = Data.num(VIEW_FILE, "sweep_floor_height_m")
 	var trail: float = deg_to_rad(Data.num(VIEW_FILE, "sweep_trail_deg"))
 	var segments: int = maxi(ceili(rad_to_deg(trail) / WEDGE_STEP_DEG), 1)

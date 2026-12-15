@@ -61,7 +61,12 @@ func _spawn_enemy(path: String, spot: Vector3) -> Enemy:
 
 
 func _check_enemy_flinch() -> void:
+	# The Blender Drifter has no flinch clip; the Meshy one (the default) has. Spawn the old one.
+	var drifter_models: Dictionary = Data.section("enemy_models", "models.drifter")
+	var use_meshy: bool = drifter_models["use_meshy"]
+	drifter_models["use_meshy"] = false
 	var enemy: Enemy = _spawn_enemy(DRIFTER_SCENE, ENEMY_SPOT)
+	drifter_models["use_meshy"] = use_meshy
 	await wait_physics_frames(SETTLE_FRAMES)
 	var animator := enemy.get_node("Animator") as EnemyAnimator
 	var anim: AnimationPlayer = EnemyAnimator.find_player(enemy.get_node("Model") as Node3D)
@@ -83,6 +88,14 @@ func _check_enemy_flinch() -> void:
 	await wait_physics_frames(2)
 	check(animator.current == EnemyAnimator.ATTACK, "an attacking enemy doesn't flinch")
 	enemy.queue_free()
+	var meshy: Enemy = _spawn_enemy(DRIFTER_SCENE, ENEMY_SPOT)
+	await wait_physics_frames(SETTLE_FRAMES)
+	var meshy_animator := meshy.get_node("Animator") as EnemyAnimator
+	meshy.health -= HIT_AMOUNT
+	await wait_physics_frames(2)
+	check(meshy_animator.flinches_played == 1 and meshy_animator.current == EnemyAnimator.FLINCH,
+		"the Meshy Drifter flinches with its own clip")
+	meshy.queue_free()
 
 
 func _check_boss_clips() -> void:

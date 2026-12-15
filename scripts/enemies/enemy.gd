@@ -134,11 +134,19 @@ var _alive_time: float = 0.0
 var _mates: PackedVector3Array = PackedVector3Array()
 var _mates_frame: int = -1
 
+## data/enemy_models.json models.<type>: which model an enemy type uses (_apply_model_choice).
+const MODELS_FILE: String = "enemy_models"
+const MODELS_KEY: String = "models."
+const USE_MESHY_KEY: String = "use_meshy"
+const MESHY_KEY: String = "meshy"
+const FALLBACK_KEY: String = "fallback"
+
 @onready var tag: PulseTag = $PulseTag
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 
 
 func _ready() -> void:
+	_apply_model_choice()
 	add_to_group(ENEMY_GROUP)
 	_key = String(enemy_type) + "."
 	_load_tuning()
@@ -154,6 +162,30 @@ func _ready() -> void:
 	nav = EnemyNavigator.new(_agent, self, arrive_distance)
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 	Events.noise_made.connect(_on_noise_made)
+
+
+## Swaps the Model child for the one data/enemy_models.json models.<type> picks: its Meshy model
+## while use_meshy is on, else its fallback (the Blender-built model), then points the scan shell
+## and the animator at it. Types without an entry keep the scene's own Model.
+func _apply_model_choice() -> void:
+	var key: String = MODELS_KEY + String(enemy_type) + "."
+	if not Data.has_value(MODELS_FILE, key + USE_MESHY_KEY):
+		return
+	var path: String = Data.text(MODELS_FILE, key + (MESHY_KEY if Data.flag(MODELS_FILE, key + USE_MESHY_KEY) else FALLBACK_KEY))
+	var current := get_node_or_null(^"Model") as Node3D
+	if current == null or current.scene_file_path == path:
+		return
+	var model := (load(path) as PackedScene).instantiate() as Node3D
+	var index: int = current.get_index()
+	remove_child(current)
+	current.queue_free()
+	model.name = "Model"
+	add_child(model)
+	move_child(model, index)
+	tag.refresh_model()
+	var animator := get_node_or_null(^"Animator") as EnemyAnimator
+	if animator != null:
+		animator.bind_model()
 
 
 # --- Hooks called by other systems (docs/contracts.md) ---

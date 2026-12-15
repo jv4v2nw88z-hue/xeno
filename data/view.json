@@ -88,6 +88,9 @@
   },
 
   "sensor_hud_enabled": true,
+  "_sensor_rings_doc": "sensor_range_rings_visible: the green range rings (every sensor_ring_step_m, sensor_ring_count of them) with their metre labels. sensor_heading_visible: the heading ring (0° FRONT, ticks, the aim caret and its bearing). Both off since Dec 15, 2026 (Brian: less clutter, more horror); contact brackets, edge arrows, ghost labels, beacons and the focus readout still draw. Set true to bring them back.",
+  "sensor_range_rings_visible": false,
+  "sensor_heading_visible": false,
   "sensor_ring_step_m": 5.0,
   "sensor_ring_count": 3,
   "sensor_ring_segments": 96,
@@ -191,6 +194,8 @@
   "_debug_hud_doc": "debug_hud_visible: whether the debug HUD (FPS, points, pulse state, key hints) shows when a scene starts. Off, so it doesn't cover the boss bar and the safe room message; F3 (action debug_overlay) shows and hides it, with the director overlay.",
   "debug_hud_visible": false,
 
+  "_sweep_wedge_doc": "sweep_wedge_visible: the dim green radar wedge that turns around the player with the passive sweep. Off since Dec 15, 2026 (Brian: less clutter, more horror); the sweep still scans and paints its dots. Set true to bring it back.",
+  "sweep_wedge_visible": false,
   "sweep_color": "#2fbf68",
   "sweep_trail_deg": 40.0,
   "sweep_trail_power": 2.0,

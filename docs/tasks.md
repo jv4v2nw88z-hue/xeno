@@ -171,7 +171,10 @@ Contracts: `docs/contracts.md`.
 - [ ] A hub line for a locked character (the hub agent's screen; the close-up already shows a locked character as a silhouette)
 - [ ] Sounds for the new hooks: `audio.json motion_tracker_ping_sound`, `heartbeat_sound`, `ability_flare_gun_sound`, `ability_scream_sound` (audio agent)
 - [ ] Playtest Okafor and Subject 9: every number in their `characters.json` and `weapons.json` entries is a placeholder
-- [ ] Music kept across scene changes; room tone on the Ambience bus
+- [ ] Music kept across scene changes (room tone on the Ambience bus: done in the horror sound pass)
+- [x] Horror sound pass: bus reverb, deep echoing scan ping, wet footsteps with variations, room tone, 3D drips and groans, everything darker (`test_audio_horror`)
+- [ ] Listen on headphones and speakers and tune `data/audio.json` (bus_effects, groan_*, drip_*, footstep volumes)
+- [ ] Swap in CC0/CC-BY recordings where they beat the synthesized ones (footsteps, groans); sound libraries weren't reachable from the build machine
 
 ## Character, weapon and scanner models (agent/weapon-models)
 - [x] Models for the four characters (WARDEN-7 with orange lights and a lidar puck, Ines Varga with a handheld scanner, Sgt. Okafor with a wrist motion tracker, Subject 9), built in Blender (`tools/build_models.sh`), as text scenes in `assets/models/`
@@ -459,8 +462,15 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] A Meshy piece ignores `glow` and the brownout hide (only placeholders glow)
 - [ ] Check `Title_Idle` by eye in the running title (head scan reads? feet planted? rifle IK fights the clip's arms?)
 - [x] Meshy Drifter imported: `assets/models/enemies/enemy_drifter_meshy.glb` (Meshy Agent `zombie-enemy-animator-v3`: idle, move, attack, death, flinch, plus death_blast, move_original, attack_original); checked in `test_model_meshy_import` (agent/meshy-drifter)
-- [ ] Swap `scenes/enemies/drifter.tscn` to `enemy_drifter_meshy.glb` once P0.2 (shell on a skinned mesh) lands; decide between `attack` / `attack_original` and `move` / `move_original`
+- [x] Swap `scenes/enemies/drifter.tscn` to the Meshy Drifter (`enemy_drifter_meshy.tscn`); clips `move_original` and `attack`; fallback flag `data/enemy_models.json models.drifter.use_meshy`
+- [x] Enemy lidar points land on the real model (skinned too) instead of the capsule; test `test_enemy_scan_shape`
+- [ ] Use the Meshy Drifter's `death_blast` clip (explosive kills)
 - [ ] Swap the title Drifter to the full Meshy Drifter once the Meshy Agent finishes its enemy clips (P0.2: the red shell on a skinned mesh)
 - [ ] WARDEN-7's rifle: a grey cel-shaded M16, built in Blender and attached in code by a cloud agent (user's call, Dec 15). The Meshy Agent armed packs (v2 review: 0.79 m rifle, forearms still clip in 12 of 13 clips) are dropped; no more Meshy credits on the gun
 - [ ] Button hover and select sounds (after the horror audio lands)
 - [ ] Tune the look on a real screen (light levels, point size, camera framing)
+
+## Less green around the player (2026-12-15, user request)
+
+- [x] Hide the radar wedge, the range rings and the heading ring (`view.json` flags; sweep and markers kept)
+- [ ] Brian: decide on the pulse wave-front ring and the floor grid (`docs/open-questions.md`)

@@ -18,6 +18,9 @@ extends Node
 ##    that ends in an erupt plays both;
 ##  - wake: when a boss wakes, before it walks.
 ## A flinch or a wake plays once through, then idle or move take over again.
+## A model can map a state to another of its clips (data/enemy_models.json animator.clip_choice,
+## by the model scene's file name): the Meshy Drifter walks with move_original. `current` keeps
+## the state's own name.
 ## Tuning: data/enemy_models.json "animator".
 
 const DATA_FILE: String = "enemy_models"
@@ -52,6 +55,8 @@ var _flinch_wait: float = 0.0
 var _last_health: float = 0.0
 ## True from a boss's attack_started until it stops attacking.
 var _signalled: bool = false
+## State clip -> the model's clip that plays for it (animator.clip_choice).
+var _choice: Dictionary = {}
 
 
 func _ready() -> void:
@@ -68,8 +73,30 @@ func _ready() -> void:
 	if _boss != null:
 		_boss.attack_started.connect(_on_attack_started)
 		_boss.woke.connect(_on_woke)
+	bind_model()
+
+
+## Finds the model's AnimationPlayer again (after the enemy swapped its model) and starts idle.
+func bind_model() -> void:
+	var model := get_node_or_null(model_path) as Node3D
+	_player = find_player(model)
+	_choice = {}
+	current = &""
+	if model != null:
+		var key: String = "animator.clip_choice." + model.scene_file_path.get_file().get_basename()
+		if not model.scene_file_path.is_empty() and Data.has_value(DATA_FILE, key):
+			_choice = Data.section(DATA_FILE, key)
 	if _player != null:
 		_play(IDLE)
+
+
+## The model's clip for state clip `anim`: its clip_choice when the model has that clip, else `anim`.
+func clip_for(anim: StringName) -> StringName:
+	if _choice.has(String(anim)):
+		var chosen := StringName(String(_choice[String(anim)]))
+		if _player != null and _player.has_animation(chosen):
+			return chosen
+	return anim
 
 
 ## The AnimationPlayer inside a model scene (null without one).
@@ -142,7 +169,7 @@ func _on_woke() -> void:
 
 ## Plays `anim` once through from the start; idle or move take over when it ends.
 func _play_once(anim: StringName) -> void:
-	_oneshot_left = _player.get_animation(anim).length
+	_oneshot_left = _player.get_animation(clip_for(anim)).length
 	_player.speed_scale = 1.0
 	_play(anim, true)
 
@@ -153,4 +180,4 @@ func _play(anim: StringName, restart: bool = false) -> void:
 	current = anim
 	if restart:
 		_player.stop()
-	_player.play(anim, _blend)
+	_player.play(clip_for(anim), _blend)
