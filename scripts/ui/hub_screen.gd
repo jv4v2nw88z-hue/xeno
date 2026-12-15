@@ -6,6 +6,10 @@ extends Control
 ##   BASE:  START RUN, then the base rooms (workshop, med bay, comms) bought with salvaged data.
 ##   PERKS: the chosen character's perk tree (about 8 nodes, two branches), bought with data.
 ##   LOGS:  story logs found in runs; the comms room decodes them, and shows a hint.
+##   OUTFITS, SKINS, BUFFS (the shop, ShopRules and data/shop.json): the chosen character's outfits,
+##          skins for their weapon, and their own small permanent percentage buffs (levels, rising
+##          cost). E buys an outfit or skin and wears it, or wears one already owned; E raises a buff.
+## A turning preview (HubLookPreview) shows the character in the equipped outfit and skin.
 ## Rules live in HubRules; costs, names and text in data/hub.json and data/story.json (placeholders).
 ## Keys: W / S (up / down) choose, E / Enter activates (start, build, buy, read), Tab / Shift+Tab
 ## changes tab, A / D (left / right) changes character, Space starts a run from any tab, Esc quits.
@@ -13,18 +17,26 @@ extends Control
 ## The heat level for the next run (HeatRules, data/heat.json) is the HEAT row on BASE: E raises it,
 ## wrapping back to no heat after the top level; the "Heat" label shows its name and modifiers.
 
-enum Tab { BASE, PERKS, LOGS }
+enum Tab { BASE, PERKS, LOGS, OUTFITS, SKINS, BUFFS }
 
 const HUB_FILE: String = "hub"
 const UI_KEY: String = "ui."
 const CHARACTERS_FILE: String = "characters"
 const NAME_KEY: String = "display_name"
-const TAB_NAMES: PackedStringArray = ["BASE", "PERKS", "LOGS"]
+const TAB_NAMES: PackedStringArray = ["BASE", "PERKS", "LOGS", "OUTFITS", "SKINS", "BUFFS"]
 const KIND_START: String = "start"
 const KIND_HEAT: String = "heat"
 const KIND_ROOM: String = "room"
 const KIND_PERK: String = "perk"
 const KIND_LOG: String = "log"
+const KIND_OUTFIT: String = "outfit"
+const KIND_SKIN: String = "skin"
+const KIND_BUFF: String = "buff"
+const WEAPONS_FILE: String = "weapons"
+## Tabs whose rows depend on the chosen character (the cursor goes back to the top on a change).
+const CHARACTER_TABS: Array[Tab] = [Tab.PERKS, Tab.OUTFITS, Tab.SKINS, Tab.BUFFS]
+## Distance from the screen's right edge to the look preview (layout, not tuning).
+const PREVIEW_MARGIN_PX: float = 48.0
 const CURSOR: String = "> "
 const NO_CURSOR: String = "  "
 
@@ -41,6 +53,9 @@ var _tabs: Label
 var _list: VBoxContainer
 var _detail: Label
 var _message: Label
+var _look: Label
+## The turning stand-in in the equipped outfit and skin.
+var preview: HubLookPreview
 
 
 func _ready() -> void:
@@ -67,6 +82,9 @@ func _ready() -> void:
 	_character = _make_label("", font)
 	_character.name = "Character"
 	column.add_child(_character)
+	_look = _make_label("", small, "dim_color")
+	_look.name = "Look"
+	column.add_child(_look)
 	_heat = _make_label(heat_text(), small)
 	_heat.name = "Heat"
 	column.add_child(_heat)
@@ -86,8 +104,18 @@ func _ready() -> void:
 	_message.name = "Message"
 	column.add_child(_message)
 	column.add_child(_make_label(
-		"\nW / S: choose   E / Enter: start, build, buy, read   Tab: next tab   A / D: character   Space: start a run   Esc: quit",
+		"\nW / S: choose   E / Enter: start, build, buy, wear, read   Tab: next tab   A / D: character   Space: start a run   Esc: quit",
 		small, "dim_color"))
+	preview = HubLookPreview.new()
+	preview.name = "LookPreview"
+	add_child(preview)
+	# Pinned to the middle of the right edge.
+	var box: Vector2 = preview.custom_minimum_size
+	preview.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	preview.offset_left = -box.x - PREVIEW_MARGIN_PX
+	preview.offset_right = -PREVIEW_MARGIN_PX
+	preview.offset_top = -box.y * 0.5
+	preview.offset_bottom = box.y * 0.5
 	refresh()
 
 
@@ -148,7 +176,7 @@ func select_character(step: int) -> String:
 		if CharacterUnlocks.is_unlocked(ids[index]) or step == 0:
 			break
 	GameState.selected_character = ids[index]
-	if current_tab == Tab.PERKS:
+	if CHARACTER_TABS.has(current_tab):
 		cursor = 0
 	refresh()
 	return GameState.selected_character
@@ -172,11 +200,37 @@ func heat_text() -> String:
 
 
 func character_text() -> String:
+	return "\nCHARACTER  < %s >" % character_name()
+
+
+func character_name() -> String:
 	var id: String = GameState.selected_character
-	var shown: String = id
 	if Data.has_value(CHARACTERS_FILE, id + "." + NAME_KEY):
-		shown = Data.text(CHARACTERS_FILE, id + "." + NAME_KEY)
-	return "\nCHARACTER  < %s >" % shown
+		return Data.text(CHARACTERS_FILE, id + "." + NAME_KEY)
+	return id
+
+
+## What the chosen character wears and has bought: "OUTFIT HAZARD ORANGE   ASSAULT RIFLE: CARBON"
+## and their buffs.
+func look_text() -> String:
+	var meta: Dictionary = GameState.meta
+	var character: String = GameState.selected_character
+	var worn: Dictionary = ShopRules.look(meta, character)
+	var parts := PackedStringArray()
+	if not (worn["outfit"] as Dictionary).is_empty():
+		parts.append("OUTFIT %s" % String(worn["outfit"]["name"]).to_upper())
+	if not (worn["skin"] as Dictionary).is_empty():
+		parts.append("%s: %s" % [_weapon_name(ShopRules.weapon_of(character)), String(worn["skin"]["name"]).to_upper()])
+	var lines := PackedStringArray(["   ".join(parts)])
+	var buffs: PackedStringArray = ShopRules.describe_buffs(meta, character)
+	if not buffs.is_empty():
+		lines.append("   ".join(buffs))
+	return "\n".join(lines)
+
+
+func _weapon_name(weapon: String) -> String:
+	var key: String = weapon + "." + NAME_KEY
+	return Data.text(WEAPONS_FILE, key) if Data.has_value(WEAPONS_FILE, key) else weapon.to_upper()
 
 
 func select_tab(tab: Tab) -> void:
@@ -212,6 +266,15 @@ func items() -> Array[Dictionary]:
 		Tab.LOGS:
 			for id: Variant in GameState.meta[HubRules.LOGS_FOUND_KEY]:
 				out.append({"kind": KIND_LOG, "id": String(id)})
+		Tab.OUTFITS:
+			for entry: Dictionary in ShopRules.outfits(GameState.selected_character):
+				out.append({"kind": KIND_OUTFIT, "id": String(entry["id"])})
+		Tab.SKINS:
+			for entry: Dictionary in ShopRules.skins(ShopRules.weapon_of(GameState.selected_character)):
+				out.append({"kind": KIND_SKIN, "id": String(entry["id"])})
+		Tab.BUFFS:
+			for entry: Dictionary in ShopRules.buffs(GameState.selected_character):
+				out.append({"kind": KIND_BUFF, "id": String(entry["id"])})
 	return out
 
 
@@ -261,8 +324,46 @@ func activate() -> bool:
 		KIND_LOG:
 			done = GameState.read_log(id)
 			last_message = "" if done else "ENCRYPTED: BUILD COMMS TO DECODE IT"
+		KIND_OUTFIT, KIND_SKIN:
+			done = _activate_look(String(row["kind"]), id)
+		KIND_BUFF:
+			var character: String = GameState.selected_character
+			var entry: Dictionary = ShopRules.buff(character, id)
+			var cost: int = ShopRules.next_cost(meta, character, id)
+			if cost < 0:
+				last_message = "%s IS AT MAX LEVEL" % String(entry["name"]).to_upper()
+			elif GameState.buy_buff(character, id):
+				last_message = "%s (-%d DATA)" % [ShopRules.describe_buff(character, id, ShopRules.buff_level(meta, character, id)), cost]
+				done = true
+			else:
+				last_message = "NEED %d MORE DATA" % (cost - int(meta["data_banked"]))
 	refresh()
 	return done
+
+
+## E on an outfit or skin: wear it if owned, else buy it (and wear it).
+func _activate_look(kind: String, id: String) -> bool:
+	var meta: Dictionary = GameState.meta
+	var character: String = GameState.selected_character
+	var weapon: String = ShopRules.weapon_of(character)
+	var outfit: bool = kind == KIND_OUTFIT
+	var entry: Dictionary = ShopRules.outfit(character, id) if outfit else ShopRules.skin(weapon, id)
+	var shown: String = String(entry["name"]).to_upper()
+	var owned: bool = ShopRules.owns_outfit(meta, character, id) if outfit else ShopRules.owns_skin(meta, weapon, id)
+	var worn: String = ShopRules.equipped_outfit(meta, character) if outfit else ShopRules.equipped_skin(meta, weapon)
+	if owned:
+		if worn == id:
+			last_message = "%s IS EQUIPPED" % shown
+			return false
+		var _ok: bool = GameState.equip_outfit(character, id) if outfit else GameState.equip_skin(weapon, id)
+		last_message = "EQUIPPED %s" % shown
+		return true
+	var bought: bool = GameState.buy_outfit(character, id) if outfit else GameState.buy_skin(weapon, id)
+	if bought:
+		last_message = "BOUGHT AND EQUIPPED %s (-%d DATA)" % [shown, int(entry["cost"])]
+	else:
+		last_message = "NEED %d MORE DATA" % (int(entry["cost"]) - int(meta["data_banked"]))
+	return bought
 
 
 func detail_text() -> String:
@@ -293,6 +394,24 @@ func detail_text() -> String:
 			var body: String = "%s: %s" % [entry["speaker"], entry["text"]] if HubRules.is_log_read(meta, row["id"]) \
 				else "E / Enter: decode and read."
 			return body + "\n" + hint + more
+		Tab.OUTFITS, Tab.SKINS:
+			var weapon: String = ShopRules.weapon_of(GameState.selected_character)
+			if row.is_empty():
+				return "Nothing to wear here yet."
+			var entry: Dictionary = ShopRules.outfit(GameState.selected_character, row["id"]) if current_tab == Tab.OUTFITS \
+				else ShopRules.skin(weapon, row["id"])
+			var whose: String = "Outfit for " + character_name() if current_tab == Tab.OUTFITS \
+				else "Skin for the " + _weapon_name(weapon)
+			return "%s. %s\nE / Enter: buy and wear it, or wear it if you own it." % [whose, String(entry["description"])]
+		Tab.BUFFS:
+			if row.is_empty():
+				return "This character has no buffs yet."
+			var character: String = GameState.selected_character
+			var buff: Dictionary = ShopRules.buff(character, row["id"])
+			var level: int = ShopRules.buff_level(meta, character, row["id"])
+			var now: String = ShopRules.describe_buff(character, row["id"], level) if level > 0 else "NOT BOUGHT YET"
+			return "%s %s%% a level, up to %d levels. Kept for every run as %s.\nNOW: %s" % [String(buff["description"]),
+				ShopRules.pct_text(float(buff["pct_per_level"])), int(buff["max_level"]), character_name(), now]
 	return ""
 
 
@@ -303,6 +422,9 @@ func refresh() -> void:
 	_line.text = HubRules.hub_line(GameState.meta)
 	_character.text = character_text()
 	_heat.text = heat_text()
+	_look.text = look_text()
+	if preview != null:
+		preview.refresh()
 	var tabs := PackedStringArray()
 	for i: int in TAB_NAMES.size():
 		tabs.append("[ %s ]" % TAB_NAMES[i] if i == int(current_tab) else "  %s  " % TAB_NAMES[i])
@@ -349,6 +471,27 @@ func row_text(row: Dictionary) -> String:
 				return "ENCRYPTED LOG"
 			var unread: String = "" if HubRules.is_log_read(meta, id) else "  (NEW)"
 			return String(HubRules.story_log(id)["title"]) + unread
+		KIND_OUTFIT, KIND_SKIN:
+			var character: String = GameState.selected_character
+			var weapon: String = ShopRules.weapon_of(character)
+			var outfit: bool = row["kind"] == KIND_OUTFIT
+			var entry: Dictionary = ShopRules.outfit(character, id) if outfit else ShopRules.skin(weapon, id)
+			var state: String = "%d DATA" % int(entry["cost"])
+			var worn: String = ShopRules.equipped_outfit(meta, character) if outfit else ShopRules.equipped_skin(meta, weapon)
+			if worn == id:
+				state = "EQUIPPED"
+			else:
+				var owned: bool = ShopRules.owns_outfit(meta, character, id) if outfit else ShopRules.owns_skin(meta, weapon, id)
+				if owned:
+					state = "OWNED"
+			return "%-22s %s" % [String(entry["name"]).to_upper(), state]
+		KIND_BUFF:
+			var character: String = GameState.selected_character
+			var entry: Dictionary = ShopRules.buff(character, id)
+			var level: int = ShopRules.buff_level(meta, character, id)
+			var cost: int = ShopRules.next_cost(meta, character, id)
+			var state: String = "MAX" if cost < 0 else "%d DATA" % cost
+			return "%-22s LV %d/%d  %s" % [String(entry["name"]).to_upper(), level, int(entry["max_level"]), state]
 	return id
 
 
@@ -364,6 +507,15 @@ func _row_color(row: Dictionary, chosen: bool) -> String:
 				return "dim_color"
 			if not HubRules.perk_reachable(meta, GameState.selected_character, row["id"]):
 				return "locked_color"
+		KIND_OUTFIT:
+			if ShopRules.equipped_outfit(meta, GameState.selected_character) == row["id"]:
+				return "dim_color"
+		KIND_SKIN:
+			if ShopRules.equipped_skin(meta, ShopRules.weapon_of(GameState.selected_character)) == row["id"]:
+				return "dim_color"
+		KIND_BUFF:
+			if ShopRules.next_cost(meta, GameState.selected_character, row["id"]) < 0:
+				return "dim_color"
 	return "text_color"
 
 
