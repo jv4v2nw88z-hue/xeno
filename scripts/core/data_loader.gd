@@ -79,6 +79,15 @@ func floats(file: String, path: String) -> PackedFloat32Array:
 	return out
 
 
+## Any JSON array (strings, objects, mixed), as is.
+func list(file: String, path: String) -> Array:
+	var value: Variant = _find(file, path, true)
+	if value is Array:
+		return value
+	_type_error(file, path, "an array", value)
+	return []
+
+
 func section(file: String, path: String) -> Dictionary:
 	var value: Variant = _find(file, path, true)
 	if value is Dictionary:

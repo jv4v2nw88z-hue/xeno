@@ -27,10 +27,19 @@ signal player_regen_started(total: float, rate: float)
 @warning_ignore("unused_signal")
 signal run_started()
 
-## The run ended (death, or the floor cleared). `summary`: run, time_s, kills, data, data_banked,
-## pulses, pickups, damage_taken, cleared (true when the floor was finished).
+## The run ended (death, or the act cleared). `summary`: run, time_s, kills, data (earned), data_kept,
+## data_banked, data_sources (kills, objectives, floors, act), logs_found, pulses, pickups,
+## damage_taken, cleared (true when the act was finished), floors.
 @warning_ignore("unused_signal")
 signal run_ended(summary: Dictionary)
+
+## The run under way salvaged `amount` data from `source` ("kills", "objectives", "floors", "act").
+@warning_ignore("unused_signal")
+signal data_salvaged(amount: int, source: String)
+
+## A story log (an id of data/story.json logs) was found for the first time; it is kept for good.
+@warning_ignore("unused_signal")
+signal story_log_found(log_id: String)
 
 ## Any scan wave started at `origin` (loud pulses and silent ones such as the Floodlight).
 @warning_ignore("unused_signal")

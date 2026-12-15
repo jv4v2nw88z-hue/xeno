@@ -59,11 +59,21 @@ static func summary_text(summary: Dictionary) -> String:
 		"FLOORS CLEARED %d   KILLS %d" % [int(summary.get("floors", 0)), summary["kills"]],
 		"PULSES %d   PICKUPS %d   DAMAGE TAKEN %d" % [summary["pulses"], summary["pickups"], roundi(summary["damage_taken"])],
 		"",
-		"DATA SALVAGED +%d   (KEPT: %d BANKED)" % [summary["data"], summary["data_banked"]],
+		"DATA SALVAGED +%d   (KEPT %d, NOW %d BANKED)" % [summary["data"], int(summary.get("data_kept", summary["data"])), summary["data_banked"]],
+		sources_text(summary.get("data_sources", {})),
+		"STORY LOGS FOUND %d (read them at the hub's comms)" % (summary.get("logs_found", []) as Array).size() if not (summary.get("logs_found", []) as Array).is_empty() else "",
 		"ACT 1 CLEARED (the act boss is not built yet)" if cleared else "BUILD LOST",
 		"",
 		"R / Back: return to the hub",
 	])
+
+
+## "KILLS 10  OBJECTIVES 15  FLOORS 20  ACT 0" (where the run's data came from).
+static func sources_text(sources: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for key: String in sources:
+		parts.append("%s %d" % [key.to_upper(), int(sources[key])])
+	return "  ".join(parts)
 
 
 func _on_run_ended(summary: Dictionary) -> void:

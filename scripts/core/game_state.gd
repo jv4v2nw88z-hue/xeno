@@ -7,6 +7,13 @@ extends Node
 ## (Events.player_died -> end_run): salvaged data is banked and saved, the build is lost (the next
 ## run starts from scratch), and Events.run_ended carries the summary. return_to_hub() goes back.
 ## Test scenes are not runs (run_state NONE): there, R still restarts the scene.
+##
+## Salvaged data (docs/06-progression.md; amounts in data/run.json "salvage", all placeholders):
+## kills (by enemy type), floor objectives, finished floors and a cleared act earn it, times the
+## run's salvage_mult (perks). Dying keeps death_keep_fraction of it. The hub spends it on rooms and
+## perks (HubRules, data/hub.json); owned rooms and perks become run modifiers (active_modifiers)
+## that RunScene applies to the player. Story logs (data/story.json) found in a run are kept even
+## on death (Events.story_log_found).
 
 enum RunState { NONE, RUNNING, ENDED }
 
@@ -15,9 +22,17 @@ const HUB_SCENE: String = "res://scenes/hub/hub.tscn"
 const RUN_SCENE: String = "res://scenes/run/run_pump_halls_01.tscn"
 const DEFAULT_META_PATH: String = "user://meta.json"
 const DEFAULT_CHARACTER: String = "warden_7"
+## Numeric meta keys; the hub's list keys (rooms, perks, logs) come from HubRules.empty_meta().
 const META_KEYS: PackedStringArray = ["runs", "data_banked", "best_time_s", "total_kills"]
 ## Story upgrades unlocked for good (RunUpgrades, data/mods.json story): a list of upgrade ids.
 const META_STORY_UPGRADES: String = "story_upgrades"
+const SALVAGE_KEY: String = "salvage."
+const LEVELS_FILE: String = "levels"
+## Where a run's salvaged data came from (summary "data_sources").
+const SOURCE_KILLS: String = "kills"
+const SOURCE_OBJECTIVES: String = "objectives"
+const SOURCE_FLOORS: String = "floors"
+const SOURCE_ACT: String = "act"
 
 var debug_reveal: bool = false
 
@@ -34,10 +49,19 @@ var run_pickups: int = 0
 var run_damage: float = 0.0
 ## Floors finished this run (RunScene counts them).
 var run_floors: int = 0
+## Salvaged data earned this run, by source (SOURCE_* keys).
+var run_data_sources: Dictionary = {}
+## Story logs found this run (ids of data/story.json logs).
+var run_logs_found: PackedStringArray = PackedStringArray()
+## The act of the last floor finished this run (data/levels.json floors.<id>.act), 0 if none.
+var run_act: int = 0
+## Run modifiers from the hub's rooms and perks (HubRules.MODIFIER_DEFAULTS keys), set by begin_run.
+var active_modifiers: Dictionary = HubRules.MODIFIER_DEFAULTS.duplicate()
 ## The summary of the run that ended last (Events.run_ended).
 var last_summary: Dictionary = {}
 
-## Progress kept between runs: runs, data_banked, best_time_s, total_kills, story_upgrades.
+## Progress kept between runs: runs, data_banked, best_time_s, total_kills, story_upgrades, and the
+## hub's rooms, perks, logs_found and logs_read (HubRules).
 var meta: Dictionary = {}
 var meta_path: String = DEFAULT_META_PATH
 ## Tests turn this off: start_run() / return_to_hub() then only record the scene they asked for.
@@ -51,6 +75,8 @@ func _ready() -> void:
 	Events.player_damaged.connect(_on_player_damaged)
 	Events.pulse_emitted.connect(_on_pulse_emitted)
 	Events.pickup_collected.connect(_on_pickup_collected)
+	Events.objective_completed.connect(_on_objective_completed)
+	Events.floor_completed.connect(_on_floor_completed)
 	load_meta()
 	# The player's saved volumes (user://settings.json, Agent 3's pause menu) apply from the first frame.
 	PauseSettings.apply(PauseSettings.load_from())
@@ -80,8 +106,9 @@ func start_run() -> void:
 	_change_scene(RUN_SCENE)
 
 
-## A run starts with nothing: no data, no build. Called by the run scene when it loads.
-func begin_run() -> void:
+## A run starts with nothing: no data, no build. Called by the run scene when it loads. The hub's
+## rooms and perks for `character` (default: selected_character) become active_modifiers.
+func begin_run(character: String = "") -> void:
 	run_state = RunState.RUNNING
 	run_time_s = 0.0
 	run_kills = 0
@@ -90,6 +117,10 @@ func begin_run() -> void:
 	run_pickups = 0
 	run_damage = 0.0
 	run_floors = 0
+	run_data_sources = {SOURCE_KILLS: 0, SOURCE_OBJECTIVES: 0, SOURCE_FLOORS: 0, SOURCE_ACT: 0}
+	run_logs_found = PackedStringArray()
+	run_act = 0
+	active_modifiers = HubRules.modifiers(meta, selected_character if character.is_empty() else character)
 	Events.run_started.emit()
 
 
@@ -98,9 +129,16 @@ func begin_run() -> void:
 func end_run(cleared: bool = false) -> void:
 	if run_state != RunState.RUNNING:
 		return
+	if cleared:
+		add_data(Data.integer(RUN_FILE, SALVAGE_KEY + "act_clear"), SOURCE_ACT)
+		if run_act > 0:
+			_find_logs(PackedStringArray([HubRules.FOUND_ACT_PREFIX + str(run_act)]))
 	run_state = RunState.ENDED
+	var kept: int = run_data if cleared else floori(run_data * Data.num(RUN_FILE, SALVAGE_KEY + "death_keep_fraction"))
 	meta["runs"] = int(meta["runs"]) + 1
-	meta["data_banked"] = int(meta["data_banked"]) + run_data
+	meta["data_banked"] = int(meta["data_banked"]) + kept
+	# "runs:N" logs: the hub changes after each run.
+	_find_logs(PackedStringArray([]))
 	meta["total_kills"] = int(meta["total_kills"]) + run_kills
 	meta["best_time_s"] = maxf(float(meta["best_time_s"]), run_time_s)
 	save_meta()
@@ -109,7 +147,10 @@ func end_run(cleared: bool = false) -> void:
 		"time_s": run_time_s,
 		"kills": run_kills,
 		"data": run_data,
+		"data_kept": kept,
 		"data_banked": int(meta["data_banked"]),
+		"data_sources": run_data_sources.duplicate(),
+		"logs_found": Array(run_logs_found),
 		"pulses": run_pulses,
 		"pickups": run_pickups,
 		"damage_taken": run_damage,
@@ -126,19 +167,76 @@ func return_to_hub() -> void:
 
 func load_meta() -> void:
 	meta = {"runs": 0, "data_banked": 0, "best_time_s": 0.0, "total_kills": 0, META_STORY_UPGRADES: []}
-	if not FileAccess.file_exists(meta_path):
-		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(meta_path))
-	if not parsed is Dictionary:
-		push_warning("GameState: %s is not a JSON object; starting fresh" % meta_path)
-		return
+	meta.merge(HubRules.empty_meta())
+	if FileAccess.file_exists(meta_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(meta_path))
+		if parsed is Dictionary:
+			_read_meta(parsed)
+		else:
+			push_warning("GameState: %s is not a JSON object; starting fresh" % meta_path)
+	# "start" logs are known from the first boot.
+	HubRules.find_logs(meta)
+
+
+func _read_meta(parsed: Dictionary) -> void:
 	for key: String in META_KEYS:
-		var value: Variant = (parsed as Dictionary).get(key)
+		var value: Variant = parsed.get(key)
 		if value is float or value is int:
 			meta[key] = value
-	var story: Variant = (parsed as Dictionary).get(META_STORY_UPGRADES)
+	var story: Variant = parsed.get(META_STORY_UPGRADES)
 	if story is Array:
 		meta[META_STORY_UPGRADES] = (story as Array).filter(func(id: Variant) -> bool: return id is String)
+	for key: String in [HubRules.ROOMS_KEY, HubRules.LOGS_FOUND_KEY, HubRules.LOGS_READ_KEY]:
+		if parsed.get(key) is Array:
+			for item: Variant in parsed[key]:
+				if item is String and not (meta[key] as Array).has(item):
+					(meta[key] as Array).append(item)
+	if parsed.get(HubRules.PERKS_KEY) is Dictionary:
+		for character: Variant in parsed[HubRules.PERKS_KEY]:
+			var owned: Variant = parsed[HubRules.PERKS_KEY][character]
+			if character is String and owned is Array:
+				var ids: Array = []
+				for item: Variant in owned:
+					if item is String:
+						ids.append(item)
+				meta[HubRules.PERKS_KEY][character] = ids
+
+
+## Hub: builds a base room with salvaged data and saves. False if owned already or too costly.
+func buy_room(id: String) -> bool:
+	if not HubRules.buy_room(meta, id):
+		return false
+	save_meta()
+	return true
+
+
+## Hub: buys a character perk with salvaged data and saves. False if it can't be bought.
+func buy_perk(character: String, id: String) -> bool:
+	if not HubRules.buy_perk(meta, character, id):
+		return false
+	save_meta()
+	return true
+
+
+## Hub: marks a found story log read (needs comms) and saves.
+func read_log(id: String) -> bool:
+	var was_read: bool = HubRules.is_log_read(meta, id)
+	if not HubRules.read_log(meta, id):
+		return false
+	if not was_read:
+		save_meta()
+	return true
+
+
+## Adds salvaged data to the run under way, times the run's salvage_mult, rounded. Returns the gain.
+func add_data(amount: int, source: String) -> int:
+	if run_state != RunState.RUNNING or amount <= 0:
+		return 0
+	var gain: int = roundi(amount * float(active_modifiers["salvage_mult"]))
+	run_data += gain
+	run_data_sources[source] = int(run_data_sources.get(source, 0)) + gain
+	Events.data_salvaged.emit(gain, source)
+	return gain
 
 
 func save_meta() -> void:
@@ -161,10 +259,33 @@ func _change_scene(path: String) -> void:
 		get_tree().change_scene_to_file.call_deferred(path)
 
 
-func _on_enemy_killed(_enemy: Node, _position: Vector3) -> void:
+func _on_enemy_killed(enemy: Node, _position: Vector3) -> void:
 	if run_state == RunState.RUNNING:
 		run_kills += 1
-		run_data += Data.integer(RUN_FILE, "data_per_kill")
+		var kind: String = String(enemy.get("enemy_type")) if enemy != null and "enemy_type" in enemy else ""
+		add_data(HubRules.salvage_for_kill(kind), SOURCE_KILLS)
+
+
+func _on_objective_completed(id: String) -> void:
+	if run_state == RunState.RUNNING:
+		add_data(Data.integer(RUN_FILE, SALVAGE_KEY + "per_objective"), SOURCE_OBJECTIVES)
+		_find_logs(PackedStringArray([HubRules.FOUND_OBJECTIVE_PREFIX + id]))
+
+
+func _on_floor_completed(floor_id: String) -> void:
+	if run_state != RunState.RUNNING:
+		return
+	add_data(Data.integer(RUN_FILE, SALVAGE_KEY + "per_floor"), SOURCE_FLOORS)
+	var act_key: String = "floors." + floor_id + ".act"
+	if Data.has_value(LEVELS_FILE, act_key):
+		run_act = Data.integer(LEVELS_FILE, act_key)
+	_find_logs(PackedStringArray([HubRules.FOUND_FLOOR_PREFIX + floor_id]))
+
+
+func _find_logs(triggers: PackedStringArray) -> void:
+	for id: String in HubRules.find_logs(meta, triggers):
+		run_logs_found.append(id)
+		Events.story_log_found.emit(id)
 
 
 func _on_player_died(_position: Vector3) -> void:

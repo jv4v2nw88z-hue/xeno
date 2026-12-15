@@ -82,9 +82,14 @@ are found.
 - [x] Other arcade pickups from docs/06-progression.md (Overcharge, Floodlight, Decoy, EMP) (`scenes/tests/test_power_ups.tscn`); one of each in grey box room B
 - [ ] Pickup drops: where medkits come from in a generated floor (drop rates are an open question)
 - [x] Death ends the run properly (back to the hub, keep data, lose the build): hub screen is the main scene, run scene, run summary, meta progress saved to `user://meta.json` (`scenes/tests/test_run.tscn`)
-- [ ] The real hub: base rooms bought with salvaged data, perks, story logs (docs/06-progression.md)
-- [ ] Where salvaged data really comes from (placeholder: 5 per kill)
-      the scene
+- [x] The real hub: base rooms bought with salvaged data, perks, story logs (docs/06-progression.md): BASE / PERKS / LOGS tabs, `HubRules`, `data/hub.json`, `data/story.json` (`scenes/tests/test_core_hub.tscn`)
+- [x] Where salvaged data really comes from: kills by enemy type, objectives, floors, act bonus, death keep share (`data/run.json salvage`, `scenes/tests/test_core_salvage.tscn`)
+- [ ] Hub: write the real story logs, hints and hub lines (every text in `data/story.json` is a placeholder)
+- [ ] Hub: set real room and perk costs and effect sizes (`data/hub.json`), after a playtest of how much data a run earns
+- [ ] Hub: Agent 8's upgrade picks (`UpgradeRules.offers`) should skip `HubRules.locked_mods(meta)`, so the workshop really unlocks Echo and Long memory
+- [ ] Hub: map memory and heat levels (docs/06-progression.md) are not built
+- [ ] Hub: show "+N DATA" in the run HUD on `Events.data_salvaged` (Agent 3's `PlayerHud`)
+- [ ] Hub: lock Ines Varga until the act 1 boss is beaten (needs the boss)
 - [ ] Show which side a hit came from (`Events.player_damaged` already carries the position)
 - [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free
 - [ ] Inputs `focus_beam`, `ability`, `interact` and `pause` are mapped but do nothing yet

@@ -7,7 +7,7 @@ your log. Anything in this file is on `main`; merge `main` into your branch to g
 
 | Name | Script | What |
 | --- | --- | --- |
-| `Data` | `scripts/core/data_loader.gd` | Tuning from `data/*.json`. `Data.num(file, "a.b")`, `integer`, `flag`, `text`, `color`, `floats`, `section`, `has_value`, `reload()`. A missing key is a `push_error`, never a silent default. |
+| `Data` | `scripts/core/data_loader.gd` | Tuning from `data/*.json`. `Data.num(file, "a.b")`, `integer`, `flag`, `text`, `color`, `floats`, `list`, `section`, `has_value`, `reload()`. A missing key is a `push_error`, never a silent default. |
 | `Events` | `scripts/core/event_bus.gd` | Signal bus for anything that crosses systems (below). |
 | `GameState` | `scripts/core/game_state.gd` | Run state (`run_state`, `is_in_run()`, `start_run()`, `begin_run()`, `end_run()`, `return_to_hub()`), meta save (`meta`, `user://meta.json`; key `story_upgrades` holds the story upgrade ids kept between runs), `debug_reveal`, `selected_character` (a key of `data/characters.json`, default `"warden_7"`). |
 
@@ -32,7 +32,9 @@ Existing (in the code before the vertical slice):
 | `emp_fired` | `origin: Vector3, radius: float, killed: int` | `PowerUps` |
 | `decoy_landed` | `position: Vector3` | `Decoy` |
 | `run_started` | none | `GameState.begin_run()` |
-| `run_ended` | `summary: Dictionary` (run, time_s, kills, data, data_banked, pulses, pickups, damage_taken) | `GameState.end_run()` |
+| `run_ended` | `summary: Dictionary` (run, time_s, kills, data, data_kept, data_banked, data_sources, logs_found, pulses, pickups, damage_taken, cleared, floors) | `GameState.end_run()` |
+| `data_salvaged` | `amount: int, source: String` (`"kills"`, `"objectives"`, `"floors"`, `"act"`) | `GameState.add_data()` (new, hub agent) |
+| `story_log_found` | `log_id: String` (a `data/story.json` log id, first time only) | `GameState` (new, hub agent) |
 | `debug_reveal_changed` | `enabled: bool` | `GameState` (F1) |
 
 Added for the vertical slice (declared now; the named agent emits them):
@@ -138,6 +140,14 @@ for the short cooldown; `on_pulse_fired()` spends the Overclock charge instead o
 - **Apply:** `PulseEmitter` reads `pulse_rules()` from its own parent at each pulse start; with no method it keeps today's behaviour (built, Agent 1). `density_mult` scales jitter rays inside the ray budget; `lifetime_mult` applies to the emitter's own points.
 - **`tag_after_pulses` (ruling 2026-12-14, Agent 1's proposal):** the emitter counts, per enemy and per floor, how many of its pulses hit that enemy, at most +1 a pulse. While the count is below N it calls a new optional `on_pulse_hit_untagged(world_pos: Vector3, origin: Vector3)`: the enemy hears and hunts as for `on_pulse_hit`, but gets no outline and no `Events.enemy_tagged`. From the Nth pulse on it calls `on_pulse_hit`. An enemy without the new method gets `on_pulse_hit`. The sweep and the focus beam aren't pulses and keep tagging. Agent 1: the count and the switch. Agent 2: `Enemy.on_pulse_hit_untagged`.
 
+**Meta progression** (hub agent, 2026-12-15). `HubRules` (`scripts/core/hub_rules.gd`) holds the hub's rules as plain functions on `GameState.meta`; `GameState.buy_room(id)`, `buy_perk(character, id)`, `read_log(id)` call them and save.
+- **Meta keys** (`user://meta.json`): `runs`, `data_banked` (spendable balance), `best_time_s`, `total_kills`, `rooms` (room ids), `perks` (character id -> perk ids), `logs_found`, `logs_read`. Another system that keeps permanent progress (e.g. story upgrades) adds its **own** key and loads it in `GameState._read_meta`; don't reuse these.
+- **Run modifiers:** `GameState.begin_run(character)` sets `GameState.active_modifiers` from owned rooms and that character's perks: `max_health_add`, `move_speed_mult`, `dodge_cooldown_mult`, `ammo_reserve_add`, `salvage_mult` (`HubRules.MODIFIER_DEFAULTS`). RunScene calls `HubRules.apply_to_player(player, mods)` once, right after `begin_run`; it changes `Player.max_health`/`health`, `move_speed`, `dodge_cooldown_s` and the gun's `reserve`/`reserve_max`, duck-typed. A new modifier key goes in `MODIFIER_DEFAULTS` and `apply_to_player`. In-run power-ups and story upgrades should stack on top of these values, not reset them from data after the run starts.
+- **Salvaged data:** only through `GameState.add_data(amount, source)` (applies `salvage_mult`, needs a run under way). GameState itself pays for `enemy_killed` (by `enemy_type`), `objective_completed`, `floor_completed` and a cleared act (`data/run.json salvage`).
+- **Workshop locks:** `HubRules.locked_mods(meta) -> PackedStringArray` lists the `data/mods.json` upgrades that stay out of a run's picks until the room that unlocks them (the workshop) is built. Request to Agent 8: `UpgradeRules.offers` should skip them (not wired yet; until then the workshop changes nothing in a run).
+- **Story logs:** `data/story.json logs[].found` = `start`, `runs:N`, `objective:<id>`, `floor:<id>`, `act:<n>`. `HubRules.find_logs(meta, triggers)`.
+- **Tests:** `XenoTestScene` gives every headless test scene its own fresh meta file, so tests never touch the real save.
+
 **Levels.** A floor scene's root script provides `get_spawn(marker_name: String) -> Vector3` and has a
 `Marker3D` named `PlayerSpawn` (like `GreyBoxLevel`). Agent 5's run scene loads the floor and places
 the player there. The interact point reads the `interact` input itself and emits
@@ -181,8 +191,9 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/weapons.json`, `data/pickups.json`, `data/audio.json` | Agent 3 | |
 | `data/feedback.json` | Agent 3 (new file) | Hit-stop, shake strengths, damage-direction indicator |
 | `data/levels.json` | Agent 4 (new file) | Objective and interact numbers, floor list |
-| `data/run.json` | Agent 5 | |
+| `data/run.json` | Agent 5 | `salvage`: where salvaged data comes from (Agent 9, hub) |
 | `data/mods.json` | Agent 8 | Upgrade picks (`picks`), story upgrades (`story`), one entry per upgrade (`mods`) with its levels |
+| `data/hub.json`, `data/story.json` | Agent 9, hub (new files) | Rooms, perks, hub UI; story logs, hints, hub lines. All placeholders |
 | `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
 
 Every number lives in data and is read through `Data`. Constants that are not tuning are named
@@ -203,6 +214,7 @@ Every number lives in data and is read through `Data`. Constants that are not tu
 | 3 Player | `test_player_` |
 | 4 Levels | `test_level_` |
 | 5 Integration | `test_core_`, `test_run` |
+| Agent 9 (hub) | `test_core_hub`, `test_core_salvage` |
 | 7 Minimap and objective line | `test_hud_` |
 | 8 Power-ups and upgrades | `test_upgrades_` |
 

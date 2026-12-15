@@ -1,0 +1,57 @@
+{
+  "_doc": "The hub between runs (docs/06-progression.md \"Between runs\"). Salvaged data buys base rooms and character perks; both are kept in user://meta.json and never lost. EVERYTHING HERE IS A PLACEHOLDER (names, costs, effect sizes, descriptions): the design gives no numbers yet (docs/open-questions.md). Effects are run modifiers that RunScene applies to the player when a run starts (docs/contracts.md \"Meta progression\"): max_health_add (health), move_speed_mult, dodge_cooldown_mult, ammo_reserve_add (starting reserve and reserve max of the starting weapon), salvage_mult (all salvaged data this run). Rooms: mods_unlocked names scanner upgrades (ids of data/mods.json mods) that stay out of the run's upgrade picks until that room is built (HubRules.locked_mods; Agent 8's picks don't read it yet); logs = true lets the hub decode story logs (data/story.json) and shows hints. Perks: one list per character id of data/characters.json, about 8 nodes (docs/06-progression.md); requires is the id of the perk that must be owned first (\"\" = none), which makes two branches of four.",
+  "_placeholder": ["rooms.*.cost", "rooms.*.effect", "perks.*.cost", "perks.*.effect", "rooms.*.name", "perks.*.name"],
+  "rooms": {
+    "comms": {
+      "name": "Comms",
+      "cost": 20,
+      "description": "[PLACEHOLDER] Patch the station's comms relay: decodes the story logs you find and picks up hints.",
+      "effect": { "logs": true }
+    },
+    "med_bay": {
+      "name": "Med bay",
+      "cost": 35,
+      "description": "[PLACEHOLDER] Restart the med bay: every run starts with more health.",
+      "effect": { "max_health_add": 25 }
+    },
+    "workshop": {
+      "name": "Workshop",
+      "cost": 50,
+      "description": "[PLACEHOLDER] Clear the workshop bench: Echo and Long memory can be offered as upgrades in a run.",
+      "effect": { "mods_unlocked": ["echo", "long_memory"] }
+    }
+  },
+  "perks": {
+    "warden_7": [
+      { "id": "w_plating_1", "name": "Hull plating I", "cost": 15, "requires": "", "description": "[PLACEHOLDER] +10 health.", "effect": { "max_health_add": 10 } },
+      { "id": "w_plating_2", "name": "Hull plating II", "cost": 25, "requires": "w_plating_1", "description": "[PLACEHOLDER] +15 health.", "effect": { "max_health_add": 15 } },
+      { "id": "w_servos", "name": "Tuned servos", "cost": 30, "requires": "w_plating_2", "description": "[PLACEHOLDER] Move 8% faster.", "effect": { "move_speed_mult": 1.08 } },
+      { "id": "w_bulwark", "name": "Bulwark frame", "cost": 50, "requires": "w_servos", "description": "[PLACEHOLDER] +25 health.", "effect": { "max_health_add": 25 } },
+      { "id": "w_mag_rack", "name": "Magazine rack", "cost": 15, "requires": "", "description": "[PLACEHOLDER] Start with 15 more rounds in reserve.", "effect": { "ammo_reserve_add": 15 } },
+      { "id": "w_scavenger", "name": "Scavenger subroutine", "cost": 25, "requires": "w_mag_rack", "description": "[PLACEHOLDER] Salvage 10% more data.", "effect": { "salvage_mult": 1.1 } },
+      { "id": "w_thrusters", "name": "Side thrusters", "cost": 30, "requires": "w_scavenger", "description": "[PLACEHOLDER] Dodge recharges 20% faster.", "effect": { "dodge_cooldown_mult": 0.8 } },
+      { "id": "w_hoarder", "name": "Ammo hoarder", "cost": 50, "requires": "w_thrusters", "description": "[PLACEHOLDER] Start with 30 more rounds in reserve.", "effect": { "ammo_reserve_add": 30 } }
+    ],
+    "ines_varga": [
+      { "id": "i_vest_1", "name": "Padded vest", "cost": 15, "requires": "", "description": "[PLACEHOLDER] +10 health.", "effect": { "max_health_add": 10 } },
+      { "id": "i_light_step", "name": "Light step", "cost": 25, "requires": "i_vest_1", "description": "[PLACEHOLDER] Move 6% faster.", "effect": { "move_speed_mult": 1.06 } },
+      { "id": "i_vest_2", "name": "Trauma plates", "cost": 30, "requires": "i_light_step", "description": "[PLACEHOLDER] +15 health.", "effect": { "max_health_add": 15 } },
+      { "id": "i_sprinter", "name": "Sprinter", "cost": 50, "requires": "i_vest_2", "description": "[PLACEHOLDER] Move 8% faster.", "effect": { "move_speed_mult": 1.08 } },
+      { "id": "i_nail_pouch", "name": "Nail pouch", "cost": 15, "requires": "", "description": "[PLACEHOLDER] Start with 20 more nails in reserve.", "effect": { "ammo_reserve_add": 20 } },
+      { "id": "i_surveyor", "name": "Surveyor's eye", "cost": 25, "requires": "i_nail_pouch", "description": "[PLACEHOLDER] Salvage 15% more data.", "effect": { "salvage_mult": 1.15 } },
+      { "id": "i_roll", "name": "Tuck and roll", "cost": 30, "requires": "i_surveyor", "description": "[PLACEHOLDER] Dodge recharges 25% faster.", "effect": { "dodge_cooldown_mult": 0.75 } },
+      { "id": "i_archivist", "name": "Archivist", "cost": 50, "requires": "i_roll", "description": "[PLACEHOLDER] Salvage 15% more data.", "effect": { "salvage_mult": 1.15 } }
+    ]
+  },
+  "ui": {
+    "_doc": "Hub screen sizes (pixels) and colours.",
+    "title_size": 64,
+    "font_size": 22,
+    "small_font_size": 18,
+    "text_color": "#8cffa6",
+    "dim_color": "#3f7a4c",
+    "locked_color": "#7a6a3f",
+    "cursor_color": "#e6ffe9",
+    "detail_width_px": 900
+  }
+}
