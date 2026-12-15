@@ -44,6 +44,16 @@ extends Node3D
 ## per player, never looked up tree-wide) if one exists: no pulse while can_scan() is false, no
 ## battery cost while uses_battery() is false, and on_pulse_fired() on every pulse. With no such
 ## node (other characters, tests) the battery rules stay as they are.
+## Ricochet (the "ricochet" upgrade, data/mods.json; set by RunUpgrades through ricochet_bounces and
+## ricochet_range_mult): when a ring slot (not a jitter ray) hits a wall, a bounce ray leaves the hit
+## along the mirrored direction and travels on with the wave, out to ricochet_range_mult of the range
+## the slot had left. Its hits draw points like any other (no sound echo); a wall it hits bounces it
+## again while bounces are left. Bounce rays have their own budget (pulse.json ricochet_rays_per_frame).
+## Heatmap (the "heatmap" upgrade; heatmap_radius_m > 0): wall dots within heatmap_radius_m of an
+## enemy (positions taken when the pulse starts) are written as PointCloud HEAT points, warmer the
+## closer the enemy, so a wall glows where something stands near it.
+## Battery regeneration (pulse.json battery_regen_enabled, battery_regen_cap_pct): the prototype's
+## slow refill, off to rely on battery pickups only; it never refills past the cap.
 ## Tuning: data/pulse.json.
 
 signal pulse_started(origin: Vector3)
@@ -78,6 +88,10 @@ const RAY_MASK: int = (1 << 0) | (1 << 2) | (1 << 3)
 const CLOSED: float = -1.0
 ## Rays never start below this height, so jitter cannot graze the floor.
 const MIN_RAY_HEIGHT_M: float = 0.05
+## A bounce ray starts this far off the wall, so it doesn't hit the wall it left.
+const BOUNCE_LIFT_M: float = 0.02
+## Normals or bounce directions shorter than this on the floor plane (squared) don't bounce.
+const BOUNCE_MIN_NORMAL_SQ: float = 0.0001
 
 ## Spend battery on each pulse. Off for stress tests and beacons.
 @export var uses_battery: bool = true
@@ -153,6 +167,27 @@ var _point_cloud: PointCloud
 var _shared_cap: int = 0
 ## Counts pulses; an enemy's count rises at most once per serial.
 var _pulse_serial: int = 0
+## Ricochet: bounces per slot hit (0 = off) and the share of the remaining range a bounce gets.
+var ricochet_bounces: int = 0
+var ricochet_range_mult: float = 0.0
+## Bounce rays cast by the last pulse (tests and debug).
+var bounce_rays: int = 0
+## Heatmap: wall dots within this distance of an enemy are drawn warm (0 = off).
+var heatmap_radius_m: float = 0.0
+## Heat points written by the last pulse (tests and debug).
+var heat_points: int = 0
+var battery_regen_cap: float = 0.0
+var _ricochet_budget: int = 0
+## Open bounce rays, one entry per index: start, direction, wave distance when it left the wall,
+## its length, how far it has been checked, bounces it may still make.
+var _bounce_from: PackedVector3Array = PackedVector3Array()
+var _bounce_dir: PackedVector3Array = PackedVector3Array()
+var _bounce_start: PackedFloat32Array = PackedFloat32Array()
+var _bounce_length: PackedFloat32Array = PackedFloat32Array()
+var _bounce_checked: PackedFloat32Array = PackedFloat32Array()
+var _bounce_left: PackedInt32Array = PackedInt32Array()
+## Enemy positions when the pulse started (heatmap only).
+var _heat_sources: PackedVector3Array = PackedVector3Array()
 ## Enemy instance id -> (serial of the last pulse that hit it, pulses that hit it).
 var _enemy_hits: Dictionary[int, Vector2i] = {}
 
@@ -237,8 +272,8 @@ func try_pulse() -> bool:
 
 func _physics_process(delta: float) -> void:
 	cooldown_left = maxf(cooldown_left - delta, 0.0)
-	if uses_battery and battery_regen > 0.0:
-		battery_pct = minf(battery_pct + battery_regen * delta, battery_max)
+	if uses_battery and battery_regen > 0.0 and battery_pct < battery_regen_cap:
+		battery_pct = minf(battery_pct + battery_regen * delta, battery_regen_cap)
 	if not active:
 		last_frame_rays = 0
 		last_frame_usec = 0
@@ -250,8 +285,10 @@ func _physics_process(delta: float) -> void:
 	var allowance: int = shared_allowance()
 	var slot_rays: int = _advance_slots(space, mini(_max_slot_rays, allowance))
 	last_frame_rays = slot_rays + _cast_jitter(space, mini(_max_jitter_rays, allowance - slot_rays))
+	if not _bounce_from.is_empty():
+		last_frame_rays += _advance_bounces(space, mini(_ricochet_budget, maxi(allowance - last_frame_rays, 0)))
 	_shared_used += last_frame_rays
-	if _open_slots == 0 and _jitter_head >= _jitter_queue.size():
+	if _open_slots == 0 and _jitter_head >= _jitter_queue.size() and _bounce_from.is_empty():
 		active = false
 		pulse_finished.emit(pulse_points)
 	last_frame_usec = Time.get_ticks_usec() - start_usec
@@ -264,7 +301,9 @@ func _load_tuning() -> void:
 	noise_radius = Data.num(DATA_FILE, "noise_radius_m")
 	battery_cost = Data.num(DATA_FILE, "battery_per_pulse_pct")
 	battery_max = Data.num(DATA_FILE, "battery_max_pct")
-	battery_regen = Data.num(DATA_FILE, "prototype_battery_regen_pct_per_s")
+	battery_regen = Data.num(DATA_FILE, "prototype_battery_regen_pct_per_s") if Data.flag(DATA_FILE, "battery_regen_enabled") else 0.0
+	battery_regen_cap = minf(Data.num(DATA_FILE, "battery_regen_cap_pct"), battery_max)
+	_ricochet_budget = Data.integer(DATA_FILE, "ricochet_rays_per_frame")
 	dot_lifetime = Data.num(DATA_FILE, "wall_dot_lifetime_s")
 	_angle_bins = Data.integer(DATA_FILE, "angle_bins")
 	_heights = Data.floats(DATA_FILE, "ray_heights_m")
@@ -327,6 +366,10 @@ func _start_pulse() -> void:
 	_jitter_queue.clear()
 	_jitter_head = 0
 	pulse_points = 0
+	bounce_rays = 0
+	heat_points = 0
+	_clear_bounces()
+	_collect_heat_sources()
 	_sector_hits.resize(_echo_sectors)
 	_sector_hits.fill(0)
 	_sector_sum.resize(_echo_sectors)
@@ -436,8 +479,117 @@ func _advance_slots(space: PhysicsDirectSpaceState3D, budget: int) -> int:
 		_close_slot(slot)
 		_record_hit(hit)
 		var hit_pos: Vector3 = hit["position"]
-		_queue_jitter(_slot_angles[slot], _slot_height[slot], base.distance_to(hit_pos))
+		var travelled: float = base.distance_to(hit_pos)
+		_queue_jitter(_slot_angles[slot], _slot_height[slot], travelled)
+		if ricochet_bounces > 0:
+			_queue_bounce(hit, dir, travelled, (pulse_range_m - travelled) * ricochet_range_mult, ricochet_bounces)
 	return cast
+
+
+## Starts a bounce ray off `hit` (a wall) for a ray that came along `dir`, if it has length left.
+func _queue_bounce(hit: Dictionary, dir: Vector3, wave_at: float, length: float, bounces: int) -> void:
+	if length <= _overlap or not _is_wall(hit["collider"]):
+		return
+	var normal: Vector3 = hit["normal"]
+	normal.y = 0.0
+	if normal.length_squared() < BOUNCE_MIN_NORMAL_SQ:
+		return
+	var out: Vector3 = dir.bounce(normal.normalized())
+	out.y = 0.0
+	if out.length_squared() < BOUNCE_MIN_NORMAL_SQ:
+		return
+	_bounce_from.append((hit["position"] as Vector3) + normal.normalized() * BOUNCE_LIFT_M)
+	_bounce_dir.append(out.normalized())
+	_bounce_start.append(wave_at)
+	_bounce_length.append(length)
+	_bounce_checked.append(0.0)
+	_bounce_left.append(bounces)
+
+
+## Casts the next segment of every open bounce ray, up to `budget` rays. A bounce travels with the
+## wave: it reaches as far as the wave has gone past the wall it left.
+func _advance_bounces(space: PhysicsDirectSpaceState3D, budget: int) -> int:
+	var wave: float = wave_speed * _elapsed
+	var cast: int = 0
+	var i: int = 0
+	while i < _bounce_from.size() and cast < budget:
+		var length: float = _bounce_length[i]
+		var reach: float = minf(wave - _bounce_start[i], length)
+		var checked: float = _bounce_checked[i]
+		if reach <= checked:
+			i += 1
+			continue
+		cast += 1
+		bounce_rays += 1
+		var from: Vector3 = _bounce_from[i]
+		var dir: Vector3 = _bounce_dir[i]
+		var hit: Dictionary = _cast(space, from + dir * maxf(checked - _overlap, 0.0), from + dir * reach)
+		if hit.is_empty():
+			if reach >= length:
+				_remove_bounce(i)
+				continue
+			_bounce_checked[i] = reach
+			i += 1
+			continue
+		_record_hit(hit, false)
+		var left: int = _bounce_left[i] - 1
+		var travelled: float = from.distance_to(hit["position"])
+		var start: float = _bounce_start[i]
+		_remove_bounce(i)
+		if left > 0:
+			_queue_bounce(hit, dir, start + travelled, length - travelled, left)
+	return cast
+
+
+func _remove_bounce(i: int) -> void:
+	_bounce_from.remove_at(i)
+	_bounce_dir.remove_at(i)
+	_bounce_start.remove_at(i)
+	_bounce_length.remove_at(i)
+	_bounce_checked.remove_at(i)
+	_bounce_left.remove_at(i)
+
+
+func _clear_bounces() -> void:
+	_bounce_from.clear()
+	_bounce_dir.clear()
+	_bounce_start.clear()
+	_bounce_length.clear()
+	_bounce_checked.clear()
+	_bounce_left.clear()
+
+
+## Open bounce rays of the pulse under way (tests and debug).
+func open_bounce_count() -> int:
+	return _bounce_from.size()
+
+
+## True for a collider a bounce leaves from: anything that isn't an enemy, absorber or pickup.
+static func _is_wall(collider: Object) -> bool:
+	if not collider is Node:
+		return true
+	var node := collider as Node
+	return not (node.is_in_group(ENEMY_GROUP) or node.is_in_group(ABSORBER_GROUP) or node.is_in_group(PICKUP_GROUP))
+
+
+## Heatmap: where the enemies are as this pulse starts (a handful of nodes, once per pulse).
+func _collect_heat_sources() -> void:
+	_heat_sources.clear()
+	if heatmap_radius_m <= 0.0 or not is_inside_tree():
+		return
+	for node: Node in get_tree().get_nodes_in_group(ENEMY_GROUP):
+		if node is Node3D and (node as Node3D).is_inside_tree():
+			_heat_sources.append((node as Node3D).global_position)
+
+
+## 0..1: how close the nearest enemy (at pulse start) is to `pos`, 0 beyond heatmap_radius_m.
+func heat_at(pos: Vector3) -> float:
+	var best: float = INF
+	for source: Vector3 in _heat_sources:
+		best = minf(best, Vector2(pos.x - source.x, pos.z - source.z).length())
+	if best >= heatmap_radius_m:
+		return 0.0
+	return 1.0 - best / heatmap_radius_m
 
 
 func _close_slot(slot: int) -> void:
@@ -479,7 +631,7 @@ func _cast(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dict
 	return space.intersect_ray(_query)
 
 
-func _record_hit(hit: Dictionary) -> void:
+func _record_hit(hit: Dictionary, echo: bool = true) -> void:
 	pulse_points += 1
 	var pos: Vector3 = hit["position"]
 	var collider: Object = hit["collider"]
@@ -503,8 +655,18 @@ func _record_hit(hit: Dictionary) -> void:
 			if node.has_method(HIT_METHOD):
 				node.call(HIT_METHOD, pos, _origin)
 			return
-	_add_point(pos, PointCloud.surface_type(collider))
-	_collect_echo(pos)
+	var type: PointCloud.PointType = PointCloud.surface_type(collider)
+	if type == PointCloud.PointType.WALL and not _heat_sources.is_empty():
+		var heat: float = heat_at(pos)
+		if heat > 0.0 and _point_cloud != null:
+			heat_points += 1
+			_point_cloud.add_heat_point(pos, heat, pulse_lifetime_s)
+		else:
+			_add_point(pos, type)
+	else:
+		_add_point(pos, type)
+	if echo:
+		_collect_echo(pos)
 
 
 ## Counts a wall hit towards its sector's echo; fires pulse_echo once per sector per pulse.

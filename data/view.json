@@ -1,6 +1,6 @@
 {
   "_doc": "Camera and sensor-view look (docs/08-art-audio.md). Colours are hex strings. Camera numbers are prototype guesses.",
-  "_placeholder": ["camera_lookahead_max_m", "camera_lookahead_mouse_full_frac", "camera_lookahead_speed", "camera_pulse_zoom_mult", "camera_pulse_zoom_out_speed", "camera_pulse_zoom_back_speed", "camera_pulse_zoom_hold_s", "camera_shake_max_offset_m", "camera_shake_frequency_hz", "grid_line_color", "grid_major_line_color", "beacon_color", "sensor_beacon_px", "palettes.red_green.grid_line_color", "palettes.red_green.grid_major_line_color", "palettes.red_green.beacon_color", "palettes.blue_yellow.grid_line_color", "palettes.blue_yellow.grid_major_line_color", "palettes.blue_yellow.beacon_color"],
+  "_placeholder": ["heat_color", "camera_lookahead_max_m", "camera_lookahead_mouse_full_frac", "camera_lookahead_speed", "camera_pulse_zoom_mult", "camera_pulse_zoom_out_speed", "camera_pulse_zoom_back_speed", "camera_pulse_zoom_hold_s", "camera_shake_max_offset_m", "camera_shake_frequency_hz", "grid_line_color", "grid_major_line_color", "beacon_color", "sensor_beacon_px", "palettes.red_green.grid_line_color", "palettes.red_green.grid_major_line_color", "palettes.red_green.beacon_color", "palettes.blue_yellow.grid_line_color", "palettes.blue_yellow.grid_major_line_color", "palettes.blue_yellow.beacon_color"],
   "camera_pitch_deg": 65.0,
   "camera_distance_m": 34.0,
   "camera_fov_deg": 45.0,
@@ -52,6 +52,7 @@
   "enemy_color": "#ff2a1a",
   "pickup_color": "#ffb020",
   "ghost_color": "#8a2a20",
+  "heat_color": "#ff7a1a",
   "door_color": "#d08a10",
   "beacon_color": "#40e0ff",
   "grid_line_color": "#051a0a",
@@ -69,6 +70,7 @@
       "pickup_color": "#f0e442",
       "ghost_color": "#7a3c12",
       "door_color": "#a08060",
+      "heat_color": "#ff9df0",
       "beacon_color": "#cc79a7",
       "grid_line_color": "#050d1c",
       "grid_major_line_color": "#0b1d3a",
@@ -85,6 +87,7 @@
       "pickup_color": "#ff8fd0",
       "ghost_color": "#7a1d16",
       "door_color": "#c0c000",
+      "heat_color": "#ffd000",
       "beacon_color": "#40c0ff",
       "grid_line_color": "#04170f",
       "grid_major_line_color": "#08301f"

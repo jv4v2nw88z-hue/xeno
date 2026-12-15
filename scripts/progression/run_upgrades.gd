@@ -12,7 +12,9 @@ extends Node
 ##     Pump halls floor 1 gives the auto scanner.
 ##   Effects: the stat keys of every held level multiply onto the player's own PulseEmitter
 ##     (range, wave speed, cooldown, wall dot lifetime) and PassiveSweep (radius); the auto
-##     scanner and the echo are child nodes (AutoScanner, PulseEcho).
+##     scanner, the echo and the ghost trail are child nodes (AutoScanner, PulseEcho, GhostTrail);
+##     ricochet and heatmap are fields on the player's PulseEmitter. The HUD list of held upgrades
+##     (UpgradeList) and the safe room rest (SafeRoom) are children too.
 ## Death loses the picked upgrades (a new run scene starts empty); story ones stay.
 
 signal build_changed()
@@ -25,6 +27,9 @@ const PLAYER_GROUP: StringName = &"player"
 const META_KEY: String = "story_upgrades"
 const AUTO_SCANNER_ID: String = "auto_scanner"
 const ECHO_ID: String = "echo"
+const RICOCHET_ID: String = "ricochet"
+const HEATMAP_ID: String = "heatmap"
+const GHOST_TRAIL_ID: String = "ghost_trail"
 const STAT_RANGE: String = "range_mult"
 const STAT_WAVE: String = "wave_speed_mult"
 const STAT_COOLDOWN: String = "cooldown_mult"
@@ -54,6 +59,9 @@ var rng := RandomNumberGenerator.new()
 var player: Player
 var auto_scanner: AutoScanner
 var echo: PulseEcho
+var ghost_trail: GhostTrail
+var hud_list: UpgradeListHud
+var safe_room: SafeRoomRest
 var screen: UpgradePickScreen
 
 ## Base stats of the player's emitter and sweep before any upgrade.
@@ -76,6 +84,17 @@ func _ready() -> void:
 	echo.name = "PulseEcho"
 	add_child(echo)
 	echo.set_player(player)
+	ghost_trail = GhostTrail.new()
+	ghost_trail.name = "GhostTrail"
+	add_child(ghost_trail)
+	hud_list = UpgradeListHud.new()
+	hud_list.name = "UpgradeList"
+	hud_list.visible = false
+	add_child(hud_list)
+	safe_room = SafeRoomRest.new()
+	safe_room.name = "SafeRoom"
+	safe_room.setup(self)
+	add_child(safe_room)
 	screen = UpgradePickScreen.new()
 	screen.name = "UpgradePickScreen"
 	add_child(screen)
@@ -126,6 +145,15 @@ func grant_story(id: String) -> bool:
 	return true
 
 
+## The safe room claims the pick that would fall due on the floor just cleared, so it opens there
+## instead of after the stairs. Returns true if a pick opened.
+func claim_pick_now() -> bool:
+	if not current_offers.is_empty() or floors_cleared + 1 < next_pick_at:
+		return false
+	next_pick_at = floors_cleared + 1 + UpgradeRules.roll_interval(rng)
+	return open_pick()
+
+
 ## Opens a pick now (the offers for the current build). Returns false if nothing can be offered.
 func open_pick() -> bool:
 	current_offers = UpgradeRules.offers(levels, story, rng)
@@ -159,6 +187,7 @@ func choose_offer(index: int) -> bool:
 ## Puts the build onto the player: stat multipliers, auto scanner, echo.
 func apply() -> void:
 	if player == null or not is_instance_valid(player):
+		_refresh_hud_list()
 		build_changed.emit()
 		return
 	var emitter: PulseEmitter = player.emitter
@@ -177,7 +206,20 @@ func apply() -> void:
 		sweep.radius_m = float(_base["sweep_radius_m"]) * UpgradeRules.stat_mult(levels, STAT_SWEEP)
 	auto_scanner.set_level(level_of(AUTO_SCANNER_ID))
 	echo.set_level(level_of(ECHO_ID))
+	ghost_trail.set_level(level_of(GHOST_TRAIL_ID))
+	var ricochet: int = level_of(RICOCHET_ID)
+	emitter.ricochet_bounces = int(UpgradeRules.level_value(RICOCHET_ID, ricochet, "bounces", 0.0))
+	emitter.ricochet_range_mult = UpgradeRules.level_value(RICOCHET_ID, ricochet, "bounce_range_mult", 0.0)
+	emitter.heatmap_radius_m = UpgradeRules.level_value(HEATMAP_ID, level_of(HEATMAP_ID), "heat_radius_m", 0.0)
+	_refresh_hud_list()
 	build_changed.emit()
+
+
+func _refresh_hud_list() -> void:
+	if hud_list != null:
+		hud_list.show_build(levels, story)
+		if not show_screens:
+			hud_list.visible = false
 
 
 func _finish_pick() -> void:

@@ -1,0 +1,19 @@
+{
+  "_doc": "The safe room between floors (SafeRoomRest, scripts/progression/safe_room_rest.gd; docs/02-core-loop.md). The first time the player walks into a floor's safe room: a silent free pulse lights it (light_range_m, dots last light_dot_lifetime_s), health goes up to heal_to_fraction of max, the reserve gets ammo_magazines more magazines, the pulse battery goes up to battery_refill_to_pct, heat_vent heat is vented, and with pick_here a pick that falls due on this floor opens there instead of after the stairs. banner_text takes the list of what you got (text_* pieces). Every key is a placeholder.",
+  "_placeholder": ["enabled", "heal_to_fraction", "ammo_magazines", "battery_refill_to_pct", "heat_vent", "light_range_m", "light_dot_lifetime_s", "pick_here", "banner_title", "banner_text", "text_health", "text_rounds", "text_battery", "text_heat", "text_nothing"],
+  "enabled": true,
+  "heal_to_fraction": 0.6,
+  "ammo_magazines": 1,
+  "battery_refill_to_pct": 60.0,
+  "heat_vent": 100.0,
+  "light_range_m": 12.0,
+  "light_dot_lifetime_s": 90.0,
+  "pick_here": true,
+  "banner_title": "SAFE ROOM",
+  "banner_text": "PLACEHOLDER. The emergency lights still work in here. You rest a moment: %s.",
+  "text_health": "+%d health",
+  "text_rounds": "+%d rounds",
+  "text_battery": "+%d%% battery",
+  "text_heat": "scanner cooled",
+  "text_nothing": "nothing needed"
+}

@@ -2,7 +2,7 @@
 //
 // Per-instance custom data (INSTANCE_CUSTOM), written by scripts/lidar/point_cloud.gd:
 //   x = spawn time (s, the owning node's clock), y = lifetime (s), z = type (0 wall, 1 enemy, 2 pickup,
-//   3 last-seen ghost, 4 door),
+//   3 last-seen ghost, 4 door, 5 + heat x HEAT_SPAN: a wall dot warmed by a nearby enemy, the heatmap upgrade),
 //   w = random 0..1 for size variation.
 // Every uniform is set from data/view.json by PointCloud.make_material(); `now` and `player_pos`
 // are updated every frame.
@@ -23,6 +23,7 @@ uniform vec4 enemy_color : source_color = vec4(1.0, 0.16, 0.1, 1.0);
 uniform vec4 pickup_color : source_color = vec4(1.0, 0.69, 0.13, 1.0);
 uniform vec4 ghost_color : source_color = vec4(0.54, 0.16, 0.13, 1.0);
 uniform vec4 door_color : source_color = vec4(0.82, 0.54, 0.06, 1.0);
+uniform vec4 heat_color : source_color = vec4(1.0, 0.45, 0.1, 1.0);
 uniform float door_dash_frac = 0.4;
 uniform float enemy_blink_period = 0.8;
 uniform float enemy_blink_duty = 0.65;
@@ -39,6 +40,9 @@ const float TYPE_ENEMY = 1.0;
 const float TYPE_PICKUP = 2.0;
 const float TYPE_GHOST = 3.0;
 const float TYPE_DOOR = 4.0;
+const float TYPE_HEAT = 5.0;
+// Must match PointCloud.HEAT_SPAN.
+const float HEAT_SPAN = 0.45;
 
 // True when the point's type (custom.z, stored as a float) is `type`.
 bool is_type(vec4 custom, float type) {
@@ -111,6 +115,9 @@ vec3 point_color(float life, vec4 custom, vec3 world_pos) {
 	} else {
 		float t = clamp(distance(world_pos.xz, player_pos.xz) / max(far_distance, 0.001), 0.0, 1.0);
 		base = mix(wall_color_near.rgb, wall_color_far.rgb, t);
+		if (is_type(custom, TYPE_HEAT)) {
+			base = mix(base, heat_color.rgb, clamp((custom.z - TYPE_HEAT) / HEAT_SPAN, 0.0, 1.0));
+		}
 	}
 	return base * pow(life, fade_power);
 }
