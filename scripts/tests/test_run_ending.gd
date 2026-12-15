@@ -55,6 +55,8 @@ func run_checks() -> void:
 	check(ActRules.act_of(last_id) == ActRules.acts()[ActRules.acts().size() - 1], "the run's last floor (%s) is in the last act" % last_id)
 	Events.floor_completed.emit(last_id)
 	await wait_physics_frames(DEFERRED_FRAMES)
+	# The kills plus what the last floor and its act pay (data/run.json "salvage").
+	var earned: int = GameState.run_data
 	check(screen.is_open() and screen.step == EndingScreen.Step.CHOOSING, "finishing the last floor opens the ending choice")
 	check(GameState.run_state == GameState.RunState.RUNNING, "the run doesn't end before an ending is picked")
 	check(director.process_mode == Node.PROCESS_MODE_DISABLED, "the director sleeps during the choice")
@@ -101,9 +103,9 @@ func run_checks() -> void:
 	var summary: Dictionary = _summaries[0]
 	var bonus: int = Data.integer(ENDINGS_FILE, "endings.%s.data_bonus" % PICK)
 	check(bool(summary["cleared"]) and summary["ending"] == PICK, "the summary: cleared, with ending '%s'" % PICK)
-	check(int(summary["ending_bonus"]) == bonus and int(summary["data"]) == TEST_KILLS_DATA + bonus,
+	check(int(summary["ending_bonus"]) == bonus and int(summary["data"]) == earned + bonus,
 		"the ending's data bonus is added (+%d)" % bonus)
-	check(int(GameState.meta["data_banked"]) == before_banked + TEST_KILLS_DATA + bonus, "the data is banked")
+	check(int(GameState.meta["data_banked"]) == before_banked + earned + bonus, "the data is banked")
 	check(int(GameState.meta["wins"]) == 1 and GameState.has_seen_ending(PICK)
 		and (GameState.meta[GameState.META_CLEARED_WITH] as Array).has(GameState.selected_character),
 		"the meta save records the win, the ending and the character")

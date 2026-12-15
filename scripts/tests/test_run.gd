@@ -35,7 +35,7 @@ func run_checks() -> void:
 	Events.run_ended.connect(func(summary: Dictionary) -> void: _summaries.append(summary))
 	var level := _run.get_node("Level") as GreyBoxLevel
 	var tick: int = Engine.physics_ticks_per_second
-	var per_kill: int = Data.integer("run", "data_per_kill")
+	var per_kill: int = HubRules.salvage_for_kill("drifter")
 	check(GameState.run_state == GameState.RunState.RUNNING, "loading the run scene starts a run")
 	check(_player.global_position.distance_to(level.get_spawn("PlayerSpawn")) < SPAWN_TOLERANCE_M, "the player starts on PlayerSpawn")
 	var drifter := _run.get_node("DrifterCorridor") as Drifter
