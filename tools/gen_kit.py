@@ -18,9 +18,9 @@ import os
 import random
 import sys
 
-from gen_common import (GRID_MATERIAL, IDENTITY, Scene, black_box, black_cylinder, black_prism, black_rock_mesh, box_shape,
-                        convex_shape, cylinder_shape, mesh_props, rock_mesh_xform, rock_points, rot_x, rot_y,
-                        rot_z, v2, v2i, v3, xform)
+from gen_common import (GRID_MATERIAL, IDENTITY, Scene, black_box, black_cylinder, black_prism, black_rock_mesh,
+                        box_shape, convex_shape, cylinder_shape, mat_mul, mat_vec, mesh_props, rock_mesh_xform,
+                        rock_points, rot_x, rot_y, rot_z, v2, v2i, v3, xform)
 
 KIT_DIR = "scenes/levels/kit"
 KIT_RES = "res://" + KIT_DIR
@@ -297,6 +297,70 @@ def stalagmite_parts():
     return [cyl((0, 0.4, 0), 0.5, 0.8), cyl((0, 1.2, 0), 0.35, 0.8), cyl((0, 2.0, 0), 0.2, 0.8)]
 
 
+def pump_parts():
+    # Pump halls: a centrifugal pump on a skid. The 0.3 m rays paint the motor drum and the round
+    # pump casing (two curves of different sizes), the 0.9 m ones the casing and the flange box,
+    # the 1.5 m ones only the riser pipe, so it reads as a short machine with a pipe going up.
+    return [
+        box((0, 0.1, 0), (1.7, 0.2, 1.0)),
+        cyl((-0.35, 0.58, 0), 0.36, 0.9, ALONG_X),
+        cyl((0.45, 0.6, 0), 0.48, 0.5, ALONG_Z),
+        box((0.45, 1.05, 0), (0.36, 0.2, 0.36)),
+        cyl((0.45, 1.5, 0), 0.13, 0.8),
+        box((-0.85, 0.65, 0), (0.06, 0.5, 0.5)),
+    ]
+
+
+def table_parts():
+    # Crew quarters: a mess table with a bench on each long side. The 0.3 m rays paint the two
+    # bench seats either side of the table legs, the 0.9 m ones the table top.
+    parts = [box((0, RAY_HEIGHTS_M[1], 0), (1.8, 0.08, 0.8))]
+    parts += [box((x, 0.43, z), (0.08, 0.86, 0.08)) for x in (-0.8, 0.8) for z in (-0.32, 0.32)]
+    for z in (-0.72, 0.72):
+        parts.append(box((0, RAY_HEIGHTS_M[0], z), (1.7, 0.08, 0.3)))
+        parts += [box((x, 0.13, z), (0.08, 0.26, 0.24)) for x in (-0.7, 0.7)]
+    return parts
+
+
+def crew_body_parts():
+    # A fallen crew member, lying along X (head to +X). Every part is 0.34 m tall so the 0.3 m
+    # rays paint the whole outline (torso, head, legs, one flung arm) and nothing higher sees it.
+    h = 0.34
+    return [
+        box((0, h / 2, 0), (0.6, h, 0.42)),
+        cyl((0.48, h / 2, 0.02), 0.13, h),
+        box((-0.62, h / 2, -0.11), (0.72, h, 0.15)),
+        box((-0.6, h / 2, 0.13), (0.7, h, 0.15), rot_y(-10)),
+        box((0.2, h / 2, 0.38), (0.5, h, 0.12), rot_y(-35)),
+        box((0.05, h / 2, -0.3), (0.42, h, 0.12), rot_y(20)),
+    ]
+
+
+def lidar_rig_parts():
+    # Survey labs and the cavern: a survey scanner on a tripod, its case on the floor beside it.
+    # The 0.3 m rays paint the case and three leg feet, the 0.9 m ones the mast, the 1.5 m ones
+    # the scanner head.
+    parts = [cyl((0, 0.75, 0), 0.06, 1.5), box((0, RAY_HEIGHTS_M[2], 0), (0.4, 0.26, 0.32)),
+             cyl((0, RAY_HEIGHTS_M[2], -0.2), 0.1, 0.12, ALONG_Z), box((0.55, 0.18, 0.35), (0.55, 0.36, 0.36))]
+    for yaw in (0, 120, 240):
+        foot = mat_vec(rot_y(yaw), (0.42, 0, 0))
+        parts.append(box((foot[0] / 2, 0.36, foot[2] / 2), (0.05, 0.75, 0.05), mat_mul(rot_y(yaw), rot_z(29))))
+    return parts
+
+
+def specimen_tank_parts():
+    # Survey labs: a tall round specimen tank (glass, but the lidar sees glass as solid) on a square
+    # plinth, a cap on top and two feed pipes up its side. The plinth fills the 0.3 m rays, the
+    # tank the 0.9 m and 1.5 m ones, with the pipes standing off it.
+    return [
+        box((0, 0.15, 0), (1.5, 0.3, 1.5)),
+        cyl((0, 1.3, 0), 0.6, 2.0),
+        cyl((0, 2.4, 0), 0.68, 0.2),
+        cyl((0.72, 1.2, 0.2), 0.06, 1.8),
+        cyl((0.72, 1.2, -0.2), 0.06, 1.8),
+    ]
+
+
 def terminal_parts():
     # Data terminal: a cabinet, a desk ledge on the 0.9 m ray height and an upright screen on the
     # 1.5 m one, all facing -Z, where a floor puts the "extract a log" interact point.
@@ -332,6 +396,11 @@ PIECES = {
     "server_racks": ((1, 1), server_racks_parts()),
     "boulder": ((1, 1), boulder_parts()),
     "stalagmite": ((1, 1), stalagmite_parts()),
+    "pump": ((1, 1), pump_parts()),
+    "table": ((1, 1), table_parts()),
+    "crew_body": ((1, 1), crew_body_parts()),
+    "lidar_rig": ((1, 1), lidar_rig_parts()),
+    "specimen_tank": ((1, 1), specimen_tank_parts()),
 }
 
 

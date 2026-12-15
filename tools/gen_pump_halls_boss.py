@@ -11,6 +11,7 @@ import math
 import sys
 
 from gen_common import GRID_MATERIAL, Scene, v2, xform, yaw_xform
+from gen_dressing import add_dressing
 from gen_floor_common import ENVIRONMENT, EPS, GRID_LIFT_M, GRID_MARGIN_M, PICKUP_SCENE, pascal, room_point, room_rect, world_sockets
 from gen_kit import CELL_M, objective_path
 from gen_rooms import NAV_MESH_PROPS, NAV_REGION, ROOMS, room_path
@@ -132,6 +133,9 @@ def main():
     room, node_name, local = BOSS
     s.node(node_name, parent="Enemies", instance=s.ext("PackedScene", BOSS_SCENE),
            props=[("transform", xform(room_point(centers, room, local)))])
+
+    # The act's props (tools/gen_dressing.py); the arena stays bare for the fight.
+    add_dressing(s, FLOOR_ID, LAYOUT, centers, {PLAYER_SPAWN[0]: [PLAYER_SPAWN[1]]}, (BOSS[0],))
 
     s.node("Spawns", "Node3D", ".")
     spawn = room_point(centers, PLAYER_SPAWN[0], PLAYER_SPAWN[1])

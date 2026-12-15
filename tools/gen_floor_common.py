@@ -32,6 +32,7 @@
 import math
 
 from gen_common import GRID_MATERIAL, Scene, compose, v2, xform, yaw_xform
+from gen_dressing import add_dressing
 from gen_kit import CELL_M, objective_path, piece_path
 from gen_rooms import NAV_MESH_PROPS, NAV_REGION, ROOMS, SIDE_YAW, STAIRS_KINDS, room_path, side_point
 
@@ -220,6 +221,13 @@ def build_floor(spec):
         s.node(pascal(kind) + room, parent="Enemies", instance=s.ext("PackedScene", ENEMY_SCENE % kind),
                props=[("transform", xform(room_point(centers, room, local)))])
 
+    # The act's props in every room (tools/gen_dressing.py), clear of the player spawn and the
+    # enemies placed above; the boss's room stays bare.
+    keep = {}
+    for room, local in [spec["player_spawn"]] + [(r, l) for r, _, l in enemies]:
+        keep.setdefault(room, []).append(tuple(local))
+    dressed = add_dressing(s, spec["floor_id"], layout, centers, keep, (o["room"],) if o["kind"] == "boss" else ())
+
     s.node("Spawns", "Node3D", ".")
     spawn = room_point(centers, spec["player_spawn"][0], spec["player_spawn"][1])
     s.node("PlayerSpawn", "Marker3D", "Spawns", [("transform", xform(spawn))])
@@ -227,4 +235,4 @@ def build_floor(spec):
     s.write(spec["out"])
     stairs = sum(1 for _, k, _, _ in layout if k in STAIRS_KINDS)
     print(spec["floor_id"], "rooms", len(layout), "(stairwells %d)" % stairs, "doorways", len(links), "loops", loops,
-          "sealed", sum(len(v) for v in sealed.values()), "pickups", len(spec["pickups"]), "placed enemies", len(enemies))
+          "sealed", sum(len(v) for v in sealed.values()), "pickups", len(spec["pickups"]), "placed enemies", len(enemies), "props", dressed)

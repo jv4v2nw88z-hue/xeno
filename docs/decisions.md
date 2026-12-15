@@ -763,6 +763,23 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** the Blender prop models live in git as text `ArrayMesh` resources (`assets/models/props/prop_<piece>.tres`), made from the checked `.glb` by `tools/glb_to_mesh.gd`; the `.glb` and `.blend` are build output (rebuild with `tools/blender/build_pump_hall_props.py --all`). `tools/gen_kit.py` draws a piece with its model (one black `Model` mesh on render layer 2) when the file exists, and keeps the parts as colliders. *Why:* Git LFS pushes fail from the cloud sessions, the hard rule asks for text resources, and the model needs no import settings. *Alternatives:* commit the `.glb` through LFS with `unseen_import.gd` (the pipeline doc's original step 6; still works on a PC with LFS).
 - **Decision:** Blender in the cloud is the official `bpy` module from PyPI (5.3.1, Python 3.13), since blender.org is not reachable from there. Same scripts as a Blender install.
 - **Decision:** the water tank now stands on four legs, so the 0.3 m rays pass under it and paint the legs, a drain pipe and the ladder; the generator's block is stepped and has a radiator fan, alternator and fuel tank. Same footprints, same interact spot. *Why:* the lidar only draws colliders, so "modelling over the block-out" has to change what the pulse paints, not only the hidden mesh. *Alternative:* keep the old colliders and change only the (unseen) mesh.
+- **Decision:** set dressing is generated per floor by `tools/gen_dressing.py`, called from each floor's
+  generator, not baked into the shared room modules. *Why:* the rooms are shared by all four acts, so
+  lockers or stalagmites in a room would show in every act; per floor, each act gets its own props, and
+  the props sit under the floor's navigation region so the bake routes round them. *Alternatives:* one
+  room module per act (four times the room files), or props in the room modules picked by act at load
+  (a runtime system for what is static).
+- **Decision:** a prop keeps a 1.8 m lane to everything it doesn't touch, may touch its own wall and what
+  stands beside it along that wall (never in front of it), and a rock piece may grow out of one rock.
+  *Why:* the navigation bake with a 0.5 m agent closed lanes under about 1.8 m (1.3 and 1.4 m left rooms
+  unreachable), and a piece in front of another hid it from every pulse ray. `test_level_dressing`
+  checks both on every floor. *Alternative:* narrower lanes with hand-checked rooms (fragile on every
+  regenerate).
+- **Decision:** downloaded CC0 models replace a kit piece's placeholder model through
+  `tools/model_swaps.json` and `tools/glb_to_mesh.gd --swaps`, fitted to the piece's collider footprint;
+  the colliders never change. *Why:* the pulse paints the colliders, which are tuned for the ray
+  heights, so new art can't change how a room reads or plays. *Alternative:* swap the whole kit piece
+  for the pack's model with its own collision (would retune every piece).
 
 ## 2026-12-15: The final look (agent/visuals, the user's "looks as close as it can to the finished game" request)
 

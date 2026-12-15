@@ -20,6 +20,9 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/boss_act4.tscn" id="18_boss_act4"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mimic.tscn" id="19_mimic"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/listener.tscn" id="20_listener"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_boulder.tscn" id="21_kit_boulder"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="22_kit_crate"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_stalagmite.tscn" id="23_kit_stalagmite"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
 material = ExtResource("3_sensor_grid")
@@ -153,6 +156,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 0, -27)
 
 [node name="ListenerArmoury" parent="Enemies" instance=ExtResource("20_listener")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -4.5)
+
+[node name="Dressing" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="StartBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_boulder") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -10.1991)
+
+[node name="StartCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.488, 0, -11.5)
+
+[node name="ArmouryStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.488, 0, -2)
+
+[node name="ArmouryBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_boulder") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.8009, 0, -9)
+
+[node name="ArmouryCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_crate") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -8.488)
+
+[node name="ArmouryStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.488, 0, -9.5)
+
+[node name="HallBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_boulder") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -34.1991)
+
+[node name="HallCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_crate") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.488, 0, -35.5)
+
+[node name="WingABoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_boulder") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -10.1991)
+
+[node name="WingAStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, 10, 0, -8)
+
+[node name="WingBStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.512, 0, -35.5)
+
+[node name="WingBStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -34.488)
+
+[node name="WingBStalagmite3" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 14, 0, -28)
+
+[node name="SideStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -10, 0, -30)
+
+[node name="AntechamberStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, -49.512)
+
+[node name="AntechamberBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_boulder") groups=["dressing"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -52)
 
 [node name="Spawns" type="Node3D" parent="."]
 
