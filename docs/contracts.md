@@ -47,6 +47,8 @@ Added for the vertical slice (declared now; the named agent emits them):
 | `objective_completed` | `id: String` (e.g. `"restore_power"`) | Agent 4, interact point | Agent 4 locked exit, Agent 2 director, Agent 5 run scene |
 | `camera_shake_requested` | `strength: float` (0..1), `duration_s: float` | Agent 3 (hits, EMP) | Agent 1 camera, scaled by the player's shake setting |
 | `floor_completed` | `floor_id: String` | Agent 4, `FloorLevel` (player reached the `ExitZone` after the objective) | Agent 5 run scene |
+| `palette_changed` | `palette: String` (a `SensorPalette` name) | `SensorPalette.set_active()` (the pause menu's COLOURS row) | Anything that caches a palette colour (`SensorHud`). Materials registered with `SensorPalette.follow()` are recoloured without listening. |
+| `room_entered` | `room: Node3D` (a `RoomModule`), `first_visit: bool` (first time on this floor) | `RoomTracker` (under the player's `Abilities`) | `Abilities` (once per room); anyone who wants room events (music, director) |
 
 Signals are past tense, declared with `@warning_ignore("unused_signal")`, emitted with `.emit()`.
 
@@ -79,6 +81,8 @@ Signals are past tense, declared with `@warning_ignore("unused_signal")`, emitte
 | `exit_zone` | `ExitZone` (Agent 4) | Floor completion |
 | `interact_point` | `InteractPoint` (Agent 4) | Objectives |
 | `objective_spot` | `Marker3D` where a floor's objective machine stands (Agent 4) | Floor layout |
+| `room` | Every `RoomModule` | `RoomTracker` |
+| `survey_beacon` | Each live `SurveyBeacon` | `SensorHud` (beacon markers) |
 
 Find shared nodes by group, never by a hard-coded path.
 
@@ -167,6 +171,16 @@ the player there. The interact point reads the `interact` input itself and emits
 `focus_beam` (RMB), `ability` (Q), `interact` (E), `reload` (R), `decoy` (G), `pause` (Esc),
 `toggle_sweep` (Tab), `restart` (R in test scenes), `debug_reveal` (F1), **`debug_overlay` (F3, new,
 Agent 2)**, **`dodge` (Shift / pad B, new, Agent 3)**. Only Agent 5 edits the input map.
+
+**Palette (2026-12-15, agent/polish).** `SensorPalette.active()` is the player's pick (`PauseSettings`
+key `palette` in `user://settings.json`), else `view.json "palette"`. Anything that makes a material with palette
+colours calls `SensorPalette.follow(material, {uniform: view_key})` once, or listens to `Events.palette_changed`;
+`PointCloud.make_material()` with no palette does this itself. The floor grid uses the shared
+`assets/materials/sensor_grid.tres`; its colours are `view.json grid_line_color` / `grid_major_line_color`
+(set by `SensorPalette`, not the shader). Floors must keep using that material for the grid to follow.
+
+**Rooms (2026-12-15, agent/polish).** `RoomTracker` treats each `RoomModule` as its `size_cells` x 2 m box in its
+own space, one floor height tall. Abilities are once per room: no timer (`ability_recharge_s` is gone).
 
 ## Audio buses
 
