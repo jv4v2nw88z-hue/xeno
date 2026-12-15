@@ -1,5 +1,10 @@
 {
-  "_doc": "Weapon tuning (docs/04-characters.md starting weapons, docs/06-progression.md). Keys listed in _placeholder are prototype guesses, not design. Ammo: a magazine and a carried reserve, per weapon; ammo boxes (data/pickups.json) refill the reserve. Optional pellets (rays per shot, default 1), spread_deg (the fan they cover) and spread_jitter_deg (random wobble per pellet): the pump shotgun. Each pellet does the full damage.",
+  "_doc": "Weapon tuning (docs/04-characters.md starting weapons, docs/06-progression.md). Keys listed in _placeholder are prototype guesses, not design. Ammo: a magazine and a carried reserve, per weapon; ammo boxes (data/pickups.json) refill the reserve. Dec 15, 2026 (Brian): the starting rounds (magazine plus reserve_start) and reserve_max were doubled. Optional pellets (rays per shot, default 1), spread_deg (the fan they cover) and spread_jitter_deg (random wobble per pellet): the pump shotgun. Each pellet does the full damage.",
+  "low_ammo": {
+    "_doc": "The low-ammo warning (Gun.is_low_on_ammo, PlayerHud ammo plate): with this many magazines or fewer left in all (magazine plus reserve), the HUD says LOW AMMO in red and blinks, and a low click plays once (data/audio.json low_ammo_*). Brian, Dec 15, 2026: yes to a scary low-ammo warning. Placeholder.",
+    "_placeholder": ["magazines"],
+    "magazines": 1.0
+  },
   "assault_rifle": {
     "display_name": "ASSAULT RIFLE",
     "_placeholder": ["damage", "fire_interval_s", "range_m", "noise_radius_m", "impact_points", "impact_spread_m", "impact_dot_lifetime_s", "enemy_hit_dot_lifetime_s", "magazine_size", "reserve_start", "reserve_max", "reload_s"],
@@ -13,8 +18,8 @@
     "enemy_hit_dot_lifetime_s": 1.0,
     "tracer_time_s": 0.04,
     "magazine_size": 30,
-    "reserve_start": 60,
-    "reserve_max": 180,
+    "reserve_start": 150,
+    "reserve_max": 360,
     "reload_s": 1.8
   },
   "nail_gun": {
@@ -30,8 +35,8 @@
     "enemy_hit_dot_lifetime_s": 1.0,
     "tracer_time_s": 0.04,
     "magazine_size": 16,
-    "reserve_start": 48,
-    "reserve_max": 128,
+    "reserve_start": 112,
+    "reserve_max": 256,
     "reload_s": 2.2,
     "sound": "nail_gun"
   },
@@ -51,8 +56,8 @@
     "enemy_hit_dot_lifetime_s": 1.0,
     "tracer_time_s": 0.05,
     "magazine_size": 6,
-    "reserve_start": 18,
-    "reserve_max": 48,
+    "reserve_start": 42,
+    "reserve_max": 96,
     "reload_s": 2.6
   },
   "bolt_pistol": {
@@ -68,8 +73,8 @@
     "enemy_hit_dot_lifetime_s": 1.0,
     "tracer_time_s": 0.04,
     "magazine_size": 8,
-    "reserve_start": 24,
-    "reserve_max": 64,
+    "reserve_start": 56,
+    "reserve_max": 128,
     "reload_s": 1.6
   }
 }

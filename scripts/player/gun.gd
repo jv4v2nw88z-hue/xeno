@@ -15,12 +15,16 @@ extends Node3D
 ## Tuning: data/weapons.json (one entry per weapon id); tracer look in data/view.json.
 ## Run upgrades (RunUpgrades, data/mods.json) multiply damage, reload time and the fire interval
 ## through set_upgrade_mults(); the multipliers stay when another weapon is loaded.
+## Low ammo: with low_ammo.magazines magazines or fewer left in all (magazine plus reserve, more than
+## none), is_low_on_ammo() is true; crossing into it fires ammo_ran_low once and plays a low, slow
+## click (the dry-fire sound at low_ammo_pitch_scale, data/audio.json). Refilling past it re-arms it.
 
 signal shot_fired(from: Vector3, to: Vector3, hit_enemy: bool)
 signal weapon_changed(id: String)
 signal reload_started(seconds: float)
 signal reload_finished(magazine: int, reserve: int)
 signal dry_fired()
+signal ammo_ran_low()
 
 const GROUP: StringName = &"gun"
 const DATA_FILE: String = "weapons"
@@ -70,6 +74,10 @@ var dry_fires: int = 0
 var damage_mult: float = 1.0
 var reload_mult: float = 1.0
 var fire_interval_mult: float = 1.0
+## Rounds in all (magazine plus reserve) at or under which the gun counts as low (low_ammo.magazines).
+var low_ammo_rounds: int = 0
+## Times it crossed into low ammo (tests).
+var low_ammo_cues: int = 0
 
 var _impact_points: int
 var _impact_spread: float
@@ -86,6 +94,8 @@ var _reload_audio: AudioStreamPlayer
 var _dry_audio: AudioStreamPlayer
 var _shot_stream: AudioStream = SHOT_SOUND
 var _last_ray_hit_enemy: bool = false
+var _low_audio: AudioStreamPlayer
+var _was_low: bool = false
 
 
 func _ready() -> void:
@@ -106,6 +116,8 @@ func _ready() -> void:
 	add_child(_shot_audio)
 	_reload_audio = _make_player("ReloadSound", RELOAD_SOUND, "reload_volume_db")
 	_dry_audio = _make_player("DryFireSound", DRY_FIRE_SOUND, "dry_fire_volume_db")
+	_low_audio = _make_player("LowAmmoSound", DRY_FIRE_SOUND, "low_ammo_volume_db")
+	_low_audio.pitch_scale = Data.num(AUDIO_FILE, "low_ammo_pitch_scale")
 
 
 func load_weapon(id: String) -> void:
@@ -139,6 +151,8 @@ func load_weapon(id: String) -> void:
 	magazine = magazine_size
 	reserve = mini(Data.integer(DATA_FILE, key + "reserve_start"), reserve_max)
 	reload_left = 0.0
+	low_ammo_rounds = ceili(float(magazine_size) * Data.num(DATA_FILE, "low_ammo.magazines"))
+	_was_low = is_low_on_ammo()
 	weapon_changed.emit(id)
 
 
@@ -155,6 +169,17 @@ func set_upgrade_mults(new_damage: float, new_reload: float, new_fire_interval: 
 
 func is_reloading() -> bool:
 	return reload_left > 0.0
+
+
+## Rounds left in all: the magazine plus the reserve.
+func total_rounds() -> int:
+	return magazine + reserve
+
+
+## Some rounds left, but low_ammo.magazines magazines or fewer.
+func is_low_on_ammo() -> bool:
+	var total: int = total_rounds()
+	return total > 0 and total <= low_ammo_rounds
 
 
 func can_fire() -> bool:
@@ -193,6 +218,7 @@ func add_ammo(rounds: int) -> int:
 
 func _physics_process(delta: float) -> void:
 	cooldown_left = maxf(cooldown_left - delta, 0.0)
+	_check_low_ammo()
 	if reload_left > 0.0:
 		reload_left = maxf(reload_left - delta, 0.0)
 		if reload_left <= 0.0:
@@ -201,6 +227,17 @@ func _physics_process(delta: float) -> void:
 		_tracer_left -= delta
 		if _tracer_left <= 0.0:
 			_tracer.visible = false
+
+
+## Fires ammo_ran_low (and its click) once each time the rounds drop into the low band.
+func _check_low_ammo() -> void:
+	var low: bool = is_low_on_ammo()
+	if low and not _was_low:
+		low_ammo_cues += 1
+		if _low_audio != null:
+			_low_audio.play()
+		ammo_ran_low.emit()
+	_was_low = low or total_rounds() == 0
 
 
 func _finish_reload() -> void:
