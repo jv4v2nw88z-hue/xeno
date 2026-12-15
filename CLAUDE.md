@@ -39,6 +39,7 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 5. **Run it before calling it done.** After each change run the project headless and fix every error
    and warning:
    - `tools/run_tests.ps1` (all test scenes, headless, exit code = failures)
+   - Linux/macOS (cloud sessions): `tools/run_tests.sh [-j 4] [test_name ...]`, same rules; needs `git lfs pull` first
    - or `godot --headless --path . res://scenes/tests/<scene>.tscn --quit-after 600`
 6. **Commit after each working step** with a conventional message: `feat(lidar): ...`,
    `fix(player): ...`, `docs: ...`, `chore: ...`. Never commit a broken build. **Never push without
