@@ -1,0 +1,105 @@
+{
+  "_doc": "Meshy AI workflow (docs/meshy-workflow.md): the import rules for Meshy GLBs (scripts/models/meshy_rules.gd, scripts/models/meshy_import.gd, tools/meshy/apply_import_settings.py), the Blender helper's defaults (tools/blender/meshy_prepare.py) and the REST client's defaults (tools/meshy/meshy_api.py). Budgets are the ones in docs/11-asset-pipeline.md. Lengths in metres, times in seconds, texture sizes in pixels.",
+  "categories": {
+    "_doc": "One entry per file-name prefix (char_warden_7_meshy.glb is 'char'). layers: 'keep' leaves render layers to the code that builds the model (CharacterRig puts characters and weapons on the seen and avatar layers); 'unseen' puts every mesh on render layer 2 only, like level art (LevelRules.apply_layer_rules), so only the lit copies show it. skinned: the file must hold a Skeleton3D and an AnimationPlayer. texture_px: the largest size Godot imports each extracted texture at (process/size_limit). generate_lods: meshes/generate_lods in the .import file.",
+    "char": {
+      "folder": "res://assets/models/characters/",
+      "max_tris": 10000,
+      "texture_px": 1024,
+      "layers": "keep",
+      "skinned": true,
+      "generate_lods": true
+    },
+    "wpn": {
+      "folder": "res://assets/models/weapons/",
+      "max_tris": 2000,
+      "texture_px": 1024,
+      "layers": "keep",
+      "skinned": false,
+      "generate_lods": true
+    },
+    "enemy": {
+      "folder": "res://assets/models/enemies/",
+      "max_tris": 10000,
+      "texture_px": 1024,
+      "layers": "unseen",
+      "skinned": false,
+      "generate_lods": true
+    },
+    "prop": {
+      "folder": "res://assets/models/props/",
+      "max_tris": 2000,
+      "texture_px": 1024,
+      "layers": "unseen",
+      "skinned": false,
+      "generate_lods": false
+    },
+    "dev": {
+      "folder": "res://assets/models/devices/",
+      "max_tris": 2000,
+      "texture_px": 512,
+      "layers": "keep",
+      "skinned": false,
+      "generate_lods": false
+    }
+  },
+  "rig": {
+    "_doc": "The shared rig every Meshy character and clip must use: the 24 bones of WARDEN-7's Meshy model (Meshy's 'mixamo' skeleton template, Godot renames 'mixamorig:' to 'mixamorig_'). bone_names are as Godot sees them.",
+    "reference": "res://assets/models/characters/char_warden_7_meshy.glb",
+    "bone_names": [
+      "mixamorig_Hips",
+      "mixamorig_Spine",
+      "mixamorig_Spine1",
+      "mixamorig_Spine2",
+      "mixamorig_Neck",
+      "mixamorig_Head",
+      "mixamorig_HeadTop_End",
+      "headfront",
+      "mixamorig_LeftShoulder",
+      "mixamorig_LeftArm",
+      "mixamorig_LeftForeArm",
+      "mixamorig_LeftHand",
+      "mixamorig_RightShoulder",
+      "mixamorig_RightArm",
+      "mixamorig_RightForeArm",
+      "mixamorig_RightHand",
+      "mixamorig_LeftUpLeg",
+      "mixamorig_LeftLeg",
+      "mixamorig_LeftFoot",
+      "mixamorig_LeftToeBase",
+      "mixamorig_RightUpLeg",
+      "mixamorig_RightLeg",
+      "mixamorig_RightFoot",
+      "mixamorig_RightToeBase"
+    ],
+    "loop_clips": [
+      "Idle_02",
+      "Walking",
+      "Running",
+      "Rifle_Idle",
+      "Strafe_Left",
+      "Strafe_Right",
+      "Walk_Back"
+    ]
+  },
+  "blender": {
+    "_doc": "tools/blender/meshy_prepare.py. Clip names are snake_case-free Meshy keys (Walking, Running) so data/models.json anims can name them. decimate_min_ratio stops a decimate that would throw away almost everything (fix the model in Meshy instead: Remesh with a lower target_polycount). rest_tolerance_frac: an --anim file whose bones' rest positions differ from the base's by more than this fraction of the rig's size gets a note (its clip may look wrong). fps: the clip rate Meshy exports (30) and Godot imports at.",
+    "decimate_min_ratio": 0.05,
+    "rest_tolerance_frac": 0.02,
+    "fps": 30
+  },
+  "api": {
+    "_doc": "tools/meshy/meshy_api.py, Meshy's REST API v2 (docs.meshy.ai/en/api/v2). The key is read from the MESHY_API_KEY environment variable only. poll_s is the wait between polls when the server sends no Retry-After. rig_height_m matches characters.warden_7.skinned.height_m in models.json; rig_skeleton is the template WARDEN-7's bones come from.",
+    "base_url": "https://api.meshy.ai/openapi/v2",
+    "poll_s": 5,
+    "wait_timeout_s": 1800,
+    "request_timeout_s": 60,
+    "max_image_mb": 20,
+    "rig_skeleton": "mixamo",
+    "rig_height_m": 2.0,
+    "target_polycount_char": 10000,
+    "target_polycount_gear": 2000,
+    "texture_model": "meshy-7",
+    "drop_folder": "assets/_incoming"
+  }
+}

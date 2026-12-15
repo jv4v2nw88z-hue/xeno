@@ -41,3 +41,19 @@ desktop.ini
 
 # Python bytecode from the generators in tools/
 __pycache__/
+
+# Meshy AI workflow (docs/meshy-workflow.md): raw downloads stay out of git; Godot skips the folder
+# through its committed .gdignore.
+/assets/_incoming/*
+!/assets/_incoming/.gdignore
+!/assets/_incoming/README.md
+
+# Secrets: API keys live in user environment variables only (MESHY_API_KEY), never in files.
+# These patterns catch a key saved to a file by mistake.
+.env
+.env.*
+*.key
+*api_key*
+*apikey*
+meshy_key*
+.meshy/
