@@ -654,10 +654,18 @@ func _die() -> void:
 	queue_free()
 
 
-## A one-off spray of red dots over the body's outline, so a kill in the dark reads clearly.
+## A one-off spray of red dots over the body's outline, so a kill in the dark reads clearly. With a
+## model (PulseTag.model_path), an EnemyCorpse instead paints the body as it falls (death animation).
 func _burst(pos: Vector3) -> void:
 	var cloud := get_tree().get_first_node_in_group(PointCloud.GROUP) as PointCloud
 	if cloud == null:
+		return
+	var model: Node3D = tag.model()
+	if model != null and tag.has_model_shell() and get_parent() != null:
+		var corpse := EnemyCorpse.new()
+		get_parent().add_child(corpse)
+		corpse.global_transform = global_transform
+		corpse.setup(model, cloud, death_burst_points, death_burst_lifetime)
 		return
 	var radius: float = tag.outline_radius_m
 	var height: float = tag.outline_height_m
