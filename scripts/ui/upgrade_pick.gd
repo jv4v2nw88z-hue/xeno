@@ -346,6 +346,11 @@ func _view_size() -> Vector2:
 	return get_viewport().get_visible_rect().size
 
 
+## The card look and timing read from data (tests build a lone card with it).
+func card_config() -> Dictionary:
+	return _cfg if not _cfg.is_empty() else _read_config()
+
+
 func _read_config() -> Dictionary:
 	var out: Dictionary = {
 		"size": Vector2(Data.num(DATA_FILE, CARDS + "card_width_px"), Data.num(DATA_FILE, CARDS + "card_height_px")),

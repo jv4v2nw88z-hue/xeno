@@ -66,6 +66,7 @@ var _message: Label
 var _look: Label
 ## The turning stand-in in the equipped outfit and skin.
 var preview: HubLookPreview
+var _refresh_queued: bool = false
 
 
 func _ready() -> void:
@@ -73,7 +74,9 @@ func _ready() -> void:
 	UiTheme.ensure()
 	GameState.load_meta()
 	# The derelict control room (rusted walls, CRTs, code rain) behind everything, then scan lines.
-	add_child(UiDerelictRoom.new())
+	var room := UiDerelictRoom.new()
+	room.name = "Room"
+	add_child(room)
 	var lines := UiScanlines.new()
 	lines.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(lines)
@@ -584,8 +587,15 @@ func refresh() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED and is_node_ready():
-		refresh()
+	# Deferred: the theme tells every Control at once while it rebuilds, and a refresh rebuilds panels.
+	if what == NOTIFICATION_THEME_CHANGED and is_node_ready() and not _refresh_queued:
+		_refresh_queued = true
+		_refresh_after_theme.call_deferred()
+
+
+func _refresh_after_theme() -> void:
+	_refresh_queued = false
+	refresh()
 
 
 func row_text(row: Dictionary) -> String:

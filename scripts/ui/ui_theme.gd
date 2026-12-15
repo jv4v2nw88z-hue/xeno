@@ -190,9 +190,11 @@ static func _build() -> void:
 	_panels(t)
 	_buttons(t)
 	_controls(t)
-	project.merge_with(t)
+	# Mark it built before merging: merging tells every Control the theme changed, and a screen that
+	# rebuilds its panels then must not start a second build (endless recursion).
 	_built = true
 	_built_palette = SensorPalette.active()
+	project.merge_with(t)
 
 
 static func _make_fonts() -> void:
