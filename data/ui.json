@@ -4,7 +4,7 @@
     "every value here is a first pass for the playtest look; tune after seeing it on a real screen"
   ],
   "colors": {
-    "_doc": "text: normal text. text_bright: values and focused items. text_dim: hints and secondary lines. accent: amber, the colour of pickups and doors; focus, new things, warnings. danger: enemy red; damage, death, boss. ok: healing and success. panel: panel fill. panel_soft: HUD plates. border: panel edges. border_bright: corner brackets and focused edges. backdrop: the dim behind a menu. outline: text outline in the HUD.",
+    "_doc": "text: normal text. text_bright: values and focused items. text_dim: hints and secondary lines. accent: amber, the colour of pickups and doors; focus, new things, warnings. danger: enemy red; damage, death, boss. ok: healing and success. panel: panel fill. panel_soft: HUD plates. border: panel edges. border_bright: corner brackets and focused edges. backdrop: the dim behind a menu. outline: text outline in the HUD. Grunge art (UiGrungeFrame, UiCodeRain, UiDerelictRoom, the generated button plates): rust / rust_dark: rust patches on the metal frames. steel / steel_dark: the bare metal. slime / slime_dark: the dripping slime. hazard / hazard_dark: the hazard stripes. glass: the tinted glass inside a frame. code: the falling code. crt / crt_bezel: the old monitors in the hub and title backgrounds.",
     "text": "#9dffb4",
     "text_bright": "#e8fff0",
     "text_dim": "#5c9e6e",
@@ -19,7 +19,19 @@
     "border_bright": "#7dffa0",
     "backdrop": "#000000c8",
     "outline": "#000000",
-    "scanline": "#5dff8a0c"
+    "scanline": "#5dff8a0c",
+    "rust": "#8c4a1f",
+    "rust_dark": "#3a1c0c",
+    "steel": "#55574d",
+    "steel_dark": "#1c1e1a",
+    "slime": "#72ff3c",
+    "slime_dark": "#1d6b10",
+    "hazard": "#f0b20a",
+    "hazard_dark": "#15130a",
+    "glass": "#0b3a1ab0",
+    "code": "#3dff6e",
+    "crt": "#86ffa8",
+    "crt_bezel": "#3b3d33"
   },
   "palettes": {
     "_doc": "Matches data/view.json palettes: the UI takes the same hues as the sensor view, so a colour-blind player gets one consistent scheme.",
@@ -36,7 +48,12 @@
       "panel_pressed": "#163a6cf0",
       "border": "#4f8ee080",
       "border_bright": "#a8d0ff",
-      "scanline": "#a8d0ff0c"
+      "scanline": "#a8d0ff0c",
+      "slime": "#7fbaff",
+      "slime_dark": "#183c6e",
+      "glass": "#0b1f3ab0",
+      "code": "#7fbaff",
+      "crt": "#b0d4ff"
     },
     "blue_yellow": {
       "text": "#a6f5d6",
@@ -46,7 +63,12 @@
       "danger": "#ff2a1a",
       "ok": "#a6f5d6",
       "border": "#2f9c6e80",
-      "border_bright": "#a6f5d6"
+      "border_bright": "#a6f5d6",
+      "slime": "#7ff5c8",
+      "slime_dark": "#145c44",
+      "glass": "#0b3a2ab0",
+      "code": "#7ff5c8",
+      "crt": "#b4f7dc"
     }
   },
   "font_sizes": {
@@ -94,5 +116,64 @@
     "_doc": "Faint scan lines over full-screen menus (UiScanlines). spacing_px between lines; drift_px_s scroll speed.",
     "spacing_px": 4,
     "drift_px_s": 12.0
+  },
+  "grunge": {
+    "_doc": "The grungy horror look of the menus (reference: docs/references/hub-reference.png; docs/08-art-audio.md 'Menu style'). frame: the rusted, riveted metal frame drawn over every menu panel (UiGrungeFrame, shaders/ui_grunge_frame.gdshader): frame_px thick, rivet_px rivets every rivet_gap_px, a glowing inner lip lip_px wide at lip_alpha, rust_amount of the metal rusted (0..1), grime: dark stains inside, glass_alpha: how much the tinted glass shows inside. Drips: one chance in drip_chance per drip_cell_px column, top drips up to top_drip_px long, bottom drips hang up to bottom_drip_px below the panel, drip_width_px [min, max], they swell and shrink over drip_period_s. plate: the slimmer frame of tab bars, hint strips and small plates. hud: the light touch on in-run HUD plates (generated texture, no shader): edge alpha and rivets only. code_rain: the falling glyphs (UiCodeRain, shaders/ui_code_rain.gdshader): cell_px [w, h], fall speed in cells a second [min, max], trail_cells long, glyphs change change_hz times a second, active: fraction of columns falling, alpha of the brightest glyph. backdrop_rain_alpha: the rain over a menu backdrop (pause, end screens). room: the derelict control room behind the hub and title (UiDerelictRoom, shaders/ui_derelict_room.gdshader): monitors are [x, y, w, h] in screen fractions, crt_flicker the flicker depth, cable_count hanging cables, vignette. buttons: the generated button plates (UiGrungeArt): plate_px [w, h] of the source image, margin_px of its nine-patch, stripe_px width of a hazard stripe, hazard_px width of the striped ends.",
+    "_placeholder": [
+      "every value here is a first pass for the playtest look; tune after seeing it on a real screen"
+    ],
+    "frame": {
+      "frame_px": 14.0,
+      "rivet_px": 3.4,
+      "rivet_gap_px": 56.0,
+      "lip_px": 2.0,
+      "lip_alpha": 0.75,
+      "rust_amount": 0.55,
+      "grime": 0.55,
+      "glass_alpha": 0.35,
+      "drip_cell_px": 34.0,
+      "drip_chance": 0.34,
+      "top_drip_px": 40.0,
+      "bottom_drip_px": 52.0,
+      "drip_width_px": [4.0, 10.0],
+      "drip_period_s": 7.0
+    },
+    "plate": {
+      "frame_px": 8.0,
+      "rivet_px": 2.6,
+      "rivet_gap_px": 110.0,
+      "lip_px": 1.5,
+      "lip_alpha": 0.55,
+      "rust_amount": 0.6,
+      "grime": 0.4,
+      "glass_alpha": 0.3,
+      "drip_chance": 0.0
+    },
+    "hud": {
+      "edge_alpha": 0.55,
+      "rivet_alpha": 0.7
+    },
+    "code_rain": {
+      "cell_px": [16.0, 22.0],
+      "speed_cells_s": [3.0, 11.0],
+      "trail_cells": 16.0,
+      "change_hz": 6.0,
+      "active": 0.55,
+      "alpha": 0.55,
+      "backdrop_rain_alpha": 0.22
+    },
+    "room": {
+      "monitors": [[0.03, 0.17, 0.075, 0.09], [0.075, 0.33, 0.08, 0.1], [0.012, 0.37, 0.04, 0.08], [0.065, 0.5, 0.095, 0.13], [0.6, 0.36, 0.06, 0.08], [0.585, 0.51, 0.055, 0.075], [0.64, 0.52, 0.05, 0.07], [0.955, 0.42, 0.04, 0.09]],
+      "crt_flicker": 0.18,
+      "cable_count": 9.0,
+      "vignette": 0.85,
+      "rain_alpha": 0.4
+    },
+    "buttons": {
+      "plate_px": [96, 48],
+      "margin_px": 12,
+      "stripe_px": 9.0,
+      "hazard_px": 34
+    }
   }
 }
