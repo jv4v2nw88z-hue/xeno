@@ -80,7 +80,8 @@ are found.
 - [x] Health pickups: medkits (`scenes/tests/test_pickups.tscn`); two placed in the grey box
 - [x] Make the grey box's battery pickup a `Pickup` (kind "battery": restores pulse battery)
 - [x] Other arcade pickups from docs/06-progression.md (Overcharge, Floodlight, Decoy, EMP) (`scenes/tests/test_power_ups.tscn`); one of each in grey box room B
-- [ ] Pickup drops: where medkits come from in a generated floor (drop rates are an open question)
+- [x] Pickup drops: where medkits come from in a generated floor (`scenes/tests/test_pickup_drops.tscn`, rates in `data/drops.json`, all placeholders) (2026-12-15)
+- [ ] Playtest the drop rates: spawn fill 35 %, kill drops 5 % to 60 % by enemy, pity drop after 6 dry kills, medkit x3 below 35 % health
 - [x] Death ends the run properly (back to the hub, keep data, lose the build): hub screen is the main scene, run scene, run summary, meta progress saved to `user://meta.json` (`scenes/tests/test_run.tscn`)
 - [ ] The real hub: base rooms bought with salvaged data, perks, story logs (docs/06-progression.md)
 - [ ] Where salvaged data really comes from (placeholder: 5 per kill)
@@ -130,7 +131,9 @@ Contracts: `docs/contracts.md`.
 - [x] Search then give up when the player hides (`SEARCHING`) (2026-12-15, user request)
 - [x] Pack tactics for Drifters and Swarm: flank, cut off, weave, spacing (2026-12-15, user request)
 - [ ] Playtest the new hearing, search and pack numbers (all placeholders)
-- [ ] Sponge (roadmap)
+- [x] Sponge: soaks up pulses and the sweep, shown by light, the focus beam and gunfire; director sends one late (`scenes/tests/test_enemy_sponge.tscn`) (2026-12-15)
+- [ ] Sponge sounds: it reuses the Drifter voice pitched down (`enemies.json sponge.voice`); swap in its own
+- [ ] Sponge and flares: the design says flares and fire show it; flares don't exist yet, so gunfire lights it for a moment
 
 ## Agent 3: Player, combat and audio
 - [x] WARDEN-7 heat
@@ -205,4 +208,6 @@ Contracts: `docs/contracts.md`.
 - [ ] Playtest the descent: `data/run.json floor_transition` (5 s walk, 2 s fade, bob, lean) are all placeholders
 - [ ] Old stairs paint and sweep dots of the old floor painted during the descent outlive it by a few seconds; check they read well
 - [ ] `live_count()` still counts faded-out points until they expire (debug HUD only)
-- [ ] **Flaky on Linux:** `test_drifter` "the pulse draws its whole body once" fails about 3 runs in 8 when the suite runs one scene at a time (also on main before the stairs work; passes when run alone or with `-j 4`). Agent 2
+- [x] **Flaky on Linux:** `test_drifter` "the pulse draws its whole body once": a late jitter ray from the same pulse drew a second outline; fixed in `PulseTag` (2026-12-15)
+- [x] **Flaky:** `test_run_floor` (a random upgrade pick paused the descent) and `test_level_rooms` (the navigation map joined a room late under load); fixed in the tests (2026-12-15)
+- [ ] **Rare under `-j 4`:** a test that passed can end with "ObjectDB instances leaked at exit" (seen once in 6 full suites, `test_lidar_sensor_hud`; did not repeat in 24 more runs). Probably audio still draining at quit (`XenoTestScene._stop_audio`)

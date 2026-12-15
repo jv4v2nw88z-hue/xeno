@@ -14,7 +14,8 @@ extends Node3D
 ##   - BUILD: Drifters answer noise early (while threat < drifter_noise_max_threat): Drifters within
 ##     drifter_send_radius_m are sent to it, and a fresh group may spawn at the hidden marker
 ##     nearest the noise. Stalkers arrive over time (from stalker_first_s, every stalker_interval_s,
-##     up to a cap that grows with time). Horror tools run (HorrorTools).
+##     up to a cap that grows with time). A Sponge comes later still (enemies.json sponge.spawn:
+##     from first_s, every interval_s, at most max_alive). Horror tools run (HorrorTools).
 ##   - SURGE (threat >= surge_threshold): Events.surge_started, a Swarm pours in (swarm_count, one
 ##     every swarm_spawn_interval_s), threat held at 1 for surge_duration_s, then Events.surge_ended.
 ##   - RELIEF: a forced quiet stretch of quiet_duration_s: no spawns, no tricks, pressure cut to
@@ -39,12 +40,15 @@ const SIGHT_MASK: int = 1 << 0
 const DRIFTER: StringName = &"drifter"
 const STALKER: StringName = &"stalker"
 const SWARM: StringName = &"swarm"
+const SPONGE: StringName = &"sponge"
+const SPONGE_SPAWN_KEY: String = "sponge.spawn."
 const ENEMY_SCENES: Dictionary = {
 	&"drifter": preload("res://scenes/enemies/drifter.tscn"),
 	&"stalker": preload("res://scenes/enemies/stalker.tscn"),
 	&"mimic": preload("res://scenes/enemies/mimic.tscn"),
 	&"listener": preload("res://scenes/enemies/listener.tscn"),
 	&"swarm": preload("res://scenes/enemies/swarm.tscn"),
+	&"sponge": preload("res://scenes/enemies/sponge.tscn"),
 }
 
 ## Off: the meter runs but nothing spawns (debug, tests).
@@ -59,6 +63,7 @@ var heat: float = 0.0
 ## Seconds left in SURGE or RELIEF.
 var phase_left: float = 0.0
 var next_stalker_left: float = 0.0
+var next_sponge_left: float = 0.0
 var drifter_cooldown_left: float = 0.0
 var swarm_to_spawn: int = 0
 var swarm_spawn_left: float = 0.0
@@ -96,6 +101,9 @@ var _stalker_interval_s: float
 var _stalker_max_start: int
 var _stalker_max_step_s: float
 var _stalker_max: int
+var _sponge_first_s: float
+var _sponge_interval_s: float
+var _sponge_max: int
 var _swarm_count: int
 var _swarm_interval: float
 
@@ -135,6 +143,7 @@ func reset() -> void:
 	phase = Phase.BUILD
 	phase_left = 0.0
 	next_stalker_left = _stalker_first_s
+	next_sponge_left = _sponge_first_s
 	drifter_cooldown_left = 0.0
 	swarm_to_spawn = 0
 	surges = 0
@@ -208,6 +217,7 @@ func _physics_process(delta: float) -> void:
 			pressure += (_time_gain + _low_health_gain * (1.0 - player.health_fraction())) * _act_pressure_mult * delta
 			_cool(delta)
 			_tick_stalkers(delta)
+			_tick_sponges(delta)
 			if pressure + heat >= _surge_threshold:
 				_start_surge()
 		Phase.SURGE:
@@ -261,6 +271,18 @@ func _tick_stalkers(delta: float) -> void:
 	var marker: Node3D = _pick_marker()
 	if marker != null:
 		spawn(STALKER, marker)
+
+
+func _tick_sponges(delta: float) -> void:
+	next_sponge_left -= delta
+	if next_sponge_left > 0.0:
+		return
+	next_sponge_left = _sponge_interval_s
+	if not spawning or alive_count(SPONGE) >= _sponge_max:
+		return
+	var marker: Node3D = _pick_marker()
+	if marker != null:
+		spawn(SPONGE, marker)
 
 
 func _tick_swarm(delta: float) -> void:
@@ -394,6 +416,9 @@ func _load_tuning() -> void:
 	_stalker_max_step_s = _num("stalker_max_step_s")
 	_stalker_max = Data.integer(DATA_FILE, KEY + "stalker_max")
 	_swarm_count = Data.integer(DATA_FILE, KEY + "swarm_count")
+	_sponge_first_s = Data.num(DATA_FILE, SPONGE_SPAWN_KEY + "first_s")
+	_sponge_interval_s = Data.num(DATA_FILE, SPONGE_SPAWN_KEY + "interval_s")
+	_sponge_max = Data.integer(DATA_FILE, SPONGE_SPAWN_KEY + "max_alive")
 	_swarm_interval = _num("swarm_spawn_interval_s")
 
 

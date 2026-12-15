@@ -68,7 +68,7 @@ func run_checks() -> void:
 	check(kinds == KINDS, "all %d room kinds load (%s)" % [KINDS.size(), ", ".join(kinds)])
 
 	for room: RoomModule in _rooms:
-		_check_room(room)
+		await _check_room(room)
 
 	check(_sealed.get_open_sockets().size() == 3 and _sealed.find_child(SEALED_SOCKET, true, false).get_meta(&"sealed", false),
 		"sealing SocketN leaves 3 open sockets on the medium room")
@@ -127,15 +127,28 @@ func _check_room(room: RoomModule) -> void:
 	check(region.navigation_mesh.get_polygon_count() > 0, "%s: its navigation mesh bakes (%d polygons)" % [kind, region.navigation_mesh.get_polygon_count()])
 	var map: RID = get_world_3d().navigation_map
 	var start: Vector3 = _inside_point(sockets[0]) if not sockets.is_empty() else room.global_position
-	var unreachable := PackedStringArray()
 	var targets: Array[Marker3D] = spawns.duplicate()
 	targets.append_array(sockets)
+	# The navigation map updates on a worker thread, so under load a room baked in setup can join
+	# it some frames after the first room did: give it up to LevelRules.NAV_WAIT_MAX_FRAMES.
+	var unreachable: PackedStringArray = _unreachable(map, start, targets, sockets)
+	var waited: int = 0
+	while not unreachable.is_empty() and waited < LevelRules.NAV_WAIT_MAX_FRAMES:
+		await get_tree().physics_frame
+		waited += 1
+		unreachable = _unreachable(map, start, targets, sockets)
+	check(unreachable.is_empty(), "%s: navigation reaches every spawn and doorway (not: %s)" % [kind, ", ".join(unreachable)])
+
+
+## Names of the targets (spawns, and doorways by their inside point) no path from `start` reaches.
+func _unreachable(map: RID, start: Vector3, targets: Array[Marker3D], sockets: Array[Marker3D]) -> PackedStringArray:
+	var names := PackedStringArray()
 	for marker: Marker3D in targets:
 		var goal: Vector3 = _inside_point(marker) if sockets.has(marker) else marker.global_position
 		var path: PackedVector3Array = NavigationServer3D.map_get_path(map, start, goal, true)
 		if path.is_empty() or path[path.size() - 1].distance_to(goal) > NAV_SNAP_M:
-			unreachable.append(marker.name)
-	check(unreachable.is_empty(), "%s: navigation reaches every spawn and doorway (not: %s)" % [kind, ", ".join(unreachable)])
+			names.append(marker.name)
+	return names
 
 
 func _check_stairs(room: RoomModule) -> void:

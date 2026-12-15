@@ -1,0 +1,17 @@
+{
+  "_doc": "Where medkits, ammo and battery come from on a floor (PickupDrops, scripts/pickups/pickup_drops.gd; docs/06-progression.md, open question 'pickup drop rates'). Two sources, both only once the run has entered the floor (Events.floor_entered): spawn_fill puts a pickup on each empty pickup_spawn marker with probability chance; kill_drops gives each kill a chance (by enemy type, default for types not listed) to drop one where it died. Which pickup: a weighted pick from weights (pickup ids in data/pickups.json). Below low_health_fraction of the player's health the medkit weight is multiplied by low_health_medkit_mult. After pity_kills kills in a row with no drop, the next kill always drops. At most max_alive kill drops lie on a floor at once. Every number is a placeholder.",
+  "_placeholder": ["spawn_fill.chance", "spawn_fill.weights", "kill_drops.chance", "kill_drops.weights", "kill_drops.low_health_fraction", "kill_drops.low_health_medkit_mult", "kill_drops.pity_kills", "kill_drops.max_alive"],
+  "enabled": true,
+  "spawn_fill": {
+    "chance": 0.35,
+    "weights": { "ammo": 4, "battery": 3, "medkit": 2 }
+  },
+  "kill_drops": {
+    "chance": { "default": 0.2, "drifter": 0.25, "stalker": 0.35, "mimic": 0.4, "listener": 0.35, "swarm": 0.05, "sponge": 0.6 },
+    "weights": { "ammo": 5, "battery": 3, "medkit": 2 },
+    "low_health_fraction": 0.35,
+    "low_health_medkit_mult": 3.0,
+    "pity_kills": 6,
+    "max_alive": 6
+  }
+}

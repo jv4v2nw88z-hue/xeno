@@ -79,6 +79,7 @@ func run_checks() -> void:
 	_check_sockets(rooms)
 	_check_spawns(rooms)
 	_check_pickups()
+	_check_drops()
 	await _check_navigation(rooms)
 	_check_floor_order()
 	await _check_objective_loop()
@@ -154,6 +155,30 @@ func _check_pickups() -> void:
 			if not node.get_parent().is_in_group(RoomModule.PICKUP_SPAWN_GROUP):
 				off_marker.append(node.name)
 	check(count > 0 and off_marker.is_empty(), "%d pickups, each on a pickup spawn marker (not: %s)" % [count, ", ".join(off_marker)])
+
+
+## Pickup drops (data/drops.json): asleep until the run enters the floor, then some empty pickup
+## spawns get a pickup and the hand-placed ones stay.
+func _check_drops() -> void:
+	var drops: PickupDrops = _floor.drops
+	check(drops != null and drops.floor_id == _floor.floor_id and not drops.live and drops.spawns_filled == 0,
+		"the floor's PickupDrops waits for the run to enter the floor")
+	if drops == null:
+		return
+	var empty: int = 0
+	var full: int = 0
+	for marker: Marker3D in _floor.get_markers(RoomModule.PICKUP_SPAWN_GROUP):
+		if PickupDrops._holds_pickup(marker):
+			full += 1
+		else:
+			empty += 1
+	Events.floor_entered.emit(_floor.floor_id)
+	var full_after: int = 0
+	for marker: Marker3D in _floor.get_markers(RoomModule.PICKUP_SPAWN_GROUP):
+		if PickupDrops._holds_pickup(marker):
+			full_after += 1
+	check(drops.live and full_after == full + drops.spawns_filled and drops.spawns_filled <= empty,
+		"entering the floor fills %d of %d empty pickup spawns; the %d placed pickups stay" % [drops.spawns_filled, empty, full])
 
 
 func _check_navigation(rooms: Array[RoomModule]) -> void:

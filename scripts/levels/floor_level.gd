@@ -10,6 +10,9 @@ extends GreyBoxLevel
 ## Enemy spawns, pickup spawns and door sockets are Marker3D nodes in groups (enemy_spawn,
 ## pickup_spawn, door_socket) inside the rooms; get_markers() lists them for this floor only.
 ##
+## Pickups (data/drops.json): a PickupDrops child fills some empty pickup_spawn markers and drops
+## pickups on kills, once the run enters this floor (Events.floor_entered); see PickupDrops.
+##
 ## The floor is complete when the player reaches an ExitZone after the objective is done:
 ## Events.floor_completed(floor_id), once.
 ##
@@ -29,6 +32,7 @@ const STAIRS_UP_KIND: String = "stairs_up"
 const STAIRS_HEAD: String = "StairsHead"
 const STAIRS_FOOT: String = "StairsFoot"
 const GRID_NODE: String = "Grid"
+const DROPS_NODE: String = "PickupDrops"
 ## sensor_grid.gdshader instance uniform: the hole over the down stairwell.
 const GRID_HOLE_PARAM: StringName = &"hole_rect"
 
@@ -38,6 +42,7 @@ const GRID_HOLE_PARAM: StringName = &"hole_rect"
 var objective_id: String
 var objective_done: bool = false
 var completed: bool = false
+var drops: PickupDrops
 
 
 func _ready() -> void:
@@ -48,6 +53,10 @@ func _ready() -> void:
 		if node is ExitZone:
 			(node as ExitZone).reached.connect(_on_exit_reached)
 	_open_grid_over_stairs()
+	drops = PickupDrops.new()
+	drops.name = DROPS_NODE
+	drops.floor_id = floor_id
+	add_child(drops)
 
 
 ## The floor after `id` in data/levels.json, or "" if `id` is the last floor of its act.

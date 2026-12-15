@@ -28,6 +28,9 @@ extends Node3D
 ##
 ## Hits on nodes in the "enemy" group go to the enemy's on_pulse_hit(world_pos, origin). Everything
 ## else becomes a PointCloud point: a pickup for nodes in the "pickup" group, otherwise a wall.
+## Absorbers (group "pulse_absorber", the Sponge) soak up a loud pulse: the ray stops there and
+## leaves no point (a hole in the wall dots behind it), and the body gets on_pulse_absorbed(world_pos,
+## origin) instead. A silent scan is light (the Floodlight): it shows absorbers like any enemy.
 ## The pulse is loud: Events.pulse_emitted and Events.noise_made fire when it starts, with the noise
 ## radius.
 ##
@@ -50,6 +53,9 @@ signal pulse_echo(position: Vector3, delay: float)
 
 const GROUP: StringName = &"pulse_emitter"
 const ENEMY_GROUP: StringName = &"enemy"
+## Bodies that soak up a loud pulse (docs/contracts.md); see the class notes.
+const ABSORBER_GROUP: StringName = &"pulse_absorber"
+const ABSORBED_METHOD: StringName = &"on_pulse_absorbed"
 ## Per-character pulse rules: the parent's method and its keys (docs/contracts.md).
 const PULSE_RULES_METHOD: StringName = &"pulse_rules"
 const RULE_RANGE: String = "range_mult"
@@ -98,6 +104,8 @@ var front_m: float = 0.0
 var last_frame_rays: int = 0
 var last_frame_usec: int = 0
 var pulse_points: int = 0
+## Rays an absorber (the Sponge) soaked up, since the emitter was made (tests, debug).
+var absorbed_points: int = 0
 ## Overcharge (arcade pickup): pulses cost no battery and cool down in overcharge_cooldown_s.
 var overcharged: bool = false
 var overcharge_cooldown_s: float = 0.0
@@ -477,6 +485,11 @@ func _record_hit(hit: Dictionary) -> void:
 	var collider: Object = hit["collider"]
 	if collider is Node:
 		var node := collider as Node
+		if not silent and node.is_in_group(ABSORBER_GROUP):
+			absorbed_points += 1
+			if node.has_method(ABSORBED_METHOD):
+				node.call(ABSORBED_METHOD, pos, _origin)
+			return
 		if node.is_in_group(ENEMY_GROUP):
 			var count: int = _count_enemy_hit(node)
 			if count < pulse_tag_after and node.has_method(UNTAGGED_HIT_METHOD):

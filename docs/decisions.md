@@ -591,3 +591,18 @@ Agent 9 (`docs/agents/9-boss.md`). Every number, name and line below is a placeh
   summary title is RUN CLEARED (was ACT CLEARED) and a loss names the act.
 - **Alternatives:** one scene per act with a hub stop between acts; scaling enemy counts in each floor
   file instead of multipliers; leaving Acts 2 to 4 out until real content exists.
+
+## 2026-12-15: Sponge enemy, placeholder (drops and Sponge agent, the user's "placeholders everywhere" request)
+
+- **Decision:** the Sponge soaks up pulse rays and the passive sweep: no dots, no tag, but it hears the pulse and walks to where it started. What shows it: light (the Floodlight, any `silent` emitter), the focus beam, and gunfire, which draws its whole body for half a second. 80 health (the biggest so far; 8 rifle hits), slow (1.3 m/s), hits hard (30). The director sends one at 90 s, then every 120 s, one alive at most. *Why:* the roster line says "absorbs pulses and stays hidden; only light or the focus beam shows it", and health follows body size (the 2026-12-15 decision). Gunfire stands in for "flares and fire" until flares exist. *Alternative:* a shell of pulse points that shows it faintly (breaks "stays hidden").
+- **How absorbing works:** a new group `pulse_absorber`. `PulseEmitter` and `PassiveSweep` stop a ray on it without a dot, and the emitter calls `on_pulse_absorbed(pos, origin)`. A `silent` emitter (light) paints it as usual. *Why:* no change in the power-up code. *Alternative:* a flag per emitter type.
+- **Sound:** a placeholder hook, the Drifter voice pitched down to 0.6 (`enemies.json sponge.voice`).
+
+## 2026-12-15: Where pickups come from on a floor (drops and Sponge agent, placeholder rates)
+
+- **Decision:** two sources, both in `data/drops.json`. (1) When the run enters a floor, each empty pickup spawn gets a pickup with chance 0.35 (ammo 4 : battery 3 : medkit 2); hand-placed pickups stay. (2) A kill can drop a pickup where the enemy died: Swarm 5 %, Drifter 25 %, Stalker 35 %, Listener 35 %, Mimic 40 %, Sponge 60 %, others 20 % (ammo 5 : battery 3 : medkit 2). The medkit is 3 times likelier when the player is below 35 % health, a kill always drops after 6 dry kills, and at most 6 drops lie on a floor. A dropped case is drawn once so it reads in the dark. *Why:* the floors already have more pickup spawns than placed pickups, and a run needs a steady trickle of ammo and battery without a loot shower (pillar 2: ammo and battery run short). *Alternatives:* drops only from kills (punishes stealth), or only fixed placements (no reward for fighting).
+- **Fill on `floor_entered`, not at load.** *Why:* the next floor loads during the descent, and a level test that counts placed pickups stays exact.
+
+## 2026-12-15: A pulse's late jitter rays belong to that pulse
+
+- **Decision:** `PulseTag` traces a hit to the latest scan while the scan's emitter is still active, not only for range / wave speed seconds. *Why:* with a short ray budget the jitter queue outlasts the wave, and a late jitter hit drew a second full-body outline (the flaky `test_drifter`). *Alternative:* a longer fixed window (would merge two quick pulses).

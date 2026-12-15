@@ -64,6 +64,7 @@ Signals are past tense, declared with `@warning_ignore("unused_signal")`, emitte
 | `player` | `Player` | Everyone who needs the player (`Player.GROUP`) |
 | `enemy` | Every enemy | Pulse, sweep, gun, EMP, director |
 | `disguised` | A Mimic while it is disguised (it **leaves** `enemy` at the same time) | Agent 2. Lidar and gun then treat it as world: white points, no blip, no tag, no damage. Nobody else needs to change. |
+| `pulse_absorber` | A Sponge (it stays in `enemy` too) | `PulseEmitter` and `PassiveSweep`: a loud pulse's or the sweep's ray stops on it and writes no point; the pulse calls `on_pulse_absorbed` instead of `on_pulse_hit`. A silent scan (the Floodlight: light) and the focus beam treat it as a plain enemy. |
 | `point_cloud` | `PointCloud` | Anything that writes points |
 | `pulse_emitter` | `PulseEmitter` | HUDs, power-ups |
 | `passive_sweep` | `PassiveSweep` | HUDs |
@@ -89,6 +90,7 @@ On enemies (Agent 2 implements, the caller owns the call site):
 | --- | --- | --- |
 | `on_pulse_hit(world_pos: Vector3, origin: Vector3)` | `PulseEmitter` (Agent 1) | A pulse ray hit it |
 | `on_pulse_hit_untagged(world_pos: Vector3, origin: Vector3)` | `PulseEmitter` (Agent 1) | A pulse hit it before that player's `tag_after_pulses`: react, don't tag |
+| `on_pulse_absorbed(world_pos: Vector3, origin: Vector3)` | `PulseEmitter` (Agent 1) | A loud pulse ray stopped on a `pulse_absorber` (no point drawn) |
 | `on_sweep_hit(origin: Vector3)` | `PassiveSweep` (Agent 1) | The sweep painted it |
 | `on_focus_hit(world_pos: Vector3, origin: Vector3)` | `FocusBeam` (Agent 1, new) | The focus beam is on it (each tick) |
 | `on_emp(origin: Vector3)` | `PowerUps` (Agent 3) | An EMP went off in range |
@@ -110,7 +112,7 @@ On enemies (Agent 2 implements, the caller owns the call site):
   for `<type>.search_s`, then `IDLE`. Music or audio may read `state` (no signal; poll at most per frame).
 
 Every enemy also exposes `enemy_type: StringName` (`&"drifter"`, `&"stalker"`, `&"mimic"`,
-`&"listener"`) and `display_name: String`. The focus beam shows them, and the music uses
+`&"listener"`, `&"swarm"`, `&"sponge"`) and `display_name: String`. The focus beam shows them, and the music uses
 `enemy_type` to find a close Stalker.
 
 **Scanner power (WARDEN-7 heat).** Agent 3 owns heat; Agent 1 owns `PulseEmitter`. **Scanner power is per player:**
