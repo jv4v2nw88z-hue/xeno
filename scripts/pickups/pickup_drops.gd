@@ -14,6 +14,8 @@ extends Node3D
 ##   kill drops lie on the floor at once. A drop draws its case once, like a pulse hit, so a kill
 ##   in the dark shows what it left behind.
 ## When the run enters another floor it goes quiet again.
+## Heat (HeatRules): the spawn fill and kill-drop chances are scaled by the heat level's
+## drop_chance_mult (1.0 at heat 0). The pity rule still guarantees a drop.
 ## Tuning: data/drops.json.
 
 ## A kill dropped `pickup` (tests, debug).
@@ -28,6 +30,8 @@ const MEDKIT_ID: String = "medkit"
 const FLOOR_BAND_FRACTION: float = 0.5
 const RUN_FILE: String = "run"
 const FLOOR_HEIGHT_KEY: String = "floor_transition.floor_height_m"
+## The heat modifier on drop chances (data/heat.json).
+const HEAT_DROP_KEY: String = "drop_chance_mult"
 
 ## The floor this belongs to (FloorLevel.floor_id); "" wakes only on go_live().
 @export var floor_id: String = ""
@@ -59,7 +63,7 @@ var _scenes: Dictionary[String, PackedScene] = {}
 
 func _ready() -> void:
 	enabled = Data.flag(DATA_FILE, "enabled")
-	fill_chance = Data.num(DATA_FILE, "spawn_fill.chance")
+	fill_chance = Data.num(DATA_FILE, "spawn_fill.chance") * HeatRules.mult(HEAT_DROP_KEY)
 	fill_weights = Data.section(DATA_FILE, "spawn_fill.weights")
 	kill_chances = Data.section(DATA_FILE, "kill_drops.chance")
 	kill_weights = Data.section(DATA_FILE, "kill_drops.weights")
@@ -111,7 +115,7 @@ func alive_drops() -> int:
 ## The chance that a kill of `type` drops something (before the pity rule).
 func chance_for(type: StringName) -> float:
 	var key: String = String(type)
-	return float(kill_chances.get(key, kill_chances.get(DEFAULT_CHANCE_KEY, 0.0)))
+	return float(kill_chances.get(key, kill_chances.get(DEFAULT_CHANCE_KEY, 0.0))) * HeatRules.mult(HEAT_DROP_KEY)
 
 
 ## Kill-drop weights for the player as they are now: the medkit likelier when they are hurt.

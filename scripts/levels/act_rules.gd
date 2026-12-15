@@ -12,6 +12,9 @@ extends RefCounted
 ## The act in play (current_act) follows the floor: RunScene calls enter_floor() when a floor is
 ## loaded, and at the start of a descent, so the next floor's placed enemies spawn with its act's
 ## numbers. Outside a run (test scenes) it stays at act 1, whose multipliers are 1 and bonus 0.
+## Heat (HeatRules, data/heat.json): num() and integer() also apply the heat level in play to the
+## keys in HEAT_KEYS (num multiplies, integer adds), so a heat level's harder enemies and director
+## reach every reader of the act's step. At heat 0 (the default, and every test) nothing changes.
 ## Engine-light: static functions on data, no nodes.
 
 const DATA_FILE: String = "levels"
@@ -22,6 +25,9 @@ const FLOORS_SECTION: String = "floors"
 const FIRST_ACT: int = 1
 ## Keys of a data section that start with this are notes, not entries.
 const DOC_PREFIX: String = "_"
+## Act keys that the heat level scales too (HeatRules.mult / HeatRules.bonus of the same key).
+const HEAT_KEYS: Array[String] = ["enemy_health_mult", "enemy_speed_mult", "director_pressure_mult",
+	"director_max_alive_bonus"]
 
 ## The act of the floor the player is on (or walking down to).
 static var current_act: int = FIRST_ACT
@@ -43,13 +49,16 @@ static func act_of(floor_id: String) -> int:
 	return Data.integer(DATA_FILE, FLOOR_KEY % floor_id + "act")
 
 
-## A number of acts.<act> (act < 1 = the act in play).
+## A number of acts.<act> (act < 1 = the act in play), times the heat level's multiplier for HEAT_KEYS.
 static func num(key: String, act: int = 0) -> float:
-	return Data.num(DATA_FILE, ACT_KEY % _act(act) + key)
+	var value: float = Data.num(DATA_FILE, ACT_KEY % _act(act) + key)
+	return value * HeatRules.mult(key) if HEAT_KEYS.has(key) else value
 
 
+## An integer of acts.<act>, plus the heat level's bonus for HEAT_KEYS.
 static func integer(key: String, act: int = 0) -> int:
-	return Data.integer(DATA_FILE, ACT_KEY % _act(act) + key)
+	var value: int = Data.integer(DATA_FILE, ACT_KEY % _act(act) + key)
+	return value + HeatRules.bonus(key) if HEAT_KEYS.has(key) else value
 
 
 static func display_name(act: int = 0) -> String:

@@ -1,0 +1,43 @@
+{
+  "_doc": "The run's endings (docs/07-story-world.md 'Ending'): after the run's last floor (the Act 4 boss) the player reaches the core and picks one (EndingScreen). Each ending: display_name (the choice and the run summary), choice (one line under the choice), lines (the ending text, shown one screen at a time), data_bonus (salvaged data added on top of the run's when this ending is reached), unlock ('' = always open; 'all_characters_cleared' = once a run has been cleared with every character in data/characters.json, standing in for 'all four characters' arcs are done'). Order of the choices = order of the keys in 'order'. EVERY name, line and number here is a PLACEHOLDER for Brian to write.",
+  "_placeholder": ["title", "prompt", "locked_text", "continue_text", "endings", "order"],
+  "title": "THE CORE (placeholder)",
+  "prompt": "The cavern answers every pulse. Choose. (placeholder)",
+  "locked_text": "??? : finish a run with every character to open this (placeholder)",
+  "continue_text": "E / Enter: continue",
+  "choose_text": "Up / down: choose      E / Enter: confirm",
+  "order": ["seal", "pulse", "third"],
+  "endings": {
+    "seal": {
+      "display_name": "SEALED IN THE DARK (placeholder)",
+      "choice": "Switch off every scanner and seal the cavern. (placeholder)",
+      "lines": [
+        "WARDEN-7 powers down the last scanner. (placeholder)",
+        "Without the pulses, the things below go quiet. (placeholder)",
+        "Kestrel Station stays dark. Nobody is coming. (placeholder)"
+      ],
+      "data_bonus": 50,
+      "unlock": ""
+    },
+    "pulse": {
+      "display_name": "THE GIANT PULSE (placeholder)",
+      "choice": "Send the giant pulse: rescue hears it, and so does everything else. (placeholder)",
+      "lines": [
+        "The pulse goes up through every floor at once. (placeholder)",
+        "Far above, a rescue beacon answers. (placeholder)",
+        "Far below, something larger answers too. (placeholder)"
+      ],
+      "data_bonus": 50,
+      "unlock": ""
+    },
+    "third": {
+      "display_name": "THE THIRD WAY (placeholder)",
+      "choice": "The ending that needs all four arcs: unwritten. (placeholder)",
+      "lines": [
+        "This ending is not written yet. (placeholder)"
+      ],
+      "data_bonus": 100,
+      "unlock": "all_characters_cleared"
+    }
+  }
+}

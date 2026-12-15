@@ -79,6 +79,18 @@ func floats(file: String, path: String) -> PackedFloat32Array:
 	return out
 
 
+## An array of strings, e.g. data/endings.json "order".
+func texts(file: String, path: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var value: Variant = _find(file, path, true)
+	if value is Array:
+		for item: Variant in value:
+			out.append(str(item))
+	else:
+		_type_error(file, path, "an array of strings", value)
+	return out
+
+
 func section(file: String, path: String) -> Dictionary:
 	var value: Variant = _find(file, path, true)
 	if value is Dictionary:

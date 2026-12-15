@@ -174,7 +174,11 @@ Contracts: `docs/contracts.md`.
 - [ ] The Deep's burrow hides it from the lidar too (no points while under, only its trail); check the trail reads well
 - [ ] Act names, objectives, wording and difficulty numbers for Acts 2 to 4 are placeholders (marked `placeholder: true`)
 - [ ] The cavern uses the station room kit; it needs organic rooms
-- [ ] Endings after Act 4 (today the run summary just says RUN CLEARED)
+- [x] Endings after Act 4: a choice at the core (two open, a locked third), placeholder lines, then the run ends as cleared with credit (`test_run_ending`, agent/endings-heat)
+- [x] Heat levels 0 to 5, picked in the hub with up / down, placeholder modifiers in `data/heat.json` (`test_core_heat`, agent/endings-heat)
+- [ ] Write the endings (lines, the third ending and its real unlock) and the real heat list; all placeholder
+- [ ] Ending art or a scene at the core instead of a text screen
+- [ ] The hub rework places the heat selector (today the hook in `hub_screen.gd`)
 - [x] Point cloud on a floor change: the old floor's points fade out in the shader (`PointCloud.fade_out_before`), no clear() needed
 - [x] Stairs between floors: stairwell rooms, floors 01-03 end at a down staircase and 02-03 begin at arrival stairs (`test_level_rooms`, `test_level_floor`)
 - [x] The descent: next floor stacked below, the player walks down (step bob, lean), stairwells painted, old floor fades and is freed, then `floor_entered` (`test_run_floor`)
@@ -223,4 +227,6 @@ Contracts: `docs/contracts.md`.
 - [ ] `live_count()` still counts faded-out points until they expire (debug HUD only)
 - [x] **Flaky on Linux:** `test_drifter` "the pulse draws its whole body once": a late jitter ray from the same pulse drew a second outline; fixed in `PulseTag` (2026-12-15)
 - [x] **Flaky:** `test_run_floor` (a random upgrade pick paused the descent) and `test_level_rooms` (the navigation map joined a room late under load); fixed in the tests (2026-12-15)
-- [ ] **Rare under `-j 4`:** a test that passed can end with "ObjectDB instances leaked at exit" (seen once in 6 full suites, `test_lidar_sensor_hud`; did not repeat in 24 more runs). Probably audio still draining at quit (`XenoTestScene._stop_audio`)
+- [x] **Rare exit leak** ("ObjectDB instances leaked at exit"): a Drifter could start a new moan while `XenoTestScene._stop_audio` drained; it now disables the tree first (agent/endings-heat). This was the last `test_drifter` flake
+- [ ] **Rare engine crash at quit** (about 1 run in 500 under 8 runs at once, never seen in a normal suite run): "The caller thread can't call the function `propagate_notification()` on /root", then signal 11, exit 134. All checks have passed by then, and it also hits a run whose scene failed to load, so it is Godot 4.8's shutdown, not a test. Rerun the scene; report upstream if it shows up more (agent/endings-heat)
+- [ ] **`test_grey_box` under load:** "the navigation mesh links room A to room B (0 path points)" failed once in about 10 suite runs at `-j 4`; the navigation map probably hadn't synced yet (see contracts: wait for `map_changed`)

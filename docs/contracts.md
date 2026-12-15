@@ -199,6 +199,16 @@ own space, one floor height tall. Abilities are once per room: no timer (`abilit
 `default_bus_layout.tres`: **Master**, and under it **Music**, **SFX**, **Enemies**, **Ambience**. Set
 `bus` on every `AudioStreamPlayer`/`AudioStreamPlayer3D`: enemy voices and steps on `Enemies`, music on
 `Music`, room tone on `Ambience`, everything else on `SFX`. The pause menu's sliders set these buses.
+**Endings** (agent/endings-heat, 2026-12-15, all placeholder):
+- When the run's last floor (Act 4's, `next` empty) completes, RunScene no longer ends the run at once. It removes director-spawned enemies, disables the `Director`, sets `Player.descending = true` (no control, untouchable) and opens its `EndingScreen` child (`scripts/ui/ending_screen.gd`, CanvasLayer 6), then emits its own signal `ending_started`. It hangs on `floor_completed` of the last floor, so a real Act 4 boss floor (`BossFloor`) that emits `floor_completed` gets the ending with no change to the fight.
+- `EndingScreen`: `open()`, `is_open()`, `available()`, `choose(id) -> bool`, `advance()`, `finish()`; signals `ending_chosen(id)`, `finished(id)`. Up / down picks, interact (E / Enter) confirms and reads on. Static `is_unlocked(id)`: unlock `""` is always open; `all_characters_cleared` needs a cleared run with every other character in `data/characters.json`.
+- `GameState.end_run(cleared := false, ending_id := "")`. A cleared run adds 1 to meta `wins`, records `best_heat`, adds the character to `cleared_characters` and the ending to `endings_seen`, and adds the ending's `data_bonus`. The summary gains `ending`, `ending_bonus`, `heat`, `heat_bonus`. `GameState.has_seen_ending(id)`.
+- With the `ActClearedScreen` (agent/bosses-2-4): on the last floor its banner shows when the final boss dies, then the boss floor's `floor_completed` opens the ending; no ACT CLEARED card is shown after Act 4.
+
+**Heat levels** (agent/endings-heat, 2026-12-15, all placeholder):
+- `GameState.heat_level: int` (0 = no heat; not saved, kept for the session). `HeatRules` (`scripts/core/heat_rules.gd`, static): `levels()`, `max_level()`, `level()`, `set_level(v)`, `step(by)`, `mult(key, at_level := -1)` (1.0 when missing), `bonus(key, at_level := -1)` (0 when missing), `data_mult()`, `display_name()`, `describe()`.
+- Where it applies: `ActRules.num` / `integer` fold in `enemy_health_mult`, `enemy_speed_mult`, `director_pressure_mult` and `director_max_alive_bonus` (`ActRules.HEAT_KEYS`); `PickupDrops` scales its fill and kill-drop chances by `drop_chance_mult`; `GameState.end_run` banks data x `data_mult()`.
+- Hub hook (for the hub rework to move anywhere): `HubScreen.select_heat(step) -> int`, `heat_text()`, a Label named `Heat`; up / down (`move_up` / `move_down`, arrows) step the level.
 
 ## Data files
 
@@ -217,6 +227,8 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/levels.json` | Agent 4 (new file) | Objective and interact numbers, floor list (`act`, `floor`, `next`, `placeholder`), `acts` (name, difficulty multipliers, boss stub) read through `ActRules` |
 | `data/run.json` | Agent 5 | |
 | `data/mods.json` | Agent 8 | Upgrade picks (`picks`), story upgrades (`story`), one entry per upgrade (`mods`) with its levels |
+| `data/heat.json` | agent/endings-heat (new file) | Heat levels: per level `display_name`, `data_bonus`, `modifiers`; `modifier_names` for the hub |
+| `data/endings.json` | agent/endings-heat (new file) | Ending screen wording, `order`, per ending `title`, `lines`, `unlock`, `data_bonus` |
 | `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
 
 Every number lives in data and is read through `Data`. Constants that are not tuning are named

@@ -2,10 +2,12 @@ class_name RunSummary
 extends CanvasLayer
 ## End-of-run screen (docs/02-core-loop.md: die -> the run ends -> back to the hub, keep data,
 ## lose the build). Shows summary_delay_s after Events.run_ended, over a dark backdrop: time,
-## kills, pulses, pickups, damage, data salvaged and banked. Then "restart" (R / Back) returns to
-## the hub (GameState.return_to_hub). Tuning: data/run.json.
+## kills, pulses, pickups, damage, data salvaged and banked, the ending picked at the core (a cleared
+## run, data/endings.json) and the heat level's data bonus (data/heat.json). Then "restart" (R / Back)
+## returns to the hub (GameState.return_to_hub). Tuning: data/run.json.
 
 const RUN_FILE: String = "run"
+const ENDINGS_FILE: String = "endings"
 const FONT_SIZE: int = 26
 const TITLE_SIZE: int = 44
 const BACKDROP: Color = Color(0.0, 0.0, 0.0, 0.82)
@@ -62,9 +64,27 @@ static func summary_text(summary: Dictionary) -> String:
 		"DATA SALVAGED +%d   (KEPT: %d BANKED)" % [summary["data"], summary["data_banked"]],
 		"ALL 4 ACTS CLEARED (Acts 2 to 4 and their bosses are placeholders)" if cleared
 			else "BUILD LOST IN ACT %d: %s" % [ActRules.current_act, ActRules.display_name()],
+		ending_line(summary),
+		heat_line(summary),
 		"",
 		"R / Back: return to the hub",
 	])
+
+
+## "ENDING: SEALED IN THE DARK   +50 DATA", or "" without an ending.
+static func ending_line(summary: Dictionary) -> String:
+	var id: String = summary.get("ending", "")
+	if id.is_empty():
+		return ""
+	return "ENDING: %s   +%d DATA" % [Data.text(ENDINGS_FILE, "endings.%s.display_name" % id), int(summary.get("ending_bonus", 0))]
+
+
+## "HEAT 2 (placeholder)   +12 DATA", or "" at no heat.
+static func heat_line(summary: Dictionary) -> String:
+	var heat: int = summary.get("heat", 0)
+	if heat <= 0:
+		return ""
+	return "%s   +%d DATA" % [HeatRules.display_name(heat), int(summary.get("heat_bonus", 0))]
 
 
 func _on_run_ended(summary: Dictionary) -> void:

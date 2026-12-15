@@ -674,3 +674,19 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   tags are a new `keepsake` pickup put on Pump halls 2's farthest empty pickup spawn until found.
   `_unlock_all_for_playtest: true` keeps all four open so the playtest can try them. *Alternatives:*
   keep unlocks in `meta.json`; show locked characters greyed out in the hub.
+
+## 2026-12-15: Endings after Act 4 (agent/endings-heat, the user's "placeholders everywhere" request)
+
+- **Decision:** clearing the run's last floor opens a choice at the core instead of ending the run: the two endings from `docs/07-story-world.md` (SEAL IT, SEND THE PULSE) and a third, shown locked until a run has been cleared with every other character. Picking one shows three placeholder lines, then the run ends as cleared with that ending, back to the run summary and the hub. Each ending adds salvaged data (50, the third 100) and is saved in `endings_seen`; the meta save also counts `wins` and the characters a run was cleared with. *Why:* the story doc names two endings and an unlock for the third; a choice is the simplest thing that plays both. *Alternatives:* the ending follows from what you did in the run (no choice); one fixed ending until the story is written.
+- **Hooked on the last floor's `floor_completed`, not on a boss signal.** *Why:* agent/bosses-2-4 owns the Act 4 boss, and a `BossFloor` already emits `floor_completed` when its boss dies, so the ending needs no change to the fight. *Alternative:* listen for the final boss's `defeated` (ties the ending to one boss scene).
+- **Placeholder unlock for the third ending:** a cleared run with each of the other characters. The doc says "once all four characters' arcs are done", which needs story beats that don't exist yet.
+
+## 2026-12-15: Heat levels, fixed placeholder levels (agent/endings-heat)
+
+- **Decision:** heat 0 to 5, picked in the hub with up / down before a run, in `data/heat.json`. Each level lists its full set of modifiers: enemy health (x1.15, then x1.3), director pressure (x1.2, x1.35), fewer drops (x0.7, x0.5), enemy speed (x1.1) and two more enemies alive at heat 5. The reward is more salvaged data: +10 % up to +75 %. The modifiers ride on the existing act difficulty step (`ActRules`) and `PickupDrops`, so no enemy or director code changed. *Why:* the progression doc says "optional modifiers for harder runs and better rewards" and leaves the list open; fixed levels are one key to pick and easy to test. *Alternatives:* Hades-style modifiers picked one by one (see `docs/open-questions.md`); heat as a multiplier on everything.
+- **Heat is kept for the session, not saved.** The meta save only records `best_heat` on a cleared run. *Why:* a new session starting at no heat is the safe default for a playtest. *Alternative:* save the last heat in `settings.json`.
+
+## 2026-12-15: The flaky Drifter test was a sound at exit
+
+- **Decision:** `XenoTestScene._stop_audio` now disables the whole tree before it stops the sounds, and stops every player again in each drain round. *Why:* in 1,000 runs with random timing and seeds, `test_drifter`'s checks never failed; the failures were "2 ObjectDB instances were leaked at exit" (the Drifter's moan playback). A Drifter's voice could start a new moan during the three drain frames, after its player was stopped, and the quit leaked it. The same leak hit other scenes with sound (`test_hud_minimap`, `test_passive_sweep`). *Alternatives:* a longer drain (slower, still racy); freeing the scene before quitting.
+

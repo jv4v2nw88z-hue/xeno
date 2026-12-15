@@ -144,3 +144,13 @@ date and reason.
       midpoint? Should Okafor's dog tags be on a fixed floor (Pump halls 2 today), on a random floor, or only with
       his body as a story beat? Should the hub show locked characters (with what unlocks them) or hide them
       (hidden today)?
+
+## Found with endings and heat (agent/endings-heat)
+
+- [ ] **Heat as fixed levels or a menu of modifiers.** Placeholder: six fixed levels (`data/heat.json`). Hades lets you pick each modifier and its rank. Which fits Xeno?
+- [ ] **Which modifiers.** Today only enemy health and speed, director pressure and cap, and drop rates. Should heat also cut ammo, battery or pulse range, or add enemy types early?
+- [ ] **Heat reward.** Placeholder: more salvaged data (+10 % to +75 %). Should it also unlock things, like Hades' bounties?
+- [ ] **Should the heat level be saved** between sessions? Today it starts at 0 every session.
+- [ ] **The endings.** A choice at the core today (SEAL IT, SEND THE PULSE, a locked third). Should the ending follow from what you did instead? What is the third ending, and what really unlocks it?
+- [ ] **What a win gives.** Placeholder: each ending adds salvaged data once per run. Should a first-time ending give more?
+
