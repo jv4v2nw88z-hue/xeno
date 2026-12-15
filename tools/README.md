@@ -6,7 +6,9 @@ Helper scripts that are not part of the game: the headless test runner, the stre
 | --- | --- |
 | `run_tests.ps1` | Runs every `scenes/tests/test_*.tscn` headless; exit code = failed scenes |
 | `run_stress_test.ps1` | Windowed 200,000-point stress test at 1080p; writes `docs/stress-test-latest.md` |
-| `gen_sfx.py` | Regenerates the placeholder sounds in `assets/audio/sfx/` (`python tools/gen_sfx.py`, needs numpy). Synthesized, no samples |
+| `run_tests.sh` | Linux/macOS twin of `run_tests.ps1` (`tools/run_tests.sh [test_name]`, Godot on PATH or `$GODOT`) |
+| `gen_sfx.py` | Regenerates the placeholder sounds in `assets/audio/sfx/` (`python tools/gen_sfx.py`, needs numpy). Synthesized, no samples. Run `gen_horror_sfx.py` after it |
+| `gen_horror_sfx.py` | The horror sound pass (`python tools/gen_horror_sfx.py`, needs numpy and scipy): deep ping, wet footsteps, moans, groans, drips, room tone, deeper drone, and every other `gen_sfx.py` sound pitched down and darkened. Synthesized, no samples |
 | `gen_grey_box_01.py` | Regenerates `scenes/levels/grey_box_01.tscn` (`python tools/gen_grey_box_01.py scenes/levels/grey_box_01.tscn`) |
 | `blender/build_pump_hall_props.py` | Builds the kit props in Blender (or the `bpy` module) from `gen_kit.py`'s parts and exports a checked `.glb` each (`--all --export-dir build/props`); see `docs/11-asset-pipeline.md` |
 | `glb_to_mesh.gd` | Turns those `.glb` files into text meshes in `assets/models/props/` (`godot --headless --path . -s tools/glb_to_mesh.gd -- build/props assets/models/props`); `gen_kit.py` then draws them. `-- --swaps tools/model_swaps.json` fits downloaded models (CC0 packs) to kit pieces instead |

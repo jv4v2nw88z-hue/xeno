@@ -2,7 +2,8 @@ class_name PulseAudio
 extends Node
 ## Sound for a PulseEmitter (its parent): the sonar ping when a pulse starts, and an echo from each
 ## wall sector it reaches, played in 3D at that wall after the round-trip delay
-## (docs/08-art-audio.md). The ping is the player's own device, so it is not positional.
+## (docs/08-art-audio.md). The ping is the player's own device, so it is not positional. Both are
+## deep and long (tools/gen_horror_sfx.py); the room around them is the SFX bus reverb.
 ## Tuning: data/audio.json (ping_*, echo_*); echo timing in data/pulse.json (echo_*).
 
 const DATA_FILE: String = "audio"
@@ -29,6 +30,8 @@ func _ready() -> void:
 	_ping.name = "Ping"
 	_ping.stream = PING
 	_ping.volume_db = Data.num(DATA_FILE, "ping_volume_db")
+	# The ping has a long echoing tail; a new pulse starts over it instead of cutting it off.
+	_ping.max_polyphony = Data.integer(DATA_FILE, "ping_voices")
 	_ping.bus = SFX_BUS
 	add_child(_ping)
 	var voices: int = Data.integer(DATA_FILE, "echo_voices")
