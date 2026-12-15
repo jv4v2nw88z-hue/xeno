@@ -1,6 +1,6 @@
 {
   "_doc": "Pulse tuning. The first nine keys are the design's starting values (docs/03-lidar-system.md). The rest are prototype engineering knobs for the raycast ring and the passive sweep; see docs/decisions.md.",
-  "_placeholder": ["ghost_lifetime_s", "focus_beam.cone_deg", "focus_beam.range_m", "focus_beam.rays_per_frame", "focus_beam.battery_per_s_pct", "focus_beam.min_battery_pct", "focus_beam.dot_lifetime_s", "focus_beam.enemy_dot_lifetime_s", "focus_beam.identify_linger_s", "focus_beam.noise_radius_m"],
+  "_placeholder": ["ghost_lifetime_s", "focus_beam.cone_deg", "focus_beam.range_m", "focus_beam.rays_per_frame", "focus_beam.battery_per_s_pct", "focus_beam.min_battery_pct", "focus_beam.dot_lifetime_s", "focus_beam.enemy_dot_lifetime_s", "focus_beam.identify_linger_s", "focus_beam.noise_radius_m", "battery_regen_enabled", "battery_regen_cap_pct", "ricochet_rays_per_frame"],
   "range_m": 30.0,
   "wave_speed_mps": 25.0,
   "cooldown_s": 3.0,
@@ -13,6 +13,9 @@
 
   "battery_max_pct": 100.0,
   "prototype_battery_regen_pct_per_s": 1.5,
+  "battery_regen_enabled": true,
+  "battery_regen_cap_pct": 100.0,
+  "ricochet_rays_per_frame": 120,
   "angle_bins": 180,
   "ray_heights_m": [0.3, 0.9, 1.5],
   "height_jitter_m": 0.25,

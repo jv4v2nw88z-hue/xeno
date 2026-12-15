@@ -154,3 +154,13 @@ date and reason.
 - [ ] **The endings.** A choice at the core today (SEAL IT, SEND THE PULSE, a locked third). Should the ending follow from what you did instead? What is the third ending, and what really unlocks it?
 - [ ] **What a win gives.** Placeholder: each ending adds salvaged data once per run. Should a first-time ending give more?
 
+## Found with the gameplay gaps (2026-12-15, agent/gameplay-gaps)
+
+- [ ] **What the safe room gives.** Built: heal to 60 %, one magazine, battery to 60 %, heat vented, and the
+      pick, once per floor. Too generous? Should it offer crafting or buying batteries (`03-lidar-system.md`)?
+- [ ] **Battery regen or pickups only.** Regen is still on (1.5 %/s); `battery_regen_enabled: false` makes it
+      pickups only, `battery_regen_cap_pct` caps it. Which does the playtest want?
+- [ ] **Story grant choices.** Placeholder: Pump halls boss gives ghost trail, Crew quarters 3 heatmap, Survey
+      labs 3 ricochet. Which upgrades should the story give, and on which floors?
+- [ ] **Heatmap colour and reach.** Orange (`view.json heat_color`), 3 / 5 / 8 m. Does it give too much away?
+- [ ] **Ricochet noise.** Bounce rays make no extra noise and tag enemies like normal hits. Should they?

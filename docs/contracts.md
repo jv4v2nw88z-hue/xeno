@@ -177,6 +177,14 @@ the player there. The interact point reads the `interact` input itself and emits
 - `ActClearedScreen` (`scripts/ui/act_cleared_screen.gd`), added by `RunScene._ready`: listens to `Events.enemy_killed` (a `Boss`: banner), `Events.floor_transition_started` (two different acts: card) and `Events.floor_entered` (the card fades). Text and timings: `data/levels.json act_screen`.
 - Tuning: `data/enemies.json` `boss_act1` (all placeholder). Health bar: `scripts/ui/boss_health_bar.gd`, a child of the boss scene.
 
+**Gameplay gaps** (agent/gameplay-gaps, 2026-12-15, all placeholder):
+- `PointCloud.PointType.HEAT` (5) and `PointCloud.add_heat_point(pos, heat 0..1, lifetime)`: a wall dot tinted towards `view.json heat_color` (custom z = 5 + heat * 0.45; `is_type` still matches 5).
+- `PulseEmitter` fields set by `RunUpgrades.apply()`: `ricochet_bounces`, `ricochet_range_mult` (reflected rays off walls, travelling with the wave; budget `pulse.json ricochet_rays_per_frame`) and `heatmap_radius_m` (wall dots within it of an enemy at pulse start are HEAT points). `bounce_rays`, `heat_points`, `open_bounce_count()`, `heat_at(pos)` for tests.
+- Battery regen: `pulse.json battery_regen_enabled` (false = pickups only) and `battery_regen_cap_pct` (regen stops there; pickups still fill to max).
+- `GhostTrail` (`scripts/progression/ghost_trail.gd`, child of `RunUpgrades`): on `Events.enemy_tagged` drops GHOST dots at the enemy's feet.
+- `UpgradeListHud` (`scripts/ui/upgrade_list.gd`, CanvasLayer 6, child of `RunUpgrades`): `show_build(levels, story)` on every `apply()`; layout `mods.json hud_list`.
+- `SafeRoomRest` (`scripts/progression/safe_room_rest.gd`, child `SafeRoom` of `RunUpgrades`, tuning `data/safe_room.json`): hooks `body_entered` on every `Area3D` in group `safe_room` under the run scene (again on each `floor_entered`). The first entry per zone and floor lights the room (a silent free pulse), heals, adds reserve, tops up battery, vents heat, shows a banner and calls `RunUpgrades.claim_pick_now()` (opens a pick that would fall due when this floor completes, and rolls the next one, so none opens after the stairs). It touches no floor or RunScene code.
+
 ## Input actions
 
 `move_left/right/up/down`, `aim_left/right/up/down` (right stick), `fire` (LMB), `pulse` (Space),
@@ -226,7 +234,8 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/feedback.json` | Agent 3 (new file) | Hit-stop, shake strengths, damage-direction indicator |
 | `data/levels.json` | Agent 4 (new file) | Objective and interact numbers, floor list (`act`, `floor`, `next`, `placeholder`), `acts` (name, difficulty multipliers, boss stub) read through `ActRules` |
 | `data/run.json` | Agent 5 | |
-| `data/mods.json` | Agent 8 | Upgrade picks (`picks`), story upgrades (`story`), one entry per upgrade (`mods`) with its levels |
+| `data/mods.json` | Agent 8 | Upgrade picks (`picks`), story upgrades (`story`), one entry per upgrade (`mods`) with its levels, HUD list (`hud_list`) |
+| `data/safe_room.json` | Agent 8 (new file) | The safe room rest (`SafeRoomRest`) |
 | `data/heat.json` | agent/endings-heat (new file) | Heat levels: per level `display_name`, `data_bonus`, `modifiers`; `modifier_names` for the hub |
 | `data/endings.json` | agent/endings-heat (new file) | Ending screen wording, `order`, per ending `title`, `lines`, `unlock`, `data_bonus` |
 | `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
@@ -266,7 +275,7 @@ Anyone may read anything. Edit only what you own.
 | 3 Player, combat, audio | `scripts/player/` (not the camera), `scenes/player/`, `scripts/pickups/`, `scenes/pickups/`, `scripts/audio/`, `assets/audio/`, `scripts/ui/player_hud.gd`, `scripts/ui/pause_*.gd`, `scenes/ui/pause_*.tscn`, `tools/gen_sfx.py`, `data/characters.json`, `data/weapons.json`, `data/pickups.json`, `data/audio.json`, `data/feedback.json`, `test_player_*`, `docs/agents/3-player.md` |
 | 4 Levels and assets | `scenes/levels/`, `scripts/levels/`, `assets/models/`, `assets/textures/`, `assets/materials/`, `tools/gen_*.py` (not `gen_sfx.py`), `tools/blender/`, `data/levels.json`, `test_level_*`, `docs/agents/4-levels.md` |
 | 5 Integration | `project.godot`, `default_bus_layout.tres`, `scripts/core/`, `CLAUDE.md`, `docs/` (except the other agents' logs), `tools/run_tests.ps1`, `tools/run_stress_test.ps1`, `scenes/run/`, `scenes/hub/`, `scripts/ui/hub_screen.gd`, `scripts/ui/run_summary.gd`, `scripts/ui/debug_hud.gd`, `scripts/tests/xeno_test_scene.gd`, the shape of every `data/*.json` |
-| 8 Power-ups and upgrades | `scripts/progression/`, `scripts/ui/upgrade_pick.gd`, `data/mods.json`, `test_upgrades_*`, `docs/agents/8-powerups.md` |
+| 8 Power-ups and upgrades | `scripts/progression/`, `scripts/ui/upgrade_pick.gd`, `scripts/ui/upgrade_list.gd`, `data/mods.json`, `data/safe_room.json`, `test_upgrades_*`, `docs/agents/8-powerups.md` |
 | 9 Act 1 boss | `scripts/enemies/boss*.gd`, `scenes/enemies/boss_*.tscn`, `scripts/levels/boss_floor.gd`, `scripts/ui/boss_health_bar.gd`, `tools/gen_pump_halls_boss.py`, `scenes/levels/pump_halls_boss.tscn`, `data/enemies.json` `boss_act1`, `test_boss_*`, `docs/agents/9-boss.md` |
 | 10 Bosses for Acts 2 to 4 | `data/enemies.json` `boss_act2`..`boss_act4`, `scenes/enemies/boss_act2..4.tscn`, `scripts/enemies/boss_hazard.gd`, `scripts/ui/act_cleared_screen.gd`, `data/levels.json act_screen`, `test_boss_acts.gd`, `test_act_cleared_screen`, `docs/agents/10-bosses-2-4.md` (shares `boss.gd` and `boss_floor.gd` with Agent 9) |
 

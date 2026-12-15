@@ -8,8 +8,13 @@ extends MultiMeshInstance3D
 ## Never loop over the buffer per frame in GDScript (CLAUDE.md rule 3).
 
 ## GHOST: a last-seen marker (LastSeenGhosts), dim and hollow. DOOR: a body in group "door"
-## (LockedExit), amber dashes, so an exit reads as a door and not as wall.
-enum PointType { WALL = 0, ENEMY = 1, PICKUP = 2, GHOST = 3, DOOR = 4 }
+## (LockedExit), amber dashes, so an exit reads as a door and not as wall. HEAT: a wall dot near an
+## enemy (the heatmap upgrade, add_heat_point), its warmth stored in the type's fraction.
+enum PointType { WALL = 0, ENEMY = 1, PICKUP = 2, GHOST = 3, DOOR = 4, HEAT = 5 }
+
+## A HEAT point stores HEAT + heat x HEAT_SPAN in its type slot (heat 0..1), inside the shader's
+## +-0.5 type window (shaders/point_common.gdshaderinc TYPE_HEAT, HEAT_SPAN).
+const HEAT_SPAN: float = 0.45
 
 ## Bodies in this group are painted as DOOR points instead of WALL (LockedExit.GROUP).
 const DOOR_GROUP: StringName = &"door"
@@ -29,7 +34,7 @@ const BATCH_COMPACT_THRESHOLD: int = 4096
 ## Shader colour uniforms named like their data/view.json keys, set through SensorPalette.
 ## Shader uniforms of the floor-change fade (shaders/point_common.gdshaderinc): cutoff, start, seconds.
 const FADE_UNIFORMS: Array[StringName] = [&"fade_cutoff", &"fade_start", &"fade_s"]
-const PALETTE_UNIFORMS: Array[String] = ["wall_color_near", "wall_color_far", "enemy_color", "pickup_color", "ghost_color", "door_color"]
+const PALETTE_UNIFORMS: Array[String] = ["wall_color_near", "wall_color_far", "enemy_color", "pickup_color", "ghost_color", "door_color", "heat_color"]
 
 ## Buffer size. 0 = data/pulse.json point_buffer_size.
 @export var capacity_override: int = 0
@@ -122,6 +127,23 @@ func add_point(pos: Vector3, type: PointType, lifetime: float) -> void:
 	if record_history:
 		history_positions.append(pos)
 		history_types.append(type)
+		history_lifetimes.append(lifetime)
+	_frame_count += 1
+	_frame_expiry = maxf(_frame_expiry, _clock + lifetime)
+
+
+## Writes one HEAT point (a wall dot warmed by a nearby enemy, the heatmap upgrade): `heat` 0..1,
+## 1 = the enemy stands right there. Drawn like a wall dot, tinted towards view.json heat_color.
+func add_heat_point(pos: Vector3, heat: float, lifetime: float) -> void:
+	_mm.set_instance_transform(_cursor, Transform3D(Basis.IDENTITY, pos))
+	_mm.set_instance_custom_data(_cursor, Color(_clock, lifetime, float(PointType.HEAT) + clampf(heat, 0.0, 1.0) * HEAT_SPAN, randf()))
+	_cursor += 1
+	if _cursor >= capacity:
+		_cursor = 0
+	total_written += 1
+	if record_history:
+		history_positions.append(pos)
+		history_types.append(PointType.HEAT)
 		history_lifetimes.append(lifetime)
 	_frame_count += 1
 	_frame_expiry = maxf(_frame_expiry, _clock + lifetime)

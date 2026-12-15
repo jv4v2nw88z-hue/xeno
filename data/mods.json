@@ -1,10 +1,14 @@
 {
-  "_doc": "Scanner upgrades, the in-run build (docs/06-progression.md; the user calls them power-ups). picks: every interval_floors_min to interval_floors_max cleared floors (rolled again after each pick) the player picks one of choices offers: a new upgrade (only while fewer than max_held picked upgrades are held) or one more level of one already held. story: free upgrades the story gives when a floor is finished; they never count towards max_held, and with kept_between_runs they stay unlocked for every later run. mods: one entry per upgrade. levels[i] is level i+1: its effect keys and the text shown on the pick card. story_only: never offered as a new pick (the story gives it), but its later levels are. built: false means the effect isn't in the game yet, so it is never offered. Stat keys RunUpgrades multiplies onto the player: range_mult, wave_speed_mult, cooldown_mult, dot_lifetime_mult (the pulse) and sweep_radius_mult (the passive sweep); several upgrades with the same key multiply together. Keys in _placeholder are first guesses to playtest, not design.",
+  "_doc": "Scanner upgrades, the in-run build (docs/06-progression.md; the user calls them power-ups). picks: every interval_floors_min to interval_floors_max cleared floors (rolled again after each pick) the player picks one of choices offers: a new upgrade (only while fewer than max_held picked upgrades are held) or one more level of one already held. story: free upgrades the story gives when a floor is finished; they never count towards max_held, and with kept_between_runs they stay unlocked for every later run. mods: one entry per upgrade. levels[i] is level i+1: its effect keys and the text shown on the pick card. story_only: never offered as a new pick (the story gives it), but its later levels are. built: false means the effect isn't in the game yet, so it is never offered. ricochet sets the player's PulseEmitter bounces and bounce_range_mult, heatmap its heat_radius_m, ghost_trail drives a GhostTrail node. Stat keys RunUpgrades multiplies onto the player: range_mult, wave_speed_mult, cooldown_mult, dot_lifetime_mult (the pulse) and sweep_radius_mult (the passive sweep); several upgrades with the same key multiply together. Keys in _placeholder are first guesses to playtest, not design.",
   "_placeholder": [
     "picks.choices",
+    "hud_list",
     "story.banner_s",
     "mods.*.levels",
-    "story.grants.pump_halls_01"
+    "story.grants.pump_halls_01",
+    "story.grants.pump_halls_boss",
+    "story.grants.crew_quarters_03",
+    "story.grants.survey_labs_03"
   ],
   "picks": {
     "interval_floors_min": 2,
@@ -12,6 +16,17 @@
     "max_held": 5,
     "choices": 3,
     "allow_skip": true
+  },
+  "hud_list": {
+    "_doc": "The held upgrades on the run HUD (UpgradeListHud): right side, under the minimap. level_text takes the level number.",
+    "enabled": true,
+    "top_px": 300.0,
+    "margin_px": 24.0,
+    "font_size": 15,
+    "color": "#8cffa6",
+    "title": "UPGRADES",
+    "level_text": "LV %d",
+    "story_tag": "(STORY)"
   },
   "story": {
     "kept_between_runs": true,
@@ -21,6 +36,21 @@
         "mod": "auto_scanner",
         "title": "STORY UPGRADE",
         "text": "The restored power wakes an old survey routine in the suit. It scans around you on its own now."
+      },
+      "pump_halls_boss": {
+        "mod": "ghost_trail",
+        "title": "STORY UPGRADE",
+        "text": "PLACEHOLDER BEAT. The Foreman's tracking unit still logs every body it followed. Your scanner copies the habit."
+      },
+      "crew_quarters_03": {
+        "mod": "heatmap",
+        "title": "STORY UPGRADE",
+        "text": "PLACEHOLDER BEAT. A crew medic's body-heat survey, left running in the quarters, patches into your sensor."
+      },
+      "survey_labs_03": {
+        "mod": "ricochet",
+        "title": "STORY UPGRADE",
+        "text": "PLACEHOLDER BEAT. The labs' experimental pulse firmware: the survey team bent waves round corners to map the cavern."
       }
     }
   },
@@ -98,21 +128,33 @@
     },
     "ricochet": {
       "name": "RICOCHET",
-      "description": "Pulses bounce off walls.",
-      "built": false,
-      "levels": [ { "bounces": 1, "text": "Pulses bounce once." } ]
+      "description": "Pulses bounce off walls and show what's round the corner.",
+      "built": true,
+      "levels": [
+        { "bounces": 1, "bounce_range_mult": 0.5, "text": "Pulses bounce once, at half the range left." },
+        { "bounces": 1, "bounce_range_mult": 0.8, "text": "Pulses bounce once, at 80% of the range left." },
+        { "bounces": 2, "bounce_range_mult": 0.8, "text": "Pulses bounce twice." }
+      ]
     },
     "heatmap": {
       "name": "HEATMAP",
-      "description": "Dots coloured by enemy proximity.",
-      "built": false,
-      "levels": [ { "text": "Dots warm up near enemies." } ]
+      "description": "Wall dots near an enemy glow warm, so you see where something stands.",
+      "built": true,
+      "levels": [
+        { "heat_radius_m": 3.0, "text": "Walls within 3 m of an enemy glow." },
+        { "heat_radius_m": 5.0, "text": "Walls within 5 m of an enemy glow." },
+        { "heat_radius_m": 8.0, "text": "Walls within 8 m of an enemy glow." }
+      ]
     },
     "ghost_trail": {
       "name": "GHOST TRAIL",
-      "description": "Tagged enemies leave a path.",
-      "built": false,
-      "levels": [ { "trail_lifetime_s": 4.0, "text": "Tagged enemies leave a 4 s trail." } ]
+      "description": "Tagged enemies leave a fading path behind them.",
+      "built": true,
+      "levels": [
+        { "follow_s": 4.0, "drop_interval_s": 0.25, "trail_lifetime_s": 4.0, "text": "Tagged enemies leave a 4 s trail." },
+        { "follow_s": 6.0, "drop_interval_s": 0.2, "trail_lifetime_s": 6.0, "text": "Tagged enemies leave a 6 s trail." },
+        { "follow_s": 9.0, "drop_interval_s": 0.2, "trail_lifetime_s": 9.0, "text": "Tagged enemies leave a 9 s trail." }
+      ]
     }
   }
 }

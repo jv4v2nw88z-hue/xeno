@@ -69,7 +69,7 @@ are found.
       (the automatic test can only check that they play, not how they sound)
 - [ ] Audio buses (SFX, enemies, music) and a volume setting
 - [ ] Footsteps for the player and the Drifter; music drone (docs/08-art-audio.md)
-- [ ] Drifter "last seen" ghost after the tag fades
+- [x] Drifter "last seen" ghost after the tag fades (`LastSeenGhosts`, `test_lidar_ghosts`)
 - [x] Fire: a placeholder hitscan rifle so the Drifter can be killed (`scenes/tests/test_gun.tscn`)
 - [x] Passive sweep shows enemies as red blips; Tab turns it off and on (team request)
 - [x] Ammo and reloads (weapon-specific, scarce); a `reload` input; ammo boxes (`scenes/tests/test_ammo.tscn`)
@@ -86,7 +86,7 @@ are found.
 - [ ] The real hub: base rooms bought with salvaged data, perks, story logs (docs/06-progression.md)
 - [ ] Where salvaged data really comes from (placeholder: 5 per kill)
       the scene
-- [ ] Show which side a hit came from (`Events.player_damaged` already carries the position)
+- [x] Show which side a hit came from (`PlayerHud` damage arrows, `test_player_hit_feedback`)
 - [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free
 - [x] Inputs `focus_beam`, `ability`, `interact` and `pause`: all four work (focus beam on RMB, the character's ability on Q, objectives and the hub on E, the pause menu on Esc); checked 2026-12-15, nothing left to build
 - [ ] **Flaky engine warning.** Once in 8 headless runs of `test_passive_sweep`, Godot 4.8's Jolt
@@ -95,7 +95,7 @@ are found.
       comes back, check for a Jolt job-limit setting or report it upstream
 - [ ] Camera smoothing above 60 Hz: the camera follows in the physics step; try physics
       interpolation once the stress test shows it doesn't cost the point cloud anything
-- [ ] Battery pickups (the prototype regenerates battery instead; see `decisions.md`)
+- [x] Battery pickups (`battery.tscn`, spawn fill and kill drops; regen stays on for now behind `pulse.json` `battery_regen_enabled`, with `battery_regen_cap_pct`)
 
 # Vertical slice (phase 2): five-agent run
 
@@ -185,7 +185,7 @@ Contracts: `docs/contracts.md`.
 - [x] HUD objective line: the floor's objective on screen, with a minimap and objective marker (Agent 7, `test_hud_minimap`)
 - [x] On-screen marker for live survey beacons: diamond and seconds left, edge arrow when off screen (`test_hud_beacon_marker`, agent/polish)
 - [x] Upgrade pick between floors: every 2 to 5 cleared floors, cap of 5 (Agent 8, `test_upgrades_run`)
-- [ ] Safe room between floors
+- [x] Safe room between floors (`SafeRoomRest`, `data/safe_room.json`: lights the room, rests you, hosts the pick; placeholder, `test_upgrades_safe_room`)
 - [x] Blender export pipeline scripts and import hook (checked end to end with Blender 5.3.1)
 - [ ] Model the generator and water tank over the block-outs (`tools/blender/build_pump_hall_props.py`)
 - [ ] CC0 lit-moment art test (shortlist done, pick Kenney Factory Kit; download and import need a person)
@@ -204,9 +204,12 @@ Contracts: `docs/contracts.md`.
 - [x] Pick a new upgrade or raise one every 2 to 5 cleared floors, at most 5 held (`data/mods.json`)
 - [x] Story upgrades: free, kept between runs, don't count towards the 5; floor 1 grants the auto scanner
 - [x] Built upgrades: auto scanner, longer range, faster wave, quick recharge, long memory, wide sweep, echo (3 levels each)
-- [ ] Build ricochet, heatmap and ghost trail (listed, never offered until `built` is true)
-- [ ] HUD list of held upgrades and their levels (Agent 3 owns the HUD)
-- [ ] More story grants after floor 1 (needs the story beats from `docs/07-story-world.md`)
+- [x] Build ricochet, heatmap and ghost trail (placeholder levels in `mods.json`; `test_upgrades_new_mods`)
+- [x] HUD list of held upgrades and their levels (`UpgradeListHud`, `mods.json` `hud_list`; placeholder layout)
+- [x] More story grants after floor 1 (placeholder beats: Pump halls boss gives ghost trail, Crew quarters 3 heatmap, Survey labs 3 ricochet)
+- [ ] Replace the placeholder story grant beats and choices with real ones (`mods.json` `story.grants`)
+- [ ] Dress and light the safe room properly (it reuses the generator's plain safe room)
+- [ ] Decide battery regen vs pickups only (see `open-questions.md`)
 - [ ] Playtest every upgrade value; all placeholders
 
 ## Found during the slice (cross-agent)

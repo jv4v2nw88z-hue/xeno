@@ -12,6 +12,11 @@ const STORY_FLOOR: String = "pump_halls_01"
 const AUTO_SCANNER: String = "auto_scanner"
 const RANGE_ID: String = "longer_range"
 const RANGE_KEY: String = "range_mult"
+## The story grants after floor 1 (placeholder beats in data/mods.json story.grants).
+const LATER_GRANTS: Dictionary[String, String] = {
+	"pump_halls_boss": "ghost_trail", "crew_quarters_03": "heatmap", "survey_labs_03": "ricochet",
+}
+const NEW_MODS: PackedStringArray = ["ricochet", "heatmap", "ghost_trail"]
 
 var _rng := RandomNumberGenerator.new()
 
@@ -56,6 +61,16 @@ func run_checks() -> void:
 	check(UpgradeRules.story_grant(STORY_FLOOR) == AUTO_SCANNER, "finishing Pump halls floor 1 gives the auto scanner")
 	check(UpgradeRules.is_built(AUTO_SCANNER) and UpgradeRules.is_story_only(AUTO_SCANNER), "the auto scanner is built and story-only")
 	check(UpgradeRules.story_grant("pump_halls_02").is_empty(), "floor 2 gives no story upgrade (yet)")
+	var later_ok: bool = true
+	for floor_id: String in LATER_GRANTS:
+		var grant: String = UpgradeRules.story_grant(floor_id)
+		later_ok = later_ok and grant == LATER_GRANTS[floor_id] and UpgradeRules.is_built(grant)
+	check(later_ok, "later floors give built story upgrades (%s)" % str(LATER_GRANTS))
+	var all_built: bool = true
+	for id: String in NEW_MODS:
+		all_built = all_built and UpgradeRules.is_built(id) and not UpgradeRules.is_story_only(id) \
+			and UpgradeRules.max_level(id) >= 1
+	check(all_built, "ricochet, heatmap and ghost trail are built, pickable and have levels")
 
 	# An empty build: only new upgrades, never the story-only or unbuilt ones.
 	var story_never: bool = true
@@ -71,7 +86,7 @@ func run_checks() -> void:
 			unbuilt_never = unbuilt_never and UpgradeRules.is_built(id)
 	check(empty_ok, "an empty build is offered %d different new upgrades at level 1" % choices)
 	check(story_never, "the auto scanner is never offered as a new pick")
-	check(unbuilt_never, "unbuilt upgrades (ricochet, heatmap, ghost trail) are never offered")
+	check(unbuilt_never, "unbuilt upgrades are never offered")
 
 	# One held: both kinds on every pick.
 	var both_ok: bool = true
