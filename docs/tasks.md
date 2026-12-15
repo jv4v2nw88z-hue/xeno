@@ -113,7 +113,9 @@ Contracts: `docs/contracts.md`.
 ## Agent 1: Lidar and sensor view
 - [x] Camera framing: aim look-ahead, zoom-out while a pulse travels, physics interpolation
 - [x] Adaptive camera, like the "Defender" twin-stick template Brian linked (agent/camera, 2026-12-15): critically damped follow, lead towards where you walk on top of the aim lean, nudge towards tagged threats, zoom out for tagged threats, a boss and open rooms, zoom in in corridors, kick and tiny shake on every shot, shake on a kill nearby, 60 degree pitch; every number a placeholder in `data/view.json camera_*`; `camera_mode: "fixed"` (or `user://settings.json "camera_mode"`) brings back the first camera (`test_camera_adaptive`)
-- [ ] Playtest the adaptive camera's feel: smooth time, lead lengths, zoom range, pitch (60 vs 65), kick size (Agent 1)
+- [x] Adaptive camera retuned to the Fab "Defender" screenshots (agent/camera-fab, 2026-12-15): 12 m away with a 59 degree (90 horizontal) lens, about 24 x 14 m in view; the mouse leans the view by 0.6 of the cursor's ground offset so the player and cursor sit either side of the middle, never past 60% of the half-screen; leads, kick and shake scaled to the closer view; sensor rings every 5 m (`docs/agents/camera-fab.md`, `test_camera_adaptive`)
+- [x] Headless screenshot tool for camera comparisons: `tools/godot/camera_shot.gd` (scene, output, mode, aim, reveal, pulse)
+- [ ] Playtest the adaptive camera's feel: distance (12 m now; 16 to 18 if too close), smooth time, lead lengths, zoom range, pitch (60 vs 65), kick size (Agent 1)
 - [ ] A "Camera: adaptive / fixed" choice in the pause menu, saved as `user://settings.json "camera_mode"`; the camera already reads it (pause menu owner)
 - [x] Sensor HUD: range rings, heading marker, off-screen arrows
 - [x] Last-seen ghosts

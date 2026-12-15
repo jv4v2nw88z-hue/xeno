@@ -65,6 +65,10 @@ date and reason.
       with rays (so the zoom hints at the shape of unscanned space), and a boss within 40 m pulls the view out
       untagged. Keep both, base the room zoom on scanned points only, or turn them off
       (`camera_space_zoom_enabled`, a tag check for the boss)?
+- [ ] **Adaptive camera distance** (agent/camera-fab, 2026-12-15). Retuned to the Defender screenshots: 12 m with a
+      wide lens, about 24 x 14 m in view (31 x 18 m while a pulse travels), so a 30 m pulse runs well off screen and
+      enemies can hear you from out of view. Keep it this close, or move out to 16 to 18 m
+      (`camera_adaptive_distance_m`)?
 - [ ] **Adaptive camera pitch.** The adaptive camera looks down at 60 degrees (the first camera 65) to read more
       like an angled action camera. Keep 60, go back to 65, or let the player pick?
 - [ ] **WARDEN-7 heat numbers** (`warden_7.heat_*`, placeholders), and whether a battery case vents heat for a
