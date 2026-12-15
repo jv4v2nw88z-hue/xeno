@@ -95,6 +95,13 @@ func run_checks() -> void:
 	await wait_physics_frames(DROP_FRAMES)
 	check(_dropped.size() == before, "a kill on the floor below drops nothing here")
 
+	# A drop that was picked up is freed; counting the live drops must skip it (playtest
+	# 2026-12-15: the typed filter failed on it with a script error on every later kill).
+	var alive_before: int = _drops.alive_drops()
+	var taken: Pickup = _dropped[_dropped.size() - 1]
+	taken.free()
+	check(_drops.alive_drops() == alive_before - 1, "a freed drop no longer counts as live (%d -> %d)" % [alive_before, _drops.alive_drops()])
+
 	# The cap: at most max_alive drops lie on the floor.
 	_drops.max_alive = _drops.alive_drops()
 	Events.enemy_killed.emit(stand_in, KILL_SPOT)

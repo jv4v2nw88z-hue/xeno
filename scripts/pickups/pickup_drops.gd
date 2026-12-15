@@ -108,7 +108,13 @@ func fill_empty_spawns() -> int:
 
 ## Kill drops lying on the floor right now.
 func alive_drops() -> int:
-	_drops = _drops.filter(func(p: Pickup) -> bool: return is_instance_valid(p) and not p.collected)
+	# Untyped loop: a drop that was picked up is freed, and a typed lambda argument (or filter()'s
+	# untyped result) can't take it.
+	var alive: Array[Pickup] = []
+	for p: Variant in _drops:
+		if is_instance_valid(p) and not (p as Pickup).collected:
+			alive.append(p as Pickup)
+	_drops = alive
 	return _drops.size()
 
 
