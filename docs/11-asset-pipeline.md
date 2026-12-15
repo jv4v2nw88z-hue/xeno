@@ -13,6 +13,14 @@ the rules so assets come in clean when they do. Every third-party asset is logge
 | [Poly Haven](https://polyhaven.com) | PBR textures (diamond plate, concrete, rust), HDRIs, some models | CC0 | For the lit layer |
 | [Mixamo](https://www.mixamo.com) | Auto-rigging and humanoid animations | Adobe terms: free, royalty-free use inside a game, no redistribution of raw files | **Not** MIT/CC0/CC-BY, so it breaks the `CLAUDE.md` licence rule as written. Listed in [open-questions.md](open-questions.md); don't import until decided. |
 
+## Meshy AI models
+
+Characters, weapons and props made with Meshy AI (WARDEN-7 and his rifle so far) follow
+[meshy-workflow.md](meshy-workflow.md): budgets and the shared 24-bone rig in `data/meshy.json`, the
+drop checker `tools/godot/meshy_check.gd`, the Blender helper `tools/blender/meshy_prepare.py`
+(merge clips, decimate, shrink textures), `tools/meshy/apply_import_settings.py` and the import hook
+`scripts/models/meshy_import.gd`. Agents use the `meshy-import` skill.
+
 ## Blender + Claude via MCP
 
 - Blender is the one tool for modelling, clean-up and export.

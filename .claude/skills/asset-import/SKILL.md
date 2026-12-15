@@ -5,6 +5,8 @@ description: Bring a third-party or Blender-made asset (model, texture, sound, f
 
 # Asset import
 
+Meshy AI models and clips: use the `meshy-import` skill instead (`docs/meshy-workflow.md`).
+
 1. **Check the licence first.** Allowed: MIT, CC0, CC-BY (see `CLAUDE.md`). Find the licence on the
    source page or in the pack's licence file.
    - Anything else (including "free for commercial use" without a named licence, and Mixamo): stop and

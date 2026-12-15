@@ -12,6 +12,10 @@ Helper scripts that are not part of the game: the headless test runner, the stre
 | `glb_to_mesh.gd` | Turns those `.glb` files into text meshes in `assets/models/props/` (`godot --headless --path . -s tools/glb_to_mesh.gd -- build/props assets/models/props`); `gen_kit.py` then draws them. `-- --swaps tools/model_swaps.json` fits downloaded models (CC0 packs) to kit pieces instead |
 | `gen_dressing.py` | Set dressing: places each act's kit props in a floor's rooms, clear of lanes, doors and spawns (called by every floor generator; rerun those to redress). Checked by `test_level_dressing` |
 | `gen_acts_2_4.py` | Regenerates the placeholder floors of Acts 2 to 4 in `scenes/levels/` (`python -B tools/gen_acts_2_4.py [floor_id ...]`), built from the room kit with `gen_floor_common.py` |
+| `blender/meshy_prepare.py` | Meshy AI downloads in headless Blender: merges clip GLBs onto the shared rig, renames clips, decimates to the budget, shrinks textures, scales and places static models (`--base`, `--anim file.glb=Name`, `--out`; see `docs/meshy-workflow.md`) |
+| `godot/meshy_check.gd` | Checks Meshy GLBs before they come in (budget, shared rig, clips, size): `godot --headless --path . -s res://tools/godot/meshy_check.gd -- <file.glb>`; exit code = files with problems |
+| `meshy/apply_import_settings.py` | Sets Xeno's import settings (scale, texture size limit, import hook) on a Meshy GLB Godot has imported once (`python -B tools/meshy/apply_import_settings.py <file.glb>`, `--check` to only report) |
+| `meshy/meshy_api.py` | Command line for Meshy's REST API v2 (text/image to 3D, remesh, rig, animate, wait, download). Key from `MESHY_API_KEY` only; `--dry-run` needs none. Offline tests: `python -B -m unittest tools/meshy/test_meshy_tools.py` |
 
 ## End-to-end playtest bot (`tools/playtest/`)
 
