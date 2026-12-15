@@ -144,6 +144,13 @@ Contracts: `docs/contracts.md`.
 - [x] Pause menu and settings
 - [x] Ines Varga stub
 - [x] Ines Varga's full kit (survey beacon x2, quiet nail gun, silent steps, pulse rules)
+- [x] Sgt. Okafor (placeholder kit): pump shotgun (pellets), motion tracker in place of the lidar, Flare gun (`test_player_okafor`, 2026-12-15)
+- [x] Subject 9 (placeholder kit): bolt pistol, echolocation (gunshots are pulses), Scream (stun), heartbeat at low health (`test_player_subject_9`, 2026-12-15)
+- [x] Character unlocks as data rules, saved; the hub skips locked characters; dog tags on Pump halls 2 (`test_character_unlocks`, 2026-12-15)
+- [ ] Turn `characters.json _unlock_all_for_playtest` off once the unlocks should hold (it keeps all four open for the playtest)
+- [ ] Okafor's body beside his dog tags, and a hub line for a locked character (the hub agent's screen)
+- [ ] Sounds for the new hooks: `audio.json motion_tracker_ping_sound`, `heartbeat_sound`, `ability_flare_gun_sound`, `ability_scream_sound` (audio agent)
+- [ ] Playtest Okafor and Subject 9: every number in their `characters.json` and `weapons.json` entries is a placeholder
 - [ ] Music kept across scene changes; room tone on the Ambience bus
 
 ## Agent 4: Levels and assets
