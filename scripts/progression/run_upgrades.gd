@@ -156,7 +156,8 @@ func claim_pick_now() -> bool:
 
 ## Opens a pick now (the offers for the current build). Returns false if nothing can be offered.
 func open_pick() -> bool:
-	current_offers = UpgradeRules.offers(levels, story, rng)
+	# Upgrades the hub's workshop unlocks stay out until it is built (HubRules.locked_mods).
+	current_offers = UpgradeRules.offers(levels, story, rng, HubRules.locked_mods(GameState.meta))
 	pick_pending = false
 	if current_offers.is_empty():
 		return false

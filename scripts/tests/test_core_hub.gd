@@ -8,6 +8,9 @@ extends XenoTestScene
 
 const HUB_SCENE: PackedScene = preload("res://scenes/hub/hub.tscn")
 const CHARACTERS_FILE: String = "characters"
+## Picks rolled to check the workshop lock (enough that every upgrade shows up unlocked).
+const OFFER_ROLLS: int = 200
+const OFFER_SEED: int = 9
 
 var _hub: HubScreen
 
@@ -76,6 +79,18 @@ func _check_rooms_perks_logs() -> void:
 		check(UpgradeRules.exists(String(mod)), "the workshop's %s is an upgrade in data/mods.json" % mod)
 	var probe: Dictionary = {"data_banked": 0, "rooms": ["workshop"]}
 	check(HubRules.locked_mods(probe).is_empty(), "with the workshop built nothing is locked")
+	# The run's upgrade picks leave the locked ones out until the workshop is built.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = OFFER_SEED
+	var offered_locked: bool = false
+	var offered_unlocked: bool = false
+	for _i: int in OFFER_ROLLS:
+		for offer: Dictionary in UpgradeRules.offers({}, PackedStringArray(), rng, locked):
+			offered_locked = offered_locked or locked.has(String(offer[UpgradeRules.OFFER_ID]))
+		for offer: Dictionary in UpgradeRules.offers({}, PackedStringArray(), rng, HubRules.locked_mods(probe)):
+			offered_unlocked = offered_unlocked or locked.has(String(offer[UpgradeRules.OFFER_ID]))
+	check(not offered_locked, "a pick never offers a locked upgrade (%d rolls)" % OFFER_ROLLS)
+	check(offered_unlocked, "with the workshop built its upgrades are offered")
 	_hub.move_cursor(rooms.find("comms") + room_row)
 	check(not _hub.activate() and _hub.last_message.begins_with("NEED") and not HubRules.owns_room(meta, "comms"),
 		"a room you can't afford isn't built (%s)" % _hub.last_message)

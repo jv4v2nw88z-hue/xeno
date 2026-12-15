@@ -16,9 +16,9 @@ applies to the player. Every name, cost, effect and line of text is a placeholde
 
 ## Requests to other agents
 - Agent 8 (power-ups): story upgrades keep their own meta key (see contracts "Meta progression") and stack on top of the hub's run modifiers; don't re-read `max_health` from data after a run starts.
-- Agent 8: `UpgradeRules.offers` skips `HubRules.locked_mods(GameState.meta)` (the workshop).
+- Agent 8's area, small hook: `UpgradeRules.offers` takes a `locked` list and `RunUpgrades.open_pick` passes `HubRules.locked_mods(GameState.meta)` (the workshop).
 - Agent 3: an optional "+N DATA" flash on `Events.data_salvaged` in `PlayerHud`.
 
 ## Status
 - Done: hub rooms, perks, logs, salvage sources.
-- Next: real costs and text after a playtest; Agent 8's picks skip `HubRules.locked_mods`.
+- Next: real costs and text after a playtest.

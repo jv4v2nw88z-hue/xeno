@@ -87,7 +87,7 @@ are found.
 - [x] Where salvaged data really comes from: kills by enemy type, objectives, floors, act bonus, death keep share (`data/run.json salvage`, `scenes/tests/test_core_salvage.tscn`)
 - [ ] Hub: write the real story logs, hints and hub lines (every text in `data/story.json` is a placeholder)
 - [ ] Hub: set real room and perk costs and effect sizes (`data/hub.json`), after a playtest of how much data a run earns
-- [ ] Hub: Agent 8's upgrade picks (`UpgradeRules.offers`) should skip `HubRules.locked_mods(meta)`, so the workshop really unlocks Echo and Long memory
+- [x] Hub: the upgrade picks (`UpgradeRules.offers`, `RunUpgrades.open_pick`) skip `HubRules.locked_mods(meta)`, so Echo and Long memory are offered only once the workshop is built (`test_core_hub`)
 - [ ] Hub: map memory (docs/06-progression.md) is not built
 - [ ] Hub: show "+N DATA" in the run HUD on `Events.data_salvaged` (Agent 3's `PlayerHud`)
 - [x] Show which side a hit came from (`PlayerHud` damage arrows, `test_player_hit_feedback`)

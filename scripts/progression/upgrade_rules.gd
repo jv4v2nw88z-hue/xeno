@@ -95,7 +95,9 @@ static func roll_interval(rng: RandomNumberGenerator) -> int:
 ## Up to picks.choices offers for a build. Each offer is {id, level (the level it would give), is_new}.
 ## New upgrades are offered only while picked_count < picks.max_held; upgrades of held ones (story
 ## ones too) only below their top level. When both kinds exist, at least one of each is offered.
-static func offers(levels: Dictionary, story: PackedStringArray, rng: RandomNumberGenerator) -> Array[Dictionary]:
+## `locked`: ids never offered as new (the hub's workshop not built yet, HubRules.locked_mods).
+static func offers(levels: Dictionary, story: PackedStringArray, rng: RandomNumberGenerator,
+		locked: PackedStringArray = PackedStringArray()) -> Array[Dictionary]:
 	var choices: int = Data.integer(DATA_FILE, "picks.choices")
 	var fresh: Array[Dictionary] = []
 	var raises: Array[Dictionary] = []
@@ -107,7 +109,7 @@ static func offers(levels: Dictionary, story: PackedStringArray, rng: RandomNumb
 			var level: int = int(levels[id])
 			if level < max_level(id):
 				raises.append({OFFER_ID: id, OFFER_LEVEL: level + 1, OFFER_NEW: false})
-		elif room and not is_story_only(id):
+		elif room and not is_story_only(id) and not locked.has(id):
 			fresh.append({OFFER_ID: id, OFFER_LEVEL: 1, OFFER_NEW: true})
 	_shuffle(fresh, rng)
 	_shuffle(raises, rng)
