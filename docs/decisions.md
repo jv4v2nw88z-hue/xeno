@@ -561,3 +561,15 @@ The user found the enemies swarming almost at once and too tanky. Every number b
   (`story_upgrades`). Every number is in `data/mods.json`.
 - **Alternatives:** a pick after every floor (the old design); the auto scanner as the first pick; story
   upgrades that last one run only (one flag, `story.kept_between_runs`).
+
+## 2026-12-15: Act 1 boss, placeholder (Agent 9, the user's "placeholders everywhere" request)
+
+Agent 9 (`docs/agents/9-boss.md`). Every number, name and line below is a placeholder for the team to replace.
+- **Where:** its own floor, `pump_halls_boss` (THE SUMP), after Pump halls 3: arrival stairs, an antechamber, a corridor and the large room as the arena; no stairs down. *Why:* the act ends on a floor whose objective is the boss, so RunScene needed no change and the existing ACT CLEARED flow ends the run. *Alternative:* an arena at the end of floor 3 (would have meant editing floor 3 while the stairs agent works on it).
+- **The boss:** THE FOREMAN, a big `Enemy` subclass. Asleep until the player is within 14 m (or hurts or scans it). A fixed pattern: slam (close ring), charge (a rush along a telegraphed line), spit (a fan of globs), charge, spit. A slam is swapped for a charge when the player is out of reach. Phase 2 at half health: faster, shorter wind-ups and recoveries, more globs.
+- **Armour that a scan exposes:** hits do 35 % unless a pulse or the focus beam touched it in the last 3 s (the bar turns gold). *Why:* ties the fight to pillar 1, the lidar is both your eyes and your weapon, and every pulse also tells it where you are. *Alternative:* plain health sponge.
+- **EMP:** does 150 damage to the boss instead of killing it outright.
+- **Ignores the director's alerts** and is never staggered.
+- **After the kill:** `kill_boss` completes at once, the floor completes 2.5 s later so the death burst reads, then ACT CLEARED.
+- **Objective line:** the boss floor has no exit, so after the kill the line and marker go blank (new tracker rule).
+- **Sound:** no new sounds. The boss reuses the Stalker voice pitched down and emits `sound_cue` for the audio agent.

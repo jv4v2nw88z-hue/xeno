@@ -151,7 +151,13 @@ the player there. The interact point reads the `interact` input itself and emits
 - **Objective target:**
   - Until `Events.objective_completed` fires for the floor's objective, the target is the floor's `interact_point` (or the keycard: group `pickup` under `Objectives`) / `objective_spot`.
   - After that, the target is the `exit_zone`.
-  - A live node in group `boss` overrides both (future).
+  - A live node in group `boss` overrides both: any node whose `dead` is not true (the Act 1 `Boss` does this).
+  - A boss floor (`BossFloor`) has no `exit_zone`: once its boss is dead the state is NONE (no line, no marker).
+**Bosses** (Agent 9, 2026-12-15):
+- `Boss` (`scripts/enemies/boss.gd`) extends `Enemy`, joins `enemy` and `boss`, and has `dead`. It takes the usual hooks (`take_damage`, `on_pulse_hit`, `on_focus_hit`, `on_emp`), ignores `alert_to` (the director cannot steer it) and is never staggered.
+- Signals: `woke`, `phase_changed(phase)`, `attack_started(attack)`, `defeated(boss)` and `sound_cue(cue: StringName, position: Vector3)`. `sound_cue` is the hook for the audio agent: `wake`, `slam_windup`, `slam`, `charge_windup`, `charge`, `spit_windup`, `spit`, `phase2`, `defeat`. Nothing plays on it yet except the placeholder Stalker voice.
+- `BossFloor` (`scripts/levels/boss_floor.gd`) extends `FloorLevel`: when every `Boss` on it is defeated it emits `Events.objective_completed(objective id)` at once and `Events.floor_completed(floor_id)` after `boss_floor.clear_delay_s` (`data/levels.json`). A boss floor is the act's last, so RunScene ends the run as cleared.
+- Tuning: `data/enemies.json` `boss_act1` (all placeholder). Health bar: `scripts/ui/boss_health_bar.gd`, a child of the boss scene.
 
 ## Input actions
 
@@ -205,6 +211,7 @@ Every number lives in data and is read through `Data`. Constants that are not tu
 | 5 Integration | `test_core_`, `test_run` |
 | 7 Minimap and objective line | `test_hud_` |
 | 8 Power-ups and upgrades | `test_upgrades_` |
+| 9 Act 1 boss | `test_boss_` |
 
 Existing tests keep their names; their owners are the owners of the system they test.
 
@@ -220,6 +227,7 @@ Anyone may read anything. Edit only what you own.
 | 4 Levels and assets | `scenes/levels/`, `scripts/levels/`, `assets/models/`, `assets/textures/`, `assets/materials/`, `tools/gen_*.py` (not `gen_sfx.py`), `tools/blender/`, `data/levels.json`, `test_level_*`, `docs/agents/4-levels.md` |
 | 5 Integration | `project.godot`, `default_bus_layout.tres`, `scripts/core/`, `CLAUDE.md`, `docs/` (except the other agents' logs), `tools/run_tests.ps1`, `tools/run_stress_test.ps1`, `scenes/run/`, `scenes/hub/`, `scripts/ui/hub_screen.gd`, `scripts/ui/run_summary.gd`, `scripts/ui/debug_hud.gd`, `scripts/tests/xeno_test_scene.gd`, the shape of every `data/*.json` |
 | 8 Power-ups and upgrades | `scripts/progression/`, `scripts/ui/upgrade_pick.gd`, `data/mods.json`, `test_upgrades_*`, `docs/agents/8-powerups.md` |
+| 9 Act 1 boss | `scripts/enemies/boss*.gd`, `scenes/enemies/boss_*.tscn`, `scripts/levels/boss_floor.gd`, `scripts/ui/boss_health_bar.gd`, `tools/gen_pump_halls_boss.py`, `scenes/levels/pump_halls_boss.tscn`, `data/enemies.json` `boss_act1`, `test_boss_*`, `docs/agents/9-boss.md` |
 
 Ownership rulings (when two agents need the same file):
 
@@ -233,7 +241,7 @@ Ownership rulings (when two agents need the same file):
 ## Agent logs
 
 Each agent keeps `docs/agents/<n>-<name>.md` (`1-lidar`, `2-enemies`, `3-player`, `4-levels`,
-`5-integration`) in this shape:
+`5-integration`, `7-minimap`, `9-boss`) in this shape:
 
 ```markdown
 # Agent <n>: <name>

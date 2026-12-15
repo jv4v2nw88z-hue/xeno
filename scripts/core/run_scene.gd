@@ -15,9 +15,9 @@ extends Node3D
 ## Events.floor_entered fires. The Player node stays, so it keeps its build, health, ammo and
 ## power-ups. Enemies the director spawned are removed at the start; the director sleeps through
 ## the descent and starts the new floor from an empty meter. A floor without stairwells is swapped
-## at once, as before. The last floor of the act ends the run as cleared (no act boss yet). Not
+## at once, as before. The last floor of the act ends the run as cleared (the boss floor). Not
 ## built yet: the safe room's mod pick between floors.
-## start_floor: begin on a later floor (run_pump_halls_02/03.tscn, for playtests).
+## start_floor: begin on a later floor (run_pump_halls_02/03/boss.tscn, for playtests).
 
 ## A new floor is in place and the player stands on its PlayerSpawn.
 signal floor_loaded(floor_id: String)

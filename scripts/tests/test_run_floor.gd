@@ -6,8 +6,8 @@ extends XenoTestScene
 ## below, its arrival stairs meeting the old floor's down stairs; the same player walks down (no
 ## control, no damage, bobbing and leaning), the stairwells are painted, the old floor's points fade
 ## once the player is off its flight, the old floor is freed, then Events.floor_entered fires and
-## the player stands on the new PlayerSpawn (floor 2, then 3); finishing floor 3,
-## the act's last, ends the run as cleared, banks the data and shows ACT CLEARED.
+## the player stands on the new PlayerSpawn (floor 2, 3, then the boss floor); finishing the boss
+## floor, the act's last, ends the run as cleared, banks the data and shows ACT CLEARED.
 ## Uses its own save file and doesn't change scene.
 ## Play (F6): this is the real run. Better: play the project (F5), which starts at the hub.
 
@@ -18,7 +18,7 @@ const SETTLE_FRAMES: int = 10
 const SURVIVE_S: float = 30.0
 const SUMMARY_SPARE_FRAMES: int = 3
 const SPAWN_TOLERANCE_M: float = 0.1
-const NEXT_FLOORS: Array[String] = ["pump_halls_02", "pump_halls_03"]
+const NEXT_FLOORS: Array[String] = ["pump_halls_02", "pump_halls_03", "pump_halls_boss"]
 ## Physics frames for the deferred start of the descent and the stairs painting.
 const FLOOR_SWAP_FRAMES: int = 5
 ## Seconds past descent_s + old_floor_fade_s before a descent counts as stuck.
@@ -70,7 +70,7 @@ func run_checks() -> void:
 		"the player survives %d s standing still on the floor" % roundi(SURVIVE_S))
 	check(director.threat > 0.0, "the director's threat meter rises with time on the floor (%.3f)" % director.threat)
 
-	# Floor to floor: 01 -> 02 -> 03 (data/levels.json), the same Player node throughout.
+	# Floor to floor: 01 -> 02 -> 03 -> boss (data/levels.json), the same Player node throughout.
 	Events.floor_transition_started.connect(func(from_id: String, to_id: String) -> void:
 		_transitions.append(PackedStringArray([from_id, to_id])))
 	Events.floor_entered.connect(_on_floor_entered)

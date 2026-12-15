@@ -2,7 +2,7 @@ extends XenoTestScene
 ## Test: the HUD minimap and the objective line above it (Minimap, ObjectiveTracker).
 ## - The map camera draws the seen render layer only, in its own world holding only the points.
 ## - The objective text and marker follow the states: objective, then stairs, a boss overrides,
-##   and on the act's last floor "reach the exit".
+##   and on the act's last floor (the boss floor) nothing once the boss is dead.
 ## - The marker sits on the map near the target and clamps to the edge (pointing at it) when far.
 ## - The floor is re-read on Events.floor_entered; a freed floor leaves no stale marker.
 ## - No guide line anywhere.
@@ -202,13 +202,30 @@ func _check_floor_swaps() -> void:
 	Events.objective_completed.emit("extract_log")
 	_map.refresh()
 	target = _map.tracker.target()
-	check(_map.tracker.state() == ObjectiveTracker.State.EXIT and _map.objective_text() == "REACH THE EXIT",
-			"on the act's last floor the line reads REACH THE EXIT (got '%s')" % _map.objective_text())
-	check(target is ExitZone and third.is_ancestor_of(target), "the marker is on the last floor's exit")
+	check(_map.tracker.state() == ObjectiveTracker.State.STAIRS and _map.objective_text() == "REACH THE STAIRS",
+			"floor 3 leads on to the boss floor: REACH THE STAIRS (got '%s')" % _map.objective_text())
+	check(target is ExitZone and third.is_ancestor_of(target), "the marker is on floor 3's exit")
 	Events.floor_entered.emit("")
 	_map.refresh()
-	check(_map.tracker.state() == ObjectiveTracker.State.EXIT and _map.tracker.floor_id == "pump_halls_03",
+	check(_map.tracker.state() == ObjectiveTracker.State.STAIRS and _map.tracker.floor_id == "pump_halls_03",
 			"floor_entered with no id re-reads whatever floor is loaded, keeping its objective done")
+
+	# The act's last floor is the boss floor: no exit, the boss is the target, nothing after it.
+	var three := get_node(LEVEL_NODE)
+	remove_child(three)
+	three.queue_free()
+	var boss_floor: FloorLevel = _add_floor("pump_halls_boss")
+	Events.floor_entered.emit("pump_halls_boss")
+	_map.refresh()
+	var boss := boss_floor.get_tree().get_first_node_in_group(&"boss") as Boss
+	check(boss != null and boss_floor.is_ancestor_of(boss), "the boss floor holds a boss")
+	check(_map.objective_text() == "KILL THE BOSS" and _map.tracker.target() == boss,
+			"on the boss floor the line reads KILL THE BOSS, marker on the boss (got '%s')" % _map.objective_text())
+	boss.dead = true
+	Events.objective_completed.emit("kill_boss")
+	_map.refresh()
+	check(_map.tracker.state() == ObjectiveTracker.State.NONE and _map.objective_text() == "" and not _map.marker_visible,
+			"with the boss dead the boss floor shows no line and no marker (state %d)" % _map.tracker.state())
 
 
 func _check_dead_hides() -> void:

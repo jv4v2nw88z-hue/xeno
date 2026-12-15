@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/boss_floor.gd" id="1_boss_floor"]
+[ext_resource type="Environment" path="res://assets/environments/sensor_dark.tres" id="2_sensor_dark"]
+[ext_resource type="ShaderMaterial" path="res://assets/materials/sensor_grid.tres" id="3_sensor_grid"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_medium.tscn" id="4_room_medium"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_corridor.tscn" id="5_room_corridor"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_large.tscn" id="6_room_large"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_stairs_up.tscn" id="7_room_stairs_up"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/ammo.tscn" id="8_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/medkit.tscn" id="9_medkit"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/battery.tscn" id="10_battery"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_act1.tscn" id="11_boss_act1"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
+material = ExtResource("3_sensor_grid")
+size = Vector2(40, 68)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_2"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_radius = 0.5
+agent_height = 2.0
+agent_max_climb = 0.25
+
+[node name="PumpHallsBoss" type="Node3D"]
+script = ExtResource("1_boss_floor")
+floor_id = "pump_halls_boss"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_sensor_dark")
+
+[node name="Grid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -10)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_1")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_2")
+
+[node name="Rooms" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Antechamber" parent="NavigationRegion3D/Rooms" instance=ExtResource("4_room_medium")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+sealed_sockets = PackedStringArray("SocketE", "SocketW")
+
+[node name="CorridorArena" parent="NavigationRegion3D/Rooms" instance=ExtResource("5_room_corridor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+sealed_sockets = PackedStringArray("SocketE")
+
+[node name="Arena" parent="NavigationRegion3D/Rooms" instance=ExtResource("6_room_large")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -26)
+sealed_sockets = PackedStringArray("SocketE", "SocketN1", "SocketN2", "SocketW")
+
+[node name="StairsUp" parent="NavigationRegion3D/Rooms" instance=ExtResource("7_room_stairs_up")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Antechamber/PickupSpawns/Pickup1" instance=ExtResource("8_ammo")]
+
+[node name="Medkit" parent="NavigationRegion3D/Rooms/Antechamber/PickupSpawns/Pickup2" instance=ExtResource("9_medkit")]
+
+[node name="Battery" parent="NavigationRegion3D/Rooms/Antechamber/PickupSpawns/Pickup3" instance=ExtResource("10_battery")]
+
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Arena/PickupSpawns/Pickup1" instance=ExtResource("8_ammo")]
+
+[node name="Ammo" parent="NavigationRegion3D/Rooms/Arena/PickupSpawns/Pickup2" instance=ExtResource("8_ammo")]
+
+[node name="Medkit" parent="NavigationRegion3D/Rooms/Arena/PickupSpawns/Pickup3" instance=ExtResource("9_medkit")]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="BossAct1" parent="Enemies" instance=ExtResource("11_boss_act1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="PlayerSpawn" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9)

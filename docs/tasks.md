@@ -185,7 +185,11 @@ Contracts: `docs/contracts.md`.
 - [ ] Room-entered hook: call `Abilities.reset_recharge()` on entering a new room, then drop `ability_recharge_s` (Agents 3 and 4)
 - [ ] Music survives scene changes and plays in the hub: move `MusicDirector` out of the player scene (Agents 3 and 5)
 - [ ] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4)
-- [ ] A boss joins group `boss` (and exposes `dead` or leaves the tree when killed) so the minimap and line switch to "KILL THE BOSS" (Agents 2 and 7)
+- [x] A boss joins group `boss` (and exposes `dead` or leaves the tree when killed) so the minimap and line switch to "KILL THE BOSS" (Agents 2 and 7; done by Agent 9, 2026-12-15)
+- [x] Act 1 boss (placeholder): THE FOREMAN on its own floor after Pump halls 3 (`pump_halls_boss`), slam / charge / spit, armour that a scan exposes, phase 2, health bar, ACT CLEARED on its death; `test_boss_fight` (Agent 9)
+- [ ] Boss sounds: hook `Boss.sound_cue(cue, position)` to real sounds and music (audio agent)
+- [ ] A lit or set-dressed boss arena, if the playtest wants one (Agent 4)
+- [ ] Tune and redesign the boss after a playtest: every number, name and attack is a placeholder (Agent 9)
 - [ ] Last-seen ghosts on the minimap, if playtests want them (Agents 1 and 7)
 - [ ] Playtest the minimap radius (24 m), size (220 px) and dot size; all placeholders (Agent 7)
 - [ ] Playtest the descent: `data/run.json floor_transition` (5 s walk, 2 s fade, bob, lean) are all placeholders

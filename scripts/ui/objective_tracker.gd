@@ -8,6 +8,7 @@ extends Node
 ##   STAIRS     after that: the floor's ExitZone (group "exit_zone"). EXIT on the act's last floor
 ##              (data/levels.json floors.<id>.next is ""), same target, other text.
 ##   BOSS       a live node in group "boss" overrides both (the nearest one).
+##   NONE       on the act's last floor with no ExitZone (a BossFloor) once the objective is done.
 ##   NONE       no floor (grey box, system test scenes): no text, no marker.
 ## The floor is re-read on Events.floor_entered. Floors are freed during a descent, so no node is
 ## trusted across frames without is_instance_valid, and every ref is dropped on a new floor.
@@ -89,6 +90,9 @@ func state() -> State:
 		return State.NONE
 	if not objective_done:
 		return State.OBJECTIVE
+	# A boss floor has no exit: once the boss is dead there is nothing left to reach.
+	if last_floor and _floor != null and _exit_node == null:
+		return State.NONE
 	return State.EXIT if last_floor else State.STAIRS
 
 
