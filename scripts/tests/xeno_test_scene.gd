@@ -11,6 +11,8 @@ const HEADLESS_DISPLAY: String = "headless"
 ## Rounds of (real-time wait, frame) that let the audio server release stopped playbacks.
 const AUDIO_DRAIN_ROUNDS: int = 3
 const AUDIO_DRAIN_MS: int = 40
+## Frames between freeing the scene and quitting.
+const QUIT_SETTLE_FRAMES: int = 3
 
 var _checks: int = 0
 var _failures: PackedStringArray = PackedStringArray()
@@ -57,7 +59,19 @@ func _run_headless() -> void:
 	await run_checks()
 	print("RESULT %s: %d checks, %d failed" % [scene_file_path, _checks, _failures.size()])
 	await _stop_audio()
-	get_tree().quit(_failures.size())
+	# Free the scene and give the engine a few frames to settle before quitting, so nothing of the
+	# test (physics, navigation, sound) is still running when the engine shuts down.
+	var tree: SceneTree = get_tree()
+	var code: int = _failures.size()
+	queue_free()
+	_quit_later(tree, code)
+
+
+## Static, so it keeps running after the scene is freed.
+static func _quit_later(tree: SceneTree, code: int) -> void:
+	for i: int in QUIT_SETTLE_FRAMES:
+		await tree.process_frame
+	tree.quit(code)
 
 
 ## Quitting while a sound plays leaks its playback (Godot 4.8 prints it as an error at exit). With
