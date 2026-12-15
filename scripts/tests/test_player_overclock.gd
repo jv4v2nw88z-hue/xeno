@@ -1,15 +1,17 @@
 extends XenoTestScene
 ## Test: WARDEN-7's Overclock (docs/04-characters.md): "ability" (Q / LB) gives three pulses in a
-## row at no heat cost. The design says once per room; until rooms exist it recharges in
-## warden_7.ability_recharge_s (60 s). Unused charges lapse after overclock_window_s. It stacks
-## with the Overcharge power-up without cancelling it.
+## row at no heat cost, once per room: once used it waits for the next new room
+## (Abilities.reset_recharge(), called by its RoomTracker; this scene has no rooms, so the test
+## calls it). Unused charges lapse after overclock_window_s. It stacks with the Overcharge
+## power-up without cancelling it.
 ## Play (F6): press Q, then Space three times quickly: three pulses, the HEAT bar doesn't move. The
-## ability read-out (bottom left) counts the charges, then the recharge.
+## ability read-out (bottom left) counts the charges, then says NEXT ROOM.
 
 const SETTLE_FRAMES: int = 10
 const SPARE_FRAMES: int = 3
 const MAX_PULSE_FRAMES: int = 120
-const RECHARGE_TAIL_S: float = 0.5
+## Long enough that a timer recharge, if one came back, would be seen.
+const WAIT_S: float = 2.0
 
 @onready var _player: Player = $Player
 
@@ -55,15 +57,16 @@ func run_checks() -> void:
 	check(is_zero_approx(heat.heat), "and add no heat (%.0f)" % heat.heat)
 	await get_tree().physics_frame
 	check(not abilities.overclock_active and not emitter.overcharged, "Overclock ends when the charges are spent")
-	check(not abilities.is_ready() and abilities.recharge_left > 0.0, "and the ability recharges (%s)" % abilities.status_text())
+	check(not abilities.is_ready() and abilities.spent and abilities.status_text() == "OVERCLOCK NEXT ROOM",
+		"and it waits for the next room (%s)" % abilities.status_text())
 	emitter.cooldown_left = 0.0
 	check(_player.try_pulse() and is_equal_approx(heat.heat, heat.heat_per_pulse), "the next pulse heats again")
 
-	# Recharge (skip most of the 60 s: the suite caps a scene at 60 s), then unused charges lapse.
-	check(abilities.recharge_left > abilities.recharge_s - RECHARGE_TAIL_S, "the recharge is ability_recharge_s (%.0f s)" % abilities.recharge_s)
-	abilities.recharge_left = RECHARGE_TAIL_S
-	await wait_physics_frames(ceili(RECHARGE_TAIL_S * tick) + SPARE_FRAMES)
-	check(abilities.is_ready(), "ready again when the recharge runs out")
+	# No timer: it stays spent until a new room, then unused charges lapse.
+	await wait_physics_frames(ceili(WAIT_S * tick))
+	check(not abilities.is_ready(), "time alone doesn't recharge it (%.0f s later)" % WAIT_S)
+	abilities.reset_recharge()
+	check(abilities.is_ready(), "a new room (reset_recharge) makes it ready again")
 	check(abilities.try_use() and heat.free_pulses == pulses, "started again")
 	await wait_physics_frames(ceili(abilities.overclock_window_s * tick) + SPARE_FRAMES)
 	check(not abilities.overclock_active and heat.free_pulses == 0, "unused charges lapse after overclock_window_s (%.0f s)" % abilities.overclock_window_s)

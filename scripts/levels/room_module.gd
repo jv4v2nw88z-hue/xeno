@@ -16,6 +16,8 @@ extends Node3D
 ## sealed_sockets: sockets to close with plain wall when the room loads (the doorway is removed
 ## and the socket leaves the "door_socket" group), so one room scene serves many layouts.
 
+## Every room joins this group (RoomTracker finds them by it).
+const ROOM_GROUP: StringName = &"room"
 const SOCKET_GROUP: StringName = &"door_socket"
 const ENEMY_SPAWN_GROUP: StringName = &"enemy_spawn"
 const PICKUP_SPAWN_GROUP: StringName = &"pickup_spawn"
@@ -39,6 +41,7 @@ const PLUG_OFFSETS_M: PackedFloat32Array = [-1.0, 1.0]
 
 
 func _ready() -> void:
+	add_to_group(ROOM_GROUP)
 	for socket_name: String in sealed_sockets:
 		if not seal_socket(socket_name):
 			push_error("RoomModule %s: no open socket named %s" % [name, socket_name])

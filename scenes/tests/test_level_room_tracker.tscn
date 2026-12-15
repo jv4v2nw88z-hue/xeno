@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/test_level_room_tracker.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_small.tscn" id="3_small"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_corridor.tscn" id="4_corridor"]
+[ext_resource type="PackedScene" path="res://scenes/levels/rooms/room_medium.tscn" id="5_medium"]
+
+[node name="TestLevelRoomTracker" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="Rooms" type="Node3D" parent="."]
+
+[node name="Small" parent="Rooms" instance=ExtResource("3_small")]
+
+[node name="Corridor" parent="Rooms" instance=ExtResource("4_corridor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+
+[node name="Medium" parent="Rooms" instance=ExtResource("5_medium")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22)
+
+[node name="TurnedCorridor" parent="Rooms" instance=ExtResource("4_corridor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, 0)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+character_id = "warden_7"
