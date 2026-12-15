@@ -8,8 +8,9 @@ extends CharacterBody3D
 ## - Hearing: Events.noise_made within noise radius x hearing_radius_mult (if hears_noise; a Decoy's
 ##   ping if hears_decoys) sends it to where the noise started, not to where the player is now.
 ## - Scans: on_pulse_hit / on_focus_hit tag it red (PulseTag child) and fire Events.enemy_tagged;
-##   on_sweep_hit lets the passive sweep give the player away (if reacts_to_sweep). Every scan also
-##   calls _on_scanned(), which the Stalker uses to freeze.
+##   on_pulse_hit_untagged is a pulse hit that may not tag yet (tag_after_pulses): same reaction,
+##   no red. on_sweep_hit lets the passive sweep give the player away (if reacts_to_sweep). Every
+##   scan also calls _on_scanned(), which the Stalker uses to freeze.
 ## - Senses: within sense_radius_m, with a clear line between chests, it sees the player and chases.
 ## - Melee: in attack_range_m it winds up (attack_windup_s, a snarl), then strikes: the player takes
 ##   attack_damage if still within attack_reach_m, and the whole body flashes red either way. A hit
@@ -119,6 +120,14 @@ func _ready() -> void:
 ## Called by PulseEmitter for every ray that hits this body.
 func on_pulse_hit(world_pos: Vector3, origin: Vector3) -> void:
 	_scan_hit(world_pos, origin)
+
+
+## Called by PulseEmitter instead of on_pulse_hit while that player's pulses may not tag it yet
+## (docs/contracts.md, tag_after_pulses). The same reaction (a Stalker freezes, scans_seen counts
+## the pulse), but no outline, no label and no Events.enemy_tagged: the hit is a plain point.
+func on_pulse_hit_untagged(world_pos: Vector3, origin: Vector3) -> void:
+	if tag.add_untagged_hit(world_pos, origin):
+		_scanned_by(origin)
 
 
 ## Called by the FocusBeam every tick it is on this body.
@@ -297,9 +306,14 @@ func _flag(key: String) -> bool:
 
 func _scan_hit(world_pos: Vector3, origin: Vector3) -> void:
 	if tag.add_hit(world_pos, origin):
-		scans_seen += 1
 		Events.enemy_tagged.emit(self, origin.distance_to(global_position))
-		_on_scanned(origin)
+		_scanned_by(origin)
+
+
+## Once per scan that touches it, tagged or not.
+func _scanned_by(origin: Vector3) -> void:
+	scans_seen += 1
+	_on_scanned(origin)
 
 
 func _on_noise_made(origin: Vector3, noise_radius: float, source: Node) -> void:

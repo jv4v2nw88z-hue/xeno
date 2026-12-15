@@ -17,6 +17,11 @@ const TARGET_TOLERANCE_M: float = 0.5
 const STALKER_OFFSET := Vector3(6.0, 0.0, 0.0)
 ## Far from the Stalker and out of its sight: Room B, past the corridor.
 const ESCAPE_POSITION := Vector3(20.0, 0.0, 0.0)
+## The twins for the untagged-hit checks: in Room B, out of the player's sight.
+const UNTAGGED_SPOT := Vector3(20.0, 0.0, -5.0)
+const TWIN_OFFSET := Vector3(2.0, 0.0, 0.0)
+const HITS_PER_PULSE: int = 2
+const HIT_HEIGHT_M: float = 1.0
 const DRIFTER_SCENE: PackedScene = preload("res://scenes/enemies/drifter.tscn")
 
 @onready var _level: GreyBoxLevel = $GreyBox01
@@ -102,6 +107,47 @@ func run_checks() -> void:
 	check(_stalker.hunts == 1 and _stalker.state == Enemy.State.INVESTIGATING, "idle, it goes hunting on its own")
 	check(_flat(_stalker.target_position).distance_to(_flat(_player.global_position)) <= Data.num("enemies", "stalker.hunt_error_m") + TARGET_TOLERANCE_M,
 		"it hunts within hunt_error_m of the player")
+	await _check_untagged_hits()
+
+
+## tag_after_pulses (docs/contracts.md): every enemy type reacts to on_pulse_hit_untagged exactly
+## as to on_pulse_hit, but turns no red, shows no outline and fires no Events.enemy_tagged. One twin
+## of each type gets the untagged hits, the other the tagged ones, side by side far from the player.
+func _check_untagged_hits() -> void:
+	var tagged: Array[Node3D] = []
+	var on_tagged := func(enemy: Node3D, _distance: float) -> void: tagged.append(enemy)
+	Events.enemy_tagged.connect(on_tagged)
+	var origin: Vector3 = _level.get_spawn("PlayerSpawn")
+	for type: StringName in Director.ENEMY_SCENES:
+		var plain := Director.ENEMY_SCENES[type].instantiate() as Enemy
+		var red := Director.ENEMY_SCENES[type].instantiate() as Enemy
+		add_child(plain)
+		add_child(red)
+		plain.global_position = UNTAGGED_SPOT
+		red.global_position = UNTAGGED_SPOT + TWIN_OFFSET
+		var plain_shells: int = plain.tag.pulse_shells
+		var red_shells: int = red.tag.pulse_shells
+		# One pulse: two rays hit each twin.
+		for i: int in HITS_PER_PULSE:
+			plain.on_pulse_hit_untagged(plain.global_position + Vector3.UP * HIT_HEIGHT_M, origin)
+			red.on_pulse_hit(red.global_position + Vector3.UP * HIT_HEIGHT_M, origin)
+		var disguised: bool = type == &"mimic"
+		check(plain.state == red.state and plain.scans_seen == red.scans_seen and plain.scans_seen == (0 if disguised else 1),
+			"%s: an untagged pulse hit gets the same reaction as a tagged one (%s, %d scan)" % [type, plain.state_name(), plain.scans_seen])
+		check(not plain.tag.is_tagged() and plain.tag.pulse_shells == plain_shells and not tagged.has(plain)
+			and plain.tag.untagged_hit_count == HITS_PER_PULSE,
+			"%s: but no tag, no outline and no enemy_tagged; the hits are plain points" % type)
+		check(red.tag.is_tagged() != disguised and (red.tag.pulse_shells == red_shells + 1) != disguised
+			and tagged.has(red) != disguised,
+			"%s: its twin's tagged hit does tag it%s" % [type, " (not while disguised)" if disguised else ""])
+		if type == &"stalker":
+			check(plain.state == Enemy.State.FROZEN, "stalker: an untagged pulse hit still freezes it")
+		if disguised:
+			check((plain as Mimic).is_disguised(), "mimic: disguised, an untagged hit leaves it disguised")
+		plain.queue_free()
+		red.queue_free()
+	Events.enemy_tagged.disconnect(on_tagged)
+	await get_tree().physics_frame
 
 
 ## Tall and thin next to a Drifter.
