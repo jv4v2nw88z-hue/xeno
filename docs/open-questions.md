@@ -335,3 +335,10 @@ date and reason.
 - [ ] **Levels.** Every `data/music.json volume_db`, `crossfade_s` and `duck_db` is a first guess from measured loudness. Tune by ear on headphones and speakers.
 - [ ] **After a boss.** The boss's death switches to the quiet loadout cue at once. Keep, a sting first, or silence until the loadout opens?
 - [ ] **Recorded or composed music.** Keep the synthesized stems, or swap in CC0/CC-BY tracks (or a composer) later? The file names and `data/music.json` take any Ogg loop.
+
+## Settings (Dec 15, 2026, Brian's task 1)
+
+- [ ] **Fullscreen by default?** The game still opens windowed (`data/settings.json defaults.window_mode`). Switch to fullscreen for players?
+- [ ] **Aim assist.** If yes (see the gamepad aim assist question), add a strength slider on the GAME tab.
+- [ ] **Brightness range.** 50% to 150% is a first guess (`data/settings.json ranges.brightness`). Check on a real screen.
+

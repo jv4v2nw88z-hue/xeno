@@ -67,7 +67,7 @@ are found.
 - [x] Pulse sound (sonar ping) and a placeholder Drifter sound, placed in 3D (`scenes/tests/test_audio.tscn`)
 - [ ] Listen to the placeholder sounds on real speakers and headphones and tune `data/audio.json`
       (the automatic test can only check that they play, not how they sound)
-- [ ] Audio buses (SFX, enemies, music) and a volume setting
+- [x] Audio buses (SFX, enemies, music) and a volume setting (AUDIO tab, `test_ui_settings`)
 - [ ] Footsteps for the player and the Drifter; music drone (docs/08-art-audio.md)
 - [x] Drifter "last seen" ghost after the tag fades (`LastSeenGhosts`, `test_lidar_ghosts`)
 - [x] Fire: a placeholder hitscan rifle so the Drifter can be killed (`scenes/tests/test_gun.tscn`)
@@ -116,7 +116,7 @@ Contracts: `docs/contracts.md`.
 - [x] Adaptive camera retuned to the Fab "Defender" screenshots (agent/camera-fab, 2026-12-15): 12 m away with a 59 degree (90 horizontal) lens, about 24 x 14 m in view; the mouse leans the view by 0.6 of the cursor's ground offset so the player and cursor sit either side of the middle, never past 60% of the half-screen; leads, kick and shake scaled to the closer view; sensor rings every 5 m (`docs/agents/camera-fab.md`, `test_camera_adaptive`)
 - [x] Headless screenshot tool for camera comparisons: `tools/godot/camera_shot.gd` (scene, output, mode, aim, reveal, pulse)
 - [ ] Playtest the adaptive camera's feel: distance (12 m now; 16 to 18 if too close), smooth time, lead lengths, zoom range, pitch (60 vs 65), kick size (Agent 1)
-- [ ] A "Camera: adaptive / fixed" choice in the pause menu, saved as `user://settings.json "camera_mode"`; the camera already reads it (pause menu owner)
+- [x] A "Camera: adaptive / fixed" choice in the pause menu, saved as `user://settings.json "camera_mode"` (GAME tab, switches at once)
 - [x] Sensor HUD: range rings, heading marker, off-screen arrows
 - [x] Last-seen ghosts
 - [x] Focus beam
@@ -313,7 +313,7 @@ Contracts: `docs/contracts.md`.
 - [ ] Look at it on a real screen: every `fx.json` number is a placeholder (grain, scanlines, glow, fog, light colours)
 - [ ] Profile lit moments in a busy room on a normal gaming PC (`lit.max_reveal_meshes` caps copies at 220)
 - [ ] Real textures for lit surfaces once the prop and model agents land (the shader uses an albedo texture when a mesh has one)
-- [ ] A settings toggle or strength slider for post-processing (UI agent; reads `fx.json enabled` today)
+- [x] A settings toggle or strength slider for post-processing: FILM GRAIN and SCREEN EFFECTS sliders (ACCESS tab)
 - [ ] The new 3-card upgrade pick (`upgrade_pick.gd`, `upgrade_card.gd`) keeps its own colours from `mods.json cards.colors`; move them onto `UiTheme` so the colour-blind palettes recolour it (agent/upgrade-cards or ui-art)
 
 ## Defender research (2026-12-15, agent/fab-research)
@@ -323,7 +323,7 @@ Contracts: `docs/contracts.md`.
 - [x] Slow-motion death cam (`view.json death_cam`, `test_camera_death`)
 - [ ] Decide on gamepad aim assist (docs/open-questions.md)
 - [ ] Look at the zone and death cam numbers on a real screen (all placeholders)
-- [ ] Settings toggles for camera zones and the death cam (today `view.json` switches only)
+- [ ] Settings toggles for camera zones and the death cam (DEATH CAM done on the GAME tab; camera zones still `view.json` only)
 - [ ] Playtest the 12 m camera against a 16 to 18 m middle ground
 
 ## Cel-shaded lit layer and close light (2026-12-15, agent/toon-light)
@@ -493,3 +493,17 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 
 - [x] Hide the radar wedge, the range rings and the heading ring (`view.json` flags; sweep and markers kept)
 - [ ] Brian: decide on the pulse wave-front ring and the floor grid (`docs/open-questions.md`)
+
+## Settings and quality of life (2026-12-15, Brian's task 1)
+
+- [x] `Settings` autoload applies every setting at start and on each change; defaults and ranges in `data/settings.json`; saved to `user://settings.json` (`test_ui_settings`)
+- [x] Tabbed settings panel (AUDIO, DISPLAY, GAME, CONTROLS, ACCESS) with RESET TAB, on the title and in the pause menu
+- [x] Display: window mode (windowed, fullscreen, exclusive), VSYNC, FPS CAP, RENDER SCALE, BRIGHTNESS, SHOW FPS
+- [x] Game: CAMERA, SHAKE, DEATH CAM, PAUSE UNFOCUSED; audio: MUTE UNFOCUSED
+- [x] Controls: keyboard/mouse and gamepad rebinding for 13 actions (swap on conflict, Esc or Start cancels), STICK DEADZONE
+- [x] Access: COLOURS, UI SCALE, FILM GRAIN, SCREEN EFFECTS
+- [ ] Brian: try window modes, VSYNC and brightness on the Windows PC (cloud tests can't change the window)
+- [ ] Subtitles once the game has spoken lines (none today)
+- [ ] Controller vibration setting once the game has rumble (none today)
+- [ ] Aim assist slider if Brian wants aim assist (open question)
+- [ ] Rebind the aim stick and the pause button (not offered: pause is the menu key; aim uses both stick axes)
