@@ -303,7 +303,7 @@ func _build_cone() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mat := ShaderMaterial.new()
 	mat.shader = BEAM_SHADER
-	mat.set_shader_parameter(&"beam_color", SensorPalette.color("focus_beam_color"))
+	SensorPalette.follow(mat, {"beam_color": "focus_beam_color"})
 	mat.set_shader_parameter(&"brightness", Data.num(VIEW_FILE, "focus_beam_brightness"))
 	mat.set_shader_parameter(&"edge_brightness", Data.num(VIEW_FILE, "focus_beam_edge_brightness"))
 	_cone = MeshInstance3D.new()

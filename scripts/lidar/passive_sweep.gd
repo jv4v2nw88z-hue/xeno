@@ -186,7 +186,7 @@ func _build_wedge() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mat := ShaderMaterial.new()
 	mat.shader = WEDGE_SHADER
-	mat.set_shader_parameter(&"sweep_color", SensorPalette.color("sweep_color"))
+	SensorPalette.follow(mat, {"sweep_color": "sweep_color"})
 	mat.set_shader_parameter(&"trail_power", Data.num(VIEW_FILE, "sweep_trail_power"))
 	mat.set_shader_parameter(&"trail_brightness", Data.num(VIEW_FILE, "sweep_trail_brightness"))
 	_wedge = MeshInstance3D.new()

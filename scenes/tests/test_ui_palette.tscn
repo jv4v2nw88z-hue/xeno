@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/test_ui_palette.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/player/top_down_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/lidar/point_cloud.gd" id="4_cloud"]
+[ext_resource type="Material" path="res://assets/materials/sensor_grid.tres" id="5_grid"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_grid"]
+material = ExtResource("5_grid")
+size = Vector2(40, 40)
+
+[node name="TestUiPalette" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="Grid" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_grid")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("3_camera")
+
+[node name="PointCloud" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("4_cloud")
