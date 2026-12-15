@@ -756,14 +756,12 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   clear. Every cave socket uses it. *Why:* the station door frames were the last steel in the caves.
   *Alternative:* irregular openings (would need new socket and clearance rules on every floor).
 
-
 ## 2026-12-15: The grey-box navigation flake, and prop models as text meshes (agent/props-flakes)
 
 - **Decision:** `test_grey_box` turns off async iterations for its own navigation region and map (`region_set_use_async_iterations`, `map_set_use_async_iterations`) and hands the region its baked mesh again, so the map has the bake one physics frame later however busy the machine is. *Why:* Godot 4.8 syncs regions and maps on worker threads; under load (12 runs at once on 4 cores) the sync came after the test's 10 settle frames and the path check saw an empty map (12 of 48 runs). After: 156 of 156. The check itself is unchanged, plus one check that the map has synced. *Alternatives:* wait up to N frames for a path (still a race against wall time under load); turn async off project-wide (would move map syncs onto the main thread in the game).
 - **Decision:** the Blender prop models live in git as text `ArrayMesh` resources (`assets/models/props/prop_<piece>.tres`), made from the checked `.glb` by `tools/glb_to_mesh.gd`; the `.glb` and `.blend` are build output (rebuild with `tools/blender/build_pump_hall_props.py --all`). `tools/gen_kit.py` draws a piece with its model (one black `Model` mesh on render layer 2) when the file exists, and keeps the parts as colliders. *Why:* Git LFS pushes fail from the cloud sessions, the hard rule asks for text resources, and the model needs no import settings. *Alternatives:* commit the `.glb` through LFS with `unseen_import.gd` (the pipeline doc's original step 6; still works on a PC with LFS).
 - **Decision:** Blender in the cloud is the official `bpy` module from PyPI (5.3.1, Python 3.13), since blender.org is not reachable from there. Same scripts as a Blender install.
 - **Decision:** the water tank now stands on four legs, so the 0.3 m rays pass under it and paint the legs, a drain pipe and the ladder; the generator's block is stepped and has a radiator fan, alternator and fuel tank. Same footprints, same interact spot. *Why:* the lidar only draws colliders, so "modelling over the block-out" has to change what the pulse paints, not only the hidden mesh. *Alternative:* keep the old colliders and change only the (unseen) mesh.
-
 
 ## 2026-12-15: The final look of the 2D UI (agent/ui-art)
 
@@ -817,14 +815,12 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Hooked up from `PointCloud`, not the camera.** *Why:* the camera is being reworked by agent/camera;
   every lidar scene has a point cloud.
 
-
 ## 2026-12-15: Outfits, weapon skins and character buffs in the hub shop (agent/cosmetics-buffs, the user's request)
 - **The run's money buys looks and small buffs.** The user asked that the money from each run buy player outfits, weapon skins and permanent smaller percentage buffs unique to each character. Salvaged data (the hub's one currency) pays for all three, in three new hub tabs, OUTFITS, SKINS and BUFFS, next to BASE, PERKS and LOGS. Rules in `ShopRules`, data in `data/shop.json`, saved in `user://meta.json`. Four outfits per character, four skins per starting weapon, three buffs per character, each buff five levels at +2 to +5 % a level with a cost that grows 1.6x a level. Every name, price, colour and percentage is a placeholder. *Why:* one currency keeps the hub simple and makes every run pay toward something. *Alternatives:* a second currency for cosmetics (more to balance and explain); buffs as more perk tree nodes (perks are one-off buys; the user asked for small percentage steps).
 - **Outfits and skins are colour and material variants.** Primary and accent colour, metallic, roughness and emission, put on copies of the existing meshes' materials (groups `cosmetic_outfit` and `cosmetic_weapon`, see `contracts.md`), so the character and weapon models coming from agent/weapon-models wear them without new code. *Why:* no models yet; data-only looks. *Alternatives:* separate meshes per outfit (needs the models first); decals (need UVs).
 - **Dark outfits stay visible.** The run draws the player flat on black, so a flat colour darker than `readability.min_value` is raised to it. *Why:* Blackout and Void would hide the player. *Alternative:* a rim light or outline around the player (visuals agent's area).
 - **Buffs are multipliers on the stats each character already has**, applied once when a run starts after the rooms and perks: Warden-7 cooling, overclock window and health; Ines speed, reload and salvage; Okafor shotgun damage, tracker range and shell reserve; Subject 9 echo interval, dodge recharge and fire rate. *Why:* every stat already exists, so no other system changed. *Alternatives:* buffs that add new rules (needs design).
 - **Character select shows the look.** A turning stand-in (capsule, visor, gun) in the equipped outfit and skin beside the hub menu, and a line naming the outfit, skin and bought buffs. *Why:* the user wants the playtest to look close to finished. *Alternative:* the real player scene in a viewport (too heavy: it brings the HUD, audio and pause menu).
-
 
 ## 2026-12-15: An adaptive top-down camera (agent/camera, Brian: "look and move like" the Fab "Defender" template)
 
@@ -917,7 +913,6 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Card sounds reuse existing effects** (`cards.sounds`: echo, beacon ping, decoy ping, battery
   pickup) until the audio work lands, since new `.wav` files need LFS.
 
-
 ## 2026-12-15: Character and weapon models (agent/weapon-models)
 - **Weapons are held by the character, seen from above.** No first-person view models: Xeno is top-down. The weapon hangs on a mount at the gun line (the player's `Gun` node, raised per character by `mount_raise_m`), its muzzle over that line, and the arms reach its grips with two-bone IK each frame, so they follow the kick and the reload. *Why:* the muzzle must be where the shot visibly starts, and the weapon must read as a silhouette at about 65 px of character height. *Alternatives:* weapons parented to a hand bone (the muzzle drifts off the gun line as the hand animates).
 - **Rigid parts, animated in code.** Models are rigid parts in a joint hierarchy, not skinned meshes; idle, walk, fire, reload, equip, pulse and death are short procedural poses in `CharacterRig`, tuned in `data/models.json`. *Why:* readable at the camera's distance, no animation files to author or import, and the gameplay never waits on an animation. *Alternatives:* skinned characters with Blender actions and an AnimationTree (better close-ups, a lot more pipeline).
@@ -926,12 +921,10 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Okafor's body is a prop.** It lies beside the dog tags, dark to the camera and solid to the lidar like every prop, so a scan draws it as a figure on the floor.
 - **Outfits and skins tint named paint materials only.** `CharacterRig.wear_look()` recolours the materials each model lists as its paint (`data/models.json`), not every surface. *Why:* `ShopRules.dress()` tints all of a mesh's surfaces, which would paint faces, lights and steel one colour on a multi-material model. *Alternative:* split every model into a paint mesh and a fixed mesh. The hub close-up stays `HubLookPreview` (agent/cosmetics-buffs) with the model added, instead of a second preview.
 
-
 ## 2026-12-15: Adaptive camera retuned to the Defender screenshots (agent/camera-fab)
 - **The adaptive camera comes in close with a wide lens: 12 m away, 59 degrees vertical FOV (90 horizontal), 60 degrees down, about 24 x 14 m of ground in view.** *Why:* measured from the Fab "Defender" gallery (about 61 degrees down, a 90 degree lens, about 10 m away, 21 x 12 m in view; docs/agents/camera-fab.md), which Brian asked the camera to look like. *Alternatives:* keep 34 m with a narrow lens (what Brian said wasn't right yet); a middle distance of 16 to 18 m (more of each pulse on screen). Fixed mode keeps the first camera (34 m, 45 degrees).
 - **With the mouse, the adaptive camera leans by 0.6 of the cursor's ground offset from the screen centre, capped so the player stays within 60% of the half-screen.** *Why:* in Defender the camera aims between the player and the cursor, so the player and the cursor sit either side of the middle. Measuring from the screen centre's ground point (not from the player) keeps it free of feedback as the camera moves. *Alternatives:* a fixed metre lean from the cursor's screen offset (the old way; too small up close and the same at every zoom); a full midpoint (frac 1, puts the player at the far edge when you aim at an edge).
 - **Leads, threat nudge, firing kick and shake scaled to the closer view, and sensor rings every 5 m (was 10).** *Why:* the old numbers were sized for a view more than twice as wide; at 10 m only one ring showed. *Alternative:* per-mode ring steps.
-
 
 ## 2026-12-15: Defender research, no camera number change (agent/fab-research)
 - **The Defender research leaves `data/view.json` as it is.** *Why:* its documentation, forum thread, roadmap and videos give no camera numbers beyond what the gallery screenshots already gave, and agent/camera-fab matched those. *Alternatives:* move to the 16 to 18 m middle ground now (left to a playtest). Notes in docs/references/defender-fab.md.
@@ -987,7 +980,6 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** the muzzle flash and the reload's magazine are borrowed from the rigid rifle; the Meshy mesh's own magazine can't come out, so the spare is hidden at rest and only shows sliding in (`mag_hidden_at_rest`). **Why:** the mesh is one static piece. **Alternative:** cut the magazine out in Blender (asset work; logged in open-questions.md).
 - **Decision:** the combat flash and the gunshot light now start at the held model's muzzle (the tracer's start) instead of the Gun node. **Why:** the user asked for the flash, tracers and gunshot light to come from the barrel; the Gun node is 0.85 m behind and 0.22 m below it. Shots still start at the Gun node.
 - **Decision:** cel look, layers and skins as for the body: toonified in place, on the seen and avatar layers, metallic 0.35 and roughness 0.6, weapon skins mixed 45% over the texture (`skin_tint_mix`; emission glows the whole rifle). Textures limited on import to 1024 px (colour) and 512 px (normal, metal/roughness), VRAM-compressed; the 22k triangles are kept, with the importer's LODs. **Why:** one instance, about 30 px long in play. **Alternative:** decimate in Blender to the 2,000-triangle gear budget (open question).
-
 
 ## 2026-12-15: WARDEN-7 holds the Meshy rifle properly (agent/warden-grip, user request)
 
@@ -1109,6 +1101,11 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** the title backdrop is a 3D scene in its own SubViewport (`TitleStage`): WARDEN-7 in a dark pump hall built from kit pieces in the art-direction palette, one flickering tube light, a green rim, a turning red beacon, a slow camera drift, and his lidar sweeping and pulsing the room with the game's own point shader in a separate small ring buffer (`TitleLidar`, not a `PointCloud`, so no run systems start). A Drifter stands in the dark as red points only. The menu moves to the left over a dark fade. Scene pieces are data rows with a placeholder and an optional Meshy GLB path that is used when the file exists. `stage.enabled: false` keeps the old flat backdrop. **Why:** Brian asked for the 3D title scene first; data rows let his Meshy pieces drop in with no code. **Alternatives:** AI key art as a flat image (Brian picked the 3D scene); reuse `PointCloud` (it adds VisualFx, sensor contacts and ghosts meant for runs); a hand-built `.tscn` room (harder to swap pieces and tune).
 - **Decision:** `CharacterRig.stand_clip`: a clip the idle state plays instead of the idle clip when the model has it; the title sets it to `Title_Idle`. **Why:** a title pose without touching in-game idles. **Alternatives:** a separate AnimationPlayer for the title.
 
+## 2026-12-15: WARDEN-7's rifle is one code-built grey M16 (Brian's request)
+
+- **Decision:** the assault rifle is a low-poly M16A2-style model built by `tools/blender/build_character_models.py` (1,060 triangles, three flat greys, no textures), held through the existing mount and two-hand IK; the Meshy rifle is switched off (`use_meshy` false) and the default skin is M16 grey. **Why:** Brian: "I always want the guns texture to be a cel shaded art style but a grey m16 style colouring", and fix it fast. A textured 22k-triangle Meshy rifle fought the cel look and was tinted orange by the default skin (`#ff8a1f`), which is what read as an orange gun. Flat colours from code are exactly what the toon shader wants and cost no Meshy credits. **Alternatives:** recolour the Meshy rifle's texture (still textured, 22k triangles); BoneAttachment3D to the right hand (the gun would follow the clip's wrist, not the aim line; the clips are unarmed); Meshy "Armed" clips with their baked-in gun (small, orange, clips the hands).
+- **Decision:** the skinned model gets its own `elbow_pole` (elbows tucked in) and the rifle's right-hand turn points slightly outward. **Why:** with the old pole his nearly straight right forearm ran through the full-length stock (about 80 vertices); tucked in, under 10 touch it at the wrist. **Alternatives:** a short M4 stock (still crossed the forearm), raising the hold (worse), shrinking the stock (not an M16).
+
 ## 2026-12-15: Shared 3D lab for the hub and the title, ink look (user request)
 
 - **Decision:** the hub and the title share one 3D room, `LabRoom` (`scripts/ui/lab_room.gd`, `data/lab.json`): a derelict lab with CRTs, racks, desks, pipes, cable bundles and a hexagonal glass pod. The hub puts the character in the pod (`HubLookPreview` room mode, `data/hub.json ui.lab_room`); the title's own extras (turbine, tube light, beacon, hidden Drifter) sit on top of it. **Why:** Brian said the hub and title need a lot of work next to the reference image, which is one deep 3D lab with the hero in a hex glass pod; one room keeps both screens in the same place. **Alternatives:** keep the flat `UiDerelictRoom` shader room (no depth, the main gap); two separate rooms (twice the work, two looks).
@@ -1129,6 +1126,13 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 
 - **Decision:** copy pstack's `sharpen`, `reframe` and `in-your-own-words` into `.claude/skills/` with their text unchanged and a short "Local additions" section under it (don't do the task, keep it short, Xeno's raw material and checks, `CLAUDE.md` rules). The full pstack plugin is left for Brian to install on his PC. Guide: `docs/prompt-skills.md`. **Why:** Brian asked for Pstack and the `/reframe` and `/sharpen` skills for better prompt results; the three are standalone and MIT, and repo copies reach every session in the repo with no install. **Alternatives:** install the whole plugin (an install on his PC, about 60 skills, heavy token use in `poteto-mode`); write our own versions from the names (the real ones exist and are short).
 
+## 2026-12-15: WARDEN-7 shoulders the Meshy M16 (Brian's request)
+
+- **Decision:** the Meshy M16 (`wpn_m16_meshy.glb`, agent/meshy-m16) replaces the code-built rifle (`use_meshy` true; the code-built one stays as the fallback and lends the muzzle flash and spare magazine). **Why:** Brian asked to model the weapon in Meshy; it is 2,000 triangles and 1.0 m, and its own texture is grey. **Alternatives:** keep the code-built rifle (Brian asked for Meshy).
+- **Decision:** a shouldered hold: each frame the rifle's `Butt` marker is put at his right shoulder joint plus `skinned.stock_from_shoulder_m` (0.18, 0.07, -0.12 m), after the torso turn and before the arm IK; the elbows get their own hints (`elbow_pole`, new `elbow_pole_l`). Research and numbers: `docs/weapon-hold.md`. **Why:** Brian still saw clipping and asked to compare with similar games; they all place the stock in the shoulder pocket and reach the hands to the gun. Placing the gun from the hand laid the stock along his forearm. Measured with a mesh inside test (`HoldClearance`, `tools/godot/hold_check.gd`): zero touching points in idle, walk, run and `Title_Idle`. **Alternatives:** BoneAttachment3D to the right hand (follows the clip's wrist, not the aim); keep tuning the hand-placed hold (the stock and forearm share a line, so it can only get close).
+- **Decision:** a weapon's materials are copied and renamed `<weapon id>_<name>`, and `skin_primary` uses the new name. **Why:** the Meshy rifle and WARDEN-7 both call their material `Material_0`, so his hazard-yellow outfit tint was painting the rifle gold. **Alternatives:** rename the material in Blender per file (easy to forget on the next GLB).
+- **Decision:** the clip check in `test_model_skinned` is a ray-parity mesh inside test (rifle points inside the body and body points inside the rifle, hands excluded), not bounding boxes. **Why:** boxes counted the open stock frame and the gap behind the grip as solid, so a clean hold failed and a real touch could hide. **Alternatives:** physics shape overlap (needs convex pieces of a skinned mesh every frame).
+
 ## 2026-12-15: Horror sound pass (the user's direction)
 
 - **Decision:** the whole soundscape goes deep, dark and wet: reverb on every bus from `data/audio.json bus_effects` (`RoomAcoustics`, applied when the player is built), a deep echoing scan ping, wet footsteps with four variations, a room tone, 3D drips and occasional 3D groans (`AmbientDread`, a child of the player's `MusicDirector`), and every other sound pitched down and darkened (`tools/gen_horror_sfx.py`).
@@ -1137,7 +1141,6 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Own random generators:** footstep variations and the ambience use their own `RandomNumberGenerator`, so they never shift the global random sequence that seeded tests (`test_drifter`) rely on. Footsteps keep one player per variation so a step's wet tail isn't cut off by the next.
 - **Sources:** all synthesized. OpenGameArt (where a CC-BY 3.0 footsteps pack with water steps would fit) and other sound libraries were blocked from the build machine. Any file can be swapped for a CC0/CC-BY sound with the same name, logged in `asset-licences.md`.
 - **Alternatives:** convolution reverb baked into each file (can't be tuned in play); an `AudioStreamRandomizer` for footstep variations (uses the global random generator, broke `test_drifter`); an autoload for the bus effects (`project.godot` is Agent 5's).
-
 
 ## 2026-12-15: Less green around the player (user request)
 
@@ -1158,6 +1161,14 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 
 - **Decision:** `scenes/enemies/drifter.tscn` uses `assets/models/enemies/enemy_drifter_meshy.tscn` (the Meshy glb turned 180° to face -Z). `data/enemy_models.json models.drifter.use_meshy` set to false brings back the Blender Drifter without touching the scene. **Why:** the user asked to replace the placeholder; the flag keeps a way back. **Alternatives:** a separate scene per model.
 - **Decision:** clips `move_original` (hunched lurch) for move and `attack` (overhead swing, 0.875 s, fits the 0.7 s windup) for attack, set in `data/enemy_models.json animator.clip_choice.enemy_drifter_meshy`. **Why:** from the top-down camera the lurch reads as a zombie and `move` reads as a small shuffle; `attack_original` is a slower, weaker swipe. **Alternatives:** the other pair, one flag flip away. `death_blast` is not used yet.
+
+## 2026-12-15: Drifter blast death on 30% of kills (user request)
+
+- **Decision:** a killed Meshy Drifter's corpse plays `death_blast` (thrown back) instead of `death` at a 30% chance, set per model in `data/enemy_models.json corpse.death_variants` (clip and chance). The roll is random per kill, not tied to the weapon. **Why:** the user asked for "the drifter_blast clip ... instead of the default death animation 30% of the time". **Alternatives:** play it only on explosive kills.
+
+## 2026-12-15: Drifter strikes 50/50 with its two attack clips (user request)
+
+- **Decision:** each Meshy Drifter attack picks `attack` (overhead swing, 0.9 s) or `attack_original` (slower swipe, 1.5 s) by weight, 50/50, from `data/enemy_models.json animator.clip_mix` (per model, per state). **Why:** the user asked for the Drifter to "swap between the 2 different hit animations 50/50"; the model has two attack clips and one flinch, so "hit animations" read as its strikes. **Alternatives:** two flinch clips (only one exists).
 
 ## 2026-12-15: Music across every scene (Brian: "Start the music")
 

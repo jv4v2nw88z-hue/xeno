@@ -29,7 +29,7 @@
   },
   "skins": {
     "assault_rifle": [
-      { "id": "ar_standard", "name": "Standard issue", "cost": 0, "description": "[PLACEHOLDER] As it came from the armoury.", "primary": "#ff8a1f" },
+      { "id": "ar_standard", "name": "Standard issue", "cost": 0, "description": "[PLACEHOLDER] As it came from the armoury: M16 grey.", "primary": "#7a8086" },
       { "id": "ar_carbon", "name": "Carbon", "cost": 25, "description": "[PLACEHOLDER] Black weave, low glare.", "primary": "#26282b", "roughness": 0.3, "metallic": 0.2 },
       { "id": "ar_brass", "name": "Polished brass", "cost": 40, "description": "[PLACEHOLDER] Someone had too much time on night shift.", "primary": "#c9a23a", "metallic": 0.6, "roughness": 0.25 },
       { "id": "ar_toxic", "name": "Toxic", "cost": 60, "description": "[PLACEHOLDER] Hazard green with a glow.", "primary": "#6dff3a", "emission": "#164a06" }

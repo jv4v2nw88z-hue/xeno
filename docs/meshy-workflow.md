@@ -149,7 +149,9 @@ with `meshy_check.gd`.
    default to the category's budget.
 3. Turning it to face -Z and the muzzle and grip markers are set in data, not in the file:
    `data/models.json weapons.<id>.meshy` (`yaw_deg`, `length_m`, `muzzle_m`, `grip_r_m`, `grip_l_m`,
-   `mag_m`). Hand that part to a Claude Code agent (see below).
+   `mag_m`, `butt_m`, `skin_primary` as `<id>_Material_0`). The stock rides his shoulder from
+   `butt_m`; [weapon-hold.md](weapon-hold.md) has the steps and the clipping check. Hand that part to
+   a Claude Code agent (see below).
 
 ## Making a prop or enemy
 
@@ -229,6 +231,9 @@ logs the licence and decisions, and runs the suite.
   `meshy_prepare.py` drops it so it is never exported.
 - **"More than 4 joint vertex influences"** from the Blender exporter is expected for Meshy rigs:
   glTF keeps the 4 strongest per vertex, as Godot does.
+- **Don't use Meshy "Armed" models or clips for the player:** they bake a small gun into the body
+  mesh. The game draws its own rifle (the code-built grey M16; the Meshy rifle is off,
+  `weapons.assault_rifle.use_meshy` false, since 2026-12-15).
 - **The Meshy rifle (`wpn_assault_rifle_meshy.glb`) is 30,000 triangles in the file**, over the
   2,000 gear budget; `meshy_check.gd` and `test_model_meshy_import` report it. Decimating it is an
   open question in [open-questions.md](open-questions.md).

@@ -87,7 +87,8 @@ const BODY_NODE: String = "Body"
 ## Meshy weapons (weapons.<id>.use_meshy, weapons.<id>.meshy): marker node -> its data key, and the
 ## parts taken from the rigid model -> the marker they sit on.
 const MESHY_KEY: String = "meshy"
-const MESHY_MARKERS: Dictionary = {"Muzzle": "muzzle_m", "GripR": "grip_r_m", "GripL": "grip_l_m", "MagAt": "mag_m"}
+## Butt (butt_m) is optional: where it is given, a skinned character shoulders the weapon there.
+const MESHY_MARKERS: Dictionary = {"Muzzle": "muzzle_m", "GripR": "grip_r_m", "GripL": "grip_l_m", "MagAt": "mag_m", "Butt": "butt_m"}
 const MESHY_BORROWED: Dictionary = {"Flash": "Muzzle", "Mag": "MagAt"}
 
 var character_id: String = ""
@@ -107,6 +108,10 @@ var mount: Node3D
 ## How far above the gun line the weapon is held (a taller character holds it higher; the muzzle
 ## stays over the gun line, so from the camera the tracer still leaves the barrel).
 var mount_raise: float = 0.0
+## Whether the weapon rides his shoulder (shoulder_weapon) rather than sitting on the gun line.
+var shouldered: bool = false
+var _stock_from_shoulder: Vector3 = Vector3.ZERO
+var _butt_at: Vector3 = Vector3.ZERO
 ## Between mount and weapon: every weapon animation moves this node.
 var kick: Node3D
 var dead: bool = false
@@ -185,6 +190,9 @@ func build(id: String, weapon: String, mount_position: Vector3) -> void:
 	parts.clear()
 	_rest.clear()
 	skinned = uses_skinned(id)
+	# The skinned model's own elbow pole, where it gives one (its arms are longer and bulkier).
+	if skinned and Data.has_value(DATA_FILE, _skin_key("elbow_pole")):
+		_pole = _vec(Data.floats(DATA_FILE, _skin_key("elbow_pole"))).normalized()
 	if skinned:
 		_build_skinned()
 	else:
@@ -301,6 +309,8 @@ func _build_skinned() -> void:
 	pose.name = "UpperBody"
 	pose.twist = deg_to_rad(Data.num(DATA_FILE, _skin_key("torso_twist_deg")))
 	pose.pole = _pole
+	if Data.has_value(DATA_FILE, _skin_key("elbow_pole_l")):
+		pose.pole_l = _vec(Data.floats(DATA_FILE, _skin_key("elbow_pole_l"))).normalized()
 	pose.palm_m = Data.num(DATA_FILE, _skin_key("palm_m"))
 	pose.shoulder_reach_m = Data.num(DATA_FILE, _skin_key("shoulder_reach_m"))
 	pose.grip_radius_m = Data.num(DATA_FILE, _skin_key("grip_radius_m"))
@@ -462,10 +472,17 @@ func set_weapon(id: String) -> void:
 	mag = weapon.find_child("Mag", true, false) as Node3D
 	pump = weapon.find_child("Pump", true, false) as Node3D
 	var grip := weapon.find_child("GripR", true, false) as Node3D
-	# Muzzle on the gun line; the right-hand grip grip_forward_m in front of the mount.
-	var muzzle_at: Vector3 = _in_weapon_space(muzzle)
-	var grip_at: Vector3 = _in_weapon_space(grip)
-	weapon.position = Vector3(-muzzle_at.x, -muzzle_at.y, -grip_forward() - grip_at.z)
+	var butt := weapon.find_child("Butt", true, false) as Node3D
+	_butt_at = _in_weapon_space(butt)
+	shouldered = skinned and butt != null and Data.has_value(DATA_FILE, _skin_key("stock_from_shoulder_m"))
+	if shouldered:
+		_stock_from_shoulder = _vec(Data.floats(DATA_FILE, _skin_key("stock_from_shoulder_m")))
+		shoulder_weapon(pose.shoulder_position() if pose != null else mount.position)
+	else:
+		# Muzzle on the gun line; the right-hand grip grip_forward_m in front of the mount.
+		var muzzle_at: Vector3 = _in_weapon_space(muzzle)
+		var grip_at: Vector3 = _in_weapon_space(grip)
+		weapon.position = Vector3(-muzzle_at.x, -muzzle_at.y, -grip_forward() - grip_at.z)
 	key = weapon_look_key()
 	_mag_hidden_at_rest = Data.flag(DATA_FILE, key + "mag_hidden_at_rest") if Data.has_value(DATA_FILE, key + "mag_hidden_at_rest") else false
 	if mag != null:
@@ -482,6 +499,17 @@ func set_weapon(id: String) -> void:
 		set_silhouette(true)
 	ToonStyle.toonify_meshes(meshes())
 	play_equip()
+
+
+## Shouldered weapon (skinned, the weapon has a Butt marker and the model gives
+## stock_from_shoulder_m; docs/weapon-hold.md): puts the butt that far from his right shoulder joint
+## (`shoulder`, rig space, as the clip and the torso twist left it this frame), the barrel straight
+## ahead. SkinnedPose calls it every frame before it reaches the arms, so the rifle rides his shoulder
+## through idle, walk, run and the title pose. The muzzle sits off the gun line by that much.
+func shoulder_weapon(shoulder: Vector3) -> void:
+	if not shouldered or weapon == null or mount == null:
+		return
+	weapon.position = shoulder + _stock_from_shoulder - mount.position - _butt_at
 
 
 ## How far in front of the mount the right hand's grip is held: the skinned model's own stance
@@ -521,14 +549,24 @@ func _build_meshy_weapon(id: String) -> Node3D:
 	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		length = maxf(length, mi.get_aabb().size.x)
-		for i: int in mi.mesh.get_surface_count():
-			var mat := mi.mesh.surface_get_material(i) as BaseMaterial3D
-			if mat != null:
-				mat.metallic = Data.num(DATA_FILE, key + "metallic")
-				mat.roughness = Data.num(DATA_FILE, key + "roughness")
+		# Its own copy of each material, renamed "<id>_<name>": a Meshy file's materials are all called
+		# Material_0 like the character's, so a shop outfit (matched by name) would paint the gun too.
+		var mesh := mi.mesh.duplicate() as Mesh
+		for i: int in mesh.get_surface_count():
+			var source := mesh.surface_get_material(i) as BaseMaterial3D
+			if source == null:
+				continue
+			var mat := source.duplicate() as BaseMaterial3D
+			mat.resource_name = id + "_" + source.resource_name
+			mat.metallic = Data.num(DATA_FILE, key + "metallic")
+			mat.roughness = Data.num(DATA_FILE, key + "roughness")
+			mesh.surface_set_material(i, mat)
+		mi.mesh = mesh
 	var scale_: float = Data.num(DATA_FILE, key + "length_m") / length if length > 0.0 else 1.0
 	body.basis = Basis(Vector3.UP, deg_to_rad(Data.num(DATA_FILE, key + "yaw_deg"))).scaled(Vector3.ONE * scale_)
 	for marker: String in MESHY_MARKERS:
+		if not Data.has_value(DATA_FILE, key + String(MESHY_MARKERS[marker])):
+			continue
 		var node := Node3D.new()
 		node.name = marker
 		node.position = _vec(Data.floats(DATA_FILE, key + String(MESHY_MARKERS[marker])))
