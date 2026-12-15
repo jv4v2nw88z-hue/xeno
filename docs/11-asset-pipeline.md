@@ -47,6 +47,23 @@ Godot reads suffixes on node names inside the glTF and builds physics on import:
 Level geometry must have collision on physics layer 1 (`world`) and must render with the black sensor
 material (`assets/materials/sensor_black.tres`) unless it is inside a lit area.
 
+## Materials for the cel-shaded look
+
+Lit models are drawn cel-shaded ([08-art-audio.md](08-art-audio.md)), and most of that is automatic:
+
+- **Characters and weapons** (`CharacterRig`): every opaque, shaded `StandardMaterial3D` is switched to
+  toon diffuse and toon specular, gets a rim and an ink outline (`shaders/toon_outline.gdshader`) as its
+  next pass. Unshaded and transparent materials (glows, visors, screens) are left alone. Give flat,
+  saturated albedo colours; the bands do the shading, so don't bake light or ambient occlusion in.
+- **Enemies, bosses, props, walls**: drawn in the light by the lit copies, which use
+  `shaders/lit_reveal_toon.gdshader`; the model's own material only lends its colour to enemies
+  (`toon.enemy_model_color_mix`). The black stand-in on render layer 2 is unchanged.
+- **Outlines** are inverted hulls: they push the surface out along its normals. Export with smooth
+  (averaged) normals on hard-edged props, or the outline splits at corners. Keep outline width small
+  (`toon.outline_width_m`, `toon.model_outline_width_m`).
+- **Render layer 3 (`avatar`)** is the player's own model. The avatar lamp lights only that layer, so
+  the player never lights the lit copies around them; the close light does that.
+
 ## Folder rules
 
 - `assets/models/` glTF files, one subfolder per kit (`assets/models/kenney_industrial/`).

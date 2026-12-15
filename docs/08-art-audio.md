@@ -17,6 +17,54 @@ the real, lit 3D scene when there is light. Sound carries most of the fear.
 - The characters always show as lit models, so the player never loses their own avatar.
 - Lit moments are rare on purpose; they should feel like a relief and a risk.
 
+## Cel-shaded lit layer (art style, Dec 15, 2026)
+
+Brian's direction: everything that is lit is drawn **cel-shaded**, like an inked horror comic, while
+the lidar look stays exactly as it is. The style reference is the hub key art Brian shared
+(`hub-reference.png`, kept outside the repo in the project folder): an illustrated, grungy,
+rusted station, green "Matrix" code rain and CRT green on black, slime dripping off steel frames, and
+the orange WARDEN-7 robot drawn with heavy black ink lines, flat shading in two or three tones and a
+hard green rim from the tube light behind it.
+
+**How the two looks share the screen.** Dark is still the default, and in the dark the world is only
+the point cloud: dots, the grid, red tags. Nothing about the points, their colours or their shaders
+changes. The cel look appears only where there is real light, and only inside its reach:
+
+- flares, the Floodlight power-up, the safe room and gunfire (the lit moments above);
+- the player's own close light (below);
+- the playable characters, who are always lit by their own lamp.
+
+Inside a light, models (characters, enemies, bosses, props, walls) are drawn with:
+
+- **Banded light.** Three flat bands (lit, mid, shadow) instead of smooth shading; the light's falloff
+  steps too, so a pool of light ends in rings, not a gradient. The step between bands is a little soft.
+- **Ink outlines.** A black line around characters, enemies, bosses and props (inverted hull). Walls and
+  floors get none, so the room reads as a backdrop. Outlines stop at the light's edge with the model.
+- **Hard rim.** A thin green-white rim on edges turned away from the camera, the tube-light edge in the
+  reference. Wet flesh also gets a small hard highlight; metal, walls and floors don't.
+- **Grungy hand-drawn paint.** Ink hatching in the mid tones, speckles and scratches in the paint, rust
+  streaks and grime (from the earlier lit look), so surfaces look drawn rather than rendered.
+- **Palette.** Rusted greys and browns for the station, hazard orange and yellow for the crew, dark wet
+  reds and browns for flesh (enemies keep about a third of their model's own paint), warm sodium light
+  from flares and the player, green-white for rims and the sensor. The screen grade (vignette, grain,
+  scanlines) sits on top of both looks.
+
+The character models use the engine's own toon shading (two tones, a rim and the same ink outline),
+so outfits and weapon skins keep working; the lit copies use the three-band shader. All numbers are in
+[`data/fx.json`](../data/fx.json) `toon`, and `toon.enabled` false brings back the smooth look.
+
+Later passes (see [open-questions.md](open-questions.md)): hand-painted textures for the models
+themselves, a screen-space ink line instead of hulls (no gaps at hard corners), and drips of slime on
+props as in the reference.
+
+## The player's close light
+
+A small, warm, flickering pool of light follows the player: about 2.4 m across from a light 1.2 m above
+their feet ([`data/fx.json`](../data/fx.json) `lit.player`). It shows the floor at their feet and
+anything within arm's reach as a lit, cel-shaded model, so a monster that gets this close is finally
+seen as it is, not as dots. It flickers like a weak bulb and dips now and then. It goes out when the
+player dies. It makes no noise and enemies don't react to it (open question).
+
 ## Audio
 
 - Each pulse has a distinct sonar ping; its echo returns later from far walls.
@@ -34,3 +82,4 @@ colour-blind palette is a data change.
 
 - Art source: custom models, asset packs, or AI-generated models cleaned up by hand
   (see [open-questions.md](open-questions.md)).
+- Whether the close light should give the player away (see [open-questions.md](open-questions.md)).
