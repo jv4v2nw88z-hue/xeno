@@ -185,6 +185,10 @@ Contracts: `docs/contracts.md`.
 - [x] Real bosses for Acts 2 to 4 (placeholders): THE HOST (crew_quarters_03: lash, blink, summons Drifters; only the focus beam exposes it), THE ARRAY (survey_labs_03: sweeping beam, bullet nova, answers pulses, summons a swarm; only a pulse exposes it), THE DEEP (cavern_03: burrows, erupts, pools, nova, summons); `test_boss_act2/3/4` (agent/bosses-2-4)
 - [x] Every boss floor has a locked exit and stairs down: the boss's death opens the exit and the descent into the next act plays like any floor (the run's last floor still ends on the boss's death)
 - [x] Act-cleared screen between acts (`ActClearedScreen`): a banner on the boss's death and a card on the stairs into the next act; `test_act_cleared_screen`
+- [x] Loadout screen between acts (`LoadoutScreen`, agent/act-loadout): character portrait and stats, unique kit, permanent upgrades (story, hub rooms, perks), the run's upgrades in 5 slots with levels and the empty ones; CONTINUE TO ACT N or SAVE AND RETURN TO HUB (`test_run_loadout`)
+- [x] Paused runs: the save between acts (`RunSave`, `GameState.pause_run`), RESUME RUN in the hub, the run picks up on the next act's first floor with everything kept (`test_run_loadout_save`)
+- [ ] Loadout screen art: real portraits per character (today a dotted silhouette), the shared UI theme (agent/ui-art), sounds for open and choose
+- [ ] Pause and save in the middle of a floor too (today only between acts)
 - [x] Run scenes that start on each boss floor: `run_crew_quarters_03`, `run_survey_labs_03`, `run_cavern_03`
 - [ ] Tune and redesign the Acts 2 to 4 bosses after a playtest: names, looks, attacks, numbers and act-screen lines are placeholders
 - [ ] Boss sounds for the new attacks: `sound_cue` fires lash, blink, summon, nova, beam, burrow, erupt and pools (and `_windup` for each); the act screen fires `act_cleared` and `act_next` (audio agent)
