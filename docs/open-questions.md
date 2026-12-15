@@ -172,3 +172,11 @@ date and reason.
       labs 3 ricochet. Which upgrades should the story give, and on which floors?
 - [ ] **Heatmap colour and reach.** Orange (`view.json heat_color`), 3 / 5 / 8 m. Does it give too much away?
 - [ ] **Ricochet noise.** Bounce rays make no extra noise and tag enemies like normal hits. Should they?
+
+## Found with the final look (2026-12-15, agent/visuals)
+
+- [ ] **How much screen grain and scanlines?** Placeholder: light grain, slow rolling scanlines, a small
+      flicker. Some players find these tiring; should they be off by default, or a slider?
+- [ ] **How far a gunshot lights the room.** Placeholder: 6 m for 0.12 s. Enough to glimpse a room, or does
+      it make shooting a free flashlight?
+- [ ] **Death imprint length.** A dead enemy's outline stays 9 s as ghost points. Useful or clutter?

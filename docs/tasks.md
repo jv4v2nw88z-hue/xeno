@@ -243,3 +243,16 @@ Contracts: `docs/contracts.md`.
 - [x] **Rare exit leak** ("ObjectDB instances leaked at exit"): a Drifter could start a new moan while `XenoTestScene._stop_audio` drained; it now disables the tree first (agent/endings-heat). This was the last `test_drifter` flake
 - [ ] **Rare engine crash at quit** (about 1 run in 500 under 8 runs at once, never seen in a normal suite run): "The caller thread can't call the function `propagate_notification()` on /root", then signal 11, exit 134. All checks have passed by then, and it also hits a run whose scene failed to load, so it is Godot 4.8's shutdown, not a test. Rerun the scene; report upstream if it shows up more (agent/endings-heat)
 - [x] **`test_grey_box` under load:** "the navigation mesh links room A to room B (0 path points)" (12 of 48 runs at 12 at once): the region and the map synced on worker threads after the test's settle frames. The test now syncs its own region and map on the main thread; 156 of 156 runs pass (agent/props-flakes, 2026-12-15)
+
+## Final look (2026-12-15, agent/visuals)
+
+- [x] Point-cloud look: fresh-dot flash, glow gain (enemies brighter), depth bias so dots sit on surfaces (`data/view.json`)
+- [x] Post-processing: grade, vignette, grain, scanlines, hit split and glitch, EMP glitch, low-health pulse (`data/fx.json post`)
+- [x] Glow and volumetric fog on each floor's environment (`fx.json environment`)
+- [x] Lit moments: flares, Floodlight, safe room and gunfire show the real room in light (`fx.json lit`)
+- [x] Scan wave-front rings; muzzle flash, hit sparks, death burst and ring, death imprint, boss-death shake (`fx.json wave_front`, `combat`)
+- [x] `test_fx_visuals`
+- [ ] Look at it on a real screen: every `fx.json` number is a placeholder (grain, scanlines, glow, fog, light colours)
+- [ ] Profile lit moments in a busy room on a normal gaming PC (`lit.max_reveal_meshes` caps copies at 220)
+- [ ] Real textures for lit surfaces once the prop and model agents land (the shader uses an albedo texture when a mesh has one)
+- [ ] A settings toggle or strength slider for post-processing (UI agent; reads `fx.json enabled` today)

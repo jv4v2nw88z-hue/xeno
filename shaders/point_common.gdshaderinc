@@ -35,6 +35,16 @@ uniform float ghost_ring_inner = 0.6;
 uniform float fade_cutoff = -1.0;
 uniform float fade_start = 0.0;
 uniform float fade_s = 1.0;
+// Final look (agent/visuals): a freshly scanned dot flashes hot white for fresh_flash_s, then settles
+// to its colour. glow_gain lifts every dot above 1.0 so the environment's glow blooms it
+// (data/fx.json environment); enemy dots get enemy_glow_gain on top. 1.0 / 0.0 = the old look.
+uniform float fresh_flash_s = 0.0;
+uniform float fresh_flash_boost = 1.0;
+uniform vec4 fresh_flash_color : source_color = vec4(1.0);
+uniform float glow_gain = 1.0;
+uniform float enemy_glow_gain = 1.0;
+// Points are pulled this far towards the camera, so they stay on top of lit surfaces they sit on.
+uniform float depth_bias_m = 0.0;
 
 const float TYPE_ENEMY = 1.0;
 const float TYPE_PICKUP = 2.0;
@@ -119,5 +129,14 @@ vec3 point_color(float life, vec4 custom, vec3 world_pos) {
 			base = mix(base, heat_color.rgb, clamp((custom.z - TYPE_HEAT) / HEAT_SPAN, 0.0, 1.0));
 		}
 	}
-	return base * pow(life, fade_power);
+	float gain = glow_gain * (is_type(custom, TYPE_ENEMY) ? enemy_glow_gain : 1.0);
+	vec3 col = base * gain;
+	float age = now - custom.x;
+	if (fresh_flash_s > 0.0 && age >= 0.0 && age < fresh_flash_s) {
+		float k = 1.0 - age / fresh_flash_s;
+		// Enemies flash in their own colour, so red still means enemy from the first frame.
+		vec3 flash = is_type(custom, TYPE_ENEMY) ? base : fresh_flash_color.rgb;
+		col = mix(col, flash * fresh_flash_boost, k * k);
+	}
+	return col * pow(life, fade_power);
 }

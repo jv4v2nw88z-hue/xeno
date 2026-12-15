@@ -763,3 +763,29 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** the Blender prop models live in git as text `ArrayMesh` resources (`assets/models/props/prop_<piece>.tres`), made from the checked `.glb` by `tools/glb_to_mesh.gd`; the `.glb` and `.blend` are build output (rebuild with `tools/blender/build_pump_hall_props.py --all`). `tools/gen_kit.py` draws a piece with its model (one black `Model` mesh on render layer 2) when the file exists, and keeps the parts as colliders. *Why:* Git LFS pushes fail from the cloud sessions, the hard rule asks for text resources, and the model needs no import settings. *Alternatives:* commit the `.glb` through LFS with `unseen_import.gd` (the pipeline doc's original step 6; still works on a PC with LFS).
 - **Decision:** Blender in the cloud is the official `bpy` module from PyPI (5.3.1, Python 3.13), since blender.org is not reachable from there. Same scripts as a Blender install.
 - **Decision:** the water tank now stands on four legs, so the 0.3 m rays pass under it and paint the legs, a drain pipe and the ladder; the generator's block is stepped and has a radiator fan, alternator and fuel tank. Same footprints, same interact spot. *Why:* the lidar only draws colliders, so "modelling over the block-out" has to change what the pulse paints, not only the hidden mesh. *Alternative:* keep the old colliders and change only the (unseen) mesh.
+
+## 2026-12-15: The final look (agent/visuals, the user's "looks as close as it can to the finished game" request)
+
+- **Real light shows the real room, through copies.** A flare, the Floodlight, the safe room and each
+  gunshot light an `OmniLight3D` and draw lit copies of the black stand-ins (render layer 2) on layer 1,
+  with a shader that cuts them off at the light's reach (dithered edge). *Why:* `docs/09-tech.md` step 6
+  ("light mask"); the stand-ins stay on layer 2 so nothing black ever covers the grid, and the lit
+  surface ends where the light ends, so the dark default holds. *Alternatives:* switch the camera's
+  cull mask to show layer 2 inside lights (would show black everywhere else); a screen-space mask
+  pass (more GPU, harder to keep the edge crisp).
+- **Lights found by emitter node name** (`fx.json lit.emitter_kinds`), not by a flag on
+  `PulseEmitter`. *Why:* no other agent's code had to change. *Alternative:* a `light_source` export on
+  `PulseEmitter` (cleaner, but touches every light's owner).
+- **Procedural surfaces until real textures land:** diamond-plate floors, painted panels with rust
+  streaks on walls, wet flesh on enemies, all in `shaders/lit_reveal.gdshader`. *Why:* no texture art
+  yet and the Kenney kit download needs a person; numbers are placeholders in `fx.json lit`.
+- **Post-processing is one canvas shader under the HUD** (layer 0): grade, vignette, grain, rolling
+  scanlines, chromatic split on hits, band glitch on hits and EMP, red edge at low health. *Why:* one
+  pass is cheap and keeps HUD text crisp. *Alternative:* `CompositorEffect` (more setup, same look).
+- **Glow and volumetric fog on the environment** at runtime, again on each floor. *Why:* the dots
+  bloom softly and lights get a haze; the background stays black. Fog density is low so far dots stay
+  readable.
+- **Death imprint:** a dead enemy leaves its `PulseTag` shell as ghost points for 9 s. *Why:*
+  "every run tells part of the story" and it shows where the kill was. *Alternative:* none, just the burst.
+- **Hooked up from `PointCloud`, not the camera.** *Why:* the camera is being reworked by agent/camera;
+  every lidar scene has a point cloud.
