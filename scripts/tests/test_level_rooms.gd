@@ -3,11 +3,18 @@ extends XenoTestScene
 ## layer rules, has door sockets on its edge at grid vertices facing out, enemy and pickup spawns
 ## standing clear of every collider, a clear square inside each doorway, and a NavigationRegion3D
 ## that bakes on its own and reaches every spawn and socket. Sealing a socket closes it with wall.
+## Stairwells (stairs_down, stairs_up) have no enemy spawns, a kit_stairs flight and StairsHead /
+## StairsFoot markers one flight (half of data/run.json floor_height_m) apart, both descending
+## towards the room's -Z.
 ## Play (F6): the rooms stand in a row; walk with WASD, Space pulses, F1 shows the meshes.
 
 const ROOMS_DIR: String = "res://scenes/levels/rooms/"
 const SCENE_EXT: String = ".tscn"
-const KINDS: PackedStringArray = ["small", "medium", "large", "corridor", "junction", "safe"]
+const KINDS: PackedStringArray = ["small", "medium", "large", "corridor", "junction", "safe", "stairs_down", "stairs_up"]
+const STAIR_KINDS: PackedStringArray = ["stairs_down", "stairs_up"]
+const STAIRS_HEAD: String = "StairsHead"
+const STAIRS_FOOT: String = "StairsFoot"
+const RUN_FILE: String = "run"
 const ROOM_SPACING_M: float = 40.0
 const SETTLE_FRAMES: int = 2
 const CELL_M: float = 2.0
@@ -58,7 +65,7 @@ func run_checks() -> void:
 	var kinds := PackedStringArray()
 	for room: RoomModule in _rooms:
 		kinds.append(room.room_kind)
-	check(kinds == KINDS, "all six room kinds load (%s)" % ", ".join(kinds))
+	check(kinds == KINDS, "all %d room kinds load (%s)" % [KINDS.size(), ", ".join(kinds)])
 
 	for room: RoomModule in _rooms:
 		_check_room(room)
@@ -95,6 +102,8 @@ func _check_room(room: RoomModule) -> void:
 			func(n: Node) -> bool: return n.is_in_group(RoomModule.SAFE_ROOM_GROUP))
 		check(enemies.is_empty() and zones.size() == 1,
 			"%s: a safe room has no enemy spawns and a safe zone" % kind)
+	elif STAIR_KINDS.has(kind):
+		_check_stairs(room)
 	else:
 		check(not enemies.is_empty(), "%s: has enemy spawns (%d)" % [kind, enemies.size()])
 	var pickups: Array[Marker3D] = room.get_pickup_spawns()
@@ -127,6 +136,27 @@ func _check_room(room: RoomModule) -> void:
 		if path.is_empty() or path[path.size() - 1].distance_to(goal) > NAV_SNAP_M:
 			unreachable.append(marker.name)
 	check(unreachable.is_empty(), "%s: navigation reaches every spawn and doorway (not: %s)" % [kind, ", ".join(unreachable)])
+
+
+func _check_stairs(room: RoomModule) -> void:
+	var kind: String = room.room_kind
+	var head := room.get_node_or_null(STAIRS_HEAD) as Marker3D
+	var foot := room.get_node_or_null(STAIRS_FOOT) as Marker3D
+	var flights: int = room.find_children("*", "StaticBody3D", true, false).filter(
+		func(n: Node) -> bool: return n.get_meta(&"kit_piece", "") == "stairs").size()
+	check(room.get_enemy_spawns().is_empty() and flights == 1 and head != null and foot != null,
+		"%s: a stairwell has one flight, StairsHead and StairsFoot, and no enemy spawns" % kind)
+	if head == null or foot == null:
+		return
+	var drop: float = head.position.y - foot.position.y
+	check(is_equal_approx(drop, Data.num(RUN_FILE, "floor_transition.floor_height_m") * 0.5) and foot.position.z < head.position.z,
+		"%s: the flight drops half a floor height (%.2f m) towards the room's -Z" % [kind, drop])
+	# Straight down onto the flight halfway: a tread, between head and foot height.
+	var mid: Vector3 = head.global_position.lerp(foot.global_position, 0.5)
+	var query := PhysicsRayQueryParameters3D.create(mid + Vector3.UP * RAY_LENGTH_M * 0.1, mid + Vector3.DOWN * RAY_LENGTH_M * 0.1, WORLD_MASK)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	check(not hit.is_empty() and (hit.position as Vector3).y < head.global_position.y and (hit.position as Vector3).y > foot.global_position.y,
+		"%s: there are treads between the head and the foot" % kind)
 
 
 func _socket_ok(room: RoomModule, socket: Marker3D) -> bool:

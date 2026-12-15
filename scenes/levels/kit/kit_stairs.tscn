@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="1_sensor_black"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(3.6, 0.45, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = ExtResource("1_sensor_black")
+size = Vector3(3.6, 0.45, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(3.6, 0.7, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = ExtResource("1_sensor_black")
+size = Vector3(3.6, 0.7, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(3.6, 0.95, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+material = ExtResource("1_sensor_black")
+size = Vector3(3.6, 0.95, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(3.6, 1.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+material = ExtResource("1_sensor_black")
+size = Vector3(3.6, 1.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(3.6, 1.45, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_10"]
+material = ExtResource("1_sensor_black")
+size = Vector3(3.6, 1.45, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(3.6, 1.7, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_12"]
+material = ExtResource("1_sensor_black")
+size = Vector3(3.6, 1.7, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_13"]
+size = Vector3(3.6, 1.95, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_14"]
+material = ExtResource("1_sensor_black")
+size = Vector3(3.6, 1.95, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_15"]
+size = Vector3(3.6, 2.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_16"]
+material = ExtResource("1_sensor_black")
+size = Vector3(3.6, 2.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_17"]
+size = Vector3(0.2, 2.2, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_18"]
+material = ExtResource("1_sensor_black")
+size = Vector3(0.2, 2.2, 4)
+
+[node name="KitStairs" type="StaticBody3D"]
+collision_mask = 0
+metadata/kit_piece = "stairs"
+metadata/footprint_cells = Vector2i(2, 2)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -1.75)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -1.75)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -1.25)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -1.25)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, -0.75)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Mesh2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, -0.75)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.25)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Mesh3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.25)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8")
+
+[node name="Shape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.25)
+shape = SubResource("BoxShape3D_9")
+
+[node name="Mesh4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.25)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_10")
+
+[node name="Shape5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.75)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Mesh5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.75)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_12")
+
+[node name="Shape6" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 1.25)
+shape = SubResource("BoxShape3D_13")
+
+[node name="Mesh6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 1.25)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_14")
+
+[node name="Shape7" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 1.75)
+shape = SubResource("BoxShape3D_15")
+
+[node name="Mesh7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 1.75)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_16")
+
+[node name="Shape8" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.9, 0)
+shape = SubResource("BoxShape3D_17")
+
+[node name="Mesh8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.9, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_18")
+
+[node name="Shape9" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.9, 0)
+shape = SubResource("BoxShape3D_17")
+
+[node name="Mesh9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.9, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BoxMesh_18")

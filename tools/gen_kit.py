@@ -12,6 +12,7 @@
 # - The lidar draws whatever shape the colliders have, so each piece is built from a few simple
 #   shapes whose outline reads as a dot cloud (steps, gaps, round vs square), not one big box.
 # - metadata/footprint_cells is the piece's size in cells (x, z), for the future generator.
+import json
 import os
 import sys
 
@@ -33,6 +34,18 @@ JAMB_D = 0.6       # jambs stand 0.1 m proud of each wall face, so a doorway rea
 RAY_HEIGHTS_M = (0.3, 0.9, 1.5)
 ALONG_X = rot_z(90)   # turns a Y-axis cylinder to lie along X
 ALONG_Z = rot_x(90)   # turns a Y-axis cylinder to lie along Z
+# Stairs between floors: two flights make one floor height (data/run.json
+# floor_transition.floor_height_m, read here so the kit and the run scene agree). A floor's down
+# flight drops half of it below the floor; the next floor's arrival flight climbs the other half
+# above its own floor, and RunScene stacks the floors so the two meet. Change the height, then
+# rerun this script and tools/gen_rooms.py.
+RUN_DATA = os.path.join("data", "run.json")
+FLOOR_HEIGHT_M = json.load(open(RUN_DATA))["floor_transition"]["floor_height_m"]
+STAIRS_RISE_M = FLOOR_HEIGHT_M / 2
+STAIRS_STEPS = 8
+STAIRS_CELLS = (2, 2)  # 4 m wide, 4 m run: treads of 0.5 m
+STAIRS_CHEEK_T = 0.2
+SLAB_T = 0.2           # floor tile thickness; the stairs' bottom slab matches it
 
 
 def box(center, size, basis=IDENTITY):
@@ -90,6 +103,25 @@ def ramp_parts():
     return [("ramp", (0, rise / 2, 0), (run, rise, width), rot_y(-90), points)]
 
 
+def stairs_parts():
+    # One flight, origin at the bottom centre, rising STAIRS_RISE_M towards +Z in STAIRS_STEPS
+    # solid steps (a pulse paints the risers as stacked lines, a downward scan the treads as bands),
+    # between two cheek walls on the piece's edges. The foot (-Z edge) meets a floor at y 0, the top
+    # tread (+Z edge) a floor at STAIRS_RISE_M. Walking down the flight is walking towards -Z.
+    width, run = STAIRS_CELLS[0] * CELL_M, STAIRS_CELLS[1] * CELL_M
+    rise, tread = STAIRS_RISE_M / STAIRS_STEPS, run / STAIRS_STEPS
+    inner = width - 2 * STAIRS_CHEEK_T
+    parts = []
+    for i in range(STAIRS_STEPS):
+        top = rise * (i + 1)
+        height = top + SLAB_T
+        parts.append(box((0, top - height / 2, -run / 2 + tread * (i + 0.5)), (inner, height, tread)))
+    cheek_h = STAIRS_RISE_M + SLAB_T
+    for sign in (-1, 1):
+        parts.append(box((sign * (width - STAIRS_CHEEK_T) / 2, STAIRS_RISE_M - cheek_h / 2, 0), (STAIRS_CHEEK_T, cheek_h, run)))
+    return parts
+
+
 def tank_parts():
     # Blue water tank (Pump halls): a square plinth under a round tank, so the low rays paint a
     # square and the higher ones a circle, plus an outlet pipe.
@@ -138,6 +170,7 @@ PIECES = {
     "water_tank": ((2, 2), tank_parts()),
     "generator": ((2, 1), generator_parts()),
     "terminal": ((1, 1), terminal_parts()),
+    "stairs": (STAIRS_CELLS, stairs_parts()),
 }
 
 

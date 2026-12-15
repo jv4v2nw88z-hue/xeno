@@ -5,8 +5,10 @@
 #
 # Route: Intake (start) -> north corridor -> Junction; west to Pump hall west (loot), east to
 # Storage (battery), north through a corridor to the Generator hall (objective: restore power),
-# east to the Valve room, south down a corridor to the locked exit and the safe room behind it.
-# Locker, west of the Intake, holds ammo.
+# east to the Valve room, north up a corridor to the locked exit, the safe room behind it and the
+# stairs down to floor 2 beyond (the stairs head towards screen up on every floor). Locker, west of
+# the Intake, holds ammo. The first floor of the act has no arrival stairs: the run begins in the
+# Intake.
 import sys
 
 from gen_floor_common import build_floor
@@ -21,8 +23,9 @@ LAYOUT = [
     ("CorridorGenerator", "corridor", (0, -32), 0),
     ("GeneratorHall", "large", (0, -46), 0),
     ("ValveRoom", "medium", (16, -46), 0),
-    ("CorridorExit", "corridor", (16, -34), 0),
-    ("SafeRoom", "safe", (16, -24), 180),
+    ("CorridorExit", "corridor", (16, -58), 0),
+    ("SafeRoom", "safe", (16, -68), 0),
+    ("StairsDown", "stairs_down", (16, -76), 0),
     ("Locker", "small", (-10, 0), 0),
 ]
 START_ROOM = "Intake"
@@ -31,8 +34,9 @@ PLAYER_SPAWN = ("Intake", (0, 3))
 # its control panel (generator-local position).
 OBJECTIVE = dict(kind="interact", room="GeneratorHall", spot=(0, -3, 0), piece="generator", interact=(-0.4, 0, -1.6),
                  objective_id="restore_power")
-# The locked exit fills the doorway between these two sockets; the exit zone is the safe room.
-LOCKED_EXIT = ("CorridorExit", "SocketS")
+# The locked exit fills the doorway between these two sockets; the safe room is behind it, and the
+# exit zone on the landing of the stairs down beyond that.
+LOCKED_EXIT = ("CorridorExit", "SocketN")
 EXIT_ZONE_ROOM = "SafeRoom"
 # (room, pickup spawn marker, pickup id from data/pickups.json).
 PICKUPS = [

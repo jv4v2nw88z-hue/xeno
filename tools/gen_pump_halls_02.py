@@ -5,7 +5,8 @@
 #
 # Objective: find a keycard. Route: Dock (start) -> north corridor -> Junction; west through the
 # Pump hall to the Archive at its far corner (the keycard); back east through the Workshop and
-# north up a corridor to the locked exit and the safe room. One loop: Dock -> Valve -> east
+# north up a corridor to the locked exit, the safe room and the stairs down. The player arrives
+# down the stairs south of the Dock. One loop: Dock -> Valve -> east
 # corridor -> Workshop, so the way back need not retrace the way in. Side rooms: Locker (west of
 # the Dock), Storage (east of the Workshop, a Listener). A Mimic waits among the Workshop crates.
 import sys
@@ -26,9 +27,12 @@ LAYOUT = [
     ("CorridorEast", "corridor", (10, -10), 0),
     ("CorridorExit", "corridor", (10, -34), 0),
     ("SafeRoom", "safe", (10, -44), 0),
+    ("StairsDown", "stairs_down", (10, -52), 0),
+    ("StairsUp", "stairs_up", (0, 10), 0),
 ]
 START_ROOM = "Dock"
-PLAYER_SPAWN = ("Dock", (0, 3))
+# At the foot of the arrival stairs, just inside the Dock's south door.
+PLAYER_SPAWN = ("Dock", (0, 4))
 # The card reader stands on a pickup spawn of the Archive, the room furthest from the exit.
 OBJECTIVE = dict(kind="keycard", room="Archive", marker="Pickup1", objective_id="find_keycard")
 LOCKED_EXIT = ("CorridorExit", "SocketN")

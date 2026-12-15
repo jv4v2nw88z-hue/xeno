@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/room_module.gd" id="1_room_module"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_floor_tile.tscn" id="2_kit_floor_tile"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_stairs.tscn" id="3_kit_stairs"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_wall.tscn" id="4_kit_wall"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_corner.tscn" id="5_kit_corner"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_wall_doorway.tscn" id="6_kit_wall_doorway"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_1"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_radius = 0.5
+agent_height = 2.0
+agent_max_climb = 0.25
+
+[node name="RoomStairsDown" type="Node3D"]
+script = ExtResource("1_room_module")
+size_cells = Vector2i(2, 4)
+room_kind = "stairs_down"
+is_safe_room = false
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_1")
+
+[node name="Floor" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Tile_0_2" parent="NavigationRegion3D/Floor" instance=ExtResource("2_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 1)
+
+[node name="Tile_0_3" parent="NavigationRegion3D/Floor" instance=ExtResource("2_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 3)
+
+[node name="Tile_1_2" parent="NavigationRegion3D/Floor" instance=ExtResource("2_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)
+
+[node name="Tile_1_3" parent="NavigationRegion3D/Floor" instance=ExtResource("2_kit_floor_tile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 3)
+
+[node name="Stairs" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Flight" parent="NavigationRegion3D/Stairs" instance=ExtResource("3_kit_stairs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, -2)
+
+[node name="Walls" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="WallN0" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -4)
+
+[node name="WallN1" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -4)
+
+[node name="WallE0" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, -3)
+
+[node name="WallE1" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, -1)
+
+[node name="WallE2" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, 1)
+
+[node name="WallE3" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, 3)
+
+[node name="WallW0" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, -3)
+
+[node name="WallW1" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, -1)
+
+[node name="WallW2" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 1)
+
+[node name="WallW3" parent="NavigationRegion3D/Walls" instance=ExtResource("4_kit_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 3)
+
+[node name="CornerNW" parent="NavigationRegion3D/Walls" instance=ExtResource("5_kit_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -4)
+
+[node name="CornerNE" parent="NavigationRegion3D/Walls" instance=ExtResource("5_kit_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -4)
+
+[node name="CornerSW" parent="NavigationRegion3D/Walls" instance=ExtResource("5_kit_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4)
+
+[node name="CornerSE" parent="NavigationRegion3D/Walls" instance=ExtResource("5_kit_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4)
+
+[node name="Pipes" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Props" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Sockets" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="SocketS" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 4)
+
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketS" instance=ExtResource("6_kit_wall_doorway")]
+
+[node name="EnemySpawns" type="Node3D" parent="."]
+
+[node name="PickupSpawns" type="Node3D" parent="."]
+
+[node name="Pickup1" type="Marker3D" parent="PickupSpawns" groups=["pickup_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="StairsHead" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="StairsFoot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, -4)

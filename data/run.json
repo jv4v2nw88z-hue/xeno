@@ -1,6 +1,14 @@
 {
   "_doc": "Run loop (docs/02-core-loop.md): die and the run ends; salvaged data is kept, the build is lost. Keys in _placeholder are prototype guesses: the design hasn't said where salvaged data comes from yet (open question).",
-  "_placeholder": ["data_per_kill", "summary_delay_s"],
+  "_placeholder": ["data_per_kill", "summary_delay_s", "floor_transition.descent_s", "floor_transition.old_floor_fade_s", "floor_transition.floor_height_m","floor_transition.stair_paint_spacing_m", "floor_transition.stair_paint_lifetime_s"],
   "data_per_kill": 5,
-  "summary_delay_s": 2.0
+  "summary_delay_s": 2.0,
+  "floor_transition": {
+    "_doc": "The descent between floors (RunScene): the player walks down the stairs over descent_s, input locked and untouchable; the next floor sits floor_height_m below the old one (tools/gen_kit.py builds each flight half that high: change it, then rerun gen_kit.py, gen_rooms.py and the floor generators). The old floor's points fade over old_floor_fade_s once the player is off its flight, then the old floor is freed. At the start, both stairwells are painted with points stair_paint_spacing_m apart that last stair_paint_lifetime_s.",
+    "descent_s": 5.0,
+    "old_floor_fade_s": 2.0,
+    "floor_height_m": 4.0,
+    "stair_paint_spacing_m": 0.25,
+    "stair_paint_lifetime_s": 8.0
+  }
 }
