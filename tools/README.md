@@ -12,3 +12,20 @@ Helper scripts that are not part of the game: the headless test runner, the stre
 | `glb_to_mesh.gd` | Turns those `.glb` files into text meshes in `assets/models/props/` (`godot --headless --path . -s tools/glb_to_mesh.gd -- build/props assets/models/props`); `gen_kit.py` then draws them. `-- --swaps tools/model_swaps.json` fits downloaded models (CC0 packs) to kit pieces instead |
 | `gen_dressing.py` | Set dressing: places each act's kit props in a floor's rooms, clear of lanes, doors and spawns (called by every floor generator; rerun those to redress). Checked by `test_level_dressing` |
 | `gen_acts_2_4.py` | Regenerates the placeholder floors of Acts 2 to 4 in `scenes/levels/` (`python -B tools/gen_acts_2_4.py [floor_id ...]`), built from the room kit with `gen_floor_common.py` |
+
+## End-to-end playtest bot (`tools/playtest/`)
+
+`e2e_bot.tscn` plays the whole game through its real scenes: title, settings, hub (tabs, characters,
+shop), a run floor by floor (objectives, keycards, safe rooms, upgrade picks, bosses, stairs), save
+and resume at the first loadout screen, an ending, the summary and back to the hub. It writes a JSON
+report (issues, engine errors and warnings with where they happened, per-floor stats) to
+`user://e2e_report_<tag>.json`. It is not part of `run_tests.sh`.
+
+```
+godot --headless --path . --fixed-fps 60 res://tools/playtest/e2e_bot.tscn -- mode=god seed=1
+godot --headless --path . --fixed-fps 60 res://tools/playtest/e2e_bot.tscn -- mode=real seed=2 character=okafor max_floors=5
+godot --headless --path . --fixed-fps 60 res://tools/playtest/e2e_bot.tscn -- start_floor=crew_quarters_03 max_floors=1
+xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1600x900 --fixed-fps 60 res://tools/playtest/e2e_bot.tscn -- mode=god shots=/tmp/shots fast=1
+```
+
+All options are listed at the top of `e2e_bot.gd`. First results: `docs/playtest/report-2026-12-15.md`.
