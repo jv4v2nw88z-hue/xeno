@@ -1,0 +1,15 @@
+{
+  "_doc": "Enemy and boss models (assets/models/enemies/, built by tools/blender/build_enemy_models.py): how EnemyAnimator picks animations and how EnemyCorpse paints a kill. Visuals only.",
+  "_placeholder": ["animator", "corpse"],
+  "animator": {
+    "move_threshold_mps": 0.25,
+    "move_speed_scale_min": 0.5,
+    "move_speed_scale_max": 1.8,
+    "blend_s": 0.15
+  },
+  "corpse": {
+    "snapshot_at": [0.35, 0.7, 1.0],
+    "snapshot_points_mult": 0.7,
+    "linger_s": 0.3
+  }
+}

@@ -278,6 +278,7 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/hub.json`, `data/story.json` | agent/hub (new files) | Rooms, perks, hub UI; story logs, hints, hub lines. All placeholders |
 | `data/fx.json` | agent/visuals (new file) | Post-processing, environment glow and fog, lit moments, wave fronts, combat effects |
 | `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
+| `data/enemy_models.json` | agent/enemy-models (new file) | `EnemyAnimator` (move threshold, speed scale, blend) and `EnemyCorpse` (death snapshots) |
 
 Every number lives in data and is read through `Data`. Constants that are not tuning are named
 `const` at the top of the script.
@@ -319,6 +320,7 @@ Anyone may read anything. Edit only what you own.
 | 8 Power-ups and upgrades | `scripts/progression/`, `scripts/ui/upgrade_pick.gd`, `scripts/ui/upgrade_list.gd`, `data/mods.json`, `data/safe_room.json`, `test_upgrades_*`, `docs/agents/8-powerups.md` |
 | 9 Act 1 boss | `scripts/enemies/boss*.gd`, `scenes/enemies/boss_*.tscn`, `scripts/levels/boss_floor.gd`, `scripts/ui/boss_health_bar.gd`, `tools/gen_pump_halls_boss.py`, `scenes/levels/pump_halls_boss.tscn`, `data/enemies.json` `boss_act1`, `test_boss_*`, `docs/agents/9-boss.md` |
 | 10 Bosses for Acts 2 to 4 | `data/enemies.json` `boss_act2`..`boss_act4`, `scenes/enemies/boss_act2..4.tscn`, `scripts/enemies/boss_hazard.gd`, `scripts/ui/act_cleared_screen.gd`, `data/levels.json act_screen`, `test_boss_acts.gd`, `test_act_cleared_screen`, `docs/agents/10-bosses-2-4.md` (shares `boss.gd` and `boss_floor.gd` with Agent 9) |
+| agent/enemy-models | `assets/models/enemies/`, `tools/blender/build_enemy_models.py`, `tools/godot/import_enemy_models.gd`, `scripts/enemies/model_shell.gd`, `scripts/enemies/enemy_animator.gd`, `scripts/enemies/enemy_corpse.gd`, `data/enemy_models.json`, `test_enemy_models`, `docs/agents/enemy-models.md`; the `Model` and `Animator` nodes and `PulseTag.model_path` in every enemy scene (with Agents 2, 9 and 10) |
 
 Ownership rulings (when two agents need the same file):
 
@@ -332,6 +334,12 @@ Ownership rulings (when two agents need the same file):
 - **WARDEN-7 heat:** Agent 3's node, Agent 1's emitter, joined by the `scanner_power` interface above.
 - **FocusBeam on `player.tscn`:** Agent 1 builds the node; Agent 3 adds it to `player.tscn`.
 - **Mimic disguise:** done entirely in Agent 2's code through the `disguised` group.
+- **Enemy models:** every enemy scene has a `Model` child (an `assets/models/enemies/` scene, render
+  layer 2 only) and an `Animator` (`EnemyAnimator`). `PulseTag.model_path` points at the model, so
+  `body_points()` (pulse outline, sweep, strike, Sponge reveal) samples its posed surface; without it
+  the capsule shell is used as before. The old `Body` mesh stays, hidden, for the tests. Collision,
+  hitboxes and the outline numbers are unchanged; a new enemy works without a model. `Enemy._burst`
+  spawns an `EnemyCorpse` when the tag has a model, else the old capsule burst.
 
 ## Agent logs
 

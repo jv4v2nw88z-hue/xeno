@@ -819,3 +819,29 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   not the screen centre. *Why:* the adaptive camera leans up to 8 m away from the player. One small change in
   `player_hud.gd`; the arrows' directions are unchanged.
 
+## 2026-12-15: Enemy and boss models (agent/enemy-models, the user's "looks as close as it can to the finished game" request)
+
+- **Our own Blender models, not downloaded packs.** Every enemy and boss is built by
+  `tools/blender/build_enemy_models.py` (Blender 5.3.1 run as the `bpy` Python module) from simple
+  shapes, after `docs/05-enemies-director.md` and `docs/07-story-world.md`. *Why:* the CC0 sites
+  (quaternius.com, kenney.nl, polyhaven.com, opengameart.org, ambientcg.com) and blender.org were
+  refused (403) from the cloud computer. *Alternative:* wait for downloads on the dev PC; the models
+  can be swapped later without code changes.
+- **Rigid parts, not skinned meshes.** One mesh per body part, animated by node transforms. *Why:*
+  a pose is then just the parts' transforms, so the scan can sample the posed body cheaply in
+  GDScript with no CPU skinning. *Alternative:* an armature with skinning, sampled from a baked mesh.
+- **Text scenes, not .glb.** The importer (`tools/godot/import_enemy_models.gd`) turns the .glb into
+  `assets/models/enemies/*.tscn` with meshes and animations built in. *Why:* `*.glb` is in Git LFS and
+  pushes to the LFS server were refused for the audio agent; the scenes total about 1.6 MB.
+  *Alternative:* .glb in LFS once LFS pushes work.
+- **The scan draws the model, the camera never does.** The models stay on render layer 2; the
+  pulse, sweep, strike and Sponge shells sample the model's surface as posed (`ModelShell`). *Why:*
+  pillar 1, you only see what you scan; this makes each enemy's shape and motion readable in the
+  points. *Alternative:* draw the models lit for a moment on a hit.
+- **The model is centred over the hitbox.** The importer shifts each model so its rest footprint sits
+  on the collision capsule. *Why:* where the points show is where shots land.
+- **Deaths as a falling corpse.** The enemy is still freed at once; a copy of its model plays
+  "death" and paints red snapshots of the fall (`EnemyCorpse`, `data/enemy_models.json corpse`).
+  *Why:* keeps kill timing, events and tests as they were. *Alternative:* keep the enemy alive
+  until its death animation ends.
+

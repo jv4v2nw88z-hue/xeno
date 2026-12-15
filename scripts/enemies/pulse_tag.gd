@@ -10,7 +10,8 @@ extends MultiMeshInstance3D
 ## Any scan that touches an enemy shows its whole body, not just the side the rays hit: the pulse
 ## writes a full shell of points over the capsule here (it follows the enemy), and the passive
 ## sweep calls paint_shell_world() for a snapshot in the shared cloud that stays where it was
-## painted. Both use shell_points(), an even spiral over the capsule's surface.
+## painted. Both use body_points(): points over the enemy's model in its current pose when the tag
+## has one (model_path, a ModelShell), else shell_points(), an even spiral over the capsule's surface.
 ##
 ## Disguised mode (the Mimic, docs/contracts.md "disguised"): while `disguised` is on, a hit is a
 ## plain white wall point, with no outline, no label and no tag, and add_hit() never reports a new
@@ -39,6 +40,9 @@ const SHELL_JITTER_M: float = 0.02
 ## Size of the synthetic outline drawn on each new tag. Match the enemy's collision shape.
 @export var outline_radius_m: float = 0.4
 @export var outline_height_m: float = 1.8
+## The enemy's model (assets/models/enemies/): when set, shells take its shape and pose instead of
+## the capsule's. The outline numbers above still size the hitbox-related checks and telegraphs.
+@export var model_path: NodePath = ^""
 
 ## Show hits as wall points, never as an enemy (a disguised Mimic).
 var disguised: bool = false
@@ -69,6 +73,7 @@ var _scan_source: Node = null
 var _hit_scan_time: float = -INF
 var _label: Label3D
 var _last_world_shell: float = -INF
+var _model_shell: ModelShell = null
 
 
 func _ready() -> void:
@@ -94,6 +99,8 @@ func _ready() -> void:
 	_material = PointCloud.make_material(use_points)
 	material_override = _material
 	_build_label()
+	if not model_path.is_empty():
+		_model_shell = ModelShell.from_model(get_node_or_null(model_path) as Node3D)
 	_scan_window = Data.num("pulse", "range_m") / Data.num("pulse", "wave_speed_mps")
 	Events.scan_started.connect(_on_scan_started)
 
@@ -179,7 +186,7 @@ func _write(local_pos: Vector3, type: PointCloud.PointType = PointCloud.PointTyp
 ## Runs once per pulse that touches the enemy (tag_outline_points points), not per frame.
 func _write_outline() -> void:
 	pulse_shells += 1
-	for local_pos: Vector3 in shell_points(outline_radius_m, outline_height_m, _outline_points):
+	for local_pos: Vector3 in body_points(_outline_points):
 		_write(local_pos)
 
 
@@ -192,11 +199,29 @@ func paint_shell_world(cloud: PointCloud, count: int, lifetime_s: float, cooldow
 	_last_world_shell = _clock
 	world_shells += 1
 	var xform: Transform3D = global_transform
-	var points: PackedVector3Array = shell_points(outline_radius_m, outline_height_m, count)
+	var points: PackedVector3Array = body_points(count)
 	var type: PointCloud.PointType = PointCloud.PointType.WALL if disguised else PointCloud.PointType.ENEMY
 	for local_pos: Vector3 in points:
 		cloud.add_point(xform * local_pos, type, lifetime_s)
 	return points.size()
+
+
+## Whether shells follow a model (true) or the capsule (false).
+func has_model_shell() -> bool:
+	return _model_shell != null
+
+
+## The model the shells follow (model_path), or null.
+func model() -> Node3D:
+	return get_node_or_null(model_path) as Node3D if not model_path.is_empty() else null
+
+
+## `count` points over the whole body as it stands now, in this tag's local space (the enemy's):
+## its model's surface in the current animation pose, else the capsule.
+func body_points(count: int) -> PackedVector3Array:
+	if _model_shell != null:
+		return _model_shell.points(count, self)
+	return shell_points(outline_radius_m, outline_height_m, count)
 
 
 ## `count` points spread evenly over a vertical capsule standing on the origin: a spiral by area

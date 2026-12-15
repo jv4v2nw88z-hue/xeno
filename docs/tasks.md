@@ -145,6 +145,11 @@ Contracts: `docs/contracts.md`.
 - [x] Sponge: soaks up pulses and the sweep, shown by light, the focus beam and gunfire; director sends one late (`scenes/tests/test_enemy_sponge.tscn`) (2026-12-15)
 - [ ] Sponge sounds: it reuses the Drifter voice pitched down (`enemies.json sponge.voice`); swap in its own
 - [ ] Sponge and flares: the design says flares and fire show it; flares don't exist yet, so gunfire lights it for a moment
+- [x] Final-look models for every enemy and boss (Drifter, Stalker, Mimic, Listener, Swarm, Sponge, THE FOREMAN, THE HOST, THE ARRAY, THE DEEP) with idle, move, attack and death, built in Blender (`tools/blender/build_enemy_models.py`, our own CC0 work), saved as text scenes in `assets/models/enemies/` (agent/enemy-models, 2026-12-15)
+- [x] Scans draw each enemy's model in its current pose instead of the capsule (`ModelShell`, `PulseTag.model_path`); `EnemyAnimator` plays the animation for the enemy's state; a kill leaves an `EnemyCorpse` that paints the body falling (`scenes/tests/test_enemy_models.tscn`)
+- [ ] Playtest how the shaped shells read at a distance and in a pack; tune `data/enemy_models.json` (all placeholders) and `outline_points`
+- [ ] Swap in third-party CC0 creature models if the playtest wants more detail (Quaternius, Kenney: their sites were unreachable from the cloud computer; see `docs/agents/enemy-models.md`)
+- [ ] Hit reactions and a burrow animation for THE DEEP (the models have no flinch; the Deep's model stays standing while burrowed, unseen and unscanned)
 
 ## Agent 3: Player, combat and audio
 - [x] WARDEN-7 heat
