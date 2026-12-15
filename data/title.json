@@ -246,10 +246,10 @@
       {"id": "barrel_b", "scene": "res://scenes/levels/kit/kit_barrel.tscn", "pos": [-2.6, 0.0, 2.2], "paint": "steel"},
       {"id": "crew_body", "scene": "res://scenes/levels/kit/kit_crew_body.tscn", "pos": [1.0, 0.0, -1.0], "yaw_deg": 140.0, "paint": "floor_dark"},
       {"id": "railing", "scene": "res://scenes/levels/kit/kit_railing.tscn", "pos": [-5.2, 0.0, -1.4], "yaw_deg": 25.0, "paint": "hazard"},
-      {"id": "title_turbine", "cylinder": [1.6, 3.6], "meshy": "res://assets/models/props/meshy/prop_title_turbine.glb", "pos": [0.4, 0.0, 5.6], "paint": "steel_dark", "_note": "placeholder until Brian makes it in Meshy (docs/meshy-prompts/title-turbine.md)"},
-      {"id": "tube_light", "box": [1.4, 0.12, 0.22], "meshy": "res://assets/models/props/meshy/prop_tube_light.glb", "pos": [0.2, 3.4, 0.9], "glow": "#dff6ff", "_note": "docs/meshy-prompts/tube-light.md; turns off with the light"},
-      {"id": "warning_beacon", "cylinder": [0.16, 0.3], "meshy": "res://assets/models/props/meshy/prop_warning_beacon.glb", "pos": [-5.6, 2.6, 6.9], "glow": "#ff4a2a", "_note": "docs/meshy-prompts/warning-beacon.md"},
-      {"id": "drifter", "scene": "res://assets/models/enemies/enemy_drifter.tscn", "pos": [-3.6, 0.0, 3.0], "yaw_deg": 160.0, "hidden": true, "points": "enemy", "_note": "never drawn; shows only as red lidar points"}
+      {"id": "title_turbine", "cylinder": [1.6, 3.6], "meshy": "res://assets/models/props/meshy/prop_title_turbine.glb", "pos": [0.4, 0.0, 5.6], "yaw_deg": 90.0, "paint": "steel_dark", "_note": "Meshy: a broken pump drum lying on its side, 4.2 m long; yaw 90 runs it along the back wall"},
+      {"id": "tube_light", "box": [1.4, 0.12, 0.22], "meshy": "res://assets/models/props/meshy/prop_tube_light.glb", "pos": [0.2, 2.5, 0.9], "glow": "#dff6ff", "_note": "Meshy fixture with chains above and pull-cords below (1.26 m wide, 1.4 m tall, origin at the bottom; the tube is about 0.7 m up, at the light). glow and going dark apply to the placeholder only"},
+      {"id": "warning_beacon", "cylinder": [0.16, 0.3], "meshy": "res://assets/models/props/meshy/prop_warning_beacon.glb", "pos": [-5.6, 2.6, 6.95], "pitch_deg": -90.0, "glow": "#ff4a2a", "_note": "Meshy beacon (0.3 m, base plate at its origin); pitch -90 lays the plate flat on the back wall, dome toward the camera. The placeholder cylinder turns with it"},
+      {"id": "drifter", "scene": "res://assets/models/enemies/enemy_drifter.tscn", "meshy": "res://assets/models/props/meshy/prop_title_drifter.glb", "pos": [-3.6, 0.0, 3.0], "yaw_deg": 160.0, "hidden": true, "points": "enemy", "_note": "never drawn; shows only as red lidar points. meshy: the Meshy Drifter frozen mid-shamble (one frame baked to a static mesh, so its collision is the hunched pose, not the rest pose)"}
     ]
   }
 }

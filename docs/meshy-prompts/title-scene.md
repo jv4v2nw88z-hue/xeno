@@ -6,6 +6,10 @@ are code. Each prop has a placeholder in the scene today (`data/title.json stage
 scene swaps to the GLB by itself once the file is at the path below. Style:
 [../art-direction.md](../art-direction.md). Agents spend no Meshy credits; Brian generates.
 
+**Status (2026-12-15): done.** All four pieces are in (props from the Meshy API; `Title_Idle` from
+text to motion on an API rig of WARDEN-7's 10k mesh). Note: the turbine came out as a pump drum 4.2 m
+long lying on its side, not 3.2 x 3.6 m; its row turns it 90 degrees.
+
 **Do first:** WARDEN-7's `Title_Idle` (he is the first thing anyone sees), then the turbine (the
 biggest shape behind him), then the tube light and the beacon.
 

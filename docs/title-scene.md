@@ -64,6 +64,11 @@ New Meshy pieces (prompts: [meshy-prompts/title-scene.md](meshy-prompts/title-sc
 3. **Caged tube light** `prop_tube_light.glb`: the fixture over him.
 4. **Warning beacon** `prop_warning_beacon.glb`: the red light on the back wall.
 
+**Status (2026-12-15):** all four are in. The Drifter also has a Meshy pose
+(`prop_title_drifter.glb`, one baked frame of the Meshy Agent's Drifter). A Meshy model ignores the
+row's `glow` and the brownout; the stage's real lights do the glowing. Decisions:
+[decisions.md](decisions.md) "Title scene Meshy pieces".
+
 The existing kit props (pumps, tank, generator, lockers, crates, barrels, crew body) get their Meshy
 versions through [meshy-remake-plan.md](meshy-remake-plan.md); the title row can then point at them.
 

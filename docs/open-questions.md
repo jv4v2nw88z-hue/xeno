@@ -317,3 +317,4 @@ date and reason.
 - [ ] **Menu font.** The title still uses the UI theme font. Pick a font with more character for the logo line and buttons (permissive licence), or keep it?
 - [ ] **Title scare.** Should the hidden Drifter step into the tube light now and then, or stay as red points only?
 - [ ] **Button sounds.** Which sounds for hover and select once the horror audio pack lands?
+- [ ] **Meshy Agent WARDEN rig.** The Meshy desktop agent's newer WARDEN-7 (`warden-game-animated.glb`) uses a 54-bone custom rig, not the shared 24-bone Mixamo rig in `data/meshy.json`. Retarget its clips onto the shared rig, or move the game to the new rig?

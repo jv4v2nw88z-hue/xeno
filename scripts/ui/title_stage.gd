@@ -13,7 +13,9 @@ extends SubViewportContainer
 ## the GLB at the path the row names. Paint: placeholders take the row's flat paint colour
 ## (stage.paint) in the cel look (ToonStyle); a Meshy model keeps its own albedo, cel-shaded too.
 ## Rows marked `hidden` draw nothing and show only as lidar points (the Drifter); `points` "enemy"
-## paints them red. Tuning: data/title.json "stage".
+## paints them red. `glow` lights a placeholder in one flat colour; a Meshy model ignores it and
+## keeps its own painted colours (the stage's real lights do the glowing).
+## Tuning: data/title.json "stage".
 
 signal pulse_started()
 
@@ -253,10 +255,10 @@ func add_piece(row: Dictionary) -> Node3D:
 		mi.layers = 1
 		if hidden:
 			mi.visible = false
-		elif not glow.is_empty():
-			mi.material_override = _glow_material(Color.html(glow))
 		elif use_meshy:
 			ToonStyle.toonify_meshes([mi])
+		elif not glow.is_empty():
+			mi.material_override = _glow_material(Color.html(glow))
 		else:
 			mi.material_override = _paints.get(paint, _paints.get("wall")) as Material
 	if str(row.get("points", "")) == POINTS_ENEMY:
@@ -378,7 +380,8 @@ func _flicker(delta: float) -> void:
 		level *= Data.num(TITLE_FILE, k + "flicker_dip")
 	tube_light.light_energy = _tube_energy * level
 	var fixture: Node3D = piece(Data.text(TITLE_FILE, k + "fixture_piece"))
-	if fixture != null:
+	# Only the glowing placeholder goes dark with the light; a Meshy fixture stays (it does not glow).
+	if fixture != null and not bool(fixture.get_meta(MESHY_META, false)):
 		fixture.visible = level > Data.num(TITLE_FILE, k + "fixture_off_below")
 
 
