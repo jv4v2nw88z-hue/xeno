@@ -155,7 +155,8 @@ Contracts: `docs/contracts.md`.
 - [x] The descent: next floor stacked below, the player walks down (step bob, lean), stairwells painted, old floor fades and is freed, then `floor_entered` (`test_run_floor`)
 - [x] HUD objective line: the floor's objective on screen, with a minimap and objective marker (Agent 7, `test_hud_minimap`)
 - [ ] On-screen marker for live survey beacons (Agent 3)
-- [ ] Safe room and mod pick between floors
+- [x] Upgrade pick between floors: every 2 to 5 cleared floors, cap of 5 (Agent 8, `test_upgrades_run`)
+- [ ] Safe room between floors
 - [x] Blender export pipeline scripts and import hook (checked end to end with Blender 5.3.1)
 - [ ] Model the generator and water tank over the block-outs (`tools/blender/build_pump_hall_props.py`)
 - [ ] CC0 lit-moment art test (shortlist done, pick Kenney Factory Kit; download and import need a person)
@@ -169,6 +170,15 @@ Contracts: `docs/contracts.md`.
 - [x] Stress test and floor-1 surge performance after big merges (`docs/bench-floor-surge-latest.md`)
 - [x] `docs/playtest-plan.md`
 - [ ] Run the playtest sessions (phase 1 gate first)
+
+## Agent 8: Power-ups and upgrades
+- [x] Pick a new upgrade or raise one every 2 to 5 cleared floors, at most 5 held (`data/mods.json`)
+- [x] Story upgrades: free, kept between runs, don't count towards the 5; floor 1 grants the auto scanner
+- [x] Built upgrades: auto scanner, longer range, faster wave, quick recharge, long memory, wide sweep, echo (3 levels each)
+- [ ] Build ricochet, heatmap and ghost trail (listed, never offered until `built` is true)
+- [ ] HUD list of held upgrades and their levels (Agent 3 owns the HUD)
+- [ ] More story grants after floor 1 (needs the story beats from `docs/07-story-world.md`)
+- [ ] Playtest every upgrade value; all placeholders
 
 ## Found during the slice (cross-agent)
 - [ ] Floor grid colours (`assets/materials/sensor_grid.tres`, Agent 4) don't follow the colour-blind palette (Agent 1)

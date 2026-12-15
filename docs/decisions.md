@@ -544,3 +544,20 @@ The user found the enemies swarming almost at once and too tanky. Every number b
 - **Packs (`PackTactics`):** a Drifter or Swarm with another enemy within `pack.pack_radius_m` rolls a role by weight: straight at you, swing round one side (`flank_offset_m`, fading out as it gets close) or run for where you are heading (`intercept_lead_max_s`). It also weaves, walks at its own pace (±`speed_variation`) and steps away from mates closer than `separation_m`. Alone it comes straight, as before. *Why:* the user saw a swarm line up single file and wanted them to cut him off. *Alternatives:* a central squad planner that hands out sides (needs a new node in every floor); Godot's navigation avoidance (smooths crowds but doesn't flank).
 - **Swarm aim:** a Swarm heads for its pack goal around the player, off by 0.1 m per metre of distance (at most 3 m), instead of exactly at the player every second.
 
+## 2026-12-15: Upgrade picks every 2 to 5 floors, story upgrades, auto scanner (the user's direction)
+
+- **Decision:** every 2 to 5 cleared floors (rolled again after each pick) the run offers 3 cards: new
+  upgrades and raises of held ones (at least one of each when both exist), or Skip. You hold at most 5
+  picked upgrades, each up to level 3. At set story beats you get a free story upgrade that is kept
+  between runs and doesn't count towards the 5. Finishing Pump halls floor 1 grants the first one, the
+  auto scanner: a short, quiet scan ring around you every few seconds. The pick opens after the stairs,
+  at the start of the next floor, and pauses the game; a story upgrade shows a banner and doesn't pause.
+- **Why:** the user asked for it. It replaces "pick 1 of 3 after each floor" in `docs/06-progression.md`.
+  "Power-ups" here means the scanner upgrades (the design's scanner mods), not the timed arcade pickups,
+  which are unchanged. The auto scanner is a story upgrade rather than the first pick because the user
+  named it as a gift from the first floor, and the design ties floor 1 to restoring power.
+- **Details:** the auto scanner makes noise (6 m) but isn't a pulse: it doesn't zoom the camera, count as
+  a pulse or wake Listeners. Echo repeats your pulse silently. Story upgrades are saved in the meta save
+  (`story_upgrades`). Every number is in `data/mods.json`.
+- **Alternatives:** a pick after every floor (the old design); the auto scanner as the first pick; story
+  upgrades that last one run only (one flag, `story.kept_between_runs`).

@@ -1,11 +1,118 @@
 {
-  "_doc": "Scanner mods, pick 1 of 3 after each floor (docs/06-progression.md). Effect sizes are open questions: null means not designed yet.",
-  "mods": [
-    { "id": "longer_range", "name": "Longer range", "description": "Longer pulse range.", "effect": { "range_mult": null } },
-    { "id": "faster_wave", "name": "Faster wave", "description": "The pulse wave travels faster.", "effect": { "wave_speed_mult": null } },
-    { "id": "echo", "name": "Echo", "description": "A free second pulse.", "effect": { "echo_delay_s": null } },
-    { "id": "ricochet", "name": "Ricochet", "description": "Pulses bounce off walls.", "effect": { "bounces": null } },
-    { "id": "heatmap", "name": "Heatmap", "description": "Dots coloured by enemy proximity.", "effect": {} },
-    { "id": "ghost_trail", "name": "Ghost trail", "description": "Tagged enemies leave a path.", "effect": { "trail_lifetime_s": null } }
-  ]
+  "_doc": "Scanner upgrades, the in-run build (docs/06-progression.md; the user calls them power-ups). picks: every interval_floors_min to interval_floors_max cleared floors (rolled again after each pick) the player picks one of choices offers: a new upgrade (only while fewer than max_held picked upgrades are held) or one more level of one already held. story: free upgrades the story gives when a floor is finished; they never count towards max_held, and with kept_between_runs they stay unlocked for every later run. mods: one entry per upgrade. levels[i] is level i+1: its effect keys and the text shown on the pick card. story_only: never offered as a new pick (the story gives it), but its later levels are. built: false means the effect isn't in the game yet, so it is never offered. Stat keys RunUpgrades multiplies onto the player: range_mult, wave_speed_mult, cooldown_mult, dot_lifetime_mult (the pulse) and sweep_radius_mult (the passive sweep); several upgrades with the same key multiply together. Keys in _placeholder are first guesses to playtest, not design.",
+  "_placeholder": [
+    "picks.choices",
+    "story.banner_s",
+    "mods.*.levels",
+    "story.grants.pump_halls_01"
+  ],
+  "picks": {
+    "interval_floors_min": 2,
+    "interval_floors_max": 5,
+    "max_held": 5,
+    "choices": 3,
+    "allow_skip": true
+  },
+  "story": {
+    "kept_between_runs": true,
+    "banner_s": 7.0,
+    "grants": {
+      "pump_halls_01": {
+        "mod": "auto_scanner",
+        "title": "STORY UPGRADE",
+        "text": "The restored power wakes an old survey routine in the suit. It scans around you on its own now."
+      }
+    }
+  },
+  "mods": {
+    "auto_scanner": {
+      "name": "AUTO SCANNER",
+      "description": "Scans a short ring around you on its own, every few seconds. Quiet, not silent.",
+      "built": true,
+      "story_only": true,
+      "levels": [
+        { "interval_s": 6.0, "range_m": 9.0, "noise_radius_m": 6.0, "dot_lifetime_s": 8.0, "text": "A 9 m scan every 6 s." },
+        { "interval_s": 5.0, "range_m": 12.0, "noise_radius_m": 6.0, "dot_lifetime_s": 10.0, "text": "A 12 m scan every 5 s." },
+        { "interval_s": 4.0, "range_m": 15.0, "noise_radius_m": 6.0, "dot_lifetime_s": 12.0, "text": "A 15 m scan every 4 s." }
+      ]
+    },
+    "longer_range": {
+      "name": "LONGER RANGE",
+      "description": "Longer pulse range.",
+      "built": true,
+      "levels": [
+        { "range_mult": 1.15, "text": "Pulse range +15%." },
+        { "range_mult": 1.3, "text": "Pulse range +30%." },
+        { "range_mult": 1.5, "text": "Pulse range +50%." }
+      ]
+    },
+    "faster_wave": {
+      "name": "FASTER WAVE",
+      "description": "The pulse wave travels faster.",
+      "built": true,
+      "levels": [
+        { "wave_speed_mult": 1.25, "text": "Wave speed +25%." },
+        { "wave_speed_mult": 1.5, "text": "Wave speed +50%." },
+        { "wave_speed_mult": 1.8, "text": "Wave speed +80%." }
+      ]
+    },
+    "quick_recharge": {
+      "name": "QUICK RECHARGE",
+      "description": "Pulse again sooner.",
+      "built": true,
+      "levels": [
+        { "cooldown_mult": 0.85, "text": "Pulse cooldown -15%." },
+        { "cooldown_mult": 0.7, "text": "Pulse cooldown -30%." },
+        { "cooldown_mult": 0.55, "text": "Pulse cooldown -45%." }
+      ]
+    },
+    "long_memory": {
+      "name": "LONG MEMORY",
+      "description": "Wall dots from your pulse fade more slowly.",
+      "built": true,
+      "levels": [
+        { "dot_lifetime_mult": 1.25, "text": "Wall dots last 25% longer." },
+        { "dot_lifetime_mult": 1.5, "text": "Wall dots last 50% longer." },
+        { "dot_lifetime_mult": 2.0, "text": "Wall dots last twice as long." }
+      ]
+    },
+    "wide_sweep": {
+      "name": "WIDE SWEEP",
+      "description": "The passive sweep reaches further.",
+      "built": true,
+      "levels": [
+        { "sweep_radius_mult": 1.33, "text": "Sweep reaches 8 m." },
+        { "sweep_radius_mult": 1.67, "text": "Sweep reaches 10 m." },
+        { "sweep_radius_mult": 2.0, "text": "Sweep reaches 12 m." }
+      ]
+    },
+    "echo": {
+      "name": "ECHO",
+      "description": "A free, silent second pulse from the same spot.",
+      "built": true,
+      "levels": [
+        { "echo_delay_s": 1.5, "echo_range_mult": 0.5, "text": "An echo at half range, 1.5 s later." },
+        { "echo_delay_s": 1.2, "echo_range_mult": 0.75, "text": "An echo at 3/4 range, 1.2 s later." },
+        { "echo_delay_s": 1.0, "echo_range_mult": 1.0, "text": "An echo at full range, 1 s later." }
+      ]
+    },
+    "ricochet": {
+      "name": "RICOCHET",
+      "description": "Pulses bounce off walls.",
+      "built": false,
+      "levels": [ { "bounces": 1, "text": "Pulses bounce once." } ]
+    },
+    "heatmap": {
+      "name": "HEATMAP",
+      "description": "Dots coloured by enemy proximity.",
+      "built": false,
+      "levels": [ { "text": "Dots warm up near enemies." } ]
+    },
+    "ghost_trail": {
+      "name": "GHOST TRAIL",
+      "description": "Tagged enemies leave a path.",
+      "built": false,
+      "levels": [ { "trail_lifetime_s": 4.0, "text": "Tagged enemies leave a 4 s trail." } ]
+    }
+  }
 }

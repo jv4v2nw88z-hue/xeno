@@ -5,9 +5,12 @@ Losing a run costs your build, not your progress.
 
 ## In a run
 
-- **Scanner mods** (the main build choice, pick 1 of 3 after each floor): longer range, faster wave,
-  echo (a free second pulse), ricochet (pulses bounce off walls), heatmap (dots coloured by enemy
-  proximity), ghost trail (tagged enemies leave a path). Listed in [`data/mods.json`](../data/mods.json).
+- **Scanner mods** (the main build choice): every 2 to 5 cleared floors you pick a new mod or raise one
+  you hold, from 3 cards. You hold at most 5. Longer range, faster wave, quick recharge, long memory,
+  wide sweep, echo (a free second pulse), ricochet (pulses bounce off walls), heatmap (dots coloured by
+  enemy proximity), ghost trail (tagged enemies leave a path). Listed in [`data/mods.json`](../data/mods.json).
+- **Story upgrades:** now and then the story gives a free, permanent upgrade that doesn't count towards
+  the 5. The first floor gives the auto scanner (a short, quiet scan around you every few seconds).
 - **Weapons:** found in lockers and dropped by elites. Ammo is scarce and weapon-specific.
 - **Arcade pickups**, in the spirit of Dead Ops power-ups but rarer: Overcharge (unlimited pulses for
   10 s), Floodlight (the whole room lit for 8 s), Decoy, Medkit, Nuke-style EMP that clears the screen.
@@ -25,6 +28,6 @@ Losing a run costs your build, not your progress.
 
 ## Open questions
 
-- Effect sizes for every mod (how much longer, how much faster).
+- Effect sizes for every mod: placeholders in `data/mods.json`, to be playtested.
 - Pickup drop rates, weapon list, crafting recipes.
 - Hub upgrade costs in salvaged data; the perk trees; the list of heat levels.

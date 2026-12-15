@@ -83,3 +83,11 @@ date and reason.
     the live dots? That needs its own accumulation texture.
   - Should the objective marker stay hidden until the objective has been scanned once (stricter pillar 1), or always
     show (the request as written; built)?
+
+## Found with the upgrade picks (Agent 8)
+
+- [ ] **Story upgrades between runs.** Built as kept for good once earned (the user said "permanent"). Should they
+      be per run instead, or reset by a heat level? One flag: `mods.json story.kept_between_runs`.
+- [ ] **Which story beats grant upgrades** after floor 1, and which upgrades they are.
+- [ ] **Skip.** Allowed today (`picks.allow_skip`). Should skipping give something, like salvaged data?
+- [ ] **Where the pick shows.** Today: paused, at the start of the floor after the stairs. A safe room may suit it better.
