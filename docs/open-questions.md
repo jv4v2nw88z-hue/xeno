@@ -107,3 +107,10 @@ date and reason.
 - [ ] **Between acts.** Straight down the stairs today. Should the hub, a safe room or a story beat sit between acts?
 - [ ] **The cavern's look.** Organic rooms, a different grid colour, or the same kit?
 - [ ] **The end of Act 4.** Which ending plays, and is a cleared run saved as a win in the meta save?
+
+## Found with the Sponge and pickup drops (drops and Sponge agent)
+
+- [ ] **Drop rates.** Every number in `data/drops.json` is a first guess. Should drops be rarer on later floors or at higher heat?
+- [ ] **Should kills drop power-ups** (Overcharge, Floodlight, Decoy, EMP) as well as ammo, battery and medkits? Today they don't.
+- [ ] **Sponge reveal.** Light, the focus beam and gunfire show it today. Is gunfire right as a stand-in for "flares and fire", and should the Sponge be immune to the EMP?
+- [ ] **Sponge at the director.** One at 90 s, then every 120 s, one at a time. Should it only come on later floors?
