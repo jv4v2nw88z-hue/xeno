@@ -66,6 +66,7 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 | `docs/decisions.md` | Every decision, with why and alternatives |
 | `docs/open-questions.md` | Undecided design questions |
 | `docs/playtest-log.md` | Playtest notes |
+| `docs/references/` | Reference images, menu screenshots, Defender notes (small JPEGs, not LFS) |
 | `docs/asset-licences.md` | Every third-party asset and its licence |
 | `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `pickups`, `drops`, `run`, `audio`, `mods`, `safe_room`, `view`, `hub` (rooms, perks), `story` (logs), `ui` (theme), `screens`, `title`, `menus` |
 | `scripts/core/` | Autoloads: `data_loader.gd`, `event_bus.gd`, `game_state.gd` (run state, meta save, salvaged data); `RunScene`; `HubRules` (rooms, perks, story logs) |

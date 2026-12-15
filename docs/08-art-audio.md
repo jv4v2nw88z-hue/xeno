@@ -65,6 +65,32 @@ anything within arm's reach as a lit, cel-shaded model, so a monster that gets t
 seen as it is, not as dots. It flickers like a weak bulb and dips now and then. It goes out when the
 player dies. It makes no noise and enemies don't react to it (open question).
 
+## Menu style: grungy horror with code rain (Dec 15, 2026)
+
+Brian's reference: [references/hub-reference.jpg](references/hub-reference.jpg) (the hub). Menus look
+like a derelict control room taken over by something alive, seen through old green terminals:
+
+- **Panels** sit in rusted, riveted steel frames with slime dripping off their top edge and hanging below
+  them ([`data/ui.json`](../data/ui.json) `grunge.frame`). Tab bars and hint strips use a slimmer plate
+  with no drips (`grunge.plate`).
+- **The main action** (START RUN, RESUME) is a lit slime-green plate with leaning yellow and black hazard
+  stripes at each end; other choices are hazard plates.
+- **Code rain**: columns of falling green glyphs behind every menu, faint, brightest at their heads
+  (`grunge.code_rain`).
+- **The room**: title and hub stand in a dark derelict room (rusted walls, pipes, sagging cables and old
+  CRT monitors that flicker, `grunge.room`).
+- **The XENO logo** glitches: a soft green glow, two offset ghost copies, scan rows and now and then a
+  horizontal tear ([`data/title.json`](../data/title.json) `logo`).
+- **The hub's character** stands in a glass capsule: a see-through tube with a green rim, falling code on
+  the glass, a rising scan line, hazard-striped steel base and lid and a green glow, wearing the equipped
+  outfit and weapon skin ([`data/shop.json`](../data/shop.json) `preview.capsule`).
+- **The in-run HUD** only gets the rusted plates on its readouts; it stays small and outlined so it reads
+  over the point cloud.
+
+Everything is drawn by our own shaders (`shaders/ui_*.gdshader`), no images. Colours come from the theme,
+so the colour-blind palettes recolour the rust, slime and code too. The menu shots beside the reference
+are in [references/](references/).
+
 ## Audio
 
 - Each pulse has a distinct sonar ping; its echo returns later from far walls.
