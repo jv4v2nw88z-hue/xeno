@@ -6,6 +6,9 @@ extends Control
 ## "interact" (E / A) or Enter starts a run (GameState.start_run); "pause" (Esc) quits.
 ## Left / right (A / D, stick, arrows) picks the character: every entry in data/characters.json
 ## that is unlocked (CharacterUnlocks; all of them while "_unlock_all_for_playtest" is true).
+## Up / down (W / S, stick, arrows) picks the heat level for the next run (HeatRules,
+## data/heat.json): the "Heat" label shows its name and modifiers. agent/endings-heat added only this
+## hook (select_heat, heat_text, the Heat label); the hub rework can move it anywhere.
 
 const TITLE_SIZE: int = 64
 const FONT_SIZE: int = 24
@@ -15,6 +18,7 @@ const NAME_KEY: String = "display_name"
 
 var _stats: Label
 var _character: Label
+var _heat: Label
 
 
 func _ready() -> void:
@@ -36,7 +40,10 @@ func _ready() -> void:
 	_character = _make_label(character_text(), FONT_SIZE)
 	_character.name = "Character"
 	column.add_child(_character)
-	column.add_child(_make_label("\n< / >: character      E / A / Enter: start a run      Esc: quit", FONT_SIZE))
+	_heat = _make_label(heat_text(), FONT_SIZE)
+	_heat.name = "Heat"
+	column.add_child(_heat)
+	column.add_child(_make_label("\n< / >: character      Up / down: heat      E / A / Enter: start a run      Esc: quit", FONT_SIZE))
 
 
 func stats_text() -> String:
@@ -56,6 +63,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right"):
 		get_viewport().set_input_as_handled()
 		select_character(1)
+	elif event.is_action_pressed(&"move_up") or event.is_action_pressed(&"ui_up"):
+		get_viewport().set_input_as_handled()
+		select_heat(1)
+	elif event.is_action_pressed(&"move_down") or event.is_action_pressed(&"ui_down"):
+		get_viewport().set_input_as_handled()
+		select_heat(-1)
 	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
 		GameState.start_run()
@@ -80,6 +93,23 @@ func select_character(step: int) -> String:
 	if _character != null:
 		_character.text = character_text()
 	return GameState.selected_character
+
+
+## Moves the heat level for the next run by `step` (clamped, HeatRules). Returns the new level.
+func select_heat(step: int) -> int:
+	var level: int = HeatRules.step(step)
+	if _heat != null:
+		_heat.text = heat_text()
+	return level
+
+
+func heat_text() -> String:
+	var lines := PackedStringArray(["\nHEAT  < %s >" % HeatRules.display_name()])
+	var mods: PackedStringArray = HeatRules.describe()
+	if not mods.is_empty():
+		lines.append_array(mods)
+		lines.append("SALVAGED DATA x%.2f" % HeatRules.data_mult())
+	return "\n".join(lines)
 
 
 func character_text() -> String:

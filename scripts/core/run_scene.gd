@@ -18,13 +18,19 @@ extends Node3D
 ## at once, as before. The run goes on act to act (an act's last floor, its boss floor, names the
 ## next act's first in data/levels.json, and its stairs lead down into it); the act in play
 ## (ActRules.current_act, its difficulty step) follows the floor, set at the start of each descent.
-## Between acts an ActClearedScreen (added here in _ready) shows ACT N CLEARED. The run's last floor
-## (Act 4's boss floor) ends the run as cleared. Acts 2 to 4 and their bosses are placeholders. Not
+## Between acts an ActClearedScreen (added here in _ready) shows ACT N CLEARED. Finishing the run's
+## last floor (Act 4's boss floor) doesn't end the run at once: the player reaches the core and the
+## EndingScreen (added here in code) offers the endings (data/endings.json); the run ends as cleared
+## with the one picked (GameState.end_run(true, id)). During the choice the director sleeps, its
+## enemies are removed, and the player has no control and can't be hurt (Player.descending, standing
+## still). Acts 2 to 4, their bosses and the endings are placeholders. Not
 ## built yet: the safe room's mod pick between floors.
 ## start_floor: begin on a later floor (run_pump_halls_02/03/boss.tscn, for playtests).
 
 ## A new floor is in place and the player stands on its PlayerSpawn.
 signal floor_loaded(floor_id: String)
+## The run's last floor is done and the ending choice is open.
+signal ending_started
 
 const LEVEL_NODE: String = "Level"
 const PLAYER_NODE: String = "Player"
@@ -41,6 +47,7 @@ const ENEMY_GROUPS: Array[StringName] = [&"enemy", &"disguised"]
 const POINT_CLOUD_GROUP: StringName = &"point_cloud"
 const NEXT_LEVEL_NODE: String = "LevelNext"
 const ACT_SCREEN_NODE: String = "ActClearedScreen"
+const ENDING_NODE: String = "EndingScreen"
 const RUN_FILE: String = "run"
 const TRANSITION_KEY: String = "floor_transition."
 ## Physics layer 1: the stairs painting rays hit level geometry only.
@@ -71,6 +78,8 @@ var _fade_started: bool = false
 var _fade_left: float = 0.0
 var _next_id: String = ""
 var _in_descent: bool = false
+## The ending choice at the core (built in _ready).
+var ending: EndingScreen
 
 
 func _ready() -> void:
@@ -95,6 +104,9 @@ func _ready() -> void:
 		var act_screen := ActClearedScreen.new()
 		act_screen.name = ACT_SCREEN_NODE
 		add_child(act_screen)
+	ending = EndingScreen.new()
+	ending.name = ENDING_NODE
+	add_child(ending)
 	GameState.begin_run()
 	Events.floor_entered.emit(current_floor_id())
 
@@ -112,7 +124,8 @@ func _on_floor_completed(floor_id: String) -> void:
 	GameState.run_floors = floors_cleared
 	var next_id: String = FloorLevel.next_floor_id(floor_id)
 	if next_id.is_empty():
-		GameState.end_run(true)
+		changing_floor = true
+		_start_ending.call_deferred()
 		return
 	# Deferred: the exit fires from a physics callback, where adding and freeing bodies isn't safe.
 	changing_floor = true
@@ -174,6 +187,20 @@ func _start_descent(from_id: String, to_id: String) -> void:
 		var room_up := (level as FloorLevel).get_stairwell(FloorLevel.STAIRS_UP_KIND)
 		_paint_stairwell(cloud, room_down, down_head, down_foot)
 		_paint_stairwell(cloud, room_up, up_head, up_foot)
+
+
+## The run's last floor is done: freeze the fight and open the ending choice.
+func _start_ending() -> void:
+	_remove_spawned_enemies()
+	var director := get_node_or_null(DIRECTOR_NODE)
+	if director != null:
+		director.process_mode = Node.PROCESS_MODE_DISABLED
+	var player := get_node_or_null(PLAYER_NODE) as Player
+	if player != null:
+		player.velocity = Vector3.ZERO
+		player.descending = true
+	ending.open()
+	ending_started.emit()
 
 
 func _physics_process(delta: float) -> void:

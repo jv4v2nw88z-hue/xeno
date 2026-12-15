@@ -7,6 +7,10 @@ extends Node
 ## (Events.player_died -> end_run): salvaged data is banked and saved, the build is lost (the next
 ## run starts from scratch), and Events.run_ended carries the summary. return_to_hub() goes back.
 ## Test scenes are not runs (run_state NONE): there, R still restarts the scene.
+## A cleared run (the run's last floor done and an ending picked, EndingScreen) calls
+## end_run(true, ending_id): the ending's data_bonus is added, and the meta save records the win,
+## the ending seen, the character it was cleared with and the highest heat cleared. The heat level
+## (heat_level, HeatRules) scales the run's salvaged data by HeatRules.data_mult() at the end.
 
 enum RunState { NONE, RUNNING, ENDED }
 
@@ -15,15 +19,22 @@ const HUB_SCENE: String = "res://scenes/hub/hub.tscn"
 const RUN_SCENE: String = "res://scenes/run/run_pump_halls_01.tscn"
 const DEFAULT_META_PATH: String = "user://meta.json"
 const DEFAULT_CHARACTER: String = "warden_7"
-const META_KEYS: PackedStringArray = ["runs", "data_banked", "best_time_s", "total_kills"]
+const META_KEYS: PackedStringArray = ["runs", "data_banked", "best_time_s", "total_kills", "wins", "best_heat"]
 ## Story upgrades unlocked for good (RunUpgrades, data/mods.json story): a list of upgrade ids.
 const META_STORY_UPGRADES: String = "story_upgrades"
+## Ending ids reached at least once (data/endings.json), and the characters a run was cleared with.
+const META_ENDINGS_SEEN: String = "endings_seen"
+const META_CLEARED_WITH: String = "cleared_characters"
+const META_LISTS: PackedStringArray = [META_STORY_UPGRADES, META_ENDINGS_SEEN, META_CLEARED_WITH]
+const ENDINGS_FILE: String = "endings"
 
 var debug_reveal: bool = false
 
 ## The character chosen in the hub: a top-level key of data/characters.json. The player reads it
 ## when it spawns. The default is the first playable character.
 var selected_character: String = DEFAULT_CHARACTER
+## The heat level picked in the hub (HeatRules, data/heat.json); 0 = no heat. Kept for the session.
+var heat_level: int = 0
 
 var run_state: RunState = RunState.NONE
 var run_time_s: float = 0.0
@@ -94,11 +105,22 @@ func begin_run() -> void:
 
 
 ## Ends the run under way: banks its data, saves, and sends the summary. cleared is true when the
-## player finished the floor (vertical slice: one floor), false when they died.
-func end_run(cleared: bool = false) -> void:
+## player finished the run's last floor, false when they died. ending_id: the ending picked at the
+## core (data/endings.json), "" for none.
+func end_run(cleared: bool = false, ending_id: String = "") -> void:
 	if run_state != RunState.RUNNING:
 		return
 	run_state = RunState.ENDED
+	var ending_bonus: int = 0
+	if cleared:
+		meta["wins"] = int(meta["wins"]) + 1
+		meta["best_heat"] = maxi(int(meta["best_heat"]), heat_level)
+		_add_to_list(META_CLEARED_WITH, selected_character)
+		if not ending_id.is_empty():
+			_add_to_list(META_ENDINGS_SEEN, ending_id)
+			ending_bonus = Data.integer(ENDINGS_FILE, "endings.%s.data_bonus" % ending_id)
+	var heat_bonus: int = roundi(run_data * (HeatRules.data_mult() - 1.0))
+	run_data += heat_bonus + ending_bonus
 	meta["runs"] = int(meta["runs"]) + 1
 	meta["data_banked"] = int(meta["data_banked"]) + run_data
 	meta["total_kills"] = int(meta["total_kills"]) + run_kills
@@ -115,6 +137,10 @@ func end_run(cleared: bool = false) -> void:
 		"damage_taken": run_damage,
 		"cleared": cleared,
 		"floors": run_floors,
+		"ending": ending_id,
+		"ending_bonus": ending_bonus,
+		"heat": heat_level,
+		"heat_bonus": heat_bonus,
 	}
 	Events.run_ended.emit(last_summary)
 
@@ -125,7 +151,8 @@ func return_to_hub() -> void:
 
 
 func load_meta() -> void:
-	meta = {"runs": 0, "data_banked": 0, "best_time_s": 0.0, "total_kills": 0, META_STORY_UPGRADES: []}
+	meta = {"runs": 0, "data_banked": 0, "best_time_s": 0.0, "total_kills": 0, "wins": 0, "best_heat": 0,
+		META_STORY_UPGRADES: [], META_ENDINGS_SEEN: [], META_CLEARED_WITH: []}
 	if not FileAccess.file_exists(meta_path):
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(meta_path))
@@ -136,9 +163,10 @@ func load_meta() -> void:
 		var value: Variant = (parsed as Dictionary).get(key)
 		if value is float or value is int:
 			meta[key] = value
-	var story: Variant = (parsed as Dictionary).get(META_STORY_UPGRADES)
-	if story is Array:
-		meta[META_STORY_UPGRADES] = (story as Array).filter(func(id: Variant) -> bool: return id is String)
+	for list_key: String in META_LISTS:
+		var list: Variant = (parsed as Dictionary).get(list_key)
+		if list is Array:
+			meta[list_key] = (list as Array).filter(func(id: Variant) -> bool: return id is String)
 
 
 func save_meta() -> void:
@@ -147,6 +175,17 @@ func save_meta() -> void:
 		push_error("GameState: can't write %s (%s)" % [meta_path, error_string(FileAccess.get_open_error())])
 		return
 	file.store_string(JSON.stringify(meta, "  "))
+
+
+## True once a cleared run's ending `id` has been reached (meta endings_seen).
+func has_seen_ending(id: String) -> bool:
+	return (meta[META_ENDINGS_SEEN] as Array).has(id)
+
+
+func _add_to_list(key: String, id: String) -> void:
+	var list: Array = meta[key]
+	if not list.has(id):
+		list.append(id)
 
 
 ## "02:41"
