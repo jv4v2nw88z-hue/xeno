@@ -7,6 +7,8 @@ extends FloorLevel
 ## floor (ActClearedScreen shows ACT CLEARED meanwhile). On the run's last floor (floors.<id>.next is
 ## ""), or a boss floor with no ExitZone, it sends Events.floor_completed(floor_id) itself after
 ## boss_floor.clear_delay_s (data/levels.json), so the death burst plays out before RUN CLEARED.
+## It adds a BossAmmoRestock (`restock`): ammo boxes near a low player while a boss fights
+## (data/drops.json boss_restock).
 ## Boss floors: pump_halls_boss (Act 1, tools/gen_pump_halls_boss.py), crew_quarters_03,
 ## survey_labs_03 and cavern_03 (Acts 2 to 4, tools/gen_acts_2_4.py). All placeholders.
 
@@ -14,6 +16,8 @@ const CLEAR_DELAY_KEY: String = "boss_floor.clear_delay_s"
 
 ## Bosses on this floor still alive.
 var bosses_left: int = 0
+## Drops ammo near a low player during the fight.
+var restock: BossAmmoRestock
 
 
 func _ready() -> void:
@@ -24,6 +28,10 @@ func _ready() -> void:
 			(node as Boss).defeated.connect(_on_boss_defeated)
 	if bosses_left == 0:
 		push_error("BossFloor %s: no Boss on the floor" % floor_id)
+	restock = BossAmmoRestock.new()
+	restock.name = "BossAmmoRestock"
+	restock.bosses = get_bosses()
+	add_child(restock)
 
 
 ## Every Boss on this floor (alive or not).

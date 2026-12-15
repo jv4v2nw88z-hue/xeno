@@ -274,9 +274,30 @@ date and reason.
 
 ## Boss ammo (end-to-end playtest, Dec 15, 2026)
 
-- [ ] **How does a player restock during a boss fight?** Bosses have 900 to 1925 health (act
+- [x] **How does a player restock during a boss fight?** Answered Dec 15, 2026 (Brian: "Yes add
+      boss ammo", and double the starting ammo and ammo boxes): an ammo box drops near a low player
+      during the fight (`data/drops.json boss_restock`). Still open below: whether the act health
+      step should apply to bosses. Original question: Bosses have 900 to 1925 health (act
       `enemy_health_mult` included) against 90 starting rifle rounds and a 180 reserve cap, and
       armour cuts 70% unless exposed. The bot ran dry at 6% (Act 1) and 49% (Act 2). Options: ammo
       crates in the arena on a timer, summons that always drop ammo, a refill on entering the boss
       room, a melee or a weak infinite sidearm, or lower boss health. Should the act health step
       apply to bosses at all?
+
+## Boss difficulty after the follow-ups (bot re-run, Dec 15, 2026)
+
+- [ ] **Are Acts 2 to 4 bosses too hard for a fresh character?** The bot started each boss floor with
+      a new character and no upgrades. Act 1: WARDEN-7 and Ines won (23 to 42 s), Okafor and
+      Subject 9 died with the boss under 15%. Acts 2 to 4: every character died, with the boss at 35%
+      to 100%, about 15 to 20 s into the real fight. The bot doesn't dodge, and a real run reaches
+      these bosses with upgrades, so this needs a person to play it. Options: soften THE HOST, THE
+      ARRAY and THE DEEP the way THE FOREMAN was; drop the act health step for bosses; a safe room
+      before each boss.
+- [ ] **Enemy bodies can pin the player.** In THE DEEP's corridor the bot was boxed in by the boss
+      and its adds and could not move at all, even with no damage. Should the player pass through
+      (or push) enemies during a dodge, or should THE DEEP's arena be wider?
+
+## Found with the Meshy remake plan (Dec 15, 2026)
+
+- [ ] **Lit props: keep a Meshy model's own texture?** `tools/glb_to_mesh.gd` saves prop meshes without materials, and the lit shader paints its own rust and plate, so a Meshy prop only changes shape. Keep its texture in the lit copy (closer to the model, less uniform with the walls), or stay shape-only? See `docs/meshy-remake-plan.md`.
+- [ ] **Boss looks before Meshy.** The Meshy boss prompts follow the placeholder descriptions; confirm each boss's look (see "Bosses for Acts 2 to 4") before spending credits on it.

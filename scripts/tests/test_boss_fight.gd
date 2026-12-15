@@ -165,12 +165,20 @@ func _check_armour_and_phase() -> void:
 	_player.invulnerable_left = SAFE_S
 	var bar := _boss.get_node("HealthBar") as BossHealthBar
 	_boss.exposed_left = 0.0
+	bar._process(0.0)
+	check(bar.caption_text() == Data.text("hud", "boss_bar.caption_armoured") and bar.timer_fraction() == 0.0,
+		"unexposed, the bar says %s" % bar.caption_text())
+	check(bar.hint_text() == Data.text("hud", "boss_bar.hint_both"), "and a hint says how to break the armour (%s)" % bar.hint_text())
 	var before: float = _boss.health
 	_boss.take_damage(TEST_DAMAGE, _boss.global_position, _player.global_position)
 	var armour: float = Data.num(ENEMY_FILE, BOSS_KEY + "armour_damage_mult")
 	check(is_equal_approx(before - _boss.health, TEST_DAMAGE * armour), "unexposed, its armour cuts a hit to x%.2f" % armour)
 	_boss.on_pulse_hit(_boss.global_position, _player.global_position)
 	check(_boss.is_exposed(), "a pulse hit exposes it")
+	bar._process(0.0)
+	check(bar.caption_text() == Data.text("hud", "boss_bar.caption_exposed") and bar.timer_fraction() > 0.9 and bar.exposes == 1,
+		"the bar says %s and its strip starts counting the exposure down" % bar.caption_text())
+	check(bar.get_node("ExposedSound") != null, "with a sound as it opens")
 	before = _boss.health
 	_boss.take_damage(TEST_DAMAGE, _boss.global_position, _player.global_position)
 	check(is_equal_approx(before - _boss.health, TEST_DAMAGE), "exposed, it takes full damage")

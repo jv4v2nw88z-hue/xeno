@@ -357,7 +357,7 @@
     }
   },
   "boss_act1": {
-    "_doc": "Act 1 boss (PLACEHOLDER design, docs/05-enemies-director.md 'Act boss'): every name, number and line of text here is a placeholder to replace. It sleeps until the player comes within wake_radius_m (or shoots or scans it), then cycles pattern: slam (ring around itself), charge (a straight rush), spit (a fan of slow red globs). Scan gimmick: armoured plates take armour_damage_mult of every hit unless a pulse or the focus beam touched it in the last exposed_s. Below phase2_health_frac it speeds up. An EMP does emp_damage instead of killing it.",
+    "_doc": "Act 1 boss (PLACEHOLDER design, docs/05-enemies-director.md 'Act boss'): every name, number and line of text here is a placeholder to replace. It sleeps until the player comes within wake_radius_m (or shoots or scans it), then cycles pattern: slam (ring around itself), charge (a straight rush), spit (a fan of slow red globs). Scan gimmick: armoured plates take armour_damage_mult of every hit unless a pulse or the focus beam touched it in the last exposed_s. Below phase2_health_frac it speeds up. An EMP does emp_damage instead of killing it. Softened Dec 15, 2026 (Brian, after the end-to-end playtest: fresh characters died in 18 to 42 s): first attack 1.5 to 3.0 s, longer wind-ups and recovers, slam 35 to 25, charge 30 to 22 (13 to 11 m/s), glob 15 to 10, a gentler phase 2.",
     "_placeholder": ["display_name", "wake_radius_m", "move_speed_mps", "max_health", "armour_damage_mult", "exposed_s", "pattern", "slam", "charge", "spit", "phase2", "emp_damage", "voice", "health_bar", "defeat_burst_points"],
     "display_name": "THE FOREMAN",
     "move_speed_mps": 2.6,
@@ -388,14 +388,14 @@
     "armour_damage_mult": 0.35,
     "exposed_s": 3.0,
     "emp_damage": 150,
-    "first_attack_delay_s": 1.5,
+    "first_attack_delay_s": 3.0,
     "pattern": ["slam", "charge", "spit", "charge", "spit"],
     "slam": {
       "trigger_m": 6.0,
-      "windup_s": 1.1,
+      "windup_s": 1.4,
       "radius_m": 5.5,
-      "damage": 35,
-      "recover_s": 1.2,
+      "damage": 25,
+      "recover_s": 1.6,
       "telegraph_points": 90,
       "ring_points": 160,
       "ring_lifetime_s": 1.2,
@@ -404,26 +404,26 @@
       "noise_radius_m": 25.0
     },
     "charge": {
-      "windup_s": 0.9,
-      "speed_mps": 13.0,
-      "max_s": 1.1,
+      "windup_s": 1.2,
+      "speed_mps": 11.0,
+      "max_s": 1.2,
       "hit_radius_m": 1.6,
-      "damage": 30,
-      "recover_s": 1.4,
+      "damage": 22,
+      "recover_s": 1.8,
       "trail_points_per_s": 120,
       "trail_lifetime_s": 1.0,
       "telegraph_points": 40,
       "telegraph_length_m": 12.0
     },
     "spit": {
-      "windup_s": 0.7,
+      "windup_s": 0.9,
       "count": 5,
       "spread_deg": 50.0,
-      "speed_mps": 8.0,
+      "speed_mps": 7.0,
       "range_m": 24.0,
       "hit_radius_m": 0.6,
-      "damage": 15,
-      "recover_s": 0.9,
+      "damage": 10,
+      "recover_s": 1.2,
       "height_m": 1.2,
       "trail_interval_s": 0.03,
       "trail_lifetime_s": 0.6
@@ -431,8 +431,8 @@
     "phase2": {
       "health_frac": 0.5,
       "speed_mult": 1.35,
-      "windup_mult": 0.75,
-      "recover_mult": 0.6,
+      "windup_mult": 0.85,
+      "recover_mult": 0.7,
       "spit_count_add": 2
     },
     "voice": {
@@ -461,7 +461,7 @@
     }
   },
   "boss_act2": {
-    "_doc": "Act 2 boss (PLACEHOLDER design, invented for the playtest; docs/07-story-world.md says only that Crew quarters brings the first Mimics): every name, number and line here is a placeholder. A thin, fast thing that wears the crew's shapes. Pattern: lash (a swipe in a fan in front of it), blink (a red ring beside the player, then it is there and strikes), summon (Drifters out of the dark). Scan gimmick: only the focus beam exposes it (exposed_by); pulses wake it but its armour holds. Phase 2: it blinks more and calls more Drifters.",
+    "_doc": "Act 2 boss (PLACEHOLDER design, invented for the playtest; docs/07-story-world.md says only that Crew quarters brings the first Mimics): every name, number and line here is a placeholder. A thin, fast thing that wears the crew's shapes. Pattern: lash (a swipe in a fan in front of it), blink (a red ring beside the player, then it is there and strikes), summon (Drifters out of the dark). Scan gimmick: only the focus beam exposes it (exposed_by), or Okafor's tracker ping since he has no beam; pulses wake it but its armour holds. Phase 2: it blinks more and calls more Drifters.",
     "_placeholder": ["display_name", "wake_radius_m", "move_speed_mps", "max_health", "armour_damage_mult", "exposed_s", "exposed_by", "pattern", "phase2", "emp_damage", "voice", "health_bar", "defeat_burst_points", "lash", "blink", "summon"],
     "display_name": "THE HOST",
     "move_speed_mps": 3.2,
@@ -492,7 +492,7 @@
     "max_health": 900,
     "armour_damage_mult": 0.3,
     "exposed_s": 2.5,
-    "exposed_by": ["focus"],
+    "exposed_by": ["focus", "tracker"],
     "emp_damage": 150,
     "pattern": ["lash", "blink", "lash", "summon", "blink"],
     "lash": {
@@ -593,7 +593,7 @@
     "max_health": 1000,
     "armour_damage_mult": 0.3,
     "exposed_s": 3.0,
-    "exposed_by": ["pulse"],
+    "exposed_by": ["pulse", "tracker"],
     "emp_damage": 150,
     "pulse_answer": "nova",
     "pulse_answer_cooldown_s": 6.0,

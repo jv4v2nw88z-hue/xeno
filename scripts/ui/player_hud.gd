@@ -8,7 +8,9 @@ extends CanvasLayer
 ##     BATTERY for everyone else. The character's ability sits above the plate ("OVERCLOCK READY
 ##     [Q]", amber while ready).
 ##   Bottom right: the ammo plate. A big magazine count over the reserve, a thin magazine bar (the
-##     reload progress while reloading), RELOADING / EMPTY, and carried decoys.
+##     reload progress while reloading), RELOADING / EMPTY, and carried decoys. LOW AMMO in red
+##     with the counts, bar and brackets blinking red while Gun.is_low_on_ammo() (data/weapons.json
+##     low_ammo).
 ##   Top centre: running power-ups in amber; one that just started shows bright for a moment. The
 ##     plate moves under a showing boss bar (BossHealthBar).
 ##   Top right: the minimap and the objective line above it (Minimap; data/hud.json minimap_enabled).
@@ -31,6 +33,7 @@ const BATTERY_CAPTION: String = "BATTERY"
 const AMMO_CAPTION: String = "AMMO"
 const RELOADING_TEXT: String = "RELOADING"
 const EMPTY_TEXT: String = "EMPTY"
+const LOW_AMMO_TEXT: String = "LOW AMMO"
 const DECOY_TEXT: String = "DECOY x%d  [G]"
 const REGEN_TEXT: String = "+%d"
 const PERCENT_TEXT: String = "%d%%"
@@ -90,6 +93,7 @@ var _ammo_status: Label
 var _ammo: Label
 var _reserve: Label
 var _mag_bar: UiBar
+var _ammo_brackets: UiBrackets
 # Power-ups (top centre).
 var _power: Label
 var _power_kinds: PackedStringArray = PackedStringArray()
@@ -246,6 +250,8 @@ func _gun_text(gun: Gun) -> String:
 		return "%s\n%d / %d" % [RELOADING_TEXT, gun.magazine, gun.reserve]
 	if gun.magazine == 0 and gun.reserve == 0:
 		return "%s\n0 / 0" % EMPTY_TEXT
+	if gun.is_low_on_ammo():
+		return "%s\n%d / %d" % [LOW_AMMO_TEXT, gun.magazine, gun.reserve]
 	return "%d / %d" % [gun.magazine, gun.reserve]
 
 
@@ -309,7 +315,6 @@ func _restyle() -> void:
 	_death.add_theme_color_override(&"font_color", _c_danger)
 	_regen.add_theme_color_override(&"font_color", _c_ok)
 	_decoys.add_theme_color_override(&"font_color", _c_accent)
-	_reserve.add_theme_color_override(&"font_color", _c_dim)
 
 
 func _read_colors() -> void:
@@ -401,22 +406,29 @@ func _update_ammo() -> void:
 	changed = _set_text(_decoys, DECOY_TEXT % decoys) or changed
 	var reloading: bool = gun.is_reloading()
 	var empty: bool = not reloading and gun.magazine == 0 and gun.reserve == 0
-	var status: String = RELOADING_TEXT if reloading else (EMPTY_TEXT if empty else "")
+	var low: bool = gun.is_low_on_ammo()
+	var status: String = RELOADING_TEXT if reloading else (EMPTY_TEXT if empty else (LOW_AMMO_TEXT if low else ""))
 	changed = _set_text(_ammo_status, status) or changed
 	if _ammo_status.visible == status.is_empty():
 		_ammo_status.visible = not status.is_empty()
 		changed = true
-	_tint(_ammo_status, _c_danger if empty else _c_accent)
+	_tint(_ammo_status, _c_danger if empty or (low and not reloading) else _c_accent)
+	_ammo_status.modulate.a = _blink(low and not reloading)
 	changed = _set_text(_ammo, str(gun.magazine)) or changed
 	changed = _set_text(_reserve, RESERVE_TEXT % gun.reserve) or changed
 	var dry: bool = gun.magazine == 0
-	_tint(_ammo, _c_danger if dry and not reloading else _c_bright)
+	_tint(_ammo, _c_danger if (dry or low) and not reloading else _c_bright)
+	_tint(_reserve, _c_danger if low or empty else _c_dim)
 	if reloading:
 		_mag_bar.value = 1.0 - gun.reload_left / gun.reload_time if gun.reload_time > 0.0 else 1.0
 		_mag_bar.fill_color = _c_accent
 	else:
 		_mag_bar.value = float(gun.magazine) / float(gun.magazine_size) if gun.magazine_size > 0 else 0.0
-		_mag_bar.fill_color = _c_danger if dry else _c_text
+		_mag_bar.fill_color = Color(_c_danger, _blink(low)) if dry or low else _c_text
+	var key: String = "danger" if low or empty else "border_bright"
+	if _ammo_brackets.color_key != key:
+		_ammo_brackets.color_key = key
+		_ammo_brackets.queue_redraw()
 	if changed:
 		_ammo_plate.reset_size()
 
@@ -565,7 +577,8 @@ func _build_ammo(margin: float, row_gap: int) -> void:
 	_ammo_plate = UiTheme.panel(UiTheme.HUD_PANEL, false)
 	_ammo_plate.name = "AmmoBack"
 	_ammo_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ammo_plate.sort_children.connect(UiTheme.add_brackets(_ammo_plate).queue_redraw)
+	_ammo_brackets = UiTheme.add_brackets(_ammo_plate)
+	_ammo_plate.sort_children.connect(_ammo_brackets.queue_redraw)
 	add_child(_ammo_plate)
 	_ammo_plate.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_ammo_plate.grow_horizontal = Control.GROW_DIRECTION_BEGIN

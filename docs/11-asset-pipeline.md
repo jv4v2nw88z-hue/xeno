@@ -20,6 +20,10 @@ Characters, weapons and props made with Meshy AI (WARDEN-7 and his rifle so far)
 drop checker `tools/godot/meshy_check.gd`, the Blender helper `tools/blender/meshy_prepare.py`
 (merge clips, decimate, shrink textures), `tools/meshy/apply_import_settings.py` and the import hook
 `scripts/models/meshy_import.gd`. Agents use the `meshy-import` skill.
+## Meshy AI (paid plan)
+
+Brian's Meshy output is owned by the team. Which assets are worth remaking in Meshy, with prompts,
+rigs, clips and budgets, and the code fixes needed first: [meshy-remake-plan.md](meshy-remake-plan.md).
 
 ## Blender + Claude via MCP
 

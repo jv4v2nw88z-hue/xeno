@@ -10,7 +10,9 @@ extends Node
 ## tracker_min_speed_mps or faster gets on_pulse_hit (its red tag and sensor contact, as for a
 ## pulse), through walls when tracker_through_walls is on. A still enemy shows nothing. The ping is
 ## silent: no Events.noise_made and no Events.pulse_emitted, so nothing hears it, and it is not a
-## pulse (Listeners and the pulse count ignore it). One ping every tracker_cooldown_s.
+## pulse (Listeners ignore it). Each ping fires Events.tracker_pinged, which the run's scan count
+## (GameState.run_pulses, "SCANS" on the run summary) counts. One ping every tracker_cooldown_s.
+## A boss that has on_tracker_hit gets that instead of on_pulse_hit (Boss: exposed_by "tracker").
 ## Sound hook: data/audio.json "motion_tracker_ping_sound" / "_volume_db" if the audio side adds
 ## them; until then the survey beacon's ping stands in.
 
@@ -21,6 +23,7 @@ const DATA_FILE: String = "characters"
 const AUDIO_FILE: String = "audio"
 const ENEMY_GROUP: StringName = &"enemy"
 const HIT_METHOD: StringName = &"on_pulse_hit"
+const TRACKER_HIT_METHOD: StringName = &"on_tracker_hit"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 const SOUND_KEY: String = "motion_tracker_ping"
 const FALLBACK_SOUND_KEY: String = "beacon_ping"
@@ -97,12 +100,15 @@ func ping() -> bool:
 		var enemy := node as Node3D
 		if enemy == null or not is_moving(enemy) or not _in_range(enemy, origin):
 			continue
-		if enemy.has_method(HIT_METHOD):
+		if enemy.has_method(TRACKER_HIT_METHOD):
+			enemy.call(TRACKER_HIT_METHOD, enemy.global_position, origin)
+		elif enemy.has_method(HIT_METHOD):
 			enemy.call(HIT_METHOD, enemy.global_position, origin)
 		last_found.append(enemy)
 	if _audio.stream != null:
 		_audio.play()
 	pinged.emit(last_found.size())
+	Events.tracker_pinged.emit(origin, last_found.size(), self)
 	return true
 
 

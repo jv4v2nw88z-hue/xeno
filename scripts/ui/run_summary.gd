@@ -75,7 +75,7 @@ static func summary_text(summary: Dictionary) -> String:
 	return "\n".join([
 		"RUN %d   TIME %s" % [summary["run"], GameState.format_time(summary["time_s"])],
 		"FLOORS CLEARED %d   KILLS %d" % [int(summary.get("floors", 0)), summary["kills"]],
-		"PULSES %d   PICKUPS %d   DAMAGE TAKEN %d" % [summary["pulses"], summary["pickups"], roundi(summary["damage_taken"])],
+		"SCANS %d   PICKUPS %d   DAMAGE TAKEN %d" % [summary["pulses"], summary["pickups"], roundi(summary["damage_taken"])],
 		"",
 		"DATA SALVAGED +%d   (KEPT %d, NOW %d BANKED)" % [summary["data"], int(summary.get("data_kept", summary["data"])), summary["data_banked"]],
 		sources_text(summary.get("data_sources", {})),

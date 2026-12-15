@@ -72,6 +72,22 @@ func run_checks() -> void:
 	await wait_physics_frames(reload_frames + SPARE_FRAMES)
 	check(gun.magazine == mag_size, "and the magazine is full again")
 
+	# Low ammo: one magazine (low_ammo.magazines) or less left in all warns once.
+	var low_signals: Array[int] = [0]
+	gun.ammo_ran_low.connect(func() -> void: low_signals[0] += 1)
+	var cues_before: int = gun.low_ammo_cues
+	check(not gun.is_low_on_ammo() and not hud.ammo_text().begins_with("LOW AMMO"), "with plenty left there is no low-ammo warning")
+	gun.reserve = 0
+	await wait_physics_frames(2)
+	check(gun.low_ammo_rounds == ceili(mag_size * Data.num("weapons", "low_ammo.magazines")),
+		"low ammo starts at %d rounds in all" % gun.low_ammo_rounds)
+	check(gun.is_low_on_ammo() and hud.ammo_text().begins_with("LOW AMMO"), "the HUD says LOW AMMO (%s)" % hud.ammo_text())
+	check(gun.low_ammo_cues == cues_before + 1 and low_signals[0] == 1, "crossing into low ammo warns once")
+	check(gun.get_node("LowAmmoSound") != null and is_equal_approx((gun.get_node("LowAmmoSound") as AudioStreamPlayer).pitch_scale,
+		Data.num("audio", "low_ammo_pitch_scale")), "with its own low click")
+	await wait_physics_frames(2)
+	check(low_signals[0] == 1, "and not again while it stays low")
+
 	# Run everything dry: the trigger clicks.
 	gun.reserve = 0
 	gun.magazine = 0
@@ -88,6 +104,8 @@ func run_checks() -> void:
 	check(not is_instance_valid(_box) and gun.reserve == box_amount,
 		"walking over it adds ammo.amount rounds to the reserve (%d)" % gun.reserve)
 	check(_collected.size() == 1 and _collected[0]["id"] == "ammo", "Events.pickup_collected reports it")
+	await wait_physics_frames(2)
+	check(not gun.is_low_on_ammo() or box_amount <= gun.low_ammo_rounds, "a box takes it out of low ammo (%d rounds)" % gun.total_rounds())
 	check(gun.add_ammo(reserve_max * 2) == reserve_max - box_amount and gun.reserve == reserve_max,
 		"the reserve never goes past reserve_max")
 	var level_box := get_node("GreyBox01/Pickups/AmmoBox") as Pickup

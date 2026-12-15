@@ -1052,3 +1052,42 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 ## 2026-12-15: Meshy tools installed on Brian's PC (not in the repo)
 
 - **Decision:** installed from Meshy's own sources: the remote Meshy MCP server for Claude Code (`claude mcp add -s user --transport http meshy https://mcp.meshy.ai/mcp`, OAuth sign-in, no API key), the Meshy for Blender add-on 0.6.4 (GPL-3.0-or-later, maintainer Meshy) in the Steam Blender 5.3.1, and the Meshy for Godot plugin 0.1.7 in `addons/meshy-godot-plugin/`, excluded from git through `.git/info/exclude` along with its `imported_models/` output folder. **Why:** the Godot plugin states no licence, so rule 7 keeps it out of the repo; the Blender add-on is a tool on one PC, not shipped with the game. Each developer installs them on their own machine (`docs/meshy-workflow.md`). Models the bridge drops in `imported_models/` still go through the `meshy-import` skill before use. **Alternatives:** commit the Godot plugin (no licence); the local npm MCP server (puts the API key in Claude's config and is being retired).
+## 2026-12-15: Boss follow-ups from the end-to-end playtest (Brian's yes to all five)
+
+- **Decision:** starting ammo doubled for every weapon (magazine plus `reserve_start`; rifle 90 to
+  180, nail gun 64 to 128, shotgun 24 to 48, pistol 32 to 64), `reserve_max` doubled too so the
+  bigger boxes aren't wasted (360, 256, 96, 128), ammo boxes 30 to 60. **Why:** Brian asked for
+  double the starting ammo and double the pickups. Doubling the cap is my call: with the old cap a
+  60-round box would often be cut short. **Alternatives:** keep the old caps; double only the reserve.
+- **Decision:** boss floors drop an ammo box near a low player while the boss is awake
+  (`BossAmmoRestock`, one at a time, 8 s after it wakes then every 14 s, at a quarter of
+  `reserve_max` or less; a half was the new starting ammo, so it fired at once). The box must land
+  on the player's own floor (within 0.5 m), and a box nobody takes for 12 s drops again near the
+  player, because the bot found boxes it could not reach. **Why:** bosses outlasted the ammo; Brian said yes to boss ammo. The box
+  lands away from the boss so grabbing it is a choice under pressure, not a free refill.
+  **Alternatives:** crates on a timer at fixed arena spots; summons that always drop ammo; a full
+  refill on entering the arena.
+- **Decision:** THE FOREMAN softened (first attack 3.0 s, longer wind-ups and recovers, less
+  damage, slower charge and globs, gentler phase 2). **Why:** three of four fresh characters died to
+  it in 18 to 42 s. **Alternatives:** a safe room right before the boss; fewer attacks in phase 1.
+- **Decision:** the boss bar shows ARMOURED or EXPOSED, pulses and counts the exposure down, plays a
+  cue as the armour opens, and a hint under it says how to break the armour until the player has
+  done it three times. **Why:** the pulse and focus tricks weren't learnable. **Alternatives:** an
+  outline flash on the boss itself; a one-time tutorial card.
+- **Decision:** Okafor's motion tracker ping exposes bosses (`exposed_by` gains "tracker" for THE
+  HOST and THE ARRAY; THE DEEP and THE FOREMAN take all scans). **Why:** he has no lidar pulse or
+  focus beam, so THE HOST could never be exposed by him and stayed at 30% damage. Flagged as a
+  design change. **Alternatives:** give him a weaker focus beam; let his flare gun expose bosses.
+- **Decision:** his pings count as scans; the summary line is SCANS (was PULSES). **Why:** Brian said
+  yes to counting them. **Alternatives:** a separate PINGS line for him.
+- **Decision:** the low-ammo warning starts at one magazine or less in all (`low_ammo.magazines`),
+  with a slowed copy of the dry-fire click as its cue. **Why:** Brian said yes to a scary low-ammo
+  warning; no new sound files can be pushed from the cloud right now (Git LFS is blocked), so it
+  reuses one. **Alternatives:** a new sound; warn at two magazines.
+- **Decision:** boss adds are tracked through an untyped loop (`Boss.alive_summons()`). **Why:** a
+  freed add made every later summon raise script errors on Acts 2 to 4 (found by the bot).
+  **Alternatives:** remove adds from the list on their death signal.
+
+## 2026-12-15: Meshy remake plan (user request)
+
+- **Decision:** a ranked plan of which visual assets to remake in Meshy, in `docs/meshy-remake-plan.md`. Top five: the three other playable characters, the Drifter and THE FOREMAN. Walls, floors, UI, the lidar look and VFX stay out of Meshy. No assets were changed. **Why:** the player sees models big only in the hub capsule and small inside light in runs, so characters (always lit, seen big in the hub) and the most common enemy and first boss give the most for the credits; props show only as points in the dark and their textures are dropped by the swap tool today. **Alternatives:** remake everything at once (credits spent on things seen as dots); keep the procedural models (they read as placeholders next to the Meshy WARDEN-7).

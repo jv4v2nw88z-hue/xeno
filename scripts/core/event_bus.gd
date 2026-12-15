@@ -11,6 +11,11 @@ signal pulse_emitted(origin: Vector3, noise_radius: float, source: Node)
 @warning_ignore("unused_signal")
 signal noise_made(origin: Vector3, radius: float, source: Node)
 
+## Okafor's motion tracker pinged at `origin` and showed `found` moving contacts (MotionTracker
+## emits). Silent: not a pulse, nothing hears it. The run's scan count (GameState.run_pulses) counts it.
+@warning_ignore("unused_signal")
+signal tracker_pinged(origin: Vector3, found: int, source: Node)
+
 ## An enemy's health reached zero. It is freed right after this.
 @warning_ignore("unused_signal")
 signal enemy_killed(enemy: Node3D, position: Vector3)
