@@ -17,6 +17,8 @@ var _failures: PackedStringArray = PackedStringArray()
 
 
 func _ready() -> void:
+	# Character unlock progress goes to a file of this scene's own, never the player's save.
+	CharacterUnlocks.save_path = CharacterUnlocks.TEST_SAVE_PATTERN % scene_file_path.get_file().get_basename()
 	setup()
 	if is_headless():
 		_run_headless.call_deferred()

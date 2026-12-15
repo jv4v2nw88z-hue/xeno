@@ -11,6 +11,8 @@ extends StaticBody3D
 ##   kinds "overcharge", "floodlight": timed power-ups (PowerUps.start_timed); always taken.
 ##   kind "decoy": `amount` decoys to carry and throw, up to a cap (PowerUps.add_decoys).
 ##   kind "emp": goes off at once, killing every enemy in range (PowerUps.fire_emp); always taken.
+##   kind "keepsake": a story find that does nothing in the run (Sgt. Okafor's dog tags); always
+##     taken. CharacterUnlocks hears it through Events.pickup_collected.
 ## A pickup that would do nothing (health already full) stays where it is, for later.
 ## Like enemies, a pulse that touches a pickup draws its whole shape (every face of its case, once
 ## per pulse), not just the side the rays hit, so it reads as an object in the dark, and shows its
@@ -27,6 +29,7 @@ const KIND_OVERCHARGE: String = "overcharge"
 const KIND_FLOODLIGHT: String = "floodlight"
 const KIND_DECOY: String = "decoy"
 const KIND_EMP: String = "emp"
+const KIND_KEEPSAKE: String = "keepsake"
 const VIEW_FILE: String = "view"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 ## The collector area only looks for the player (physics layer 2).
@@ -122,6 +125,8 @@ func try_collect(player: Player) -> bool:
 		KIND_EMP:
 			# Reported as 1 + kills, so it always counts as used.
 			used = 1.0 + float(player.power_ups.fire_emp())
+		KIND_KEEPSAKE:
+			used = 1.0
 		_:
 			push_error("Pickup %s: unknown kind '%s'" % [pickup_id, kind])
 			return false

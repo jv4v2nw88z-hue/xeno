@@ -37,6 +37,12 @@ const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 @export var weapon_id: String = "assault_rifle"
 
 var damage: float
+## Rays per shot and the fan they cover (1 and 0 for every weapon but the shotgun).
+var pellets: int = 1
+var spread_deg: float = 0.0
+var spread_jitter_deg: float = 0.0
+## Pellets that hit an enemy on the last shot (tests, HUD).
+var last_pellet_hits: int = 0
 var fire_interval: float
 var range_m: float
 var noise_radius: float
@@ -68,6 +74,7 @@ var _shot_audio: AudioStreamPlayer
 var _reload_audio: AudioStreamPlayer
 var _dry_audio: AudioStreamPlayer
 var _shot_stream: AudioStream = SHOT_SOUND
+var _last_ray_hit_enemy: bool = false
 
 
 func _ready() -> void:
@@ -105,6 +112,9 @@ func load_weapon(id: String) -> void:
 	magazine_size = Data.integer(DATA_FILE, key + "magazine_size")
 	reserve_max = Data.integer(DATA_FILE, key + "reserve_max")
 	reload_time = Data.num(DATA_FILE, key + "reload_s")
+	pellets = Data.integer(DATA_FILE, key + "pellets") if Data.has_value(DATA_FILE, key + "pellets") else 1
+	spread_deg = Data.num(DATA_FILE, key + "spread_deg") if Data.has_value(DATA_FILE, key + "spread_deg") else 0.0
+	spread_jitter_deg = Data.num(DATA_FILE, key + "spread_jitter_deg") if Data.has_value(DATA_FILE, key + "spread_jitter_deg") else 0.0
 	# A weapon may name its own shot sound (assets/audio/sfx/<sound>.wav); else the rifle's.
 	_shot_stream = SHOT_SOUND
 	if Data.has_value(DATA_FILE, key + "sound"):
@@ -201,26 +211,49 @@ func _fire() -> void:
 	var forward: Vector3 = -global_basis.z
 	forward.y = 0.0
 	forward = forward.normalized()
-	var to: Vector3 = from + forward * range_m
+	var count: int = maxi(pellets, 1)
+	var hit_enemy: bool = false
+	var centre_to: Vector3 = from + forward * range_m
+	last_pellet_hits = 0
+	for i: int in count:
+		var angle: float = 0.0
+		if count > 1:
+			angle = deg_to_rad(spread_deg) * (float(i) / float(count - 1) - 0.5)
+			angle += deg_to_rad(randf_range(-spread_jitter_deg, spread_jitter_deg))
+		var to: Vector3 = _fire_ray(from, forward.rotated(Vector3.UP, angle))
+		if _last_ray_hit_enemy:
+			hit_enemy = true
+			last_pellet_hits += 1
+		# The tracer follows the middle pellet.
+		if i == count / 2:
+			centre_to = to
+	_show_tracer(from, centre_to)
+	_shot_audio.play()
+	Events.noise_made.emit(from, noise_radius, self)
+	shot_fired.emit(from, centre_to, hit_enemy)
+
+
+## One ray of a shot along `dir`: damages the enemy or splashes the wall it meets. Returns where it
+## ended; _last_ray_hit_enemy says whether that was an enemy.
+func _fire_ray(from: Vector3, dir: Vector3) -> Vector3:
+	var to: Vector3 = from + dir * range_m
+	_last_ray_hit_enemy = false
 	_query.from = from
 	_query.to = to
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(_query)
-	var hit_enemy: bool = false
-	if not hit.is_empty():
-		to = hit["position"]
-		last_hit_position = to
-		var collider: Object = hit["collider"]
-		if collider is Node and (collider as Node).is_in_group(ENEMY_GROUP):
-			hit_enemy = true
-			_add_point(to, PointCloud.PointType.ENEMY, _enemy_hit_lifetime)
-			if collider.has_method(DAMAGE_METHOD):
-				collider.call(DAMAGE_METHOD, damage, to, from)
-		else:
-			_splash(to, hit["normal"])
-	_show_tracer(from, to)
-	_shot_audio.play()
-	Events.noise_made.emit(from, noise_radius, self)
-	shot_fired.emit(from, to, hit_enemy)
+	if hit.is_empty():
+		return to
+	to = hit["position"]
+	last_hit_position = to
+	var collider: Object = hit["collider"]
+	if collider is Node and (collider as Node).is_in_group(ENEMY_GROUP):
+		_last_ray_hit_enemy = true
+		_add_point(to, PointCloud.PointType.ENEMY, _enemy_hit_lifetime)
+		if collider.has_method(DAMAGE_METHOD):
+			collider.call(DAMAGE_METHOD, damage, to, from)
+	else:
+		_splash(to, hit["normal"])
+	return to
 
 
 ## A few dots scattered over the surface around a wall hit. Per shot, not per frame.

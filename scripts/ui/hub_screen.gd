@@ -4,7 +4,8 @@ extends Control
 ## between runs (runs, best time, Drifters killed, salvaged data) and the key to start a new run.
 ## The base rooms, perks and story that salvaged data buys are not built yet.
 ## "interact" (E / A) or Enter starts a run (GameState.start_run); "pause" (Esc) quits.
-## Left / right (A / D, stick, arrows) picks the character: every entry in data/characters.json.
+## Left / right (A / D, stick, arrows) picks the character: every entry in data/characters.json
+## that is unlocked (CharacterUnlocks; all of them while "_unlock_all_for_playtest" is true).
 
 const TITLE_SIZE: int = 64
 const FONT_SIZE: int = 24
@@ -70,7 +71,12 @@ func select_character(step: int) -> String:
 		push_error("HubScreen: data/characters.json has no characters")
 		return GameState.selected_character
 	var index: int = maxi(ids.find(GameState.selected_character), 0)
-	GameState.selected_character = ids[posmod(index + step, ids.size())]
+	# Step past locked characters; the starting one is always unlocked, so this ends.
+	for _i: int in ids.size():
+		index = posmod(index + step, ids.size())
+		if CharacterUnlocks.is_unlocked(ids[index]) or step == 0:
+			break
+	GameState.selected_character = ids[index]
 	if _character != null:
 		_character.text = character_text()
 	return GameState.selected_character
