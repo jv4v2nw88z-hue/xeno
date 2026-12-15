@@ -17,7 +17,7 @@ extends GreyBoxLevel
 ## next_floor_id() and scene_path() read it, so the run scene can load the next floor on
 ## Events.floor_completed without knowing the list.
 ## Floors: pump_halls_01 (restore power), pump_halls_02 (find a keycard), pump_halls_03 (extract
-## a log), each made by tools/gen_pump_halls_0N.py.
+## a log), each made by tools/gen_pump_halls_0N.py, then pump_halls_boss (BossFloor: kill the boss).
 
 const DATA_FILE: String = "levels"
 const ROOMS_NODE: String = "NavigationRegion3D/Rooms"

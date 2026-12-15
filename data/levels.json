@@ -7,7 +7,9 @@
     "locked_exit.open_s",
     "objectives.find_keycard.collect_radius_m",
     "objectives.extract_log.hold_s",
-    "objectives.extract_log.noise_radius_m"
+    "objectives.extract_log.noise_radius_m",
+    "boss_floor.clear_delay_s",
+    "floors.pump_halls_boss.display_name"
   ],
   "interact": {
     "_doc": "Stand within radius_m of an interact point and hold interact (E / A) for hold_s. 0 = instant.",
@@ -35,7 +37,14 @@
       "done": "LOG EXTRACTED",
       "hold_s": 4.0,
       "noise_radius_m": 18.0
+    },
+    "kill_boss": {
+      "_doc": "The act's boss floor (BossFloor): kill the boss. No interact point and no exit; the act is cleared when the boss dies. PLACEHOLDER. The on-screen line comes from data/hud.json state_text.boss while the boss lives."
     }
+  },
+  "boss_floor": {
+    "_doc": "BossFloor: seconds between the boss's death and Events.floor_completed (the act-cleared summary), so the death burst plays out. PLACEHOLDER.",
+    "clear_delay_s": 2.5
   },
   "locked_exit": {
     "_doc": "A door that sinks into the floor over open_s once its objective is done.",
@@ -66,6 +75,14 @@
       "floor": 3,
       "scene": "res://scenes/levels/pump_halls_03.tscn",
       "objective": "extract_log",
+      "next": "pump_halls_boss"
+    },
+    "pump_halls_boss": {
+      "display_name": "PUMP HALLS: THE SUMP",
+      "act": 1,
+      "floor": 4,
+      "scene": "res://scenes/levels/pump_halls_boss.tscn",
+      "objective": "kill_boss",
       "next": ""
     }
   }

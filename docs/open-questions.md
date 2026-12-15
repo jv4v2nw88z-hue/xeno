@@ -91,3 +91,9 @@ date and reason.
 - [ ] **Which story beats grant upgrades** after floor 1, and which upgrades they are.
 - [ ] **Skip.** Allowed today (`picks.allow_skip`). Should skipping give something, like salvaged data?
 - [ ] **Where the pick shows.** Today: paused, at the start of the floor after the stairs. A safe room may suit it better.
+- [ ] **Act 1 boss (placeholder, 2026-12-15).** Everything about THE FOREMAN is a stand-in: its name, story, look,
+      attacks, numbers and the armour-exposed-by-scans rule. Questions for the team:
+  - Should the director keep spawning adds on the boss floor, or should the arena be quiet (it runs today)?
+  - Should the boss arena be lit or set-dressed differently from a normal floor?
+  - Does killing the boss unlock Ines (see "Ines unlock" above)? Nothing unlocks today.
+  - Should the boss drop anything, or show a story log, when it dies?

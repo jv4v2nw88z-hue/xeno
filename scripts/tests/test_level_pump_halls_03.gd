@@ -18,7 +18,7 @@ func _init() -> void:
 	start_room = "Intake"
 	room_range = Vector2i(15, 20)
 	min_loops = 3
-	next_floor = ""
+	next_floor = "pump_halls_boss"
 	placed_enemies = {&"mimic": 3, &"listener": 2}
 
 

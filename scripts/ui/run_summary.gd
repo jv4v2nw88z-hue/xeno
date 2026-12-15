@@ -60,7 +60,7 @@ static func summary_text(summary: Dictionary) -> String:
 		"PULSES %d   PICKUPS %d   DAMAGE TAKEN %d" % [summary["pulses"], summary["pickups"], roundi(summary["damage_taken"])],
 		"",
 		"DATA SALVAGED +%d   (KEPT: %d BANKED)" % [summary["data"], summary["data_banked"]],
-		"ACT 1 CLEARED (the act boss is not built yet)" if cleared else "BUILD LOST",
+		"ACT 1 CLEARED: THE BOSS IS DOWN" if cleared else "BUILD LOST",
 		"",
 		"R / Back: return to the hub",
 	])

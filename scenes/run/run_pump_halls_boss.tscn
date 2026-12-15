@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/run_scene.gd" id="1_run"]
+[ext_resource type="PackedScene" path="res://scenes/levels/pump_halls_01.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/player/top_down_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/lidar/point_cloud.gd" id="5_cloud"]
+[ext_resource type="Script" path="res://scripts/director/director.gd" id="6_director"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="7_hud"]
+[ext_resource type="Script" path="res://scripts/ui/run_summary.gd" id="8_summary"]
+[ext_resource type="Script" path="res://scripts/progression/run_upgrades.gd" id="20_upgrades"]
+
+[node name="RunPumpHallsBoss" type="Node3D"]
+script = ExtResource("1_run")
+start_floor = "pump_halls_boss"
+
+[node name="Level" parent="." instance=ExtResource("2_level")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="Director" type="Node3D" parent="."]
+script = ExtResource("6_director")
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("4_camera")
+
+[node name="PointCloud" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("5_cloud")
+
+[node name="DebugHud" parent="." instance=ExtResource("7_hud")]
+
+[node name="RunSummary" type="CanvasLayer" parent="."]
+layer = 5
+script = ExtResource("8_summary")
+
+[node name="Upgrades" type="Node" parent="."]
+script = ExtResource("20_upgrades")
