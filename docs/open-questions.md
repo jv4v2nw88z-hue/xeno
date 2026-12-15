@@ -318,3 +318,7 @@ date and reason.
 - [ ] **Title scare.** Should the hidden Drifter step into the tube light now and then, or stay as red points only?
 - [ ] **Button sounds.** Which sounds for hover and select once the horror audio pack lands?
 - [ ] **Meshy Agent WARDEN rig.** The Meshy desktop agent's newer WARDEN-7 (`warden-game-animated.glb`) uses a 54-bone custom rig, not the shared 24-bone Mixamo rig in `data/meshy.json`. Retarget its clips onto the shared rig, or move the game to the new rig?
+
+## Less green around the player (Dec 15, 2026)
+
+- [ ] **Pulse wave-front ring and floor grid.** The radar wedge, range rings and heading ring are now hidden (`data/view.json`). Still on: the glowing ring that runs out with each pulse (`fx.json wave_front`) and the faint green floor grid. Hide those too for an even darker screen, or keep them as the pulse's feedback and the sense of floor?

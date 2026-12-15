@@ -51,7 +51,11 @@ func run_checks() -> void:
 	var growing: bool = radii.size() > 0 and radii[0] > 0.0
 	for i: int in range(1, radii.size()):
 		growing = growing and radii[i] > radii[i - 1]
-	check(growing, "rings are drawn and grow outwards (%s px)" % str(radii))
+	check(growing, "ring radii are worked out and grow outwards (%s px)" % str(radii))
+	check(hud.rings_drawn == Data.flag("view", "sensor_range_rings_visible"),
+		"range rings draw only when sensor_range_rings_visible is on (drawn: %s)" % hud.rings_drawn)
+	check(hud.heading_drawn == Data.flag("view", "sensor_heading_visible"),
+		"the heading ring draws only when sensor_heading_visible is on (drawn: %s)" % hud.heading_drawn)
 	check(hud.markers.is_empty(), "no contact markers before anything is tagged")
 
 	# Aim bearing.
