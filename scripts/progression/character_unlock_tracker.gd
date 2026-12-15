@@ -4,8 +4,8 @@ extends Node
 ## (Events.enemy_killed on a node in group "boss") and an unlock item being collected
 ## (Events.pickup_collected). When the run enters a floor that holds a character's unlock item not
 ## yet found (data/characters.json "<id>.unlock.floor_id"), it puts that pickup on the floor's
-## pickup_spawn marker farthest from the player that is still empty (PLACEHOLDER placement; the
-## body beside the dog tags is not built). Outside a run (test scenes) it does nothing.
+## pickup_spawn marker farthest from the player that is still empty (PLACEHOLDER placement); Okafor's
+## body (OkaforBody) lies beside his dog tags. Outside a run (test scenes) it does nothing.
 ## The Player adds one to itself.
 
 signal item_placed(pickup: Pickup)
@@ -67,5 +67,7 @@ func place_item(item: String) -> Pickup:
 		return null
 	var pickup := (load(PICKUP_SCENE % item) as PackedScene).instantiate() as Pickup
 	best.add_child(pickup)
+	if item == Data.text(OkaforBody.DATA_FILE, OkaforBody.KEY + "unlock_item"):
+		OkaforBody.place_beside(pickup)
 	item_placed.emit(pickup)
 	return pickup

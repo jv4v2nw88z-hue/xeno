@@ -10,11 +10,14 @@ extends Node3D
 ## takes one round from the magazine. reload() moves rounds from the reserve into the magazine after
 ## reload_s; firing on an empty magazine starts a reload on its own, or clicks dry if the reserve is
 ## empty too. add_ammo() (ammo boxes) refills the reserve up to reserve_max.
+## The tracer starts at tracer_origin when set (the held model's muzzle, PlayerAvatar); the shot
+## itself always starts here. weapon_changed fires from load_weapon() so the model can follow.
 ## Tuning: data/weapons.json (one entry per weapon id); tracer look in data/view.json.
 ## Run upgrades (RunUpgrades, data/mods.json) multiply damage, reload time and the fire interval
 ## through set_upgrade_mults(); the multipliers stay when another weapon is loaded.
 
 signal shot_fired(from: Vector3, to: Vector3, hit_enemy: bool)
+signal weapon_changed(id: String)
 signal reload_started(seconds: float)
 signal reload_finished(magazine: int, reserve: int)
 signal dry_fired()
@@ -37,6 +40,8 @@ const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 
 ## Key into data/weapons.json.
 @export var weapon_id: String = "assault_rifle"
+## Where the tracer is drawn from (visual only); null: the gun's own position.
+var tracer_origin: Node3D
 
 var damage: float
 ## Rays per shot and the fan they cover (1 and 0 for every weapon but the shotgun).
@@ -134,6 +139,7 @@ func load_weapon(id: String) -> void:
 	magazine = magazine_size
 	reserve = mini(Data.integer(DATA_FILE, key + "reserve_start"), reserve_max)
 	reload_left = 0.0
+	weapon_changed.emit(id)
 
 
 ## Sets the run upgrades' multipliers. Each stat is divided by the old multiplier and times the new
@@ -247,7 +253,7 @@ func _fire() -> void:
 		# The tracer follows the middle pellet.
 		if i == count / 2:
 			centre_to = to
-	_show_tracer(from, centre_to)
+	_show_tracer(tracer_origin.global_position if is_instance_valid(tracer_origin) else from, centre_to)
 	_shot_audio.play()
 	Events.noise_made.emit(from, noise_radius, self)
 	shot_fired.emit(from, centre_to, hit_enemy)
