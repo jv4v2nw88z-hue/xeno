@@ -360,7 +360,7 @@ Contracts: `docs/contracts.md`.
 - [x] The Meshy assault rifle held in his hands (and in the hub, character select, loadout), scaled to 1.0 m, muzzle at the barrel; `use_meshy` false brings back the rigid rifle
 - [x] Combat flash and gunshot light start at the held model's muzzle
 - [ ] Lidar puck, fire/reload/death clips, outfit paint mask, strafe clips (open-questions.md)
-- [ ] Rifle: a removable magazine and a lower-poly version (open-questions.md); marker positions are placeholders
+- [x] Rifle: a removable magazine and a lower-poly version (open-questions.md); marker positions are placeholders — replaced 2026-12-15 by the code-built grey M16 (1,060 triangles, own magazine)
 
 ## WARDEN-7 holds the rifle properly (2026-12-15, agent/warden-grip)
 
@@ -371,6 +371,19 @@ Contracts: `docs/contracts.md`.
 - [ ] Hands are fixed fists (the model has no finger bones); a grip pose would need finger bones from Meshy/Mixamo
 - [ ] Look at the stance in a real run: the stance and hand numbers are placeholders
 - [x] `test_upgrades_new_mods` fails 3 ghost-trail checks (trail stops after follow_s, second tagged enemy, freed enemy dropped) on main at 32a2475 too, before this change — fixed 2026-12-15: test scenes now switch to their own save in `_enter_tree()`, so the real save's story upgrades (auto scanner) no longer leak in
+
+## WARDEN-7's rifle: one grey cel-shaded M16 (2026-12-15, Brian's request)
+
+- [x] Rigid assault rifle rebuilt as an M16A2-style rifle in `tools/blender/build_character_models.py` (1,060 triangles, about 1.1 m; flat `m16_grey`, `m16_grey_dark`, `m16_black`; no textures), so the cel shading draws it
+- [x] `weapons.assault_rifle.use_meshy` false: the Meshy rifle is off everywhere (game, hub, title); the file stays for later
+- [x] Default weapon skin `ar_standard` is M16 grey (`#7a8086`), not hazard orange; the skin tints `m16_grey`
+- [x] Hold: elbows tucked in (`skinned.elbow_pole`) and the right hand turned so his forearm stays clear of the stock (about 80 vertices through it before, under 10 touching now)
+- [x] `test_model_skinned`: rifle length, muzzle, grey cel materials, default skin stays grey, stock clear of his arms in idle, walk and run
+- [x] `tools/godot/rifle_shots.gd`: renders him with the rifle from six sides (xvfb-run, opengl3); shots in the project files folder `xeno-rifle/`
+- [ ] Meshy "Armed" models and clips bake in their own small gun: don't use them; the game draws its own rifle
+- [x] Meshy M16 swapped in through data (`wpn_m16_meshy.glb`, markers incl. `butt_m`); the rifle's materials are renamed so his outfit tint no longer paints it gold
+- [x] Shouldered hold: stock at his right shoulder (`skinned.stock_from_shoulder_m`), own left-elbow hint; zero touching points in idle, walk, run and `Title_Idle` (`HoldClearance` mesh test, `tools/godot/hold_check.gd`); rules and numbers in `docs/weapon-hold.md`
+- [ ] Brian: look at the hold in a real run and in the title on his PC
 
 ## Meshy AI workflow (2026-12-15, agent/meshy-setup)
 
@@ -464,7 +477,9 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Meshy Drifter imported: `assets/models/enemies/enemy_drifter_meshy.glb` (Meshy Agent `zombie-enemy-animator-v3`: idle, move, attack, death, flinch, plus death_blast, move_original, attack_original); checked in `test_model_meshy_import` (agent/meshy-drifter)
 - [x] Swap `scenes/enemies/drifter.tscn` to the Meshy Drifter (`enemy_drifter_meshy.tscn`); clips `move_original` and `attack`; fallback flag `data/enemy_models.json models.drifter.use_meshy`
 - [x] Enemy lidar points land on the real model (skinned too) instead of the capsule; test `test_enemy_scan_shape`
-- [ ] Use the Meshy Drifter's `death_blast` clip (explosive kills)
+- [x] Meshy Drifter's `death_blast` clip plays instead of death on 30% of kills (`data/enemy_models.json corpse.death_variants`)
+- [x] Meshy Drifter strikes with `attack` or `attack_original` 50/50 (`data/enemy_models.json animator.clip_mix`)
+- [ ] Check by eye that the slower `attack_original` swipe still lines up with the Drifter's hit (wind-up 0.7 s, clip 1.5 s)
 - [ ] Swap the title Drifter to the full Meshy Drifter once the Meshy Agent finishes its enemy clips (P0.2: the red shell on a skinned mesh)
 - [ ] WARDEN-7's rifle: a grey cel-shaded M16, built in Blender and attached in code by a cloud agent (user's call, Dec 15). The Meshy Agent armed packs (v2 review: 0.79 m rifle, forearms still clip in 12 of 13 clips) are dropped; no more Meshy credits on the gun
 - [ ] Button hover and select sounds (after the horror audio lands)

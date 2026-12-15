@@ -18,6 +18,10 @@ const SETTLE_FRAMES: int = 6
 const ANIM_FRAMES: int = 3
 const SPARE_S: float = 0.25
 const WALK_FRAMES: int = 30
+## How far a shouldered rifle's muzzle may sit off the gun line (it rides his shoulder, about a forearm
+## above and beside it), and how far its barrel may point off the gun line (degrees).
+const SHOULDERED_OFF_M: float = 0.45
+const BARREL_TOLERANCE_DEG: float = 3.0
 ## How close is "on the gun line", and "the hand reached its grip".
 const LINE_TOLERANCE_M: float = 0.01
 const HAND_TOLERANCE_M: float = 0.03
@@ -93,8 +97,16 @@ func _check_character(id: String) -> void:
 	await _seconds(Data.num(MODELS, "equip_s") * 2.0)
 	check(rig.kick.position.length() < SETTLED_M and not rig.is_equipping(), "%s: the weapon came up and settled" % id)
 	var gun_space: Vector3 = _player.gun.global_transform.affine_inverse() * rig.muzzle.global_position
-	check(absf(gun_space.x) < LINE_TOLERANCE_M and absf(gun_space.y - rig.mount_raise) < LINE_TOLERANCE_M and gun_space.z < 0.0,
-		"%s: the muzzle sits over the gun line, %.2f m ahead (off by %.3f, %.3f)" % [id, -gun_space.z, gun_space.x, gun_space.y - rig.mount_raise])
+	if rig.shouldered:
+		# A shouldered rifle (docs/weapon-hold.md) rides his shoulder, so its muzzle is off the gun line
+		# but ahead of the gun node, and the barrel runs along it.
+		var along: float = rad_to_deg((-rig.weapon.global_basis.z).angle_to(-_player.gun.global_basis.z))
+		check(Vector2(gun_space.x, gun_space.y - rig.mount_raise).length() < SHOULDERED_OFF_M and gun_space.z < 0.0 and along < BARREL_TOLERANCE_DEG,
+			"%s: the shouldered muzzle is %.2f m ahead, %.2f m off the gun line, barrel along it (%.1f deg)" % [id, -gun_space.z,
+			Vector2(gun_space.x, gun_space.y - rig.mount_raise).length(), along])
+	else:
+		check(absf(gun_space.x) < LINE_TOLERANCE_M and absf(gun_space.y - rig.mount_raise) < LINE_TOLERANCE_M and gun_space.z < 0.0,
+			"%s: the muzzle sits over the gun line, %.2f m ahead (off by %.3f, %.3f)" % [id, -gun_space.z, gun_space.x, gun_space.y - rig.mount_raise])
 	check(_player.gun.tracer_origin == rig.muzzle, "%s: the tracer starts at the muzzle" % id)
 	var right: Vector3 = rig.right_hand_target()
 	check(rig.hand_position("R").distance_to(right) < HAND_TOLERANCE_M,
