@@ -44,14 +44,17 @@
     ]
   },
   "ui": {
-    "_doc": "Hub screen layout (HubScreen), pixels at 1920 x 1080 (the window stretches canvas items). The look follows docs/references/hub-reference.png: a column of rusted panels on the left, the character in a glass capsule on the right (HubLookPreview, data/shop.json preview), the derelict room behind. Colours and font sizes come from the theme (data/ui.json), so the sensor palettes recolour the hub. column_center / preview_center: fractions of the screen width. column_width_px: the panels' width. column_top_px / column_bottom_px: space kept above and below the column (the bottom one clears the key-hint strip). gap_px: between panels. logo_width_px: the XENO logo. detail_width_px: where the description text wraps. hints_bottom_px: the key-hint strip from the bottom edge. lab_room: the backdrop is the shared 3D lab (LabRoom, data/lab.json) with the character in its pod, filling the screen behind the panels; false: the old flat room and a capsule preview at preview_center.",
+    "_doc": "Hub screen layout (HubScreen), pixels at 1920 x 1080 (the window stretches canvas items). The look follows docs/references/hub-reference.png: a column of rusted panels on the left, the character in a glass capsule on the right (HubLookPreview, data/shop.json preview), the derelict room behind. Colours and font sizes come from the theme (data/ui.json), so the sensor palettes recolour the hub. column_center / preview_center: fractions of the screen width. column_width_px: the panels' width. column_top_px / column_bottom_px: space kept above and below the column (the bottom one clears the key-hint strip). gap_px: between panels. logo_width_px: the XENO logo. detail_width_px: where the description text wraps. hints_bottom_px: the key-hint strip from the bottom edge. lab_room: the backdrop is the shared 3D lab (LabRoom, data/lab.json) with the character in its pod, filling the screen behind the panels; false: the old flat room and a capsule preview at preview_center. list_width_px: a list row (name left, state or cost right). show_line: show the hub's story line (data/story.json hub_lines) under the logo; off while those lines are placeholders. hint_font_px: the key-hint strip.",
     "column_center": 0.33,
-    "column_width_px": 860,
+    "column_width_px": 600,
     "column_top_px": 16,
     "column_bottom_px": 70,
     "gap_px": 6,
     "logo_width_px": 420,
-    "detail_width_px": 760,
+    "detail_width_px": 540,
+    "list_width_px": 520,
+    "show_line": false,
+    "hint_font_px": 16,
     "hints_bottom_px": 12,
     "preview_center": 0.78,
     "lab_room": true

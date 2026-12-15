@@ -41,6 +41,8 @@ const KIND_BUFF: String = "buff"
 const WEAPONS_FILE: String = "weapons"
 ## Tabs whose rows depend on the chosen character (the cursor goes back to the top on a change).
 const CHARACTER_TABS: Array[Tab] = [Tab.PERKS, Tab.OUTFITS, Tab.SKINS, Tab.BUFFS]
+## The data/ui.json "grunge" style of the hub's panels: the frame without drips (they hid text).
+const FRAME_STYLE: String = "hub"
 const CURSOR: String = "> "
 const NO_CURSOR: String = "  "
 
@@ -52,6 +54,7 @@ var last_message: String = ""
 var confirm_new_run: bool = false
 
 var _stats: Label
+var _data: Label
 var _line: Label
 var _character: Label
 var _heat: Label
@@ -59,8 +62,6 @@ var _tabs: HBoxContainer
 var _actions: VBoxContainer
 var _list: VBoxContainer
 var _body_panel: PanelContainer
-var _pool_plate: PanelContainer
-var _pool: Label
 var _detail: Label
 var _message: Label
 var _look: Label
@@ -116,11 +117,19 @@ func _ready() -> void:
 	_line = _make_label("", UiTheme.DIM_LABEL)
 	_line.name = "Line"
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_line.visible = Data.flag(HUB_FILE, UI_KEY + "show_line")
 	column.add_child(_line)
 
+	var stats_row := HBoxContainer.new()
 	_stats = _make_label("", UiTheme.BODY_LABEL)
 	_stats.name = "Stats"
-	column.add_child(_framed(_stats))
+	_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	stats_row.add_child(_stats)
+	_data = _make_label("", UiTheme.ACCENT_LABEL)
+	_data.name = "Data"
+	stats_row.add_child(_data)
+	column.add_child(_framed(stats_row))
 	var who := VBoxContainer.new()
 	_character = _make_label("", UiTheme.HEADER_LABEL)
 	_character.name = "Character"
@@ -155,7 +164,9 @@ func _ready() -> void:
 	_list.name = "List"
 	_list.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	body.add_child(_list)
-	_detail = _make_label("", UiTheme.DIM_LABEL)
+	_detail = _make_label("", UiTheme.BODY_LABEL)
+	_detail.add_theme_color_override(&"font_color", UiTheme.color("text_dim"))
+	_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_detail.name = "Detail"
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.custom_minimum_size.x = _ui("detail_width_px")
@@ -166,15 +177,6 @@ func _ready() -> void:
 	body.add_child(_message)
 	_body_panel = _framed(body)
 	column.add_child(_body_panel)
-	# The locked-upgrades strip (BASE only).
-	_pool_plate = UiTheme.panel(UiTheme.HAZARD_PANEL, false)
-	_pool_plate.name = "PoolPlate"
-	_pool_plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_pool = _make_label("", UiTheme.ACCENT_LABEL)
-	_pool.name = "Pool"
-	_pool.add_theme_color_override(&"font_color", UiTheme.color("hazard"))
-	_pool_plate.add_child(_pool)
-	column.add_child(_pool_plate)
 
 	# The key hints on a plate along the bottom edge.
 	var hints: PanelContainer = UiTheme.plate()
@@ -183,9 +185,11 @@ func _ready() -> void:
 	hints.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	hints.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hints.offset_bottom = -_ui("hints_bottom_px")
-	hints.add_child(_make_label(
+	var hint_label := _make_label(
 		"W / S: choose   E / Enter: start, build, buy, wear, read   Tab: next tab   A / D: character   Space: start a run   Esc: title",
-		UiTheme.DIM_LABEL))
+		UiTheme.DIM_LABEL)
+	hint_label.add_theme_font_size_override(&"font_size", int(_ui("hint_font_px")))
+	hints.add_child(hint_label)
 	add_child(hints)
 
 	if in_lab:
@@ -213,17 +217,21 @@ func _ui(key: String) -> float:
 
 ## `content` inside a rusted grunge panel as wide as the column.
 func _framed(content: Control) -> PanelContainer:
-	var out: PanelContainer = UiTheme.panel()
+	var out: PanelContainer = UiTheme.panel(&"", false)
+	UiTheme.add_frame(out, FRAME_STYLE)
 	out.add_child(content)
 	return out
 
 
+## The run stats on one line: "RUNS 3   BEST 12:40   KILLS 57".
 func stats_text() -> String:
 	var meta: Dictionary = GameState.meta
-	return "\n".join([
-		"RUNS %d   |   BEST TIME %s   |   KILLS %d" % [meta["runs"], GameState.format_time(meta["best_time_s"]), meta["total_kills"]],
-		"SALVAGED DATA: %d" % meta["data_banked"],
-	])
+	return "RUNS %d   BEST %s   KILLS %d" % [meta["runs"], GameState.format_time(meta["best_time_s"]), meta["total_kills"]]
+
+
+## The salvaged data to spend: "DATA 40".
+func data_text() -> String:
+	return "DATA %d" % int(GameState.meta["data_banked"])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -493,10 +501,18 @@ func _activate_look(kind: String, id: String) -> bool:
 	return bought
 
 
-## The upgrades still locked out of the run's pool (shown on BASE under the list).
-func pool_text() -> String:
-	var locked: PackedStringArray = HubRules.locked_mods(GameState.meta)
-	return "ALL UPGRADES UNLOCKED" if locked.is_empty() else "LOCKED UPGRADES: " + ", ".join(locked).to_upper().replace("_", " ")
+## A room's description and, for a room that unlocks upgrades, which ones (the old locked strip).
+func room_detail(id: String) -> String:
+	var room: Dictionary = HubRules.room(id)
+	var text: String = String(room["description"])
+	var mods: Array = (room["effect"] as Dictionary).get("mods_unlocked", [])
+	if mods.is_empty():
+		return text
+	var names := PackedStringArray()
+	for mod: Variant in mods:
+		names.append(String(mod).to_upper().replace("_", " "))
+	var state: String = "UNLOCKED" if HubRules.owns_room(GameState.meta, id) else "UNLOCKS"
+	return "%s\n%s: %s" % [text, state, ", ".join(names)]
 
 
 func detail_text() -> String:
@@ -510,7 +526,7 @@ func detail_text() -> String:
 				return "E / Enter: raise the heat for the next run (harder, more salvaged data); after the top level it goes back to none."
 			if row.is_empty() or row["kind"] == KIND_START:
 				return "Start a run as the character above. Salvaged data comes from kills, objectives and floors."
-			return String(HubRules.room(row["id"])["description"])
+			return room_detail(row["id"])
 		Tab.PERKS:
 			if row.is_empty():
 				return "This character has no perks yet."
@@ -552,6 +568,7 @@ func refresh() -> void:
 	if _stats == null:
 		return
 	_stats.text = stats_text()
+	_data.text = data_text()
 	_line.text = HubRules.hub_line(GameState.meta)
 	_character.text = character_text()
 	_heat.text = heat_text()
@@ -585,17 +602,20 @@ func refresh() -> void:
 			plate.add_child(label)
 			_actions.add_child(plate)
 			continue
-		var line := _make_label(text, UiTheme.BODY_LABEL)
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		line.add_theme_color_override(&"font_color", UiTheme.color(_row_color(row, chosen)))
+		var parts: PackedStringArray = row_parts(row)
+		var line := HBoxContainer.new()
+		line.custom_minimum_size.x = _ui("list_width_px")
+		for j: int in parts.size():
+			var cell := _make_label((CURSOR if chosen else NO_CURSOR) + parts[j] if j == 0 else parts[j], UiTheme.BODY_LABEL)
+			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if j == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL if j == 0 else Control.SIZE_SHRINK_END
+			cell.add_theme_color_override(&"font_color", UiTheme.color(_row_color(row, chosen)))
+			line.add_child(cell)
 		_list.add_child(line)
 	_actions.visible = _actions.get_child_count() > 0
 	_detail.text = detail_text()
 	_message.text = last_message
 	_message.visible = not last_message.is_empty()
-	_pool.text = pool_text()
-	_pool.add_theme_color_override(&"font_color", UiTheme.color("hazard"))
-	_pool_plate.visible = current_tab == Tab.BASE
 
 
 func _notification(what: int) -> void:
@@ -610,20 +630,27 @@ func _refresh_after_theme() -> void:
 	refresh()
 
 
+## A row as one line of text (tests, the message line): its name and its state.
 func row_text(row: Dictionary) -> String:
+	var parts: PackedStringArray = row_parts(row)
+	return parts[0] if parts[1].is_empty() else "%s  %s" % [parts[0], parts[1]]
+
+
+## A row's two columns: [name (left-aligned), state or cost (right-aligned)].
+func row_parts(row: Dictionary) -> PackedStringArray:
 	var meta: Dictionary = GameState.meta
 	var id: String = row["id"]
 	match String(row["kind"]):
 		KIND_RESUME:
 			var save: Dictionary = GameState.saved_run()
-			return _hub_text("resume") % [int(save.get(RunSave.KEY_ACT, 0)), _character_name(str(save.get(RunSave.KEY_CHARACTER, ""))).to_upper()]
+			return [_hub_text("resume") % [int(save.get(RunSave.KEY_ACT, 0)), _character_name(str(save.get(RunSave.KEY_CHARACTER, ""))).to_upper()], ""]
 		KIND_START:
-			return "START RUN"
+			return ["START RUN", ""]
 		KIND_HEAT:
-			return "HEAT         %s" % HeatRules.display_name().to_upper()
+			return ["HEAT", HeatRules.display_name().to_upper()]
 		KIND_ROOM:
 			var state: String = "BUILT" if HubRules.owns_room(meta, id) else "%d DATA" % int(HubRules.room(id)["cost"])
-			return "%-12s %s" % [_room_name(id).to_upper(), state]
+			return [_room_name(id).to_upper(), state]
 		KIND_PERK:
 			var character: String = GameState.selected_character
 			var entry: Dictionary = HubRules.perk(character, id)
@@ -633,12 +660,11 @@ func row_text(row: Dictionary) -> String:
 			elif not HubRules.perk_reachable(meta, character, id):
 				state = "LOCKED"
 			var indent: String = "   " if not String(entry["requires"]).is_empty() else ""
-			return "%s%-22s %s" % [indent, String(entry["name"]).to_upper(), state]
+			return [indent + String(entry["name"]).to_upper(), state]
 		KIND_LOG:
 			if not HubRules.has_comms(meta):
-				return "ENCRYPTED LOG"
-			var unread: String = "" if HubRules.is_log_read(meta, id) else "  (NEW)"
-			return String(HubRules.story_log(id)["title"]) + unread
+				return ["ENCRYPTED LOG", ""]
+			return [String(HubRules.story_log(id)["title"]), "" if HubRules.is_log_read(meta, id) else "NEW"]
 		KIND_OUTFIT, KIND_SKIN:
 			var character: String = GameState.selected_character
 			var weapon: String = ShopRules.weapon_of(character)
@@ -648,19 +674,17 @@ func row_text(row: Dictionary) -> String:
 			var worn: String = ShopRules.equipped_outfit(meta, character) if outfit else ShopRules.equipped_skin(meta, weapon)
 			if worn == id:
 				state = "EQUIPPED"
-			else:
-				var owned: bool = ShopRules.owns_outfit(meta, character, id) if outfit else ShopRules.owns_skin(meta, weapon, id)
-				if owned:
-					state = "OWNED"
-			return "%-22s %s" % [String(entry["name"]).to_upper(), state]
+			elif ShopRules.owns_outfit(meta, character, id) if outfit else ShopRules.owns_skin(meta, weapon, id):
+				state = "OWNED"
+			return [String(entry["name"]).to_upper(), state]
 		KIND_BUFF:
 			var character: String = GameState.selected_character
 			var entry: Dictionary = ShopRules.buff(character, id)
 			var level: int = ShopRules.buff_level(meta, character, id)
 			var cost: int = ShopRules.next_cost(meta, character, id)
 			var state: String = "MAX" if cost < 0 else "%d DATA" % cost
-			return "%-22s LV %d/%d  %s" % [String(entry["name"]).to_upper(), level, int(entry["max_level"]), state]
-	return id
+			return [String(entry["name"]).to_upper(), "LV %d/%d  %s" % [level, int(entry["max_level"]), state]]
+	return [id, ""]
 
 
 ## The theme colour key (data/ui.json) of a row: bright when chosen, dim when done, hazard when locked.

@@ -1,7 +1,7 @@
 extends XenoTestScene
 ## Test: the grungy horror + code-rain menu art (UiGrungeFrame, UiCodeRain, UiDerelictRoom, UiLogo,
 ## the hub's glass capsule). Every menu panel wears a rusted frame, plates wear the slim plate, a
-## backdrop carries falling code, the hub has the reference layout (hazard START RUN, pool plate,
+## backdrop carries falling code, the hub has the reference layout (hazard START RUN, the WORKSHOP's unlocks,
 ## capsule), the art recolours with the sensor palette, and upgrade cards wear the plate too.
 ## Play (F6): the hub with its derelict room; press 1 / 2 / 3 for the three palettes.
 
@@ -80,8 +80,7 @@ func run_checks() -> void:
 			if (row as Control).theme_type_variation == UiTheme.HAZARD_LIT_PANEL:
 				lit += 1
 	check(lit == 1, "exactly one action row is lit in hazard stripes (%d)" % lit)
-	var pool := _hub.find_child("PoolPlate", true, false) as Control
-	check(pool != null and pool.visible and pool.theme_type_variation == UiTheme.HAZARD_PANEL, "the BASE tab shows the pool plate")
+	check(_hub.room_detail("workshop").contains("UNLOCKS"), "the WORKSHOP row says which upgrades it unlocks (the old pool plate)")
 	var preview: HubLookPreview = _hub.preview
 	var in_lab: bool = Data.flag("hub", "ui.lab_room")
 	if in_lab:

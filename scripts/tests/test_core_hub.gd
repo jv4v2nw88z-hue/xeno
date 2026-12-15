@@ -115,7 +115,7 @@ func _check_rooms_perks_logs() -> void:
 	# LOGS after comms: readable, marked read, hint shown.
 	_hub.select_tab(HubScreen.Tab.LOGS)
 	var log_id: String = _hub.selected()["id"]
-	check(_hub.row_text(_hub.selected()).contains("(NEW)"), "a log you haven't read is marked NEW")
+	check(_hub.row_text(_hub.selected()).ends_with("NEW"), "a log you haven't read is marked NEW")
 	check(_hub.activate() and HubRules.is_log_read(meta, log_id), "E decodes and reads it")
 	check(_hub.detail_text().contains(String(HubRules.story_log(log_id)["text"])) and _hub.detail_text().contains("HINT"),
 		"the log's text and a hint show")

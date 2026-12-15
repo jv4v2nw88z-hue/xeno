@@ -156,6 +156,12 @@
       "corner_drips": 0.0,
       "code_alpha": 0.0
     },
+    "hub": {
+      "_doc": "The hub's panels (HubScreen): the menu frame with no drips, so slime never covers text (the slime lives in the 3D lab). Lists only what differs from frame.",
+      "drip_chance": 0.0,
+      "corner_drips": 0.0,
+      "code_alpha": 0.06
+    },
     "hud": {
       "edge_alpha": 0.55,
       "rivet_alpha": 0.7
