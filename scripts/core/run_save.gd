@@ -97,7 +97,11 @@ static func write(path: String, save: Dictionary) -> bool:
 static func read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	# JSON.parse (not parse_string), so a broken file is quietly ignored, not reported as an error.
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return {}
+	var parsed: Variant = json.data
 	if parsed is Dictionary and is_valid(parsed):
 		return parsed
 	return {}
