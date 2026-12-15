@@ -112,6 +112,14 @@ func on_focus_tick(delta: float) -> void  # heat (or nothing) per second of focu
 
 Overclock (three pulses in a row) uses the existing `PulseEmitter.set_overcharge(enabled, cooldown)`
 for the short cooldown; `on_pulse_fired()` spends the Overclock charge instead of adding heat.
+**Per-character pulse rules** (ruling 2026-12-14, for Ines Varga's full kit). `docs/04-characters.md` gives each character its own pulse: WARDEN-7 has the longest range; Ines paints the densest, longest-lasting map and tags no enemy until the second sweep.
+- **Data (Agent 3):** `data/characters.json <id>.pulse` holds multipliers on `data/pulse.json` and one count. A missing key means the shared default:
+  - `range_mult` (default 1.0)
+  - `density_mult` (default 1.0): points per hit and jitter rays, inside Agent 1's ray budget
+  - `lifetime_mult` (default 1.0): how long points stay
+  - `tag_after_pulses` (default 1): an enemy is tagged (outline, `Events.enemy_tagged`) only from the Nth pulse of that player that hits it
+- **Read hook (Agent 3):** `Player.pulse_rules() -> Dictionary` returns those four keys with the defaults filled in.
+- **Apply (Agents 1 and 2, not started):** `PulseEmitter` calls `pulse_rules()` on its own parent if it has the method; with none, it keeps today's behaviour (tests, the grey box). `tag_after_pulses` needs the emitter and `PulseTag` to agree on how the count reaches the tag. Agent 1 proposes; Agent 5 rules before either builds it.
 
 **Levels.** A floor scene's root script provides `get_spawn(marker_name: String) -> Vector3` and has a
 `Marker3D` named `PlayerSpawn` (like `GreyBoxLevel`). Agent 5's run scene loads the floor and places
