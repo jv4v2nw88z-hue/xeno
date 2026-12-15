@@ -197,6 +197,17 @@ the player there. The interact point reads the `interact` input itself and emits
 - `ActClearedScreen` (`scripts/ui/act_cleared_screen.gd`), added by `RunScene._ready`: listens to `Events.enemy_killed` (a `Boss`: banner), `Events.floor_transition_started` (two different acts: card) and `Events.floor_entered` (the card fades). Text and timings: `data/levels.json act_screen`.
 - Tuning: `data/enemies.json` `boss_act1` (all placeholder). Health bar: `scripts/ui/boss_health_bar.gd`, a child of the boss scene.
 
+**Character, weapon and scanner models** (agent/weapon-models, 2026-12-15, placeholders):
+- Models are built by `tools/build_models.sh` (Blender `bpy` script `tools/blender/build_character_models.py`, then `tools/godot/glb_to_scene.gd`) into text scenes: `assets/models/characters/char_<id>.tscn` (plus `char_okafor_body.tscn`), `assets/models/weapons/wpn_<weapon>.tscn`, `assets/models/devices/dev_lidar_handheld.tscn`. No `.glb` is committed, so no Git LFS.
+- Character scenes are rigid parts: `Hips > Torso > Head`, `Torso > ArmUpperL/R > ArmLowerL/R > GripL/R` (markers), `Hips > LegUpperL/R > LegLowerL/R`; limbs hang along -Y, the model faces -Z. Weapon scenes: `Body` with `Muzzle`, `GripR`, optional `GripL` (markers), `Mag`, `Flash`, and `Pump` (shotgun). The scanner: `Body > Spinner`, `Muzzle`, `GripR`.
+- `CharacterRig` (`scripts/models/character_rig.gd`) poses and animates a model with its weapon: two-bone IK arms to the grips, idle, walk (from how fast the rig moves), fire, reload, equip, pulse spin, death. Calls: `build(id, weapon, mount)`, `set_weapon(id)`, `play_fire()`, `play_reload(s)`, `play_equip()`, `play_pulse()`, `play_death()`, `set_silhouette(on)`, `set_material_variant({material_name: Material})`, `meshes()`.
+- **Outfits and weapon skins (agent/cosmetics-buffs):** `CharacterRig.wear_look(ShopRules.look(meta, character))` puts the outfit's `primary` and `accent` on the character's paint materials (`data/models.json` `characters.<id>.outfit_primary` / `outfit_accent`, material names such as `hazard_yellow`, `navy`, `gown`) and the skin's `primary` on the weapon's (`weapons.<id>.skin_primary`), with `metallic`, `roughness` and `emission` where the entry has them; faces, lights and steel keep their own. `PlayerAvatar` calls it when the run starts and when the weapon changes (the skin only on the character's own weapon); `HubLookPreview` calls it in `refresh()`. Under it, `set_material_variant({material_name: Material})` swaps any material by name (the names are `PALETTE` in `build_character_models.py`). `ShopRules.apply_look()` still dresses the hidden stand-ins (`Pivot/Body`, `Pivot/Gun`, the preview's body, visor and gun), so tests can read what is worn. Keep `emit_*` materials unshaded.
+- `PlayerAvatar` (`scripts/models/player_avatar.gd`, node `Player/Pivot/Avatar`) builds the rig, hides the stand-in `Pivot/Body` and `Pivot/Gun`, and adds a lamp (`OmniLight3D`, `light_cull_mask` = render layer 1 only). It listens to `Gun.shot_fired`, `Gun.reload_started`, `Gun.weapon_changed`, `Events.pulse_emitted` (own emitter), `Events.floor_entered`, `Events.player_died`. Gameplay never reads it.
+- `Gun.tracer_origin: Node3D` (visual only: the tracer starts there; the shot still starts at the Gun node) and `Gun.weapon_changed(id)` (emitted by `load_weapon()`).
+- The hub's character close-up is `HubLookPreview` (agent/cosmetics-buffs): its `rig` is a `CharacterRig` of the chosen character holding its starting weapon, rebuilt when the character changes, shown as a silhouette while the character is locked.
+- `OkaforBody` (`scripts/models/okafor_body.gd`, `StaticBody3D`, group `okafor_body`): physics layer 1, meshes on render layer 2 in `sensor_black`. `CharacterUnlockTracker.place_item()` calls `OkaforBody.place_beside(pickup)` for the item named in `data/models.json okafor_body.unlock_item`.
+- Tuning: `data/models.json` (owner agent/weapon-models). Test: `test_weapon_models`.
+
 **Gameplay gaps** (agent/gameplay-gaps, 2026-12-15, all placeholder):
 - `PointCloud.PointType.HEAT` (5) and `PointCloud.add_heat_point(pos, heat 0..1, lifetime)`: a wall dot tinted towards `view.json heat_color` (custom z = 5 + heat * 0.45; `is_type` still matches 5).
 - `PulseEmitter` fields set by `RunUpgrades.apply()`: `ricochet_bounces`, `ricochet_range_mult` (reflected rays off walls, travelling with the wave; budget `pulse.json ricochet_rays_per_frame`) and `heatmap_radius_m` (wall dots within it of an enemy at pulse start are HEAT points). `bounce_rays`, `heat_points`, `open_bounce_count()`, `heat_at(pos)` for tests.
@@ -285,6 +296,7 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
 | `data/enemy_models.json` | agent/enemy-models (new file) | `EnemyAnimator` (move threshold, speed scale, blend) and `EnemyCorpse` (death snapshots) |
 | `data/loadout.json` | agent/act-loadout (new file) | The loadout screen between acts (`ui`, `text`, `characters.<id>` role, kit lines, portrait shape), the hub's RESUME RUN text (`hub`), `enabled`. `ui.theme_path` names the shared UI theme (agent/ui-art); used when the file exists |
+| `data/models.json` | agent/weapon-models (new file) | Character, weapon and scanner models: holding, IK, animation, lamp, character-select close-up, Okafor's body |
 
 Every number lives in data and is read through `Data`. Constants that are not tuning are named
 `const` at the top of the script.
@@ -310,6 +322,7 @@ Every number lives in data and is read through `Data`. Constants that are not tu
 | 9 Act 1 boss | `test_boss_` |
 | agent/visuals | `test_fx_` |
 | agent/act-loadout | `test_run_loadout`, `test_run_loadout_save` |
+| agent/weapon-models | `test_weapon_models` |
 
 Existing tests keep their names; their owners are the owners of the system they test.
 

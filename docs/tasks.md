@@ -165,10 +165,22 @@ Contracts: `docs/contracts.md`.
 - [x] Subject 9 (placeholder kit): bolt pistol, echolocation (gunshots are pulses), Scream (stun), heartbeat at low health (`test_player_subject_9`, 2026-12-15)
 - [x] Character unlocks as data rules, saved; the hub skips locked characters; dog tags on Pump halls 2 (`test_character_unlocks`, 2026-12-15)
 - [ ] Turn `characters.json _unlock_all_for_playtest` off once the unlocks should hold (it keeps all four open for the playtest)
-- [ ] Okafor's body beside his dog tags, and a hub line for a locked character (the hub agent's screen)
+- [x] Okafor's body beside his dog tags (`OkaforBody`, dark to the camera, solid to the lidar; `test_weapon_models`, agent/weapon-models)
+- [ ] A hub line for a locked character (the hub agent's screen; the close-up already shows a locked character as a silhouette)
 - [ ] Sounds for the new hooks: `audio.json motion_tracker_ping_sound`, `heartbeat_sound`, `ability_flare_gun_sound`, `ability_scream_sound` (audio agent)
 - [ ] Playtest Okafor and Subject 9: every number in their `characters.json` and `weapons.json` entries is a placeholder
 - [ ] Music kept across scene changes; room tone on the Ambience bus
+
+## Character, weapon and scanner models (agent/weapon-models)
+- [x] Models for the four characters (WARDEN-7 with orange lights and a lidar puck, Ines Varga with a handheld scanner, Sgt. Okafor with a wrist motion tracker, Subject 9), built in Blender (`tools/build_models.sh`), as text scenes in `assets/models/`
+- [x] Models for the four weapons (assault rifle, nail gun, pump shotgun, bolt pistol) with muzzle, grips, magazine, flash and the shotgun's pump
+- [x] The player shows as the character's model holding its weapon, seen from the top-down camera: IK arms, idle, walk, aim, fire (kick, flash, pump), reload (magazine out and in), equip, pulse spin, death; the tracer leaves the muzzle (`PlayerAvatar`, `test_weapon_models`)
+- [x] Character select close-up in the hub, turning, silhouette when locked (the model in `HubLookPreview`)
+- [x] Outfits and weapon skins on the models (`CharacterRig.wear_look`, paint materials per model in `data/models.json`)
+- [ ] Playtest the look from the game camera: every number in `data/models.json` is a placeholder (hold height, twist, kick, reload timing, lamp)
+- [ ] Real art pass on the models (they are block-outs with bevels; under 1,500 triangles each)
+- [ ] Hit and hurt reactions on the model (a flinch on `player_damaged`), a dodge roll pose, and the stairs descent pose
+- [ ] Weapon swap animation once weapons can be swapped in a run (`Gun.weapon_changed` already plays the equip)
 
 ## Agent 4: Levels and assets
 - [x] Modular kit on a 2 m grid
