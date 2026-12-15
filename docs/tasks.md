@@ -90,6 +90,10 @@ are found.
 - [x] Hub: the upgrade picks (`UpgradeRules.offers`, `RunUpgrades.open_pick`) skip `HubRules.locked_mods(meta)`, so Echo and Long memory are offered only once the workshop is built (`test_core_hub`)
 - [ ] Hub: map memory (docs/06-progression.md) is not built
 - [ ] Hub: show "+N DATA" in the run HUD on `Events.data_salvaged` (Agent 3's `PlayerHud`)
+- [x] Shop: outfits per character, skins per weapon and per-character percentage buffs (levels, rising cost) bought with salvaged data in the hub's OUTFITS, SKINS and BUFFS tabs; saved; worn in the hub preview and in runs; buffs applied when a run starts (`ShopRules`, `data/shop.json`, `test_shop_rules`, `test_shop_hub`, `test_shop_run`)
+- [ ] Shop: real outfit and skin looks once the character and weapon models land (models join groups `cosmetic_outfit` / `cosmetic_weapon`, contracts "Cosmetics and buffs")
+- [ ] Shop: real prices, percentages and names after a playtest (`data/shop.json`; questions in `open-questions.md`)
+- [ ] Shop: the between-acts loadout screen can list buffs with `ShopRules.describe_buffs` (agent/act-loadout)
 - [x] Show which side a hit came from (`PlayerHud` damage arrows, `test_player_hit_feedback`)
 - [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free
 - [x] Inputs `focus_beam`, `ability`, `interact` and `pause`: all four work (focus beam on RMB, the character's ability on Q, objectives and the hub on E, the pause menu on Esc); checked 2026-12-15, nothing left to build

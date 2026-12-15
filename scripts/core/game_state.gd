@@ -70,8 +70,9 @@ var active_modifiers: Dictionary = HubRules.MODIFIER_DEFAULTS.duplicate()
 ## The summary of the run that ended last (Events.run_ended).
 var last_summary: Dictionary = {}
 
-## Progress kept between runs: runs, data_banked, best_time_s, total_kills, story_upgrades, and the
-## hub's rooms, perks, logs_found and logs_read (HubRules).
+## Progress kept between runs: runs, data_banked, best_time_s, total_kills, story_upgrades, the
+## hub's rooms, perks, logs_found and logs_read (HubRules), and the shop's outfits, skins and buff
+## levels (ShopRules).
 var meta: Dictionary = {}
 var meta_path: String = DEFAULT_META_PATH
 ## Tests turn this off: start_run() / return_to_hub() then only record the scene they asked for.
@@ -130,7 +131,10 @@ func begin_run(character: String = "") -> void:
 	run_data_sources = {SOURCE_KILLS: 0, SOURCE_OBJECTIVES: 0, SOURCE_FLOORS: 0, SOURCE_ACT: 0}
 	run_logs_found = PackedStringArray()
 	run_act = 0
-	active_modifiers = HubRules.modifiers(meta, selected_character if character.is_empty() else character)
+	var who: String = selected_character if character.is_empty() else character
+	active_modifiers = HubRules.modifiers(meta, who)
+	# The shop's salvage buffs multiply in (ShopRules.merge_modifiers).
+	ShopRules.merge_modifiers(active_modifiers, meta, who)
 	Events.run_started.emit()
 
 
@@ -190,6 +194,7 @@ func load_meta() -> void:
 	meta = {"runs": 0, "data_banked": 0, "best_time_s": 0.0, "total_kills": 0, "wins": 0, "best_heat": 0,
 		META_STORY_UPGRADES: [], META_ENDINGS_SEEN: [], META_CLEARED_WITH: []}
 	meta.merge(HubRules.empty_meta())
+	meta.merge(ShopRules.empty_meta())
 	if FileAccess.file_exists(meta_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 		if parsed is Dictionary:
@@ -223,6 +228,8 @@ func _read_meta(parsed: Dictionary) -> void:
 					if item is String:
 						ids.append(item)
 				meta[HubRules.PERKS_KEY][character] = ids
+	# The shop's outfits, skins and buff levels (ShopRules).
+	ShopRules.read_meta(meta, parsed)
 
 
 ## Hub: builds a base room with salvaged data and saves. False if owned already or too costly.
@@ -239,6 +246,34 @@ func buy_perk(character: String, id: String) -> bool:
 		return false
 	save_meta()
 	return true
+
+
+## Hub shop (ShopRules): buys an outfit / skin (and wears it) or a buff level, and saves.
+func buy_outfit(character: String, id: String) -> bool:
+	return _saved(ShopRules.buy_outfit(meta, character, id))
+
+
+func buy_skin(weapon: String, id: String) -> bool:
+	return _saved(ShopRules.buy_skin(meta, weapon, id))
+
+
+func buy_buff(character: String, id: String) -> bool:
+	return _saved(ShopRules.buy_buff(meta, character, id))
+
+
+## Hub shop: wears an owned outfit / skin and saves.
+func equip_outfit(character: String, id: String) -> bool:
+	return _saved(ShopRules.equip_outfit(meta, character, id))
+
+
+func equip_skin(weapon: String, id: String) -> bool:
+	return _saved(ShopRules.equip_skin(meta, weapon, id))
+
+
+func _saved(changed: bool) -> bool:
+	if changed:
+		save_meta()
+	return changed
 
 
 ## Hub: marks a found story log read (needs comms) and saves.

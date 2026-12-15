@@ -1,0 +1,100 @@
+{
+  "_doc": "The hub's shop (docs/06-progression.md \"Between runs\"): salvaged data (meta.data_banked) also buys outfits for each character, skins for each weapon, and small permanent percentage buffs unique to each character. Rules: ShopRules (scripts/core/shop_rules.gd); hub tabs OUTFITS, SKINS and BUFFS. EVERYTHING HERE IS A PLACEHOLDER (names, prices, colours, percentages, text). The first entry of each outfit and skin list is the default: cost 0, always owned, worn until another is equipped. Outfits and skins are colour and material variants of the existing models: primary (albedo colour), optional accent (meshes with meta cosmetic_slot = \"accent\"), metallic, roughness and emission (hex colour, \"\" = none); they apply to every mesh in group cosmetic_outfit (else the player's Pivot/Body) and cosmetic_weapon (else Pivot/Gun). Buffs: stat names a ShopRules.BUFF_STATS key; each level adds pct_per_level percent (a positive change for 'more' stats, a cut for 'less' stats such as reload_time); the cost of level N is round(base_cost * cost_growth^(N-1)); max_level caps it.",
+  "_placeholder": ["outfits", "skins", "buffs"],
+  "outfits": {
+    "warden_7": [
+      { "id": "w_hazard", "name": "Hazard orange", "cost": 0, "description": "[PLACEHOLDER] The station's own maintenance shell.", "primary": "#ff8a1f", "accent": "#5c2c08" },
+      { "id": "w_gunmetal", "name": "Gunmetal", "cost": 30, "description": "[PLACEHOLDER] Bare plating, scrubbed of paint.", "primary": "#7d8a94", "accent": "#2b3136", "metallic": 0.8, "roughness": 0.35 },
+      { "id": "w_bone", "name": "Bone white", "cost": 45, "description": "[PLACEHOLDER] A frame bleached pale by the deep.", "primary": "#e8e2cf", "accent": "#6b6452", "roughness": 0.8 },
+      { "id": "w_redline", "name": "Redline", "cost": 70, "description": "[PLACEHOLDER] Warning red with a faint core glow.", "primary": "#b3201a", "accent": "#ff5a3c", "emission": "#3a0804" }
+    ],
+    "ines_varga": [
+      { "id": "i_survey", "name": "Survey teal", "cost": 0, "description": "[PLACEHOLDER] Her surveyor's coverall.", "primary": "#2fb8a8", "accent": "#0d3c37" },
+      { "id": "i_wetsuit", "name": "Wetsuit black", "cost": 30, "description": "[PLACEHOLDER] Neoprene for the flooded decks.", "primary": "#1c1f22", "accent": "#3fd6ff", "roughness": 0.25 },
+      { "id": "i_flare", "name": "Flare yellow", "cost": 45, "description": "[PLACEHOLDER] High-visibility, for when someone has to find you.", "primary": "#f2d230", "accent": "#5a4a05" },
+      { "id": "i_ghost", "name": "Ghost grey", "cost": 70, "description": "[PLACEHOLDER] Faded and faintly luminous.", "primary": "#a9b4b8", "accent": "#d8f6ff", "emission": "#10262b" }
+    ],
+    "okafor": [
+      { "id": "o_fatigues", "name": "Security fatigues", "cost": 0, "description": "[PLACEHOLDER] Standard issue, still pressed.", "primary": "#5c6b3a", "accent": "#23291a" },
+      { "id": "o_riot", "name": "Riot blue", "cost": 30, "description": "[PLACEHOLDER] The armour from the brig locker.", "primary": "#25407a", "accent": "#9fb3d8", "metallic": 0.4 },
+      { "id": "o_desert", "name": "Sand camo", "cost": 45, "description": "[PLACEHOLDER] From a posting a long way from here.", "primary": "#c2a36b", "accent": "#5e4b2a" },
+      { "id": "o_blackout", "name": "Blackout", "cost": 70, "description": "[PLACEHOLDER] Matte black, a thin red visor line.", "primary": "#151515", "accent": "#ff2020", "emission": "#200000" }
+    ],
+    "subject_9": [
+      { "id": "s_gown", "name": "Lab gown", "cost": 0, "description": "[PLACEHOLDER] What they kept it in.", "primary": "#d9dcd6", "accent": "#7a807a" },
+      { "id": "s_restraints", "name": "Restraint harness", "cost": 30, "description": "[PLACEHOLDER] Straps it chewed through.", "primary": "#5a3d2b", "accent": "#c9a227", "metallic": 0.3 },
+      { "id": "s_bioluminescent", "name": "Bioluminescent", "cost": 45, "description": "[PLACEHOLDER] Its skin has started to glow.", "primary": "#1f4a3a", "accent": "#5dffb0", "emission": "#0c3a22" },
+      { "id": "s_void", "name": "Void", "cost": 70, "description": "[PLACEHOLDER] Hard to look at.", "primary": "#0a0614", "accent": "#7a3cff", "emission": "#1a0638" }
+    ]
+  },
+  "skins": {
+    "assault_rifle": [
+      { "id": "ar_standard", "name": "Standard issue", "cost": 0, "description": "[PLACEHOLDER] As it came from the armoury.", "primary": "#ff8a1f" },
+      { "id": "ar_carbon", "name": "Carbon", "cost": 25, "description": "[PLACEHOLDER] Black weave, low glare.", "primary": "#26282b", "roughness": 0.3, "metallic": 0.2 },
+      { "id": "ar_brass", "name": "Polished brass", "cost": 40, "description": "[PLACEHOLDER] Someone had too much time on night shift.", "primary": "#c9a23a", "metallic": 0.6, "roughness": 0.25 },
+      { "id": "ar_toxic", "name": "Toxic", "cost": 60, "description": "[PLACEHOLDER] Hazard green with a glow.", "primary": "#6dff3a", "emission": "#164a06" }
+    ],
+    "nail_gun": [
+      { "id": "ng_standard", "name": "Worksite teal", "cost": 0, "description": "[PLACEHOLDER] The tool as sold.", "primary": "#2fb8a8" },
+      { "id": "ng_rust", "name": "Rusted", "cost": 25, "description": "[PLACEHOLDER] Salt water got into everything.", "primary": "#8a3f1c", "roughness": 0.9 },
+      { "id": "ng_chrome", "name": "Chrome", "cost": 40, "description": "[PLACEHOLDER] Mirror finish.", "primary": "#dfe6ea", "metallic": 0.6, "roughness": 0.1 },
+      { "id": "ng_ice", "name": "Ice", "cost": 60, "description": "[PLACEHOLDER] Frosted pale blue.", "primary": "#9be7ff", "emission": "#0b2b3a" }
+    ],
+    "pump_shotgun": [
+      { "id": "ps_standard", "name": "Walnut and steel", "cost": 0, "description": "[PLACEHOLDER] Security's old favourite.", "primary": "#5c6b3a" },
+      { "id": "ps_tactical", "name": "Tactical tan", "cost": 25, "description": "[PLACEHOLDER] Flat tan polymer.", "primary": "#b59a6a", "roughness": 0.85 },
+      { "id": "ps_gold", "name": "Gold", "cost": 40, "description": "[PLACEHOLDER] A retirement gift, never used.", "primary": "#e3b341", "metallic": 0.6, "roughness": 0.2 },
+      { "id": "ps_ember", "name": "Ember", "cost": 60, "description": "[PLACEHOLDER] Heat-scorched with a dull red glow.", "primary": "#3a1a10", "emission": "#5a1200" }
+    ],
+    "bolt_pistol": [
+      { "id": "bp_standard", "name": "Lab white", "cost": 0, "description": "[PLACEHOLDER] Clinical, numbered.", "primary": "#d9dcd6" },
+      { "id": "bp_bone", "name": "Bone", "cost": 25, "description": "[PLACEHOLDER] Carved, somehow.", "primary": "#cdbf9a", "roughness": 0.9 },
+      { "id": "bp_obsidian", "name": "Obsidian", "cost": 40, "description": "[PLACEHOLDER] Glassy black.", "primary": "#0e0e12", "metallic": 0.6, "roughness": 0.05 },
+      { "id": "bp_pulse", "name": "Pulse violet", "cost": 60, "description": "[PLACEHOLDER] It hums when you hold it.", "primary": "#7a3cff", "emission": "#220a4a" }
+    ]
+  },
+  "buffs": {
+    "warden_7": [
+      { "id": "w_coolant", "name": "Coolant loop", "stat": "heat_cooling", "pct_per_level": 4.0, "max_level": 5, "base_cost": 12, "cost_growth": 1.6, "description": "[PLACEHOLDER] The scanner cools faster." },
+      { "id": "w_overclock", "name": "Overclock buffer", "stat": "overclock_window", "pct_per_level": 5.0, "max_level": 5, "base_cost": 15, "cost_growth": 1.6, "description": "[PLACEHOLDER] Overclock's free pulses last longer." },
+      { "id": "w_armour", "name": "Reinforced chassis", "stat": "max_health", "pct_per_level": 3.0, "max_level": 5, "base_cost": 10, "cost_growth": 1.6, "description": "[PLACEHOLDER] More health." }
+    ],
+    "ines_varga": [
+      { "id": "i_stride", "name": "Long stride", "stat": "move_speed", "pct_per_level": 2.0, "max_level": 5, "base_cost": 12, "cost_growth": 1.6, "description": "[PLACEHOLDER] She moves faster." },
+      { "id": "i_quick_load", "name": "Quick loader", "stat": "reload_time", "pct_per_level": 4.0, "max_level": 5, "base_cost": 10, "cost_growth": 1.6, "description": "[PLACEHOLDER] The nail gun reloads faster." },
+      { "id": "i_appraiser", "name": "Appraiser", "stat": "salvage", "pct_per_level": 3.0, "max_level": 5, "base_cost": 15, "cost_growth": 1.6, "description": "[PLACEHOLDER] Salvage more data." }
+    ],
+    "okafor": [
+      { "id": "o_buckshot", "name": "Heavy buckshot", "stat": "damage", "pct_per_level": 3.0, "max_level": 5, "base_cost": 12, "cost_growth": 1.6, "description": "[PLACEHOLDER] The shotgun hits harder." },
+      { "id": "o_tracker", "name": "Tuned tracker", "stat": "tracker_range", "pct_per_level": 4.0, "max_level": 5, "base_cost": 10, "cost_growth": 1.6, "description": "[PLACEHOLDER] The motion tracker reaches further." },
+      { "id": "o_bandolier", "name": "Bandolier", "stat": "reserve", "pct_per_level": 5.0, "max_level": 5, "base_cost": 12, "cost_growth": 1.6, "description": "[PLACEHOLDER] Carry more shells." }
+    ],
+    "subject_9": [
+      { "id": "s_resonance", "name": "Resonance", "stat": "echo_interval", "pct_per_level": 5.0, "max_level": 5, "base_cost": 12, "cost_growth": 1.6, "description": "[PLACEHOLDER] Gunshot echoes come back sooner." },
+      { "id": "s_reflex", "name": "Animal reflex", "stat": "dodge_cooldown", "pct_per_level": 4.0, "max_level": 5, "base_cost": 10, "cost_growth": 1.6, "description": "[PLACEHOLDER] Dodge recharges faster." },
+      { "id": "s_frenzy", "name": "Frenzy", "stat": "fire_rate", "pct_per_level": 3.0, "max_level": 5, "base_cost": 15, "cost_growth": 1.6, "description": "[PLACEHOLDER] The bolt pistol fires faster." }
+    ]
+  },
+  "readability": {
+    "_doc": "The run draws the player flat (unshaded) on black, so a dark outfit or skin could hide them. On an unshaded material the colour's HSV value is raised to at least min_value (0 = off). Shaded materials (the hub preview, future models) keep the colour as it is.",
+    "min_value": 0.45
+  },
+  "preview": {
+    "_doc": "The turning look preview in the hub's character select (HubLookPreview). Sizes in pixels, metres and degrees; not tuning that affects play.",
+    "size_px": [300, 340],
+    "turn_deg_s": 40.0,
+    "camera_distance_m": 3.0,
+    "camera_height_m": 1.4,
+    "camera_fov_deg": 50.0,
+    "fill_light_energy": 2.5,
+    "fill_light_range_m": 8.0,
+    "light_energy": 1.6,
+    "ambient_color": "#6f8a80",
+    "ambient_energy": 0.8,
+    "background": "#05080a",
+    "body_radius_m": 0.45,
+    "body_height_m": 1.8,
+    "visor_size_m": [0.5, 0.14, 0.1],
+    "gun_size_m": [0.15, 0.15, 0.8]
+  }
+}
