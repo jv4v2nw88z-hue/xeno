@@ -1044,3 +1044,7 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** the import hook is not set on the two Meshy files already in the repo. **Why:** it
   would change their import (and the rifle is over the gear budget, so every import would warn);
   that is for whoever reworks them. **Alternative:** apply it now.
+
+## 2026-12-15: Test scenes switch to their own save before any child is ready
+
+- **Decision:** `XenoTestScene` switches `GameState` and `CharacterUnlocks` to the scene's own test save files in `_enter_tree()` instead of `_ready()`. **Why:** children are ready before their parent, so `RunUpgrades` read the player's real `user://meta.json` first; on a PC whose save holds the story upgrades `auto_scanner` and `ghost_trail` (the end-to-end bot unlocks them), the auto scanner pulsed during `test_upgrades_new_mods` and kept re-tagging the Drifter, failing three ghost-trail checks. Tests must not depend on the real save. **Alternatives:** clear the story upgrades in that one test's `setup()` (fixes one test, leaves the leak for the rest); have `RunUpgrades` read the meta later (changes game code for a test problem).

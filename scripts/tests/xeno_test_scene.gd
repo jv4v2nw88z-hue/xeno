@@ -23,11 +23,17 @@ const SCENE_META_PATTERN: String = "user://test_meta_%d_%s.json"
 const SCENE_RUN_SAVE_PATTERN: String = "user://test_run_save_%d_%s.json"
 
 
-func _ready() -> void:
+## The save files switch here, not in _ready(): children are ready before their parent, so a child
+## that reads GameState.meta in its own _ready() (RunUpgrades and the saved story upgrades) would
+## otherwise see the player's real save, and a test would depend on what that save holds.
+func _enter_tree() -> void:
 	# Character unlock progress goes to a file of this scene's own, never the player's save.
 	CharacterUnlocks.save_path = CharacterUnlocks.TEST_SAVE_PATTERN % scene_file_path.get_file().get_basename()
 	if is_headless():
 		_use_test_meta()
+
+
+func _ready() -> void:
 	setup()
 	if is_headless():
 		_run_headless.call_deferred()

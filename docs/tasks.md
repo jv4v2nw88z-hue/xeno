@@ -367,7 +367,7 @@ Contracts: `docs/contracts.md`.
 - [x] `test_model_skinned`: barrel along his facing, hands turned and on the markers, no torso vertex inside the rifle in idle, walk and run
 - [ ] Hands are fixed fists (the model has no finger bones); a grip pose would need finger bones from Meshy/Mixamo
 - [ ] Look at the stance in a real run: the stance and hand numbers are placeholders
-- [ ] `test_upgrades_new_mods` fails 3 ghost-trail checks (trail stops after follow_s, second tagged enemy, freed enemy dropped) on main at 32a2475 too, before this change
+- [x] `test_upgrades_new_mods` fails 3 ghost-trail checks (trail stops after follow_s, second tagged enemy, freed enemy dropped) on main at 32a2475 too, before this change — fixed 2026-12-15: test scenes now switch to their own save in `_enter_tree()`, so the real save's story upgrades (auto scanner) no longer leak in
 
 ## Meshy AI workflow (2026-12-15, agent/meshy-setup)
 
@@ -384,7 +384,7 @@ Guide: `docs/meshy-workflow.md`. Skill: `meshy-import`.
 - [ ] User: decide on the optional installs (Meshy for Blender, Meshy for Godot, Meshy MCP for Claude Code, Meshy CLI)
 - [ ] Try the API on a real task: does `meshy_api.py list --type rig` show the web app's WARDEN-7 rig? (decides whether clips can be made through the API)
 - [ ] First new clips for WARDEN-7 (rifle-ready idle, strafes, walk back, hit, death) through `meshy_prepare.py`
-- [ ] `test_upgrades_new_mods` fails 3 ghost-trail checks on this branch and without its changes (from main at 32a2475; not touched here)
+- [x] `test_upgrades_new_mods` fails 3 ghost-trail checks on this branch and without its changes (from main at 32a2475; not touched here) — fixed 2026-12-15: test scenes now switch to their own save in `_enter_tree()`, so the real save's story upgrades (auto scanner) no longer leak in
 - [ ] Run `apply_import_settings.py` on `char_warden_7_meshy.glb` and `wpn_assault_rifle_meshy.glb` when they are next reworked
 
 ## End-to-end playtest (2026-12-15, agent/e2e-playtest)
