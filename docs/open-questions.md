@@ -76,3 +76,4 @@ date and reason.
       against its cap and threat?
 - [ ] **Between floors.** The design puts a safe room and a mod pick between floors. Today the next floor
       loads at once.
+- [ ] **Minimap contents.** Pillar 1 says you only see what you scan. The minimap shows only the points you have scanned plus the objective marker (proposed), never the unscanned layout. Confirm in a playtest.

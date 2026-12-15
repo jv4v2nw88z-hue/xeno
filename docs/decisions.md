@@ -520,3 +520,10 @@ Agent 2 (`docs/agents/2-enemies.md`):
 - **Decision:** the team installs Blender through Steam (app 365670), the owner's choice. On the dev PC it is at `F:\SteamLibrary\steamapps\common\Blender\blender.exe` (not on PATH).
 - **Why:** Steam keeps every machine on the current release without manual updates; winget's download from blender.org was refused (403).
 - **Alternatives:** winget or the Microsoft Store (not used).
+
+## 2026-12-14: Stairs between floors, minimap, objective text (the user's direction)
+
+- **Decision:** each floor ends at a staircase. Going down plays a short descent: the player walks down the stairs into the next floor while the camera follows, and the old floor's points fade out. The old floor is then freed, so it isn't rendered or simulated once you've left it. The HUD gets a minimap with an objective marker (no guide line on screen) and a small, readable line of objective text above it ("RESTORE POWER", "REACH THE STAIRS", later "KILL THE BOSS").
+- **Why:** the user asked for it. Floors that load instantly felt like a cut; the stairs make the run read as one descent. The objective marker and text replace the found task "the HUD doesn't show the floor's objective".
+- **Alternatives:** instant load (what existed), a fade to black, an on-screen guide line (the user rejected the line).
+- **Open:** what the minimap shows in a game where you only see what you scan (see open questions).
