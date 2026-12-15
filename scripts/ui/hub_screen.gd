@@ -15,7 +15,8 @@ extends Control
 ##   LOGS:     story logs found in runs; the comms room decodes them, and shows a hint.
 ## A turning preview (HubLookPreview) shows the character in the equipped outfit and skin.
 ## Rules live in HubRules, ShopRules and HeatRules; costs, names and text in data/*.json (placeholders).
-## Keys (hub_* actions in project.godot): W / S or arrows choose, E / Enter activates (build, buy,
+## Keys (hub_* actions in project.godot; mouse: hover picks, click uses, wheel scrolls; the hints
+## follow the last device): W / S or arrows choose, E / Enter activates (build, buy,
 ## wear, read), Tab / Shift+Tab (LB / RB) change tab, A / D or arrows (LT / RT) change character,
 ## Z / X (d-pad left / right) change the heat, Space (Start) starts a run, R (Y) resumes a saved run,
 ## Esc (B) goes back to the title. A / D steps past locked characters (CharacterUnlocks).
@@ -49,6 +50,12 @@ const ARROW_PREV: String = "<"
 const ARROW_NEXT: String = ">"
 ## Trigger axes act once per pull: below this they count as let go (a fraction of full travel).
 const AXIS_PRESSED: float = 0.5
+const HINTS_KEY: String = "ui.hints."
+## Colour roles (data/ui.json colour keys) of a row's state cell.
+const ROLE_COST: String = "accent"
+const ROLE_NEW: String = "accent"
+const ROLE_CANT_AFFORD: String = "danger"
+const HINT_ACTIVATE: String = "activate"
 
 var current_tab: Tab = Tab.BASE
 var cursor: int = 0
@@ -71,6 +78,14 @@ var _message: Label
 var _look: Label
 ## The turning stand-in in the equipped outfit and skin.
 var preview: HubLookPreview
+## The hints show pad buttons (true) or keys (false): whichever was used last.
+var pad_glyphs: bool = false
+## A purchase costing this much data or more asks once (data/hub.json ui.confirm_spend_data);
+## tests set it to 0 to switch the question off.
+var confirm_spend_data: int = 0
+## The row ("kind:id") that asked "press again to spend", so the next press on it buys.
+var _confirm_spend: String = ""
+var _hints: Label
 var _refresh_queued: bool = false
 ## Trigger actions held down (so a held trigger acts once).
 var _axis_held: Dictionary = {}
@@ -100,6 +115,7 @@ func _ready() -> void:
 	_build_column()
 	_build_plate()
 	_build_hints()
+	confirm_spend_data = int(_ui("confirm_spend_data"))
 	if not in_lab:
 		# The character in a glowing glass capsule, on the right.
 		preview = HubLookPreview.new()
@@ -181,10 +197,22 @@ func _build_column() -> void:
 		var tab := VBoxContainer.new()
 		tab.name = tab_name
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_clickable(tab, select_tab.bind(_tabs.get_child_count() as Tab))
+		var head := HBoxContainer.new()
+		head.name = "Head"
+		head.alignment = BoxContainer.ALIGNMENT_CENTER
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tab.add_child(head)
 		var label := _make_label(tab_name, UiTheme.TITLE_LABEL)
 		label.name = "Name"
 		label.add_theme_font_size_override(&"font_size", int(_ui("tab_font_px")))
-		tab.add_child(label)
+		head.add_child(label)
+		var dot := ColorRect.new()
+		dot.name = "Dot"
+		dot.custom_minimum_size = Vector2.ONE * _ui("new_dot_px")
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		head.add_child(dot)
 		var bar := ColorRect.new()
 		bar.name = "Bar"
 		bar.custom_minimum_size.y = UiTerminalPanel.num("tab_bar_px")
@@ -223,10 +251,16 @@ func _build_column() -> void:
 	column.add_child(dock)
 	var dock_box := VBoxContainer.new()
 	dock.add_child(dock_box)
+	var heat_row := HBoxContainer.new()
+	heat_row.name = "HeatRow"
+	dock_box.add_child(heat_row)
 	_heat = _make_label("", UiTheme.BODY_LABEL)
 	_heat.name = "Heat"
 	_heat.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	dock_box.add_child(_heat)
+	_heat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heat_row.add_child(_arrow("PrevHeat", ARROW_PREV, select_heat.bind(-1)))
+	heat_row.add_child(_heat)
+	heat_row.add_child(_arrow("NextHeat", ARROW_NEXT, select_heat.bind(1)))
 	_actions = VBoxContainer.new()
 	_actions.name = "Actions"
 	dock_box.add_child(_actions)
@@ -248,9 +282,7 @@ func _build_plate() -> void:
 	add_child(plate)
 	var row := HBoxContainer.new()
 	plate.add_child(row)
-	var prev := _make_label(ARROW_PREV, UiTheme.TITLE_LABEL)
-	prev.name = "PrevCharacter"
-	row.add_child(prev)
+	row.add_child(_arrow("PrevCharacter", ARROW_PREV, select_character.bind(-1)))
 	var who := VBoxContainer.new()
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(who)
@@ -261,15 +293,34 @@ func _build_plate() -> void:
 	_look.name = "Look"
 	_look.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	who.add_child(_look)
-	var next := _make_label(ARROW_NEXT, UiTheme.TITLE_LABEL)
-	next.name = "NextCharacter"
-	row.add_child(next)
+	row.add_child(_arrow("NextCharacter", ARROW_NEXT, select_character.bind(1)))
+
+
+## A clickable < or > (the character plate, the heat).
+func _arrow(arrow_name: String, arrow: String, on_click: Callable) -> Label:
+	var label := _make_label(arrow, UiTheme.TITLE_LABEL)
+	label.name = arrow_name
+	label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_clickable(label, on_click)
+	return label
+
+
+## Makes `control` take a left click (it then calls `on_click`, after the event, since a click
+## can rebuild the very control that was clicked) and show the pointing hand.
+func _clickable(control: Control, on_click: Callable) -> void:
+	control.mouse_filter = Control.MOUSE_FILTER_STOP
+	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	control.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			control.accept_event()
+			on_click.call_deferred())
 
 
 ## The key hints along the bottom edge, no frame.
 func _build_hints() -> void:
 	var hint_label := _make_label(hints_text(), UiTheme.DIM_LABEL)
 	hint_label.name = "Hints"
+	_hints = hint_label
 	hint_label.add_theme_font_size_override(&"font_size", int(_ui("hint_font_px")))
 	hint_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	hint_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -278,8 +329,43 @@ func _build_hints() -> void:
 	add_child(hint_label)
 
 
+## The key hints for the current tab, in keys or pad buttons (pad_glyphs): "E build   TAB tab ...".
 func hints_text() -> String:
-	return "W / S: choose   E: buy, wear, read   Tab: tab   A / D: character   Z / X: heat   Space: start run   R: resume   Esc: title"
+	var device: String = "pad" if pad_glyphs else "keys"
+	var parts := PackedStringArray()
+	for hint: String in Data.texts(HUB_FILE, HINTS_KEY + "order"):
+		parts.append("%s %s" % [glyph(hint), _hint_word(hint)])
+	return "     ".join(parts)
+
+
+## The key or pad button for a hint (data/hub.json ui.hints keys / pad), by the last device used.
+func glyph(hint: String) -> String:
+	return Data.text(HUB_FILE, HINTS_KEY + ("pad." if pad_glyphs else "keys.") + hint)
+
+
+func _hint_word(hint: String) -> String:
+	if hint == HINT_ACTIVATE:
+		return Data.text(HUB_FILE, HINTS_KEY + "verbs." + TAB_NAMES[int(current_tab)])
+	return Data.text(HUB_FILE, HINTS_KEY + "words." + hint)
+
+
+## Tracks the last input device for the hints (a key or the mouse: keys; a pad button or stick: pad).
+func _input(event: InputEvent) -> void:
+	var pad: bool = pad_glyphs
+	if event is InputEventJoypadButton:
+		pad = true
+	elif event is InputEventJoypadMotion:
+		pad = pad or absf(event.axis_value) >= AXIS_PRESSED
+	elif event is InputEventKey or event is InputEventMouseButton:
+		pad = false
+	if pad != pad_glyphs:
+		set_pad_glyphs(pad)
+
+
+func set_pad_glyphs(pad: bool) -> void:
+	pad_glyphs = pad
+	if _hints != null:
+		_hints.text = hints_text()
 
 
 ## The run stats on one line: "RUNS 3   BEST 12:40   KILLS 57".
@@ -379,7 +465,7 @@ func select_heat(step: int) -> int:
 
 
 func heat_text() -> String:
-	var lines := PackedStringArray(["HEAT  %s %s %s" % [ARROW_PREV, HeatRules.display_name(), ARROW_NEXT]])
+	var lines := PackedStringArray(["HEAT  %s" % HeatRules.display_name()])
 	var mods: PackedStringArray = HeatRules.describe()
 	if not mods.is_empty():
 		lines.append_array(mods)
@@ -455,6 +541,7 @@ func select_tab(tab: Tab) -> void:
 	cursor = 0
 	last_message = ""
 	confirm_new_run = false
+	_confirm_spend = ""
 	refresh()
 
 
@@ -490,33 +577,46 @@ func move_cursor(step: int) -> void:
 	cursor = 0 if count == 0 else posmod(cursor + step, count)
 	last_message = ""
 	confirm_new_run = false
+	_confirm_spend = ""
 	refresh()
+
+
+## Puts the cursor on row `index` (a mouse hover); refreshes only if it moved.
+func point_at(index: int) -> void:
+	if index == cursor or index < 0 or index >= items().size():
+		return
+	move_cursor(index - cursor)
 
 
 ## The rows of the current tab: {kind, id}, section by section.
 func items() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var character: String = GameState.selected_character
 	for kind: Variant in TAB_KINDS[int(current_tab)]:
-		match String(kind):
-			KIND_ROOM:
-				for id: String in HubRules.room_ids():
-					out.append({"kind": KIND_ROOM, "id": id})
-			KIND_PERK:
-				for entry: Dictionary in HubRules.perks(character):
-					out.append({"kind": KIND_PERK, "id": String(entry["id"])})
-			KIND_BUFF:
-				for entry: Dictionary in ShopRules.buffs(character):
-					out.append({"kind": KIND_BUFF, "id": String(entry["id"])})
-			KIND_OUTFIT:
-				for entry: Dictionary in ShopRules.outfits(character):
-					out.append({"kind": KIND_OUTFIT, "id": String(entry["id"])})
-			KIND_SKIN:
-				for entry: Dictionary in ShopRules.skins(ShopRules.weapon_of(character)):
-					out.append({"kind": KIND_SKIN, "id": String(entry["id"])})
-			KIND_LOG:
-				for id: Variant in GameState.meta[HubRules.LOGS_FOUND_KEY]:
-					out.append({"kind": KIND_LOG, "id": String(id)})
+		out.append_array(_rows_of(String(kind), GameState.selected_character))
+	return out
+
+
+## The rows of one kind (a section) for `character`.
+func _rows_of(kind: String, character: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var entries: Array = []
+	match kind:
+		KIND_ROOM:
+			for id: String in HubRules.room_ids():
+				out.append({"kind": KIND_ROOM, "id": id})
+		KIND_PERK:
+			entries = HubRules.perks(character)
+		KIND_BUFF:
+			entries = ShopRules.buffs(character)
+		KIND_OUTFIT:
+			entries = ShopRules.outfits(character)
+		KIND_SKIN:
+			entries = ShopRules.skins(ShopRules.weapon_of(character))
+		KIND_LOG:
+			for id: Variant in GameState.meta[HubRules.LOGS_FOUND_KEY]:
+				out.append({"kind": KIND_LOG, "id": String(id)})
+	for entry: Variant in entries:
+		out.append({"kind": kind, "id": String((entry as Dictionary)["id"])})
 	return out
 
 
@@ -534,6 +634,14 @@ func activate() -> bool:
 	var meta: Dictionary = GameState.meta
 	var id: String = row["id"]
 	var done: bool = false
+	var spend: int = spend_of(row)
+	var key: String = "%s:%s" % [row["kind"], id]
+	if confirm_spend_data > 0 and spend >= confirm_spend_data and spend <= int(meta["data_banked"]) and _confirm_spend != key:
+		_confirm_spend = key
+		last_message = "PRESS %s AGAIN TO SPEND %d DATA" % [glyph(HINT_ACTIVATE), spend]
+		refresh()
+		return false
+	_confirm_spend = ""
 	match String(row["kind"]):
 		KIND_ROOM:
 			var cost: int = int(HubRules.room(id)["cost"])
@@ -574,6 +682,28 @@ func activate() -> bool:
 				last_message = "NEED %d MORE DATA" % (cost - int(meta["data_banked"]))
 	refresh()
 	return done
+
+
+## The data that activating `row` would spend now (0: nothing to buy, owned, locked or at max).
+func spend_of(row: Dictionary) -> int:
+	var meta: Dictionary = GameState.meta
+	var character: String = GameState.selected_character
+	var id: String = row["id"]
+	match String(row["kind"]):
+		KIND_ROOM:
+			return 0 if HubRules.owns_room(meta, id) else int(HubRules.room(id)["cost"])
+		KIND_PERK:
+			if HubRules.owns_perk(meta, character, id) or not HubRules.perk_reachable(meta, character, id):
+				return 0
+			return int(HubRules.perk(character, id)["cost"])
+		KIND_OUTFIT:
+			return 0 if ShopRules.owns_outfit(meta, character, id) else int(ShopRules.outfit(character, id)["cost"])
+		KIND_SKIN:
+			var weapon: String = ShopRules.weapon_of(character)
+			return 0 if ShopRules.owns_skin(meta, weapon, id) else int(ShopRules.skin(weapon, id)["cost"])
+		KIND_BUFF:
+			return maxi(ShopRules.next_cost(meta, character, id), 0)
+	return 0
 
 
 ## E on an outfit or skin: wear it if owned, else buy it (and wear it).
@@ -632,16 +762,20 @@ func detail_text() -> String:
 		KIND_ROOM:
 			return room_detail(id)
 		KIND_PERK:
-			return String(HubRules.perk(character, id)["description"])
+			var perk: Dictionary = HubRules.perk(character, id)
+			var text: String = String(perk["description"])
+			if not HubRules.owns_perk(meta, character, id) and not HubRules.perk_reachable(meta, character, id):
+				text += "\nLOCKED: BUY %s FIRST." % String(HubRules.perk(character, perk["requires"])["name"]).to_upper()
+			return text
 		KIND_LOG:
 			return _logs_detail(id)
 		KIND_OUTFIT:
-			return "Outfit for %s. %s\nE / Enter: buy and wear it, or wear it if you own it." % [character_name(),
-				String(ShopRules.outfit(character, id)["description"])]
+			return "Outfit for %s. %s\n%s: buy and wear it, or wear it if you own it. It shows on the pod now." % [character_name(),
+				String(ShopRules.outfit(character, id)["description"]), glyph(HINT_ACTIVATE)]
 		KIND_SKIN:
 			var weapon: String = ShopRules.weapon_of(character)
-			return "Skin for the %s. %s\nE / Enter: buy and wear it, or wear it if you own it." % [_weapon_name(weapon),
-				String(ShopRules.skin(weapon, id)["description"])]
+			return "Skin for the %s. %s\n%s: buy and wear it, or wear it if you own it. It shows on the pod now." % [_weapon_name(weapon),
+				String(ShopRules.skin(weapon, id)["description"]), glyph(HINT_ACTIVATE)]
 		KIND_BUFF:
 			var buff: Dictionary = ShopRules.buff(character, id)
 			var level: int = ShopRules.buff_level(meta, character, id)
@@ -663,7 +797,7 @@ func _logs_detail(id: String) -> String:
 		return hint + more
 	var entry: Dictionary = HubRules.story_log(id)
 	var body: String = "%s: %s" % [entry["speaker"], entry["text"]] if HubRules.is_log_read(meta, id) \
-		else "E / Enter: decode and read."
+		else "%s: decode and read." % glyph(HINT_ACTIVATE)
 	return body + "\n" + hint + more
 
 
@@ -676,7 +810,9 @@ func refresh() -> void:
 	_character.text = character_name()
 	_heat.text = heat_text()
 	_look.text = look_text()
+	_hints.text = hints_text()
 	if preview != null:
+		preview.trial = trial_look()
 		preview.refresh()
 	_refresh_tabs()
 	_refresh_actions()
@@ -686,11 +822,48 @@ func refresh() -> void:
 	_message.visible = not last_message.is_empty()
 
 
+## Try before you buy: on LOCKER, the outfit or skin under the cursor is shown on the pod.
+func trial_look() -> Dictionary:
+	var row: Dictionary = selected()
+	if current_tab != Tab.LOCKER or row.is_empty():
+		return {}
+	var character: String = GameState.selected_character
+	match String(row["kind"]):
+		KIND_OUTFIT:
+			return {"outfit": ShopRules.outfit(character, row["id"])}
+		KIND_SKIN:
+			return {"skin": ShopRules.skin(ShopRules.weapon_of(character), row["id"])}
+	return {}
+
+
+## True if `tab` holds something new: an unread log, or a room, perk or buff you can afford.
+func tab_has_new(tab: Tab) -> bool:
+	var meta: Dictionary = GameState.meta
+	var character: String = GameState.selected_character
+	match tab:
+		Tab.LOGS:
+			if not HubRules.has_comms(meta):
+				return false
+			for id: Variant in meta[HubRules.LOGS_FOUND_KEY]:
+				if not HubRules.is_log_read(meta, String(id)):
+					return true
+		Tab.BASE, Tab.UPGRADES:
+			var bank: int = int(meta["data_banked"])
+			for kind: Variant in TAB_KINDS[int(tab)]:
+				for row: Dictionary in _rows_of(String(kind), character):
+					var spend: int = spend_of(row)
+					if spend > 0 and spend <= bank:
+						return true
+	return false
+
+
 func _refresh_tabs() -> void:
 	for i: int in _tabs.get_child_count():
 		var tab: Node = _tabs.get_child(i)
 		var chosen: bool = i == int(current_tab)
-		var label := tab.get_node("Name") as Label
+		var dot := tab.get_node("Head/Dot") as ColorRect
+		dot.color = UiTheme.color("accent") if tab_has_new(i as Tab) else Color(0, 0, 0, 0)
+		var label := tab.get_node("Head/Name") as Label
 		label.add_theme_color_override(&"font_color", UiTheme.color("text_bright" if chosen else "text_dim"))
 		var bar := tab.get_node("Bar") as ColorRect
 		bar.color = UiTheme.color("border_bright") if chosen else Color(0, 0, 0, 0)
@@ -708,10 +881,12 @@ func _refresh_actions() -> void:
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(detail)
 		resume.add_child(box)
+		_clickable(resume, resume_run)
 		_actions.add_child(resume)
 	var start: PanelContainer = UiTheme.panel(UiTheme.HAZARD_LIT_PANEL, false)
 	start.name = "Start"
 	start.add_child(_make_label("START RUN", UiTheme.TITLE_LABEL))
+	_clickable(start, start_new_run)
 	_actions.add_child(start)
 
 
@@ -743,14 +918,24 @@ func _refresh_list() -> void:
 		var line := PanelContainer.new()
 		line.name = "Row%d" % i
 		line.add_theme_stylebox_override(&"panel", UiTerminalPanel.select_box() if chosen else UiTerminalPanel.row_box())
+		# Hover picks the row, a click uses it; PASS lets the wheel reach the scroll container.
+		line.mouse_filter = Control.MOUSE_FILTER_PASS
+		line.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		line.mouse_entered.connect(point_at.bind(i))
+		line.gui_input.connect(_on_row_input.bind(i))
 		var cells := HBoxContainer.new()
+		cells.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_child(cells)
 		var parts: PackedStringArray = row_parts(row)
-		var tint: Color = UiTerminalPanel.tint("select_text_key") if chosen else UiTheme.color(_row_color(row, false))
+		var roles: PackedStringArray = row_roles(row)
 		for j: int in parts.size():
 			var cell := _make_label(parts[j], UiTheme.BODY_LABEL)
 			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if j == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL if j == 0 else Control.SIZE_SHRINK_END
+			# The chosen row is dark on the bright bar, except a cost you can't afford stays red.
+			var tint: Color = UiTheme.color(roles[j])
+			if chosen and roles[j] != ROLE_CANT_AFFORD:
+				tint = UiTerminalPanel.tint("select_text_key")
 			cell.add_theme_color_override(&"font_color", tint)
 			cells.add_child(cell)
 		_list.add_child(line)
@@ -758,6 +943,19 @@ func _refresh_list() -> void:
 			chosen_row = line
 	if chosen_row != null and is_inside_tree():
 		_scroll_to.call_deferred(chosen_row)
+
+
+func _on_row_input(event: InputEvent, index: int) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		get_viewport().set_input_as_handled()
+		_click_row.call_deferred(index)
+
+
+## A click on row `index`: it becomes the cursor and is used (as E would).
+func _click_row(index: int) -> void:
+	if index != cursor:
+		point_at(index)
+	activate()
 
 
 func _scroll_to(row: Control) -> void:
@@ -833,27 +1031,32 @@ func row_parts(row: Dictionary) -> PackedStringArray:
 	return [id, ""]
 
 
-## The theme colour key (data/ui.json) of an unchosen row: dim when done, hazard when locked.
-func _row_color(row: Dictionary, _chosen: bool) -> String:
+## The colour roles of a row's two cells (data/ui.json colour keys): the name is dim when it's done
+## or locked; the state is amber for a cost you can afford or NEW, red for a cost you can't, dim for
+## BUILT / OWNED / EQUIPPED / MAX / LOCKED.
+func row_roles(row: Dictionary) -> PackedStringArray:
 	var meta: Dictionary = GameState.meta
+	var character: String = GameState.selected_character
+	var id: String = row["id"]
+	var done: bool = false
 	match String(row["kind"]):
 		KIND_ROOM:
-			return "text_dim" if HubRules.owns_room(meta, row["id"]) else "text"
+			done = HubRules.owns_room(meta, id)
 		KIND_PERK:
-			if HubRules.owns_perk(meta, GameState.selected_character, row["id"]):
-				return "text_dim"
-			if not HubRules.perk_reachable(meta, GameState.selected_character, row["id"]):
-				return "hazard"
+			done = HubRules.owns_perk(meta, character, id) or not HubRules.perk_reachable(meta, character, id)
 		KIND_OUTFIT:
-			if ShopRules.equipped_outfit(meta, GameState.selected_character) == row["id"]:
-				return "text_dim"
+			done = ShopRules.owns_outfit(meta, character, id)
 		KIND_SKIN:
-			if ShopRules.equipped_skin(meta, ShopRules.weapon_of(GameState.selected_character)) == row["id"]:
-				return "text_dim"
+			done = ShopRules.owns_skin(meta, ShopRules.weapon_of(character), id)
 		KIND_BUFF:
-			if ShopRules.next_cost(meta, GameState.selected_character, row["id"]) < 0:
-				return "text_dim"
-	return "text"
+			done = ShopRules.next_cost(meta, character, id) < 0
+		KIND_LOG:
+			var fresh: bool = HubRules.has_comms(meta) and not HubRules.is_log_read(meta, id)
+			return ["text" if fresh else "text_dim", ROLE_NEW if fresh else "text_dim"]
+	var spend: int = spend_of(row)
+	if spend > 0:
+		return ["text", ROLE_COST if spend <= int(meta["data_banked"]) else ROLE_CANT_AFFORD]
+	return ["text_dim" if done else "text", "text_dim"]
 
 
 func _resume_detail() -> String:

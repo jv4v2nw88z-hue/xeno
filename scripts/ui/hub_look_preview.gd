@@ -38,6 +38,8 @@ const SHOWN_META: StringName = &"shown_character"
 
 ## The character shown and the meta it is dressed from (refresh() re-reads both).
 var character: String = ""
+## A look to try on over the equipped one ({"outfit": entry} and/or {"skin": entry}); {} = none.
+var trial: Dictionary = {}
 var turn_deg_s: float = 0.0
 var pivot: Node3D
 var body: MeshInstance3D
@@ -161,8 +163,15 @@ func _process(delta: float) -> void:
 func refresh(who: String = "") -> void:
 	character = GameState.selected_character if who.is_empty() else who
 	if pivot != null:
-		ShopRules.apply_look(pivot, GameState.meta, character)
+		ShopRules.wear(pivot, worn())
 		_show_model()
+
+
+## The look shown: the equipped outfit and skin, with `trial` on top (try before you buy).
+func worn() -> Dictionary:
+	var look: Dictionary = ShopRules.look(GameState.meta, character)
+	look.merge(trial, true)
+	return look
 
 
 func _show_model() -> void:
@@ -181,7 +190,7 @@ func _show_model() -> void:
 		# stays inside the glass (halfway between the muzzle and the back of the body).
 		var muzzle_z: float = rig.rest_muzzle_position().z
 		rig.position.z = -(muzzle_z + Data.num(SHOP_FILE, KEY + "body_radius_m")) * TURN_CENTRE_FRACTION if muzzle_z < 0.0 else 0.0
-	rig.wear_look(ShopRules.look(GameState.meta, character))
+	rig.wear_look(worn())
 	rig.set_silhouette(not CharacterUnlocks.is_unlocked(character))
 	if not room_mode:
 		_drop_ink_outlines()
