@@ -150,3 +150,8 @@ signal run_resumed(floor_id: String)
 ## shows then.
 @warning_ignore("unused_signal")
 signal death_cam_ended()
+## The player's settings were applied (Settings.apply: the settings menu, a reset, the saved file at
+## startup). Anything that scales by a setting (PostFx, the camera, the death cam) reads
+## Settings.current again.
+@warning_ignore("unused_signal")
+signal settings_applied()

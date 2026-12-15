@@ -23,6 +23,12 @@ func setup() -> void:
 	_player.pause_menu.reload_settings()
 
 
+## Opens the pause menu on settings tab number `index`: a hook for ui_shot screenshots.
+func open_pause_tab(index: int) -> void:
+	_player.pause_menu.open()
+	_player.pause_menu.settings_panel_node().show_tab(SettingsPanel.TABS[clampi(index, 0, SettingsPanel.TABS.size() - 1)])
+
+
 func run_checks() -> void:
 	await wait_physics_frames(SETTLE_FRAMES)
 	var menu: PauseMenu = _player.pause_menu

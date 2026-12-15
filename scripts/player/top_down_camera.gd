@@ -121,6 +121,8 @@ var _adaptive_shake_max_offset: float
 var _look_mouse_full: float
 var _look_speed: float
 var _look_deadzone: float
+## The CAMERA setting this camera last followed ("adaptive" or "fixed").
+var _mode_setting: String = ""
 var _zoom_mult: float
 var _zoom_out_speed: float
 var _zoom_back_speed: float
@@ -216,7 +218,9 @@ func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	_on_debug_reveal_changed(GameState.debug_reveal)
 	_find_target()
-	set_mode(mode_from_setting(read_mode_setting(Data.text(DATA_FILE, "camera_mode"))))
+	_mode_setting = Settings.text(PauseSettings.CAMERA_MODE_KEY)
+	set_mode(mode_from_setting(_mode_setting))
+	Events.settings_applied.connect(_on_settings_applied)
 	if Data.flag(DATA_FILE, "sensor_hud_enabled"):
 		sensor_hud = SENSOR_HUD_SCENE.instantiate() as SensorHud
 		add_child(sensor_hud)
@@ -261,6 +265,14 @@ func _process(delta: float) -> void:
 	_update_kick(delta)
 	h_offset = _shake_h + kick.x
 	v_offset = _shake_v + kick.y
+
+
+## The settings menu changed: a new CAMERA choice switches the mode at once.
+func _on_settings_applied() -> void:
+	var setting: String = Settings.text(PauseSettings.CAMERA_MODE_KEY)
+	if setting != _mode_setting:
+		_mode_setting = setting
+		set_mode(mode_from_setting(setting))
 
 
 ## Switches between the adaptive and the fixed camera and snaps to the new framing.

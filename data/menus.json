@@ -6,7 +6,7 @@
   "settings_panel": {
     "_doc": "row_gap_px: space between rows. caption_width_px: the dim caption column on the left. slider_width_px: minimum width of a slider. slider_step: one key or d-pad press moves a slider this much (volumes and shake run 0..1). value_width_px: the percentage readout on the right of each slider.",
     "row_gap_px": 10,
-    "caption_width_px": 150,
+    "caption_width_px": 190,
     "slider_width_px": 260,
     "slider_step": 0.05,
     "value_width_px": 56,
@@ -14,7 +14,7 @@
   },
   "pause_menu": {
     "_doc": "panel_width_px: the centred panel. section_gap_px: space between the title, the buttons and the settings block. button_gap_px: space between the buttons.",
-    "panel_width_px": 560,
+    "panel_width_px": 700,
     "section_gap_px": 18,
     "button_gap_px": 10
   }

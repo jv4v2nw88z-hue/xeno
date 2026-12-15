@@ -100,6 +100,13 @@ func is_settings_open() -> bool:
 	return _settings_layer.visible
 
 
+## Opens the settings on tab number `index` (SettingsPanel.TABS): a hook for ui_shot screenshots.
+func open_settings_tab(index: int) -> void:
+	open_settings()
+	settings_panel.show_tab(SettingsPanel.TABS[clampi(index, 0, SettingsPanel.TABS.size() - 1)])
+	settings_panel.first_control().grab_focus()
+
+
 ## SETTINGS: shows the settings panel over the title, focus on its first row.
 func open_settings() -> void:
 	if is_settings_open():
@@ -354,8 +361,7 @@ func _build_settings() -> void:
 	# Up and down walk the rows and Back, and wrap round.
 	var first: Control = settings_panel.first_control()
 	var last: Control = settings_panel.last_control()
-	first.focus_neighbor_top = first.get_path_to(back_button)
-	last.focus_neighbor_bottom = last.get_path_to(back_button)
+	settings_panel.link_outside(back_button, back_button)
 	back_button.focus_neighbor_top = back_button.get_path_to(last)
 	back_button.focus_neighbor_bottom = back_button.get_path_to(first)
 

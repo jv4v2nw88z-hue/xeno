@@ -100,8 +100,8 @@ func _ready() -> void:
 	Events.objective_completed.connect(_on_objective_completed)
 	Events.floor_completed.connect(_on_floor_completed)
 	load_meta()
-	# The player's saved volumes (user://settings.json, Agent 3's pause menu) apply from the first frame.
-	PauseSettings.apply(PauseSettings.load_from())
+	# The player's saved settings (user://settings.json) apply from the first frame: the Settings
+	# autoload does it.
 
 
 func _process(delta: float) -> void:

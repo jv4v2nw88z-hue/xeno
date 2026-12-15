@@ -25,6 +25,7 @@ Data="*res://scripts/core/data_loader.gd"
 Events="*res://scripts/core/event_bus.gd"
 GameState="*res://scripts/core/game_state.gd"
 Music="*res://scripts/audio/music.gd"
+Settings="*res://scripts/core/settings.gd"
 
 [display]
 
