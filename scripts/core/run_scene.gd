@@ -25,6 +25,13 @@ extends Node3D
 ## enemies are removed, and the player has no control and can't be hurt (Player.descending, standing
 ## still). Acts 2 to 4, their bosses and the endings are placeholders. Not
 ## built yet: the safe room's mod pick between floors.
+## Between acts, before the walk down (docs/contracts.md "Loadout and paused runs"): when an act's
+## boss floor ends and the next floor is in another act, the LoadoutScreen (added here, paused game)
+## shows the character, its kit, its permanent upgrades and the run's upgrade slots. CONTINUE walks
+## down into the next act as before; SAVE AND RETURN TO HUB saves the run (RunSave.capture, at the
+## next act's first floor) through GameState.pause_run. A resumed run (GameState.take_resume())
+## starts on the saved floor, and RunSave.restore puts back the player, the upgrades and the stats.
+## Turn it off with data/loadout.json enabled.
 ## start_floor: begin on a later floor (run_pump_halls_02/03/boss.tscn, for playtests).
 ## At the start, the hub's rooms and perks are applied to the player (HubRules.apply_to_player).
 
@@ -49,6 +56,8 @@ const POINT_CLOUD_GROUP: StringName = &"point_cloud"
 const NEXT_LEVEL_NODE: String = "LevelNext"
 const ACT_SCREEN_NODE: String = "ActClearedScreen"
 const ENDING_NODE: String = "EndingScreen"
+const LOADOUT_NODE: String = "LoadoutScreen"
+const LOADOUT_FILE: String = "loadout"
 const RUN_FILE: String = "run"
 const TRANSITION_KEY: String = "floor_transition."
 ## Physics layer 1: the stairs painting rays hit level geometry only.
@@ -81,11 +90,23 @@ var _next_id: String = ""
 var _in_descent: bool = false
 ## The ending choice at the core (built in _ready).
 var ending: EndingScreen
+## The between-acts loadout (built in _ready).
+var loadout: LoadoutScreen
+## The run being picked up from the hub ({} for a new run).
+var resumed: Dictionary = {}
+
+## The floor ids around the open loadout screen.
+var _loadout_from: String = ""
+var _loadout_to: String = ""
+var _loadout_save: Dictionary = {}
 
 
 func _ready() -> void:
 	var level := get_node(LEVEL_NODE)
 	ActRules.reset()
+	resumed = GameState.take_resume()
+	if not resumed.is_empty():
+		start_floor = str(resumed[RunSave.KEY_FLOOR])
 	if not start_floor.is_empty() and not (level is FloorLevel and (level as FloorLevel).floor_id == start_floor):
 		ActRules.enter_floor(start_floor)
 		level = _swap_level(start_floor)
@@ -108,11 +129,19 @@ func _ready() -> void:
 	ending = EndingScreen.new()
 	ending.name = ENDING_NODE
 	add_child(ending)
+	loadout = LoadoutScreen.new()
+	loadout.name = LOADOUT_NODE
+	add_child(loadout)
+	loadout.continue_chosen.connect(_on_loadout_continue)
+	loadout.pause_chosen.connect(_on_loadout_pause)
 	var player := get_node_or_null(PLAYER_NODE)
 	GameState.begin_run(String(player.get("character_id")) if player != null and "character_id" in player else "")
 	# The hub's rooms and perks (docs/contracts.md "Meta progression"), once per run.
 	if player != null:
 		HubRules.apply_to_player(player, GameState.active_modifiers)
+	if not resumed.is_empty():
+		RunSave.restore(self, resumed)
+		Events.run_resumed.emit(current_floor_id())
 	Events.floor_entered.emit(current_floor_id())
 
 
@@ -134,7 +163,33 @@ func _on_floor_completed(floor_id: String) -> void:
 		return
 	# Deferred: the exit fires from a physics callback, where adding and freeing bodies isn't safe.
 	changing_floor = true
+	if Data.flag(LOADOUT_FILE, "enabled") and ActRules.act_of(next_id) != ActRules.act_of(floor_id):
+		_open_loadout.call_deferred(floor_id, next_id)
+		return
 	_start_descent.call_deferred(floor_id, next_id)
+
+
+## Between acts: the loadout screen, before the stairs down. Its snapshot is taken now, so what it
+## shows is what a save would keep.
+func _open_loadout(from_id: String, to_id: String) -> void:
+	_loadout_from = from_id
+	_loadout_to = to_id
+	_loadout_save = RunSave.capture(self, to_id)
+	Events.loadout_opened.emit(int(_loadout_save[RunSave.KEY_CLEARED_ACT]), to_id)
+	loadout.open(_loadout_save)
+
+
+func _on_loadout_continue() -> void:
+	_start_descent(_loadout_from, _loadout_to)
+
+
+## SAVE AND RETURN TO HUB: the run waits at the next act's first floor. If it can't be saved, the
+## run goes on down the stairs instead (nothing is lost).
+func _on_loadout_pause() -> void:
+	var save: Dictionary = RunSave.capture(self, _loadout_to)
+	if not GameState.pause_run(save):
+		push_warning("RunScene: the run couldn't be saved; going on to the next act")
+		_start_descent(_loadout_from, _loadout_to)
 
 
 func _start_descent(from_id: String, to_id: String) -> void:

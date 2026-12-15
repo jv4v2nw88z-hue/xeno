@@ -131,3 +131,13 @@ signal palette_changed(palette: String)
 ## time this floor; "once per room" abilities recharge then.
 @warning_ignore("unused_signal")
 signal room_entered(room: Node3D, first_visit: bool)
+## Between acts: the loadout screen opened after `cleared_act`'s boss floor (RunScene emits).
+@warning_ignore("unused_signal")
+signal loadout_opened(cleared_act: int, next_floor_id: String)
+## The run was saved at the loadout screen and the game went back to the hub (GameState emits).
+## Nothing was banked: the run waits in the save for RESUME RUN.
+@warning_ignore("unused_signal")
+signal run_paused(next_floor_id: String)
+## A saved run was picked up again (RunScene emits, after its state is restored).
+@warning_ignore("unused_signal")
+signal run_resumed(floor_id: String)

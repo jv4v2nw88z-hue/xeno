@@ -12,6 +12,9 @@ extends Control
 ## A / D steps past locked characters (CharacterUnlocks; all open while "_unlock_all_for_playtest").
 ## The heat level for the next run (HeatRules, data/heat.json) is the HEAT row on BASE: E raises it,
 ## wrapping back to no heat after the top level; the "Heat" label shows its name and modifiers.
+## A run saved between acts (the loadout screen, GameState.pause_run) puts RESUME RUN first on BASE.
+## START RUN (or Space) over a saved run asks once more first, since a new run drops it (and its
+## data). Text: data/loadout.json "hub" (PLACEHOLDER).
 
 enum Tab { BASE, PERKS, LOGS }
 
@@ -20,7 +23,10 @@ const UI_KEY: String = "ui."
 const CHARACTERS_FILE: String = "characters"
 const NAME_KEY: String = "display_name"
 const TAB_NAMES: PackedStringArray = ["BASE", "PERKS", "LOGS"]
+const KIND_RESUME: String = "resume"
 const KIND_START: String = "start"
+const LOADOUT_FILE: String = "loadout"
+const LOADOUT_HUB_KEY: String = "hub."
 const KIND_HEAT: String = "heat"
 const KIND_ROOM: String = "room"
 const KIND_PERK: String = "perk"
@@ -32,6 +38,8 @@ var current_tab: Tab = Tab.BASE
 var cursor: int = 0
 ## The answer to the last activation ("BUILT COMMS", "NEED 12 MORE DATA"), shown under the details.
 var last_message: String = ""
+## True once START RUN was pressed over a saved run; the next press abandons it.
+var confirm_new_run: bool = false
 
 var _stats: Label
 var _line: Label
@@ -121,7 +129,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		next_tab(1)
 	elif event.is_action_pressed(&"pulse"):
 		_handled()
-		GameState.start_run()
+		start_new_run()
 	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
 		_handled()
 		activate()
@@ -179,10 +187,34 @@ func character_text() -> String:
 	return "\nCHARACTER  < %s >" % shown
 
 
+## START RUN: a new run. Over a saved run, the first press only warns (returns false); the second
+## drops the saved run and starts.
+func start_new_run() -> bool:
+	if GameState.has_saved_run() and not confirm_new_run:
+		confirm_new_run = true
+		last_message = _hub_text("abandon_warning")
+		refresh()
+		return false
+	confirm_new_run = false
+	GameState.discard_saved_run()
+	GameState.start_run()
+	return true
+
+
+## RESUME RUN: picks up the saved run (its character and heat level come with it).
+func resume_run() -> bool:
+	if GameState.resume_run():
+		return true
+	last_message = _hub_text("resume_failed")
+	refresh()
+	return false
+
+
 func select_tab(tab: Tab) -> void:
 	current_tab = tab
 	cursor = 0
 	last_message = ""
+	confirm_new_run = false
 	refresh()
 
 
@@ -194,6 +226,7 @@ func move_cursor(step: int) -> void:
 	var count: int = items().size()
 	cursor = 0 if count == 0 else posmod(cursor + step, count)
 	last_message = ""
+	confirm_new_run = false
 	refresh()
 
 
@@ -202,6 +235,8 @@ func items() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	match current_tab:
 		Tab.BASE:
+			if GameState.has_saved_run():
+				out.append({"kind": KIND_RESUME, "id": ""})
 			out.append({"kind": KIND_START, "id": ""})
 			out.append({"kind": KIND_HEAT, "id": ""})
 			for id: String in HubRules.room_ids():
@@ -230,9 +265,10 @@ func activate() -> bool:
 	var id: String = row["id"]
 	var done: bool = false
 	match String(row["kind"]):
+		KIND_RESUME:
+			return resume_run()
 		KIND_START:
-			GameState.start_run()
-			return true
+			return start_new_run()
 		KIND_HEAT:
 			select_heat(1 if HeatRules.level() < HeatRules.max_level() else -HeatRules.max_level())
 			last_message = "HEAT SET: %s" % HeatRules.display_name()
@@ -272,6 +308,8 @@ func detail_text() -> String:
 		Tab.BASE:
 			var locked: PackedStringArray = HubRules.locked_mods(meta)
 			var pool: String = "ALL UPGRADES UNLOCKED" if locked.is_empty() else "LOCKED UPGRADES: " + ", ".join(locked).to_upper().replace("_", " ")
+			if not row.is_empty() and row["kind"] == KIND_RESUME:
+				return _resume_detail()
 			if not row.is_empty() and row["kind"] == KIND_HEAT:
 				return "E / Enter: raise the heat for the next run (harder, more salvaged data); after the top level it goes back to none."
 			if row.is_empty() or row["kind"] == KIND_START:
@@ -327,6 +365,9 @@ func row_text(row: Dictionary) -> String:
 	var meta: Dictionary = GameState.meta
 	var id: String = row["id"]
 	match String(row["kind"]):
+		KIND_RESUME:
+			var save: Dictionary = GameState.saved_run()
+			return _hub_text("resume") % [int(save.get(RunSave.KEY_ACT, 0)), _character_name(str(save.get(RunSave.KEY_CHARACTER, ""))).to_upper()]
 		KIND_START:
 			return "START RUN"
 		KIND_HEAT:
@@ -355,6 +396,8 @@ func row_text(row: Dictionary) -> String:
 func _row_color(row: Dictionary, chosen: bool) -> String:
 	if chosen:
 		return "cursor_color"
+	if String(row["kind"]) == KIND_RESUME:
+		return "cursor_color"
 	var meta: Dictionary = GameState.meta
 	match String(row["kind"]):
 		KIND_ROOM:
@@ -365,6 +408,25 @@ func _row_color(row: Dictionary, chosen: bool) -> String:
 			if not HubRules.perk_reachable(meta, GameState.selected_character, row["id"]):
 				return "locked_color"
 	return "text_color"
+
+
+func _resume_detail() -> String:
+	var save: Dictionary = GameState.saved_run()
+	var act: int = int(save.get(RunSave.KEY_ACT, 0))
+	var stats: Dictionary = save.get(RunSave.KEY_STATS, {})
+	return _hub_text("resume_detail") % [_character_name(str(save.get(RunSave.KEY_CHARACTER, ""))),
+		act, ActRules.display_name(act), HeatRules.display_name(int(save.get(RunSave.KEY_HEAT_LEVEL, 0))),
+		int(stats.get("data", 0))]
+
+
+func _character_name(id: String) -> String:
+	if Data.has_value(CHARACTERS_FILE, id + "." + NAME_KEY):
+		return Data.text(CHARACTERS_FILE, id + "." + NAME_KEY)
+	return id
+
+
+func _hub_text(key: String) -> String:
+	return Data.text(LOADOUT_FILE, LOADOUT_HUB_KEY + key)
 
 
 func _room_name(id: String) -> String:

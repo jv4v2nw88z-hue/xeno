@@ -107,6 +107,12 @@ func run_checks() -> void:
 		var written_before: int = cloud.total_written
 		var entered_before: int = _entered.size()
 		Events.floor_completed.emit(from_id)
+		if ActRules.act_of(from_id) != ActRules.act_of(next_id):
+			# Between acts the loadout screen comes first (test_run_loadout_save covers it).
+			await wait_physics_frames(FLOOR_SWAP_FRAMES)
+			check(_run.loadout.is_open() and get_tree().paused and _run.get_node_or_null(^"LevelNext") == null,
+				"between acts the loadout screen opens before the stairs")
+			_run.loadout.choose_continue()
 		await wait_physics_frames(FLOOR_SWAP_FRAMES)
 		check(_transitions.size() > 0 and _transitions[-1] == PackedStringArray([from_id, next_id]),
 			"floor_transition_started(%s, %s) fires" % [from_id, next_id])
