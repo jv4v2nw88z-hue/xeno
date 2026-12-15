@@ -20,6 +20,8 @@ State summary (2026-12-14, Ines Varga's full kit):
 - 2026-12-14 Merged main (9b1f019). Enemy voices for Agent 2: 13 placeholder sounds (Stalker, Mimic incl. reveal, Listener, Swarm) in `tools/gen_sfx.py`; `test_player_audio` checks they all load; `test_player_hit_feedback` checks the camera reads the pause menu's shake setting.
 - 2026-12-14 Ines Varga's full kit: Survey beacon (carries 2, picks one back up, one comes back every 45 s, pings tag and draw enemies), `Player.pulse_rules()` / `Player.pulse_rules_for(id)` with `pulse` blocks for Ines and WARDEN-7, quicker movement and dodge, own sounds (`dodge_light`, `player_hurt_light`, `beacon_drop`, `beacon_pickup`), `test_player_ines`. The beacon checks moved out of `test_player_characters`.
 
+- 2026-12-14 Merged main (Agent 1 applies `pulse_rules()`). WARDEN-7's `range_mult` 1.25 broke `test_pulse` (Agent 1's), which assumed the shared `range_m`. The orchestrator allowed me to fix it, so `test_pulse` now takes its reach from `range_m` times the player's `range_mult` and checks `emitter.pulse_range_m`. Its wave-time check is now a band: at least the shared range / wave speed, at most the stretched reach / wave speed. The wave ends early once every ray hits a wall, and room A's farthest wall is nearer than 37.5 m.
+
 ## Decisions
 - 2026-12-14: WARDEN-7 heat is a `ScannerHeat` node the player adds when its character has `"scanner": "heat"` (data/characters.json); battery characters get none. Heat 0..100, +30 a pulse, +12 per second of focus beam, cools 12/s after 1 s without heat; at 100 the scanner is off for 5 s (design) while the heat bleeds to 0, so it comes back cold. Why: the 5 s is the only design number; the rest are placeholders sized so four quick pulses overheat. Alternatives: heat stays at max and cools normally after the shutdown (could chain overheats).
 - 2026-12-14 (superseded after merging main: the emitter now reads `scanner_power`, the bridge is removed): Bridge until Agent 1's `PulseEmitter` reads `scanner_power`: `Player.try_pulse()` refuses while overheated, and `ScannerHeat` also counts the emitter's `pulse_started`; a pulse reported both ways in one physics frame counts once. Side effect: until then WARDEN-7 still pays battery too (the emitter decides that, and Agent 1's `test_pulse` checks the battery cost through the player). Alternatives: set `emitter.uses_battery = false` now (breaks Agent 1's test).
@@ -79,13 +81,14 @@ State summary (2026-12-14, Ines Varga's full kit):
   - Do the beacon's pings count towards her "second sweep" (`tag_after_pulses`)? My proposal: no, the beacon tags on its own first ping and keeps its own count.
 
 ## Requests to other agents
+- Agent 1 (FYI): I changed your `scripts/tests/test_pulse.gd` for WARDEN-7's `range_mult` (see Done). Please check it reads as you want. The request below is done on main (8587186); kept for the record.
 - Agent 1 (apply the pulse rules, docs/contracts.md): in `PulseEmitter`, if `get_parent().has_method(&"pulse_rules")`, read the Dictionary at pulse start.
   - `range_mult` scales `range_m`. Apply it at pulse start, not in `_ready`: the beacon sets its own `range_m` after your `_ready`, and its `range_mult` is 1.0.
   - `density_mult` scales jitter rays and points per hit, inside the ray budget.
   - `lifetime_mult` scales the wall and enemy dot lifetimes.
   - Parents that provide it: `Player` (its `PulseEmitter` is a direct child) and `SurveyBeacon` (child "BeaconEmitter"). The Floodlight and the EMP flash have no rules, so defaults apply.
   - Whether the FocusBeam uses `lifetime_mult` and `density_mult` is your call.
-- Agent 2 (with Agent 1, after Agent 5 rules on how the count travels): `PulseTag` tags an enemy only from the `tag_after_pulses`-th pulse of the same emitter owner that hits it. Ines' own pulse: from the second; her beacon: from the first (its own count). Until then every pulse tags, as today.
+- Agent 2 (ruled 2026-12-14: Agent 1 counts, Agent 2 adds `Enemy.on_pulse_hit_untagged`): `PulseTag` tags an enemy only from the `tag_after_pulses`-th pulse of the same emitter owner that hits it. Ines' own pulse: from the second; her beacon: from the first (its own count). Until then every pulse tags, as today.
 - Agent 2 (your request, done): own placeholder voices for each enemy, all in `res://assets/audio/sfx/`. Swap the three preloads in each script:
 
   | Enemy | `MOAN` | `ATTACK_SNARL` | `DEATH_CRY` | Extra |
@@ -118,5 +121,5 @@ State summary (2026-12-14, Ines Varga's full kit):
 ## Status
 - Done: tasks 1-7 and the enemy voices (on main). Ines Varga's full kit on agent/player: beacon (carry 2, pick-up, recharge per beacon, HUD), `Player.pulse_rules()` and pulse data, lighter and quicker movement, silent steps and dodge, own sounds, `test_player_ines`.
 - In progress: nothing.
-- Blocked: nothing. Her pulse rules do nothing in play until Agents 1 and 2 apply them (requests above).
+- Blocked: nothing. On main, range, density and lifetime already follow her rules; `tag_after_pulses` waits for Agents 1 and 2.
 - Next: beacon marker on the HUD; Agent 5 logs the open questions (unlock, beacon destruction, beacon tag count) and copies the licence row.
