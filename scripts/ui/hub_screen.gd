@@ -2,11 +2,14 @@ class_name HubScreen
 extends Control
 ## The hub (docs/06-progression.md "Between runs"): the sealed control room WARDEN-7 boots in, laid
 ## out in three zones over the 3D lab (the hub redesign plan, docs/decisions.md):
-##   Top bar (no frame): the XENO logo, the run stats (runs, best time, kills) and the salvaged DATA.
-##   Left: one terminal panel (UiTerminalPanel) with four tabs, a list and the chosen row's details,
-##     and under it the dock: the HEAT level for the next run, RESUME RUN (when a run is saved) and
-##     START RUN, always on screen.
+##   Top bar (no frame): the XENO logo and subtitle, the run stats (runs, best time, kills) as chips
+##     and the salvaged DATA in an amber chip.
+##   Left: one terminal panel (UiTerminalPanel) with four tabs, a list of row cards, the chosen row's
+##     details, and at its foot the dock: the HEAT level for the next run, RESUME RUN (when a run is
+##     saved) and START RUN, always on screen.
 ##   Under the pod: the character plate, < name >, with what they wear.
+##   The look follows Brian's reference mockup (docs/references/hub-reference-v2.jpg): the clean sans
+##   (UiHubParts) for every word but the logo; sizes in data/hub.json ui.look.
 ## Tabs:
 ##   BASE:     the base rooms (workshop, med bay, comms) bought with salvaged data.
 ##   UPGRADES: the chosen character's perk tree, then their small permanent percentage buffs.
@@ -58,6 +61,12 @@ const ROLE_COST: String = "accent"
 const ROLE_NEW: String = "accent"
 const ROLE_CANT_AFFORD: String = "danger"
 const HINT_ACTIVATE: String = "activate"
+const LOOK_KEY: String = "ui.look."
+const ICONS_KEY: String = "ui.icons."
+## The stat chips in the top bar, left to right (keys of data/hub.json ui.icons), and the DATA chip.
+const STATS: PackedStringArray = ["runs", "best", "kills"]
+const STAT_DATA: String = "data"
+const PLACEHOLDER_TAG: String = "[PLACEHOLDER]"
 
 var current_tab: Tab = Tab.BASE
 var cursor: int = 0
@@ -66,7 +75,8 @@ var last_message: String = ""
 ## True once START RUN was pressed over a saved run; the next press abandons it.
 var confirm_new_run: bool = false
 
-var _stats: Label
+## The stat chips' value labels by stat (STATS).
+var _stat_labels: Dictionary = {}
 var _data: Label
 var _line: Label
 var _character: Label
@@ -76,6 +86,10 @@ var _actions: VBoxContainer
 var _list: VBoxContainer
 var _scroll: ScrollContainer
 var _detail: Label
+var _detail_title: Label
+var _heat_meter: UiHubParts.HeatMeter
+## The heat's modifiers under the heat row, when the heat is on.
+var _heat_mods: Label
 var _message: Label
 var _look: Label
 ## The turning stand-in in the equipped outfit and skin.
@@ -87,7 +101,8 @@ var pad_glyphs: bool = false
 var confirm_spend_data: int = 0
 ## The row ("kind:id") that asked "press again to spend", so the next press on it buys.
 var _confirm_spend: String = ""
-var _hints: Label
+## The hint strip: key caps and words (hints_text() is the same as one line).
+var _hints: HBoxContainer
 var _refresh_queued: bool = false
 ## Trigger actions held down (so a held trigger acts once).
 var _axis_held: Dictionary = {}
@@ -141,7 +156,8 @@ func _ui(key: String) -> float:
 	return Data.num(HUB_FILE, UI_KEY + key)
 
 
-## The frameless top bar: logo left, run stats in the middle, DATA right.
+## The frameless top bar: logo and subtitle left, the run stats as three chips in the middle,
+## DATA in an amber chip on the right.
 func _build_top_bar() -> void:
 	var margin: float = _ui("margin_px")
 	var bar := HBoxContainer.new()
@@ -152,28 +168,68 @@ func _build_top_bar() -> void:
 	bar.offset_top = margin * 0.5
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bar)
+	var brand := VBoxContainer.new()
+	brand.name = "Brand"
+	brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand.add_theme_constant_override(&"separation", 0)
+	bar.add_child(brand)
 	var logo := UiLogo.new(_ui("logo_width_px"))
 	logo.name = "Logo"
-	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bar.add_child(logo)
+	brand.add_child(logo)
+	var subtitle: Label = UiHubParts.label(Data.text(HUB_FILE, LOOK_KEY + "subtitle"), "subtitle_px", "text_dim")
+	subtitle.name = "Subtitle"
+	brand.add_child(subtitle)
 	var middle := VBoxContainer.new()
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	middle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	middle.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(middle)
-	_stats = _make_label("", UiTheme.HEADER_LABEL)
-	_stats.name = "Stats"
-	middle.add_child(_stats)
+	var stats := HBoxContainer.new()
+	stats.name = "Stats"
+	stats.alignment = BoxContainer.ALIGNMENT_CENTER
+	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stats.add_theme_constant_override(&"separation", int(UiHubParts.look("stat_gap_px")))
+	middle.add_child(stats)
+	for stat: String in STATS:
+		var chip: PanelContainer = _chip(stat, "chip", "chip_px", "text")
+		stats.add_child(chip)
+		_stat_labels[stat] = chip.get_node("Row/Value")
 	_line = _make_label("", UiTheme.DIM_LABEL)
 	_line.name = "Line"
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.visible = Data.flag(HUB_FILE, UI_KEY + "show_line")
 	middle.add_child(_line)
-	_data = _make_label("", UiTheme.ACCENT_LABEL)
+	var data_chip: PanelContainer = _chip(STAT_DATA, "chip_data", "data_px", "accent")
+	data_chip.name = "DataChip"
+	data_chip.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	bar.add_child(data_chip)
+	_data = data_chip.get_node("Row/Value")
 	_data.name = "Data"
-	_data.add_theme_font_size_override(&"font_size", UiTheme.font_size("header"))
-	_data.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bar.add_child(_data)
+
+
+## A bordered chip: an icon (data/hub.json ui.icons.<stat>) and a value label at Row/Value.
+func _chip(stat: String, kind: String, size_key: String, color_key: String) -> PanelContainer:
+	var chip: PanelContainer = UiHubParts.card(kind)
+	chip.name = "Stat" + stat.capitalize()
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := HBoxContainer.new()
+	row.name = "Row"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", int(UiHubParts.look("icon_gap_px")))
+	chip.add_child(row)
+	row.add_child(UiHubIcon.new(_icon_name(stat), color_key))
+	var value: Label = UiHubParts.label("", size_key, color_key, kind == "chip_data")
+	value.name = "Value"
+	row.add_child(value)
+	return chip
+
+
+## The icon for a stat chip or a row kind (data/hub.json ui.icons; rooms by id).
+func _icon_name(key: String, room_id: String = "") -> String:
+	var room_key: String = ICONS_KEY + "rooms." + room_id
+	if not room_id.is_empty() and Data.has_value(HUB_FILE, room_key):
+		return Data.text(HUB_FILE, room_key)
+	return Data.text(HUB_FILE, ICONS_KEY + key) if Data.has_value(HUB_FILE, ICONS_KEY + key) else ""
 
 
 ## The left column: the terminal panel (tabs, list, details) over the dock (HEAT, START RUN).
@@ -185,7 +241,6 @@ func _build_column() -> void:
 	column.offset_right = column.offset_left + _ui("column_width_px")
 	column.offset_top = _ui("column_top_px")
 	column.offset_bottom = -_ui("column_bottom_px")
-	column.add_theme_constant_override(&"separation", int(_ui("gap_px")))
 	add_child(column)
 
 	var terminal := UiTerminalPanel.new()
@@ -193,22 +248,25 @@ func _build_column() -> void:
 	terminal.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(terminal)
 	var body := VBoxContainer.new()
+	body.add_theme_constant_override(&"separation", int(_ui("gap_px")))
 	terminal.add_child(body)
 	_tabs = HBoxContainer.new()
 	_tabs.name = "Tabs"
 	for tab_name: String in TAB_NAMES:
-		var tab := VBoxContainer.new()
+		var tab := MarginContainer.new()
 		tab.name = tab_name
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var pad: int = int(UiHubParts.look("tab_pad_px"))
+		tab.add_theme_constant_override(&"margin_top", pad)
+		tab.add_theme_constant_override(&"margin_bottom", pad)
 		_clickable(tab, select_tab.bind(_tabs.get_child_count() as Tab))
 		var head := HBoxContainer.new()
 		head.name = "Head"
 		head.alignment = BoxContainer.ALIGNMENT_CENTER
 		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tab.add_child(head)
-		var label := _make_label(tab_name, UiTheme.TITLE_LABEL)
+		var label: Label = UiHubParts.label(tab_name, "tab_px", "text_dim")
 		label.name = "Name"
-		label.add_theme_font_size_override(&"font_size", int(_ui("tab_font_px")))
 		head.add_child(label)
 		var dot := ColorRect.new()
 		dot.name = "Dot"
@@ -216,14 +274,15 @@ func _build_column() -> void:
 		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		head.add_child(dot)
-		var bar := ColorRect.new()
-		bar.name = "Bar"
-		bar.custom_minimum_size.y = UiTerminalPanel.num("tab_bar_px")
-		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tab.add_child(bar)
+		# Corner brackets round the chosen tab.
+		var marks := UiBrackets.new()
+		marks.name = "Marks"
+		marks.arm_px = UiHubParts.look("tab_bracket_px")
+		marks.set_anchors_preset(Control.PRESET_FULL_RECT)
+		marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tab.add_child(marks)
 		_tabs.add_child(tab)
 	body.add_child(_tabs)
-	body.add_child(HSeparator.new())
 	_scroll = ScrollContainer.new()
 	_scroll.name = "Scroll"
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -232,46 +291,63 @@ func _build_column() -> void:
 	_list = VBoxContainer.new()
 	_list.name = "List"
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override(&"separation", int(UiHubParts.look("row_gap_px")))
 	_scroll.add_child(_list)
-	body.add_child(HSeparator.new())
-	_detail = _make_label("", UiTheme.BODY_LABEL)
-	_detail.add_theme_color_override(&"font_color", UiTheme.color("text_dim"))
-	_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_detail.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+
+	# The chosen row's details: a bold title over a plain body.
+	var detail_card: PanelContainer = UiHubParts.card("detail")
+	detail_card.name = "DetailCard"
+	detail_card.custom_minimum_size.y = _ui("detail_min_height_px")
+	body.add_child(detail_card)
+	var detail_box := VBoxContainer.new()
+	detail_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	detail_card.add_child(detail_box)
+	_detail_title = UiHubParts.label("", "detail_title_px", "text_bright", true)
+	_detail_title.name = "DetailTitle"
+	detail_box.add_child(_detail_title)
+	_detail = UiHubParts.label("", "detail_px", "text")
 	_detail.name = "Detail"
+	_detail.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail.custom_minimum_size.y = _ui("detail_min_height_px")
-	body.add_child(_detail)
-	_message = _make_label("", UiTheme.ACCENT_LABEL)
+	detail_box.add_child(_detail)
+	_message = UiHubParts.label("", "message_px", "accent")
 	_message.name = "Message"
-	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_message)
 
 	# The dock: the heat for the next run, then RESUME RUN / START RUN, always on screen.
-	var dock := UiTerminalPanel.new()
+	var dock := VBoxContainer.new()
 	dock.name = "Dock"
-	column.add_child(dock)
-	var dock_box := VBoxContainer.new()
-	dock.add_child(dock_box)
+	dock.add_theme_constant_override(&"separation", int(_ui("gap_px")))
+	body.add_child(dock)
+	var heat_card: PanelContainer = UiHubParts.card("heat")
+	heat_card.name = "HeatCard"
+	dock.add_child(heat_card)
 	var heat_row := HBoxContainer.new()
 	heat_row.name = "HeatRow"
-	dock_box.add_child(heat_row)
-	_heat = _make_label("", UiTheme.BODY_LABEL)
+	heat_card.add_child(heat_row)
+	_heat = UiHubParts.label("", "heat_px", "text")
 	_heat.name = "Heat"
-	_heat.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_heat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heat_row.add_child(_arrow("PrevHeat", ARROW_PREV, select_heat.bind(-1)))
+	_heat_meter = UiHubParts.HeatMeter.new()
+	_heat_meter.name = "HeatMeter"
+	heat_row.add_child(_arrow("PrevHeat", ARROW_PREV, select_heat.bind(-1), "heat_px"))
 	heat_row.add_child(_heat)
-	heat_row.add_child(_arrow("NextHeat", ARROW_NEXT, select_heat.bind(1)))
+	heat_row.add_child(_heat_meter)
+	heat_row.add_child(_arrow("NextHeat", ARROW_NEXT, select_heat.bind(1), "heat_px"))
+	_heat_mods = UiHubParts.label("", "detail_px", "text_dim")
+	_heat_mods.name = "HeatMods"
+	_heat_mods.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dock.add_child(_heat_mods)
 	_actions = VBoxContainer.new()
 	_actions.name = "Actions"
-	dock_box.add_child(_actions)
+	_actions.add_theme_constant_override(&"separation", int(_ui("gap_px")))
+	dock.add_child(_actions)
 
 
 ## The character plate under the pod: < name > and what they wear.
 func _build_plate() -> void:
-	var plate := UiTerminalPanel.new()
+	var plate: PanelContainer = UiHubParts.card("plate")
 	plate.name = "CharacterPlate"
 	var width: float = _ui("plate_width_px")
 	plate.anchor_left = _ui("plate_center")
@@ -283,27 +359,36 @@ func _build_plate() -> void:
 	plate.offset_bottom = -_ui("plate_bottom_px")
 	plate.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(plate)
-	var row := HBoxContainer.new()
-	plate.add_child(row)
-	row.add_child(_arrow("PrevCharacter", ARROW_PREV, select_character.bind(-1)))
+	UiTheme.add_brackets(plate)
 	var who := VBoxContainer.new()
-	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(who)
-	_character = _make_label("", UiTheme.TITLE_LABEL)
+	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(who)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	who.add_child(row)
+	row.add_child(_arrow("PrevCharacter", ARROW_PREV, select_character.bind(-1), "plate_name_px"))
+	_character = UiHubParts.label("", "plate_name_px", "text_bright", true)
 	_character.name = "Character"
-	who.add_child(_character)
-	_look = _make_label("", UiTheme.DIM_LABEL)
+	_character.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_character.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_character)
+	row.add_child(_arrow("NextCharacter", ARROW_NEXT, select_character.bind(1), "plate_name_px"))
+	var rule := ColorRect.new()
+	rule.custom_minimum_size.y = 1.0
+	rule.color = UiTerminalPanel.tint("section_key")
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	who.add_child(rule)
+	_look = UiHubParts.label("", "plate_look_px", "text_dim")
 	_look.name = "Look"
+	_look.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_look.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	who.add_child(_look)
-	row.add_child(_arrow("NextCharacter", ARROW_NEXT, select_character.bind(1)))
 
 
-## A clickable < or > (the character plate, the heat).
-func _arrow(arrow_name: String, arrow: String, on_click: Callable) -> Label:
-	var label := _make_label(arrow, UiTheme.TITLE_LABEL)
+## A clickable < or > (the character plate, the heat) in the clean sans at `size_key` (ui.look).
+func _arrow(arrow_name: String, arrow: String, on_click: Callable, size_key: String) -> Label:
+	var label: Label = UiHubParts.label(arrow, size_key, "text_bright")
 	label.name = arrow_name
-	label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_clickable(label, on_click)
 	return label
 
@@ -319,17 +404,32 @@ func _clickable(control: Control, on_click: Callable) -> void:
 			on_click.call_deferred())
 
 
-## The key hints along the bottom edge, no frame.
+## The key hints along the bottom edge, no frame: key caps and a word each.
 func _build_hints() -> void:
-	var hint_label := _make_label(hints_text(), UiTheme.DIM_LABEL)
-	hint_label.name = "Hints"
-	_hints = hint_label
-	hint_label.add_theme_font_size_override(&"font_size", int(_ui("hint_font_px")))
-	hint_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	hint_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hint_label.offset_bottom = -_ui("hints_bottom_px")
-	add_child(hint_label)
+	_hints = HBoxContainer.new()
+	_hints.name = "Hints"
+	_hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hints.add_theme_constant_override(&"separation", int(UiHubParts.look("hint_gap_px")))
+	_hints.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hints.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hints.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hints.offset_bottom = -_ui("hints_bottom_px")
+	add_child(_hints)
+	_refresh_hints()
+
+
+## Rebuilds the hint strip: per hint, its key caps then its word (upper case).
+func _refresh_hints() -> void:
+	if _hints == null:
+		return
+	_clear(_hints)
+	for hint: String in Data.texts(HUB_FILE, HINTS_KEY + "order"):
+		var item := HBoxContainer.new()
+		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		item.add_theme_constant_override(&"separation", int(UiHubParts.look("icon_gap_px")))
+		item.add_child(UiHubParts.keycaps(glyph(hint)))
+		item.add_child(UiHubParts.label(_hint_word(hint).to_upper(), "hint_px", "text_dim"))
+		_hints.add_child(item)
 
 
 ## The key hints for the current tab, in keys or pad buttons (pad_glyphs): "E build   TAB tab ...".
@@ -367,8 +467,7 @@ func _input(event: InputEvent) -> void:
 
 func set_pad_glyphs(pad: bool) -> void:
 	pad_glyphs = pad
-	if _hints != null:
-		_hints.text = hints_text()
+	_refresh_hints()
 
 
 ## The run stats on one line: "RUNS 3   BEST 12:40   KILLS 57".
@@ -462,9 +561,20 @@ func select_character(step: int) -> String:
 ## Moves the heat level for the next run by `step` (clamped, HeatRules). Returns the new level.
 func select_heat(step: int) -> int:
 	var level: int = HeatRules.step(step)
-	if _heat != null:
-		_heat.text = heat_text()
+	_refresh_heat()
 	return level
+
+
+## The heat row (HEAT: name and the meter) and the modifiers under it.
+func _refresh_heat() -> void:
+	if _heat == null:
+		return
+	_heat.text = "HEAT: %s" % HeatRules.display_name()
+	_heat_meter.set_level(HeatRules.level(), HeatRules.max_level())
+	var lines: PackedStringArray = heat_text().split("\n")
+	lines.remove_at(0)
+	_heat_mods.text = "   ".join(lines)
+	_heat_mods.visible = not lines.is_empty()
 
 
 func heat_text() -> String:
@@ -487,7 +597,7 @@ func character_name() -> String:
 	return id
 
 
-## What the chosen character wears and has bought: "OUTFIT HAZARD ORANGE   ASSAULT RIFLE: CARBON"
+## What the chosen character wears and has bought: "OUTFIT: HAZARD ORANGE   WEAPON: ASSAULT RIFLE - CARBON"
 ## and their buffs.
 func look_text() -> String:
 	var meta: Dictionary = GameState.meta
@@ -497,7 +607,7 @@ func look_text() -> String:
 	if not (worn["outfit"] as Dictionary).is_empty():
 		parts.append("OUTFIT: %s" % String(worn["outfit"]["name"]).to_upper())
 	if not (worn["skin"] as Dictionary).is_empty():
-		parts.append("%s: %s" % [_weapon_name(ShopRules.weapon_of(character)), String(worn["skin"]["name"]).to_upper()])
+		parts.append("WEAPON: %s - %s" % [_weapon_name(ShopRules.weapon_of(character)).to_upper(), String(worn["skin"]["name"]).to_upper()])
 	var lines := PackedStringArray(["     ".join(parts)])
 	var buffs: PackedStringArray = ShopRules.describe_buffs(meta, character)
 	if not buffs.is_empty():
@@ -826,22 +936,27 @@ func _logs_detail(id: String) -> String:
 
 
 func refresh() -> void:
-	if _stats == null:
+	if _data == null:
 		return
-	_stats.text = stats_text()
-	_data.text = data_text()
-	_line.text = HubRules.hub_line(GameState.meta)
+	var meta: Dictionary = GameState.meta
+	_stat_labels["runs"].text = "RUNS: %d" % int(meta["runs"])
+	_stat_labels["best"].text = "BEST TIME: %s" % GameState.format_time(meta["best_time_s"])
+	_stat_labels["kills"].text = "KILLS: %d" % int(meta["total_kills"])
+	_data.text = "DATA: %d" % int(meta["data_banked"])
+	_line.text = HubRules.hub_line(meta)
 	_character.text = character_name()
-	_heat.text = heat_text()
+	_refresh_heat()
 	_look.text = look_text()
-	_hints.text = hints_text()
+	_refresh_hints()
 	if preview != null:
 		preview.trial = trial_look()
 		preview.refresh()
 	_refresh_tabs()
 	_refresh_actions()
 	_refresh_list()
-	_detail.text = detail_text()
+	var row: Dictionary = selected()
+	_detail_title.text = row_parts(row)[0].strip_edges() if not row.is_empty() else TAB_NAMES[int(current_tab)]
+	_detail.text = detail_text().replace(PLACEHOLDER_TAG + " ", "").replace(PLACEHOLDER_TAG, "").strip_edges()
 	_message.text = last_message
 	_message.visible = not last_message.is_empty()
 
@@ -889,29 +1004,53 @@ func _refresh_tabs() -> void:
 		dot.color = UiTheme.color("accent") if tab_has_new(i as Tab) else Color(0, 0, 0, 0)
 		var label := tab.get_node("Head/Name") as Label
 		label.add_theme_color_override(&"font_color", UiTheme.color("text_bright" if chosen else "text_dim"))
-		var bar := tab.get_node("Bar") as ColorRect
-		bar.color = UiTheme.color("border_bright") if chosen else Color(0, 0, 0, 0)
+		(tab.get_node("Marks") as Control).visible = chosen
 
 
-## RESUME RUN (when a run is saved) and START RUN, the one hazard-striped plate on screen.
+## RESUME RUN (when a run is saved) and START RUN: a dark green card with hazard-striped ends and
+## the start key on a badge.
 func _refresh_actions() -> void:
 	_clear(_actions)
 	if GameState.has_saved_run():
-		var resume: PanelContainer = UiTheme.panel(UiTheme.BANNER_PANEL, false)
+		var resume: PanelContainer = UiHubParts.card("row")
 		resume.name = "Resume"
 		var box := VBoxContainer.new()
-		box.add_child(_make_label("%s   [R]" % resume_text(), UiTheme.HEADER_LABEL))
-		var detail := _make_label(_resume_detail(), UiTheme.DIM_LABEL)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var head := HBoxContainer.new()
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var title: Label = UiHubParts.label(resume_text(), "row_px", "text_bright", true)
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(title)
+		head.add_child(UiHubParts.keycaps(glyph_resume()))
+		box.add_child(head)
+		var detail: Label = UiHubParts.label(_resume_detail(), "detail_px", "text_dim")
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(detail)
 		resume.add_child(box)
 		_clickable(resume, resume_run)
 		_actions.add_child(resume)
-	var start: PanelContainer = UiTheme.panel(UiTheme.HAZARD_LIT_PANEL, false)
+	var start: PanelContainer = UiHubParts.card("start")
 	start.name = "Start"
-	start.add_child(_make_label("START RUN", UiTheme.TITLE_LABEL))
+	var face := HBoxContainer.new()
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	start.add_child(face)
+	var words: Label = UiHubParts.label("START RUN", "start_px", "text_bright", true)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	face.add_child(words)
+	var badge: HBoxContainer = UiHubParts.keycaps(glyph("start"))
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	face.add_child(badge)
+	var stripes := UiHubParts.HazardEnds.new()
+	stripes.name = "Stripes"
+	start.add_child(stripes)
 	_clickable(start, start_new_run)
 	_actions.add_child(start)
+
+
+## The resume key or pad button (data/hub.json ui.hints keys / pad "resume").
+func glyph_resume() -> String:
+	return glyph("resume")
 
 
 func _refresh_list() -> void:
@@ -919,9 +1058,7 @@ func _refresh_list() -> void:
 	var rows: Array[Dictionary] = items()
 	cursor = clampi(cursor, 0, maxi(rows.size() - 1, 0))
 	if rows.is_empty():
-		var empty := _make_label("(nothing here yet)", UiTheme.DIM_LABEL)
-		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_list.add_child(empty)
+		_list.add_child(UiHubParts.label("Nothing here yet.", "row_px", "text_dim"))
 	var sections: bool = (TAB_KINDS[int(current_tab)] as Array).size() > 1
 	var last_kind: String = ""
 	var chosen_row: Control = null
@@ -929,19 +1066,16 @@ func _refresh_list() -> void:
 		var row: Dictionary = rows[i]
 		var kind: String = row["kind"]
 		if sections and kind != last_kind:
-			var header := _make_label(String(SECTION_NAMES.get(kind, kind.to_upper())), UiTheme.DIM_LABEL)
+			var header: Label = UiHubParts.label(String(SECTION_NAMES.get(kind, kind.to_upper())), "detail_px", "text_dim")
 			header.name = "Section" + kind.capitalize()
-			header.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			header.add_theme_color_override(&"font_color", UiTerminalPanel.tint("section_key"))
 			if not last_kind.is_empty():
 				header.custom_minimum_size.y = UiTerminalPanel.num("section_gap_px") + header.get_minimum_size().y
 				header.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 			_list.add_child(header)
 		last_kind = kind
 		var chosen: bool = i == cursor
-		var line := PanelContainer.new()
+		var line: PanelContainer = UiHubParts.card("row_selected" if chosen else "row")
 		line.name = "Row%d" % i
-		line.add_theme_stylebox_override(&"panel", UiTerminalPanel.select_box() if chosen else UiTerminalPanel.row_box())
 		# Hover picks the row, a click uses it; PASS lets the wheel reach the scroll container.
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
 		line.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -949,18 +1083,25 @@ func _refresh_list() -> void:
 		line.gui_input.connect(_on_row_input.bind(i))
 		var cells := HBoxContainer.new()
 		cells.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cells.add_theme_constant_override(&"separation", int(UiHubParts.look("icon_gap_px")))
 		line.add_child(cells)
 		var parts: PackedStringArray = row_parts(row)
 		var roles: PackedStringArray = row_roles(row)
+		var icon: String = _icon_name(kind, String(row["id"]) if kind == KIND_ROOM else "")
+		if not icon.is_empty():
+			cells.add_child(UiHubIcon.new(icon, "text_bright" if chosen else roles[0]))
 		for j: int in parts.size():
-			var cell := _make_label(parts[j], UiTheme.BODY_LABEL)
+			# The name is bright unless it's done or locked; the state keeps its colour role.
+			var key: String = roles[j]
+			if j == 0 and key == "text":
+				key = "text_bright"
+			var cell: Label = UiHubParts.label(parts[j], "row_px", key)
+			if key == ROLE_CANT_AFFORD:
+				# A cost you can't afford stays amber, only leaning red (ui.look.cant_afford_mix).
+				cell.add_theme_color_override(&"font_color",
+					UiTheme.color(ROLE_COST).lerp(UiTheme.color(ROLE_CANT_AFFORD), UiHubParts.look("cant_afford_mix")))
 			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if j == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL if j == 0 else Control.SIZE_SHRINK_END
-			# The chosen row is dark on the bright bar, except a cost you can't afford stays red.
-			var tint: Color = UiTheme.color(roles[j])
-			if chosen and roles[j] != ROLE_CANT_AFFORD:
-				tint = UiTerminalPanel.tint("select_text_key")
-			cell.add_theme_color_override(&"font_color", tint)
 			cells.add_child(cell)
 		_list.add_child(line)
 		if chosen:

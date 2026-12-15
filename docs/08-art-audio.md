@@ -73,7 +73,9 @@ like a derelict control room taken over by something alive, seen through old gre
 - **Panels** sit in rusted, riveted steel frames ([`data/ui.json`](../data/ui.json) `grunge.frame`). Tab
   bars and hint strips use a slimmer plate (`grunge.plate`). Since the hub redesign (Dec 15, 2026) the hub
   panels carry no slime: the slime lives in the 3D lab instead (puddles on the floor and drips down the
-  walls, [`data/lab.json`](../data/lab.json) `slime`), and the title logo keeps its drips.
+  walls, [`data/lab.json`](../data/lab.json) `slime`), and the title logo keeps its drips. The hub v2 look
+  ([references/hub-reference-v2.jpg](references/hub-reference-v2.jpg)) uses a clean sans (DejaVu Sans) for
+  every word but the XENO logo, thin bordered cards for rows, chips and the heat, line icons, and key caps.
 - **The main action** (START RUN, RESUME) is a lit slime-green plate with leaning yellow and black hazard
   stripes at each end; other choices are hazard plates.
 - **Code rain**: columns of falling green glyphs behind every menu, faint, brightest at their heads

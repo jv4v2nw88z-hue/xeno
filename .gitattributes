@@ -20,6 +20,8 @@
 # Our own generated fonts (tools/gen_font.py, ~20 KB) are stored as plain files, not LFS,
 # so cloud sessions can push them (lfs.github.com is blocked there)
 assets/fonts/xeno_sensor_*.ttf !filter !diff !merge binary
+# DejaVu Sans (the hub's clean face, 1.4 MB) likewise
+assets/fonts/dejavu_sans*.ttf !filter !diff !merge binary
 
 # Menu art reference and comparison screenshots (docs only, small JPEGs) stay plain files too
 docs/references/*.jpg !filter !diff !merge binary

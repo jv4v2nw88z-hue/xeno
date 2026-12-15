@@ -81,6 +81,27 @@ static func row_box() -> StyleBoxEmpty:
 	return box
 
 
+## A bordered card inside the hub (data/ui.json terminal.cards.<kind>: row, row_selected, chip,
+## chip_data, detail, heat, start, keycap, plate).
+static func card_box(kind: String) -> StyleBoxFlat:
+	var key: String = SECTION + "cards." + kind + "."
+	var box := StyleBoxFlat.new()
+	var fill: Color = UiTheme.color(Data.text(DATA_FILE, key + "fill_key"))
+	fill.a = Data.num(DATA_FILE, key + "fill_alpha")
+	box.bg_color = fill
+	var line: Color = UiTheme.color(Data.text(DATA_FILE, key + "line_key"))
+	line.a = Data.num(DATA_FILE, key + "line_alpha")
+	box.border_color = line
+	box.set_border_width_all(Data.integer(DATA_FILE, key + "line_px"))
+	box.set_corner_radius_all(Data.integer(DATA_FILE, key + "radius_px"))
+	var pad: PackedFloat32Array = Data.floats(DATA_FILE, key + "padding_px")
+	box.content_margin_left = pad[0]
+	box.content_margin_right = pad[0]
+	box.content_margin_top = pad[1]
+	box.content_margin_bottom = pad[1]
+	return box
+
+
 static func _pad_row(box: StyleBox) -> void:
 	var pad: PackedFloat32Array = Data.floats(DATA_FILE, SECTION + "row_padding_px")
 	box.content_margin_left = pad[0]

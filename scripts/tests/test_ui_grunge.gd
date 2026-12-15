@@ -77,7 +77,7 @@ func run_checks() -> void:
 	var lit: int = 0
 	if actions != null:
 		for row: Node in actions.get_children():
-			if (row as Control).theme_type_variation == UiTheme.HAZARD_LIT_PANEL:
+			if row.find_child("HazardEnds", true, false) != null:
 				lit += 1
 	check(lit == 1, "exactly one action row is lit in hazard stripes (%d)" % lit)
 	check(_hub.room_detail("workshop").contains("UNLOCKS"), "the WORKSHOP row says which upgrades it unlocks (the old pool plate)")

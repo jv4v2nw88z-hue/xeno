@@ -28,6 +28,9 @@ const FONT_REGULAR_PATH: String = "res://assets/fonts/xeno_sensor_regular.ttf"
 const FONT_BOLD_PATH: String = "res://assets/fonts/xeno_sensor_bold.ttf"
 ## The bold condensed face for titles, headers and buttons (tools/gen_font.py, Block).
 const FONT_BLOCK_PATH: String = "res://assets/fonts/xeno_sensor_block.ttf"
+## The clean sans for the hub (DejaVu Sans, docs/asset-licences.md), drawn a little narrower.
+const FONT_CLEAN_PATH: String = "res://assets/fonts/dejavu_sans.ttf"
+const FONT_CLEAN_BOLD_PATH: String = "res://assets/fonts/dejavu_sans_bold.ttf"
 const PALETTES_KEY: String = "palettes"
 const DEFAULT_PALETTE: String = "default"
 
@@ -63,6 +66,8 @@ static var _regular: FontVariation
 static var _bold: FontVariation
 static var _title: FontVariation
 static var _header: FontVariation
+static var _clean: FontVariation
+static var _clean_bold: FontVariation
 
 
 ## Builds the theme into the project theme once (cheap after that). Every screen calls it in _ready.
@@ -110,6 +115,24 @@ static func font(bold: bool = false) -> Font:
 static func title_font() -> Font:
 	ensure()
 	return _title
+
+
+## The clean sans (bold or not) for the hub: DejaVu Sans squeezed to data/ui.json
+## font.clean_condense of its width, with font.clean_letter_spacing_px between letters.
+static func clean_font(bold: bool = false) -> Font:
+	if _clean == null:
+		_clean = _make_clean(FONT_CLEAN_PATH)
+		_clean_bold = _make_clean(FONT_CLEAN_BOLD_PATH)
+	return _clean_bold if bold else _clean
+
+
+static func _make_clean(path: String) -> FontVariation:
+	var out := FontVariation.new()
+	out.base_font = load(path) as FontFile
+	out.fallbacks = [ThemeDB.fallback_font] as Array[Font]
+	out.variation_transform = Transform2D(Vector2(num("font.clean_condense"), 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
+	out.spacing_glyph = Data.integer(UI_FILE, "font.clean_letter_spacing_px")
+	return out
 
 
 ## A Label with `text` in theme variation `variation` (one of the constants above).

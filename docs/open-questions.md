@@ -344,4 +344,6 @@ date and reason.
 - [ ] **Confirm threshold.** Is 50 data the right point for press-twice?
 - [ ] **Slime models.** Keep the placeholder puddles and drips, or make a Meshy slime set?
 - [ ] **Logo drip.** The plan allowed one drip on the hub logo; none is drawn now.
+- [ ] **Clean font.** The hub uses DejaVu Sans (permissive, a little wider than the mockup's face). Keep it, or pick a narrower MIT / CC0 face?
+- [ ] **Mockup words.** The mockup shows ENTER on START RUN, ROTATE for A / D and the detail title STATION COMMS RELAY. The hub shows the real keys and the row names. Should rooms get longer display titles?
 

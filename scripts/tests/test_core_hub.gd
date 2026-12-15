@@ -76,8 +76,9 @@ func _check_rooms_perks_logs() -> void:
 		"the dock raises the heat for the next run")
 	check(_hub.select_heat(-1) == HeatRules.NO_HEAT, "and lowers it again")
 	var frames: Array[Node] = _all_children(_hub).filter(func(n: Node) -> bool: return n is UiTerminalPanel or n is UiGrungeFrame)
-	check(frames.size() == 3 and frames.all(func(n: Node) -> bool: return n is UiTerminalPanel),
-		"the hub has 3 frames, all the one terminal style (%d)" % frames.size())
+	# Brian's reference (2026-12-15): one terminal panel holds the tabs, list, heat and START RUN.
+	check(frames.size() == 1 and frames.all(func(n: Node) -> bool: return n is UiTerminalPanel),
+		"the hub has one framed panel, the terminal (%d)" % frames.size())
 	_hub.select_tab(HubScreen.Tab.BASE)
 	check(rooms.has("workshop") and rooms.has("med_bay") and rooms.has("comms"), "the rooms are the workshop, med bay and comms")
 	var locked: PackedStringArray = HubRules.locked_mods(meta)
@@ -166,22 +167,22 @@ func _check_input_and_feedback() -> void:
 	_hub.select_tab(HubScreen.Tab.BASE)
 
 	# Hints: keys, then pad buttons after a pad press; the activate word follows the tab.
-	var hints := _hub.find_child("Hints", true, false) as Label
+	check(_hub.find_child("Hints", true, false) is HBoxContainer, "the hint strip is on screen")
 	_hub.set_pad_glyphs(false)
-	check(hints.text.contains(Data.text("hub", "ui.hints.keys.tabs")) and hints.text.contains("build"),
-		"the hints show keys and BASE's verb (%s)" % hints.text)
+	check(_hub.hints_text().contains(Data.text("hub", "ui.hints.keys.tabs")) and _hub.hints_text().contains("build"),
+		"the hints show keys and BASE's verb (%s)" % _hub.hints_text())
 	var pad_press := InputEventJoypadButton.new()
 	pad_press.button_index = JOY_BUTTON_A
 	pad_press.pressed = true
 	_hub._input(pad_press)
-	check(_hub.pad_glyphs and hints.text.contains(Data.text("hub", "ui.hints.pad.tabs")), "after a pad press they show pad buttons (%s)" % hints.text)
+	check(_hub.pad_glyphs and _hub.hints_text().contains(Data.text("hub", "ui.hints.pad.tabs")), "after a pad press they show pad buttons (%s)" % _hub.hints_text())
 	_hub.select_tab(HubScreen.Tab.LOGS)
-	check(hints.text.contains("read"), "LOGS's verb is read")
+	check(_hub.hints_text().contains("read"), "LOGS's verb is read")
 	var key_press := InputEventKey.new()
 	key_press.keycode = KEY_W
 	key_press.pressed = true
 	_hub._input(key_press)
-	check(not _hub.pad_glyphs and hints.text.contains(Data.text("hub", "ui.hints.keys.tabs")), "a key press brings the keys back")
+	check(not _hub.pad_glyphs and _hub.hints_text().contains(Data.text("hub", "ui.hints.keys.tabs")), "a key press brings the keys back")
 
 	# Colour roles: a cost you can afford is amber, one you can't is red, owned is dim.
 	_hub.select_tab(HubScreen.Tab.UPGRADES)

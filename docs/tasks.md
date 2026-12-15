@@ -500,6 +500,7 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Phase 2: one terminal panel (`UiTerminalPanel`), 4 tabs BASE / UPGRADES / LOCKER / LOGS, START RUN dock with heat (`test_core_hub`, `test_shop_hub`)
 - [x] Phase 3: mouse (hover, click, wheel), pad glyphs in the hint strip, row colour roles, NEW dots on tabs, press twice to spend 50+ data, try-on in LOCKER (`test_core_hub`)
 - [x] Phase 4: panels flicker on, LOCKER eases the camera toward the pod, slime puddles and wall drips in the 3D lab (`LabSlime`, `data/lab.json slime`; `test_core_hub`)
+- [x] V2 look from Brian's reference mockup: clean sans, stat chips with icons, row cards with icons, tab brackets, heat meter, START RUN key badge, key-cap hints; XENO logo kept as phase 4 (`test_core_hub`, `test_ui_grunge`)
 - [ ] Hover and select sounds for the hub (no UI sounds exist yet; see open questions)
 - [ ] Selection bar that slides between rows (left out of phase 4)
 - [ ] Swap the slime placeholder meshes for Meshy puddle and drip models if Brian wants them

@@ -6,6 +6,9 @@ extends Control
 
 ## A data/ui.json colour key.
 @export var color_key: String = "border_bright"
+## Arm length and line width in pixels; 0 takes data/ui.json panel.bracket_px / bracket_width_px.
+@export var arm_px: float = 0.0
+@export var width_px: float = 0.0
 
 
 func _ready() -> void:
@@ -33,8 +36,8 @@ func _frame() -> Rect2:
 
 
 func _draw() -> void:
-	var arm: float = UiTheme.num("panel.bracket_px")
-	var width: float = UiTheme.num("panel.bracket_width_px")
+	var arm: float = arm_px if arm_px > 0.0 else UiTheme.num("panel.bracket_px")
+	var width: float = width_px if width_px > 0.0 else UiTheme.num("panel.bracket_width_px")
 	var tint: Color = UiTheme.color(color_key)
 	var r: Rect2 = _frame()
 	var corners: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
