@@ -3,12 +3,15 @@ extends Node3D
 ## The player's visible body: puts a CharacterRig for the player's character under its aim Pivot,
 ## hides the old stand-in capsule and gun box, and plays the rig's animations from what the player
 ## does (Gun signals, pulses, floors, death). The tracer starts at the model's muzzle; the shot itself
-## still starts at the Gun node, so aiming and hits are unchanged. A small lamp (render layer 1 only)
-## lights the model, since the world has no ambient light.
+## still starts at the Gun node, so aiming and hits are unchanged. A small lamp lights the model,
+## since the world has no ambient light. The model's meshes are also on render layer 3 ("avatar")
+## and the lamp lights that layer only, so it never lights the lit copies of monsters and props:
+## near the player that is the close light's job (PlayerLight, data/fx.json lit.player).
 ## Sits at Player/Pivot/Avatar. Tuning: data/models.json.
 
 const DATA_FILE: String = "models"
 const SEEN_LAYER: int = 1
+const AVATAR_LAYER: int = 1 << 2
 const SKIN_KEY: String = "skin"
 const STAND_IN_NODES: PackedStringArray = ["Body", "Gun"]
 
@@ -43,6 +46,7 @@ func _build() -> void:
 	rig.build(_rig_id(_player.character_id), _gun.weapon_id, mount)
 	_build_lamp()
 	_wear_look()
+	_tag_avatar_layer()
 	if _gun != null:
 		_gun.tracer_origin = rig.muzzle
 		_gun.shot_fired.connect(func(_from: Vector3, _to: Vector3, _hit: bool) -> void: rig.play_fire())
@@ -73,7 +77,7 @@ func _build_lamp() -> void:
 	lamp.light_energy = Data.num(DATA_FILE, "light_energy")
 	lamp.omni_range = Data.num(DATA_FILE, "light_range_m")
 	lamp.light_color = Data.color(DATA_FILE, "light_color")
-	lamp.light_cull_mask = SEEN_LAYER
+	lamp.light_cull_mask = AVATAR_LAYER
 	lamp.shadow_enabled = false
 	lamp.position = CharacterRig._vec(Data.floats(DATA_FILE, "light_offset_m"))
 	add_child(lamp)
@@ -82,6 +86,7 @@ func _build_lamp() -> void:
 func _on_weapon_changed(id: String) -> void:
 	rig.set_weapon(id)
 	_wear_look()
+	_tag_avatar_layer()
 	_gun.tracer_origin = rig.muzzle
 
 
@@ -96,3 +101,10 @@ func _on_floor_entered(_floor_id: String) -> void:
 
 func _on_player_died(_position: Vector3) -> void:
 	rig.play_death()
+
+
+## Puts the model's seen meshes on the avatar layer too (stand-ins on the unseen layer stay as they are).
+func _tag_avatar_layer() -> void:
+	for mi: MeshInstance3D in rig.meshes():
+		if mi.layers & SEEN_LAYER:
+			mi.layers = SEEN_LAYER | AVATAR_LAYER

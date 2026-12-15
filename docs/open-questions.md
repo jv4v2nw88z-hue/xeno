@@ -228,3 +228,17 @@ date and reason.
       other than corridors and safe rooms get profiles (large halls, stairs)?
 - [ ] **Death cam numbers.** Placeholders: 0.25 speed for 1.2 s, push in to 0.75, half way to the
       killer. Long enough to see the monster in the player's light, or does it delay the summary too much?
+
+## Cel-shaded lit layer and close light (Dec 15, 2026)
+
+- [ ] **Does the close light give the player away?** Now it makes no noise and enemies don't see it. Should
+      it count as a small light for enemy hearing or sight, or draw some enemies (moths to a flame)?
+- [ ] **Is the close light tied to the battery?** Now it is always on. It could drain battery, dim as the
+      battery runs low, or be switched off to hide.
+- [ ] **Close light size.** Placeholder 2.4 m reach, 1.2 m high, flicker 0.22, a dip about once in 8 s.
+- [ ] **Toon bands and outline width.** Placeholder 3 bands, 0.035 m ink on lit copies, 0.02 m on rigs.
+      Two bands would be closer to the reference key art.
+- [ ] **Outlines on walls?** Off now to keep rooms calm.
+- [ ] **Flare-lit rooms are a bit darker** now that the avatar lamp no longer adds to them. Raise flare
+      energy, or is the darker look right?
+- [ ] **Hand-painted model textures and slime drips** as in the reference image, or keep flat colours?

@@ -5,6 +5,7 @@ extends Node
 ##   - LitLayer: lit moments (flares, Floodlight, safe room, gunfire) that show the real room.
 ##   - WaveFronts: a glowing ring at each scan's wave front.
 ##   - CombatFx: muzzle flashes, hit sparks, death bursts and death imprints.
+##   - PlayerLight: the small flickering light around the player (data/fx.json lit.player).
 ## It also sets glow and fog on the floor's environment from data/fx.json "environment" (again on
 ## each floor_entered, in case the new floor brings its own). data/fx.json "enabled" off: nothing.
 ## Added by the first PointCloud in a scene; it changes no gameplay.
@@ -17,6 +18,7 @@ var post: PostFx
 var lit: LitLayer
 var waves: WaveFronts
 var combat: CombatFx
+var player_light: PlayerLight
 ## Environments set up so far (tests).
 var environments_applied: int = 0
 
@@ -40,6 +42,10 @@ func _ready() -> void:
 	combat.lit_layer = lit
 	combat.wave_fronts = waves
 	add_child(combat)
+	player_light = PlayerLight.new()
+	player_light.name = "PlayerLight"
+	player_light.lit_layer = lit
+	add_child(player_light)
 	Events.floor_entered.connect(_on_floor_entered)
 	apply_environment.call_deferred()
 

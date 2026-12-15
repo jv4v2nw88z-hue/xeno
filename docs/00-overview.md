@@ -20,6 +20,10 @@ this is what they set.
   rifle, diamond-plate floors, barrels and crates. This is what the world looks like when it is lit,
   briefly, by a flare, muzzle flash or a lit safe room.
 
+Since Dec 15, 2026 everything that is lit is drawn **cel-shaded** (banded light, ink outlines, a hard
+green rim, grungy hand-drawn paint), after Brian's illustrated hub key art; the lidar point cloud in the
+dark is unchanged. See [08-art-audio.md](08-art-audio.md), "Cel-shaded lit layer".
+
 ## Design pillars
 
 1. **You only see what you scan.** Dark is the default. The lidar is your eyes, your weapon and your biggest risk.
@@ -38,7 +42,7 @@ this is what they set.
 | [05-enemies-director.md](05-enemies-director.md) | Enemies, the AI director, horror tools |
 | [06-progression.md](06-progression.md) | In-run build and between-run meta progression |
 | [07-story-world.md](07-story-world.md) | Kestrel Station, the four acts, endings |
-| [08-art-audio.md](08-art-audio.md) | Sensor layer, lit layer, audio |
+| [08-art-audio.md](08-art-audio.md) | Sensor layer, cel-shaded lit layer, the player's close light, audio |
 | [09-tech.md](09-tech.md) | Engine choice, lidar rendering, performance target |
 | [10-roadmap.md](10-roadmap.md) | The five phases and their gates |
 | [11-asset-pipeline.md](11-asset-pipeline.md) | Asset sources, Blender, export rules |
