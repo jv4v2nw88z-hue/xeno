@@ -5,7 +5,8 @@ extends SceneTree
 ##   godot --path . -s res://tools/godot/rifle_shots.gd -- <out_dir> [fire=1] [clip=Title_Idle]
 ## Writes <out_dir>/rifle_<view>.png for front, side, left, three_quarter, back and top (the steep
 ## game camera), plus the same set with _fire after one shot when fire=1. clip= plays that clip as
-## his idle (CharacterRig.stand_clip), as the title stage does.
+## his idle (CharacterRig.stand_clip), as the title stage does. neutral=1 turns off the scene's own
+## lights (the warm player light) so the colours read true under one white light.
 
 const SCENE: String = "res://scenes/tests/test_model_skinned.tscn"
 const WINDOW_SIZE := Vector2i(960, 960)
@@ -32,17 +33,17 @@ const VIEWS: Dictionary = {
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if args.is_empty():
-		push_error("usage: -- <out_dir> [fire=1]")
+		push_error("usage: -- <out_dir> [fire=1] [clip=<name>] [neutral=1]")
 		quit(2)
 		return
 	var clip: String = ""
 	for arg: String in args:
 		if arg.begins_with("clip="):
 			clip = arg.trim_prefix("clip=")
-	_run(args[0], args.has("fire=1"), clip)
+	_run(args[0], args.has("fire=1"), clip, args.has("neutral=1"))
 
 
-func _run(out_dir: String, fire: bool, clip: String) -> void:
+func _run(out_dir: String, fire: bool, clip: String, neutral: bool = false) -> void:
 	DisplayServer.window_set_size(WINDOW_SIZE)
 	root.size = WINDOW_SIZE
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -72,6 +73,9 @@ func _run(out_dir: String, fire: bool, clip: String) -> void:
 		rig.call("_play", "idle", 0.0)
 		for i: int in SETTLE_FRAMES:
 			await process_frame
+	if neutral:
+		for node: Node in scene.find_children("*", "Light3D", true, false):
+			(node as Light3D).visible = false
 	var light := DirectionalLight3D.new()
 	light.light_energy = LIGHT_ENERGY
 	light.light_cull_mask = CULL_MASK

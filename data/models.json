@@ -93,7 +93,7 @@
       "model": "res://assets/models/characters/char_warden_7.tscn",
       "use_skinned": true,
       "skinned": {
-        "_doc": "The Meshy AI model (agent/meshy-warden), used while use_skinned is true; false brings back the rigid model above. Clips from the model's own AnimationPlayer play idle/walk/run (picked by the smoothed ground speed, sped up to it); SkinnedPose turns the torso (torso_twist_deg) and reaches the arms to the weapon's grips. outfit_primary: the materials an outfit tints, mixed over the texture by outfit_tint_mix; metallic and roughness are set on them (the world has no reflections, so the texture's full metal reads black). The rifle stance (agent/warden-grip): mount_raise_m and grip_forward_m replace the character's and the weapon's (the right hand's grip that far ahead of the gun line, raised that far; the muzzle stays over the gun line). Where the held weapon gives grip_<side>_knuckles / grip_<side>_palm, each hand bone is turned to them and the arm reaches so the palm, grip_radius_m off the grip's centre, closes on it; palm_roll_deg turns the palm axis found from the rest pose (palms facing the thighs). elbow_pole replaces the character's: the elbows tucked in (Dec 15, the grey M16), so his bulky right forearm stays clear of the rifle's stock.",
+        "_doc": "The Meshy AI model (agent/meshy-warden), used while use_skinned is true; false brings back the rigid model above. Clips from the model's own AnimationPlayer play idle/walk/run (picked by the smoothed ground speed, sped up to it); SkinnedPose turns the torso (torso_twist_deg) and reaches the arms to the weapon's grips. outfit_primary: the materials an outfit tints, mixed over the texture by outfit_tint_mix; metallic and roughness are set on them (the world has no reflections, so the texture's full metal reads black). The rifle stance (agent/warden-grip): mount_raise_m and grip_forward_m replace the character's and the weapon's (the right hand's grip that far ahead of the gun line, raised that far; the muzzle stays over the gun line). Where the held weapon gives grip_<side>_knuckles / grip_<side>_palm, each hand bone is turned to them and the arm reaches so the palm, grip_radius_m off the grip's centre, closes on it; palm_roll_deg turns the palm axis found from the rest pose (palms facing the thighs). elbow_pole replaces the character's (right elbow out and down, so his bulky right forearm stays clear of the stock); elbow_pole_l is the left one (zero or missing: the right one mirrored). stock_from_shoulder_m: a shouldered hold (docs/weapon-hold.md): where the held weapon's Butt marker sits from his right shoulder joint, rig space, every frame of every clip, so the stock rides his shoulder and the rifle never goes through him; without it, or for a weapon without a Butt marker, the muzzle sits over the gun line as before. Tuned with tools/godot/hold_check.gd to zero touching points in idle, walk, run and Title_Idle.",
         "model": "res://assets/models/characters/char_warden_7_meshy.glb",
         "height_m": 2.0,
         "yaw_deg": 180,
@@ -133,9 +133,19 @@
           "hand_R": "mixamorig_RightHand"
         },
         "elbow_pole": [
+          0.6,
           -1.0,
-          -0.5,
+          0.3
+        ],
+        "elbow_pole_l": [
+          -0.3,
+          -1.0,
           0.0
+        ],
+        "stock_from_shoulder_m": [
+          0.18,
+          0.07,
+          -0.12
         ],
         "mount_raise_m": 0.28,
         "grip_forward_m": 0.15,
@@ -223,38 +233,38 @@
   "weapons": {
     "assault_rifle": {
       "model": "res://assets/models/weapons/wpn_assault_rifle.tscn",
-      "_doc": "WARDEN-7's rifle (Brian, Dec 15, 2026: one fixed rifle, cel-shaded, grey M16 colouring): an M16A2-style rifle about 1.0 m long built from code (tools/blender/build_character_models.py build_assault_rifle, three flat greys m16_grey / m16_grey_dark / m16_black, no texture), so the game's cel shading draws it. The Meshy rifle below is off (use_meshy false). grip_<side>_knuckles / grip_<side>_palm: how a skinned character's hands hold it (weapon space, as for the Meshy rifle).",
-      "use_meshy": false,
+      "_doc": "WARDEN-7's rifle (Brian, Dec 15, 2026: one fixed rifle, cel-shaded, grey M16 colouring): an M16A2-style rifle about 1.0 m long built from code (tools/blender/build_character_models.py build_assault_rifle, three flat greys m16_grey / m16_grey_dark / m16_black, no texture), so the game's cel shading draws it. Since Dec 15 the Meshy rifle below is used (use_meshy true); this one is the fallback and lends it the muzzle flash and spare magazine. grip_<side>_knuckles / grip_<side>_palm: how a skinned character's hands hold it (weapon space, as for the Meshy rifle).",
+      "use_meshy": true,
       "meshy": {
-        "_doc": "The user's Meshy AI rifle (agent/meshy-warden), used while use_meshy is true; false brings back the rigid model above, which also lends its muzzle flash and the spare magazine the reload slides in. The mesh is turned yaw_deg so its barrel (-X in the file) points -Z and scaled to length_m; markers are in weapon space, metres. skin_primary: the materials a weapon skin tints, mixed over the texture by skin_tint_mix. grip_r_knuckles / grip_r_palm, grip_l_knuckles / grip_l_palm: how a skinned character's hands hold it (weapon space: the way the knuckles point and the palm faces; the right hand round the pistol grip, palm to the left, the left under the handguard, palm up).",
-        "model": "res://assets/models/weapons/wpn_assault_rifle_meshy.glb",
+        "_doc": "The Meshy AI M16 (Brian's PC session, agent/meshy-m16; docs/weapon-hold.md says how to fit a new file), used while use_meshy is true; false brings back the rigid model above, which also lends its muzzle flash and the spare magazine the reload slides in. The mesh is turned yaw_deg so its barrel (+X in the file) points -Z and scaled to length_m; markers are in weapon space, metres: muzzle_m, grip_r_m (pistol grip), grip_l_m (under the handguard), mag_m, butt_m (middle of the butt plate, which sits in his shoulder). Its materials are copied and renamed <weapon id>_<name> (a Meshy file's are all Material_0, like the character's). metallic 0: the colour is the texture's grey. skin_primary: the materials a weapon skin tints, mixed over the texture by skin_tint_mix. grip_r_knuckles / grip_r_palm, grip_l_knuckles / grip_l_palm: how a skinned character's hands hold it (weapon space: the way the knuckles point and the palm faces; the right hand round the pistol grip, palm to the left, the left under the handguard, palm up).",
+        "model": "res://assets/models/weapons/wpn_m16_meshy.glb",
         "length_m": 1.0,
-        "yaw_deg": -90,
+        "yaw_deg": 90,
         "muzzle_m": [
           0.0,
-          0.064,
+          0.074,
           -0.5
         ],
         "grip_r_m": [
           0.0,
-          -0.063,
-          0.226
+          -0.055,
+          0.205
         ],
         "grip_l_m": [
           0.0,
-          0.03,
-          -0.15
+          0.07,
+          -0.2
         ],
         "mag_m": [
           0.0,
-          -0.08,
-          0.026
+          -0.03,
+          -0.02
         ],
         "mag_hidden_at_rest": true,
-        "metallic": 0.35,
-        "roughness": 0.6,
+        "metallic": 0.0,
+        "roughness": 0.9,
         "skin_primary": [
-          "material_0"
+          "assault_rifle_Material_0"
         ],
         "skin_tint_mix": 0.45,
         "grip_r_knuckles": [
@@ -276,6 +286,11 @@
           0.25,
           1.0,
           0.0
+        ],
+        "butt_m": [
+          0.0,
+          0.02,
+          0.495
         ]
       },
       "kick_back_m": 0.05,
@@ -421,8 +436,16 @@
       "ability_survey_beacon": "Beacon_Drop",
       "ability_scream": "Scream"
     },
-    "loop": ["strafe_left", "strafe_right", "walk_back", "stairs_down"],
-    "arms_free": ["ability_survey_beacon", "ability_scream"],
+    "loop": [
+      "strafe_left",
+      "strafe_right",
+      "walk_back",
+      "stairs_down"
+    ],
+    "arms_free": [
+      "ability_survey_beacon",
+      "ability_scream"
+    ],
     "side_ratio": 0.6,
     "back_ratio": 0.6,
     "hit_blend_s": 0.05,

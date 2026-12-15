@@ -517,6 +517,7 @@ def build_assault_rifle() -> None:
 	marker("Muzzle", body, (0, 0.735, bore))
 	marker("GripR", body, (0, -0.012, -0.055))
 	marker("GripL", body, (0, 0.3, bore - 0.03))
+	marker("Butt", body, (0, -0.385, 0.0))  # middle of the butt plate: it sits in his shoulder
 	_flash(body, 0.735, bore, 1.0)
 
 

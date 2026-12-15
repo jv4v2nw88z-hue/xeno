@@ -149,7 +149,9 @@ with `meshy_check.gd`.
    default to the category's budget.
 3. Turning it to face -Z and the muzzle and grip markers are set in data, not in the file:
    `data/models.json weapons.<id>.meshy` (`yaw_deg`, `length_m`, `muzzle_m`, `grip_r_m`, `grip_l_m`,
-   `mag_m`). Hand that part to a Claude Code agent (see below).
+   `mag_m`, `butt_m`, `skin_primary` as `<id>_Material_0`). The stock rides his shoulder from
+   `butt_m`; [weapon-hold.md](weapon-hold.md) has the steps and the clipping check. Hand that part to
+   a Claude Code agent (see below).
 
 ## Making a prop or enemy
 

@@ -22,6 +22,8 @@ var rig: CharacterRig
 var twist: float = 0.0
 ## Elbow pole in rig space (out, down and back for the right arm; mirrored for the left).
 var pole: Vector3 = Vector3(0.6, -1.0, 0.4)
+## The left elbow's own pole in rig space; zero: the right one mirrored.
+var pole_l: Vector3 = Vector3.ZERO
 ## From the wrist (hand bone) to the palm, along the forearm, in metres.
 var palm_m: float = 0.0
 var shoulder_reach_m: float = 0.0
@@ -119,6 +121,14 @@ func _posed_palm(side: String) -> Vector3:
 	return wrist + (along.normalized() * palm_m if along.length_squared() > MIN_LENGTH_SQ else Vector3.ZERO)
 
 
+## His right shoulder joint (the right upper arm's root) as posed now, in rig space.
+func shoulder_position() -> Vector3:
+	var ids: Array = arm_bones.get("R", []) as Array
+	if rig == null or ids.size() < 3 or int(ids[0]) < 0:
+		return Vector3.ZERO
+	return rig.global_transform.affine_inverse() * bone_position(int(ids[0]))
+
+
 func bone_position(bone: int) -> Vector3:
 	var sk: Skeleton3D = get_skeleton()
 	if sk == null or bone < 0:
@@ -140,6 +150,9 @@ func _process_modification_with_delta(_delta: float) -> void:
 		sk.set_bone_global_pose(twist_bone, Transform3D(Basis(Vector3.UP, -twist) * spine.basis, spine.origin))
 		var head: Transform3D = sk.get_bone_global_pose(head_bone)
 		sk.set_bone_global_pose(head_bone, Transform3D(Basis(Vector3.UP, twist) * head.basis, head.origin))
+	# A shouldered rifle rides his right shoulder as the clip and the twist left it.
+	if rig.shouldered:
+		rig.shoulder_weapon(shoulder_position())
 	var right: Variant = rig.right_hand_target()
 	_turned["R"] = false
 	if right != null:
@@ -203,7 +216,7 @@ func _solve_arm(sk: Skeleton3D, side: String, target: Vector3, dirs: PackedVecto
 	var n: Vector3 = to.normalized()
 	var pole_local: Vector3 = pole
 	if side == "L":
-		pole_local.x = -pole_local.x
+		pole_local = pole_l if pole_l != Vector3.ZERO else Vector3(-pole.x, pole.y, pole.z)
 	var p: Vector3 = (to_skel.basis * (rig.global_basis * pole_local)).normalized()
 	var b: Vector3 = p - n * p.dot(n)
 	if b.length_squared() < MIN_LENGTH_SQ:

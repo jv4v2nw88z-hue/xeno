@@ -378,6 +378,9 @@ Contracts: `docs/contracts.md`.
 - [x] `test_model_skinned`: rifle length, muzzle, grey cel materials, default skin stays grey, stock clear of his arms in idle, walk and run
 - [x] `tools/godot/rifle_shots.gd`: renders him with the rifle from six sides (xvfb-run, opengl3); shots in the project files folder `xeno-rifle/`
 - [ ] Meshy "Armed" models and clips bake in their own small gun: don't use them; the game draws its own rifle
+- [x] Meshy M16 swapped in through data (`wpn_m16_meshy.glb`, markers incl. `butt_m`); the rifle's materials are renamed so his outfit tint no longer paints it gold
+- [x] Shouldered hold: stock at his right shoulder (`skinned.stock_from_shoulder_m`), own left-elbow hint; zero touching points in idle, walk, run and `Title_Idle` (`HoldClearance` mesh test, `tools/godot/hold_check.gd`); rules and numbers in `docs/weapon-hold.md`
+- [ ] Brian: look at the hold in a real run and in the title on his PC
 
 ## Meshy AI workflow (2026-12-15, agent/meshy-setup)
 
