@@ -68,8 +68,7 @@ date and reason.
 - [ ] **Disguised Mimic.** It can't be shot and is immune to the EMP until it moves (it is not in group
       `enemy`). Fits "trust the map", or unfair?
 - [x] **Raised floors.** The kit has a ramp, but the pulse assumes flat floors; raised floors need a lidar check.
-      Done 2026-12-15 (agent/levels-camera): rays climb tilted floors; see `decisions.md`. Still open: should rays drop
-      back down when the player walks off a ledge mid-pulse?
+      Done 2026-12-15 (agent/levels-camera): rays climb tilted floors; see `decisions.md`. Rays now drop back down off a ledge too.
 - [ ] **Objective risk.** Restoring power is a 2 s hold that makes a 30 m noise (placeholders).
 
 ## Found with Ines Varga's kit and Pump halls floors 2 and 3

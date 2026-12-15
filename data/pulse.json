@@ -1,6 +1,6 @@
 {
   "_doc": "Pulse tuning. The first nine keys are the design's starting values (docs/03-lidar-system.md). The rest are prototype engineering knobs for the raycast ring and the passive sweep; see docs/decisions.md.",
-  "_placeholder": ["ghost_lifetime_s", "focus_beam.cone_deg", "focus_beam.range_m", "focus_beam.rays_per_frame", "focus_beam.battery_per_s_pct", "focus_beam.min_battery_pct", "focus_beam.dot_lifetime_s", "focus_beam.enemy_dot_lifetime_s", "focus_beam.identify_linger_s", "focus_beam.noise_radius_m", "battery_regen_enabled", "battery_regen_cap_pct", "ricochet_rays_per_frame", "ground_normal_min_y", "ground_max_climbs", "ground_probe_m"],
+  "_placeholder": ["ghost_lifetime_s", "focus_beam.cone_deg", "focus_beam.range_m", "focus_beam.rays_per_frame", "focus_beam.battery_per_s_pct", "focus_beam.min_battery_pct", "focus_beam.dot_lifetime_s", "focus_beam.enemy_dot_lifetime_s", "focus_beam.identify_linger_s", "focus_beam.noise_radius_m", "battery_regen_enabled", "battery_regen_cap_pct", "ricochet_rays_per_frame", "ground_normal_min_y", "ground_max_climbs", "ground_probe_m", "ground_drop_step_m", "ground_drop_min_m", "ground_drop_probe_m"],
   "range_m": 30.0,
   "wave_speed_mps": 25.0,
   "cooldown_s": 3.0,
@@ -29,11 +29,14 @@
   "tag_max_points": 384,
   "tag_outline_points": 160,
 
-  "_ground_doc": "Raised floors (ramps, ledges). A pulse ray that meets ground rising under it (a surface whose normal.y >= ground_normal_min_y: a ramp, not a wall) paints a dot there and climbs: it carries on from that spot at its own height above the new ground, up to ground_max_climbs times a ray. At pulse start the ray heights are measured from the ground found within ground_probe_m below the emitter (else from the emitter). All three are placeholders.",
+  "_ground_doc": "Raised floors (ramps, ledges). A pulse ray that meets ground rising under it (a surface whose normal.y >= ground_normal_min_y: a ramp, not a wall) paints a dot there and climbs: it carries on from that spot at its own height above the new ground, up to ground_max_climbs times a ray. At pulse start the ray heights are measured from the ground found within ground_probe_m below the emitter (else from the emitter). All ground_* numbers are placeholders. A ray over raised ground (group raised_ground: a ramp, a ledge) looks down every ground_drop_step_m and drops to ground at least ground_drop_min_m lower (within ground_drop_probe_m below its ground). The passive sweep and the focus beam follow the same rules (scripts/lidar/ground_ray.gd).",
   "ground_follow": true,
   "ground_normal_min_y": 0.7,
   "ground_max_climbs": 6,
   "ground_probe_m": 0.3,
+  "ground_drop_step_m": 1.0,
+  "ground_drop_min_m": 0.15,
+  "ground_drop_probe_m": 1.5,
 
   "passive_sweep_period_s": 2.5,
   "passive_sweep_rays_per_rev": 240,

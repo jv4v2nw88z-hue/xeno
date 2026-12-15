@@ -26,9 +26,9 @@ import random
 import sys
 import zlib
 
-from gen_common import (Scene, black_box, box_shape, compose, f, mat_vec, mesh_props, rot_y, snap, v2i, v3, xform,
+from gen_common import (GRID_MATERIAL, Scene, black_box, box_shape, compose, f, mat_vec, mesh_props, rot_y, snap, v2, v2i, v3, xform,
                         yaw_xform)
-from gen_kit import (CELL_M, DOOR_CELLS, STAIRS_RISE_M, WALL_T, add_rock, piece_path, rock, rock_against)
+from gen_kit import (RAISED_GROUP, CELL_M, DOOR_CELLS, STAIRS_RISE_M, WALL_T, add_rock, piece_path, rock, rock_against)
 
 ROOM_DIR = "scenes/levels/rooms"
 ROOM_SCRIPT = "res://scripts/levels/room_module.gd"
@@ -155,6 +155,9 @@ STAIRS_KINDS = ("stairs_down", "stairs_up")
 CAVE_FROM = {"cave_small": "small", "cave_medium": "medium", "cave_large": "large",
              "cave_corridor": "corridor", "cave_junction": "junction"}
 CAVE_SEAL_PIECE = "rock_wall"
+CAVE_DOOR_PIECE = "rock_doorway"
+# The ledge top carries its own floor grid this far above it (the floor's grid stays at y 0).
+LEDGE_GRID_LIFT_M = 0.01
 # Spots the cavern floors (tools/gen_acts_2_4.py) put enemies at, room-local: rocks keep clear of
 # them as of spawns. gen_acts_2_4.py checks that every enemy it places in a cave room is listed.
 CAVE_KEEP = {"cave_small": [(1.5, 1.5)], "cave_medium": [(3.4, -4.5), (-4.0, -2.0)],
@@ -295,7 +298,7 @@ def build_room(kind, spec):
         s.node(name, "Marker3D", "%s/Sockets" % NAV_REGION, [("transform", yaw_xform(side_point(size_m, side, offset), SIDE_YAW[side]))],
                groups=["door_socket"])
         s.node("Doorway", parent="%s/Sockets/%s" % (NAV_REGION, name),
-               instance=s.ext("PackedScene", piece_path("wall_doorway")))
+               instance=s.ext("PackedScene", piece_path(CAVE_DOOR_PIECE if spec.get("cave") else "wall_doorway")))
 
     for node, key, group in (("EnemySpawns", "enemy", "enemy_spawn"), ("PickupSpawns", "pickup", "pickup_spawn")):
         s.node(node, "Node3D", ".")
@@ -342,8 +345,8 @@ def build_cave(s, kind, spec, size_m, door_span, put):
     hx, hz = size_m[0] / 2, size_m[1] / 2
     face = WALL_T / 2
 
-    def body(name):
-        s.node(name, "StaticBody3D", NAV_REGION, [("collision_mask", "0")])
+    def body(name, groups=()):
+        s.node(name, "StaticBody3D", NAV_REGION, [("collision_mask", "0")], groups=groups)
         return "%s/%s" % (NAV_REGION, name)
 
     def clear_of_keep(pos, reach):
@@ -411,11 +414,14 @@ def build_cave(s, kind, spec, size_m, door_span, put):
     ledge = spec.get("ledge")
     if ledge:
         (cx, cz), (sx, sz), h = ledge["center"], ledge["size"], ledge["height"]
-        path = body("Ledge")
+        path = body("Ledge", [RAISED_GROUP])
         size = (sx, h, sz)
         at = xform((cx, h / 2, cz))
         s.node("Shape0", "CollisionShape3D", path, [("transform", at), ("shape", box_shape(s, size))])
         s.node("Mesh0", "MeshInstance3D", path, mesh_props(black_box(s, size), at))
+        grid = s.sub("PlaneMesh", [("material", s.ext("ShaderMaterial", GRID_MATERIAL)), ("size", v2((sx, sz)))])
+        s.node("LedgeGrid", "MeshInstance3D", NAV_REGION, [("transform", xform((cx, h + LEDGE_GRID_LIFT_M, cz))),
+                                                         ("cast_shadow", "0"), ("mesh", grid)])
         s.node("Ramps", "Node3D", NAV_REGION)
         (rx, rz), ryaw = ledge["ramp"]
         put("Ramps", "Ramp1", "ramp", (rx, 0, rz), ryaw)

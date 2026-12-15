@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="6_kit_crate"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_barrel.tscn" id="7_kit_barrel"]
 [ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="8_sensor_black"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_wall_doorway.tscn" id="9_kit_wall_doorway"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_rock_doorway.tscn" id="9_kit_rock_doorway"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_1"]
 geometry_parsed_geometry_type = 1
@@ -669,22 +669,22 @@ mesh = SubResource("CylinderMesh_3")
 [node name="SocketN" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 
-[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketN" instance=ExtResource("9_kit_wall_doorway")]
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketN" instance=ExtResource("9_kit_rock_doorway")]
 
 [node name="SocketS" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 6)
 
-[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketS" instance=ExtResource("9_kit_wall_doorway")]
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketS" instance=ExtResource("9_kit_rock_doorway")]
 
 [node name="SocketE" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6, 0, 0)
 
-[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketE" instance=ExtResource("9_kit_wall_doorway")]
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketE" instance=ExtResource("9_kit_rock_doorway")]
 
 [node name="SocketW" type="Marker3D" parent="NavigationRegion3D/Sockets" groups=["door_socket"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0, 0)
 
-[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketW" instance=ExtResource("9_kit_wall_doorway")]
+[node name="Doorway" parent="NavigationRegion3D/Sockets/SocketW" instance=ExtResource("9_kit_rock_doorway")]
 
 [node name="EnemySpawns" type="Node3D" parent="."]
 

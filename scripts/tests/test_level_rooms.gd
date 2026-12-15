@@ -43,6 +43,10 @@ const WALL_HALF_M: float = 0.2
 const CAVE_SEALED_KIND: String = "cave_medium"
 const CAVE_PREFIX: String = "cave_"
 const ROCK_WALL_PIECE: String = "rock_wall"
+## Cave rooms open their sockets with the rock doorway, not the station one.
+const ROCK_DOORWAY_PIECE: String = "rock_doorway"
+## The ledge top's own floor grid (the floor's grid stays at y 0).
+const LEDGE_GRID_NODE: NodePath = ^"NavigationRegion3D/LedgeGrid"
 ## How far a cave wall's rocks may stand proud of the wall face (tools/gen_kit.py, with a margin).
 const ROCK_PROUD_MAX_M: float = 0.45
 const LEDGE_KIND: String = "cave_large"
@@ -125,6 +129,12 @@ func _check_caves() -> void:
 			func(n: Node) -> bool: return (n as CollisionShape3D).shape is ConvexPolygonShape3D).size()
 		check(same and rocks > 0 and room.seal_wall_scene != null,
 			"%s: same size, sockets and spawns as %s, %d rocks, seals with rock" % [room.room_kind, twin.room_kind, rocks])
+		var station_doors: int = 0
+		for door: Marker3D in room.get_open_sockets():
+			var doorway: Node = door.get_node_or_null(^"Doorway")
+			if doorway == null or doorway.get_meta(&"kit_piece", "") != ROCK_DOORWAY_PIECE:
+				station_doors += 1
+		check(station_doors == 0, "%s: every open socket has a rock doorway" % room.room_kind)
 	var large: RoomModule = _rooms[KINDS.find(LEDGE_KIND)]
 	var ledge := large.get_node_or_null(LEDGE_NODE) as StaticBody3D
 	check(ledge != null, "%s has a raised ledge" % LEDGE_KIND)
@@ -132,6 +142,10 @@ func _check_caves() -> void:
 		return
 	var shape := ledge.get_child(0) as CollisionShape3D
 	var top: Vector3 = shape.global_position + Vector3.UP * LEDGE_HEIGHT_M * 0.5
+	var grid := large.get_node_or_null(LEDGE_GRID_NODE) as MeshInstance3D
+	check(ledge.is_in_group(GroundRay.RAISED_GROUP) and grid != null and grid.layers == 1
+		and absf(grid.global_position.y - top.y) < TOLERANCE_M,
+		"%s: the ledge is raised ground and its top has a floor grid" % LEDGE_KIND)
 	var map: RID = get_world_3d().navigation_map
 	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, large.global_position, top, true)
 	check(not path.is_empty() and path[path.size() - 1].distance_to(top) < NAV_SNAP_M,

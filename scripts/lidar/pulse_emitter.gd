@@ -62,9 +62,11 @@ extends Node3D
 ## walls on a ledge are still found. A ray climbs in steps of its own height, so the low ray ends a
 ## little under its height above a ledge and the high rays, which pass over a low ramp, keep theirs
 ## measured from the floor below (placeholder, good enough for a 0.5 m ledge). At most ground_max_climbs
-## climbs a ray; ground hits queue no jitter. Jitter rays start where their slot's last climb was,
-## at that slot's height. A ray going down (off a ledge) keeps its height: the lower floor is seen
-## from higher up, which a 0.5 m ledge doesn't hide anything from.
+## climbs a ray; ground hits queue no jitter. Jitter rays start where their slot's last climb or
+## drop was, at that slot's height. A ray over raised ground (group GroundRay.RAISED_GROUP: a ramp,
+## a ledge) looks down every ground_drop_step_m and drops to lower ground it finds (off a ledge,
+## down a ramp); each look counts against the slot budget, and a slot that looks down finishes its
+## segment on the next frame. The checks are GroundRay's, which the sweep and the beam share.
 ## Tuning: data/pulse.json.
 
 signal pulse_started(origin: Vector3)
@@ -103,13 +105,6 @@ const MIN_RAY_HEIGHT_M: float = 0.05
 const BOUNCE_LIFT_M: float = 0.02
 ## Normals or bounce directions shorter than this on the floor plane (squared) don't bounce.
 const BOUNCE_MIN_NORMAL_SQ: float = 0.0001
-## Physics layer 1, world: the only thing a ray climbs over or the ground probe stands on.
-const WORLD_MASK: int = 1 << 0
-## The ground probe starts this far above the emitter, so ground level with its feet is found.
-const GROUND_PROBE_LIFT_M: float = 0.1
-## A level ray can meet a flat top only by grazing its edge (a crate exactly at a ray's height):
-## that is a plain hit, as before. Only a tilted surface (normal.y below this) is rising ground.
-const FLAT_NORMAL_Y: float = 0.999
 ## Floats per queued jitter ray: angle, ray height (world y), floor y, start distance, reach.
 const JITTER_STRIDE: int = 5
 
@@ -159,6 +154,11 @@ var ground_follow: bool = true
 var ground_points: int = 0
 ## Ground height the active (or last) pulse measured its ray heights from.
 var pulse_ground_y: float = 0.0
+## True if the active (or last) pulse started on raised ground (its rays look down).
+var pulse_on_raised: bool = false
+## Looks down (rays cast down from raised ground) and drops to lower ground, active (or last) pulse.
+var ground_looks: int = 0
+var ground_drops: int = 0
 
 var _angle_bins: int
 var _heights: PackedFloat32Array
@@ -171,9 +171,7 @@ var _overlap: float
 var _echo_sectors: int
 var _echo_min_hits: int
 var _echo_delay_mult: float
-var _ground_min_normal_y: float
-var _ground_max_climbs: int
-var _ground_probe: float
+var _ground: GroundRay
 ## The pulse has started but its ground is not found yet (needs the physics step).
 var _ground_pending: bool = false
 var _sector_hits: PackedInt32Array = PackedInt32Array()
@@ -195,6 +193,10 @@ var _slot_ray_y: PackedFloat32Array = PackedFloat32Array()
 var _slot_floor_y: PackedFloat32Array = PackedFloat32Array()
 var _slot_start: PackedFloat32Array = PackedFloat32Array()
 var _slot_climbs: PackedInt32Array = PackedInt32Array()
+## Per slot, this pulse: 1 while the ground under its ray is raised ground (it looks down), and
+## where it looks down next.
+var _slot_raised: PackedByteArray = PackedByteArray()
+var _slot_next_drop: PackedFloat32Array = PackedFloat32Array()
 var _open_slots: int = 0
 var _slot_cursor: int = 0
 ## Pending jitter rays, JITTER_STRIDE floats each (see the constant).
@@ -358,10 +360,8 @@ func _load_tuning() -> void:
 	_echo_sectors = Data.integer(DATA_FILE, "echo_sectors")
 	_echo_min_hits = Data.integer(DATA_FILE, "echo_min_hits")
 	_echo_delay_mult = Data.num(DATA_FILE, "echo_delay_mult")
-	ground_follow = Data.flag(DATA_FILE, "ground_follow")
-	_ground_min_normal_y = Data.num(DATA_FILE, "ground_normal_min_y")
-	_ground_max_climbs = Data.integer(DATA_FILE, "ground_max_climbs")
-	_ground_probe = Data.num(DATA_FILE, "ground_probe_m")
+	_ground = GroundRay.new()
+	ground_follow = _ground.follow
 
 
 func _build_slots() -> void:
@@ -378,6 +378,8 @@ func _build_slots() -> void:
 	_slot_floor_y.resize(slot_count)
 	_slot_start.resize(slot_count)
 	_slot_climbs.resize(slot_count)
+	_slot_raised.resize(slot_count)
+	_slot_next_drop.resize(slot_count)
 	# Interleave: with a budget of a third of the slots, the walk visits bins 0, 3, 6, ... first.
 	var stride: int = maxi(ceili(float(slot_count) / float(maxi(_max_slot_rays, 1))), 1)
 	var slot: int = 0
@@ -411,9 +413,12 @@ func _start_pulse() -> void:
 	_slot_checked.fill(0.0)
 	_slot_start.fill(0.0)
 	_slot_climbs.fill(0)
-	_set_ground(_origin.y)
+	_ground.follow = ground_follow
+	_set_ground(_origin.y, false)
 	_ground_pending = ground_follow
 	ground_points = 0
+	ground_looks = 0
+	ground_drops = 0
 	_open_slots = _slot_checked.size()
 	_slot_cursor = 0
 	_jitter_queue.clear()
@@ -522,16 +527,22 @@ func _advance_slots(space: PhysicsDirectSpaceState3D, budget: int) -> int:
 		cast += 1
 		var dir: Vector3 = _slot_dirs[slot]
 		var base := Vector3(_origin.x, _slot_ray_y[slot], _origin.z)
-		var hit: Dictionary = _cast(space, base + dir * maxf(checked - _overlap, 0.0), base + dir * front_m)
+		# Over raised ground the segment stops where the ray next looks down.
+		var looks_down: bool = _slot_raised[slot] != 0 and _slot_next_drop[slot] < front_m
+		var end: float = _slot_next_drop[slot] if looks_down else front_m
+		var hit: Dictionary = _cast(space, base + dir * maxf(checked - _overlap, 0.0), base + dir * end)
 		if hit.is_empty():
-			if front_m >= pulse_range_m:
+			if looks_down:
+				cast += 1
+				_look_down(space, slot, base + dir * end, end)
+			elif front_m >= pulse_range_m:
 				_close_slot(slot)
 			else:
 				_slot_checked[slot] = front_m
 			continue
 		var hit_pos: Vector3 = hit["position"]
 		var along: float = Vector2(hit_pos.x - _origin.x, hit_pos.z - _origin.z).length()
-		if _is_rising_ground(hit) and _slot_climbs[slot] < _ground_max_climbs:
+		if _slot_climbs[slot] < _ground.max_climbs and _ground.is_rising(hit):
 			_climb(slot, hit, along)
 			continue
 		_close_slot(slot)
@@ -648,21 +659,6 @@ func heat_at(pos: Vector3) -> float:
 	return 1.0 - best / heatmap_radius_m
 
 
-## True if `hit` is ground rising under a ray (a ramp), not a wall: a world surface facing up.
-func _is_rising_ground(hit: Dictionary) -> bool:
-	if not ground_follow:
-		return false
-	var normal: Vector3 = hit["normal"]
-	if normal.y < _ground_min_normal_y or normal.y > FLAT_NORMAL_Y:
-		return false
-	var collider: Object = hit["collider"]
-	if collider is Node:
-		var node := collider as Node
-		if node.is_in_group(ENEMY_GROUP) or node.is_in_group(PICKUP_GROUP) or node.is_in_group(ABSORBER_GROUP):
-			return false
-	return true
-
-
 ## The slot's ray met rising ground (`hit`, `along` metres out): a dot there, and the ray
 ## carries on from that spot at its own height above the new ground.
 func _climb(slot: int, hit: Dictionary, along: float) -> void:
@@ -673,15 +669,37 @@ func _climb(slot: int, hit: Dictionary, along: float) -> void:
 	_slot_climbs[slot] += 1
 	_slot_floor_y[slot] = hit_pos.y
 	_slot_ray_y[slot] = hit_pos.y + _slot_height[slot]
+	_slot_raised[slot] = 1 if GroundRay.is_raised(hit["collider"]) else 0
+	_slot_next_drop[slot] = along + _ground.drop_step_m
 	_slot_start[slot] = along
 	_slot_checked[slot] = along
 	if along >= pulse_range_m:
 		_close_slot(slot)
 
 
-## Ray heights for every slot from ground at `ground_y`.
-func _set_ground(ground_y: float) -> void:
+## The slot's ray, over raised ground, reached `at` (`along` metres out) without a hit: it looks
+## down and drops to lower ground if there is some. Its jitter then starts here.
+func _look_down(space: PhysicsDirectSpaceState3D, slot: int, at: Vector3, along: float) -> void:
+	_slot_checked[slot] = along
+	_slot_next_drop[slot] = along + _ground.drop_step_m
+	ground_looks += 1
+	var lower: Dictionary = _ground.drop_to(space, at, _slot_floor_y[slot])
+	if lower.is_empty():
+		return
+	ground_drops += 1
+	var y: float = lower["y"]
+	_slot_floor_y[slot] = y
+	_slot_ray_y[slot] = y + _slot_height[slot]
+	_slot_raised[slot] = 1 if lower["raised"] else 0
+	_slot_start[slot] = along
+
+
+## Ray heights for every slot from ground at `ground_y` (`raised`: raised ground, so they look down).
+func _set_ground(ground_y: float, raised: bool) -> void:
 	pulse_ground_y = ground_y
+	pulse_on_raised = raised
+	_slot_raised.fill(1 if raised else 0)
+	_slot_next_drop.fill(_ground.drop_step_m)
 	for slot: int in _slot_ray_y.size():
 		_slot_floor_y[slot] = ground_y
 		_slot_ray_y[slot] = ground_y + _slot_height[slot]
@@ -691,12 +709,9 @@ func _set_ground(ground_y: float) -> void:
 ## frame and measures the ray heights from it. No ground there: from the emitter, as before.
 func _settle_ground(space: PhysicsDirectSpaceState3D) -> void:
 	_ground_pending = false
-	var query := PhysicsRayQueryParameters3D.create(_origin + Vector3.UP * GROUND_PROBE_LIFT_M,
-		_origin + Vector3.DOWN * _ground_probe, WORLD_MASK)
-	var hit: Dictionary = space.intersect_ray(query)
-	if hit.is_empty() or (hit["normal"] as Vector3).y < _ground_min_normal_y:
-		return
-	_set_ground((hit["position"] as Vector3).y)
+	var ground: Dictionary = _ground.probe_ground(space, _origin)
+	if not ground.is_empty():
+		_set_ground(ground["y"], ground["raised"])
 
 
 func _close_slot(slot: int) -> void:

@@ -77,6 +77,7 @@ Signals are past tense, declared with `@warning_ignore("unused_signal")`, emitte
 | `scanner_power` | The player's scanner node, one at most: WARDEN-7's heat, Okafor's `MotionTracker` (`can_scan()` false: no pulse or beam), Subject 9's `Echolocation` (no battery) | Agent 1's `PulseEmitter` and `FocusBeam` (below) |
 | `enemy_spawn` | `Marker3D` in rooms (Agent 4) | Agent 2's director |
 | `pickup_spawn` | `Marker3D` in rooms (Agent 4) | Agent 4 floor layout, later the generator |
+| `raised_ground` | Level bodies a scanner stands on above the floor: the kit ramp, a cave ledge (Agent 4) | `GroundRay` (pulse, passive sweep, focus beam): rays over them look down for lower ground |
 | `door_socket` | `Marker3D` in rooms (Agent 4) | The future room-stitching generator |
 | `safe_room` | The safe room's `SafeZone` `Area3D` (mask: player) (Agent 4) | Agent 2 director leaves it alone |
 | `door` | `LockedExit` (Agent 4) | Agent 1 (amber accent) |
