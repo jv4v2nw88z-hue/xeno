@@ -2,9 +2,10 @@ extends SceneTree
 ## Saves pictures of WARDEN-7 holding his rifle from several sides, to check the hold by eye (hands
 ## on the grips, nothing through his body or arms). Needs a real renderer (not --headless): on
 ## Linux run it under xvfb-run with --rendering-driver opengl3. Usage:
-##   godot --path . -s res://tools/godot/rifle_shots.gd -- <out_dir> [fire=1]
+##   godot --path . -s res://tools/godot/rifle_shots.gd -- <out_dir> [fire=1] [clip=Title_Idle]
 ## Writes <out_dir>/rifle_<view>.png for front, side, left, three_quarter, back and top (the steep
-## game camera), plus the same set with _fire after one shot when fire=1.
+## game camera), plus the same set with _fire after one shot when fire=1. clip= plays that clip as
+## his idle (CharacterRig.stand_clip), as the title stage does.
 
 const SCENE: String = "res://scenes/tests/test_model_skinned.tscn"
 const WINDOW_SIZE := Vector2i(960, 960)
@@ -34,10 +35,14 @@ func _initialize() -> void:
 		push_error("usage: -- <out_dir> [fire=1]")
 		quit(2)
 		return
-	_run(args[0], args.has("fire=1"))
+	var clip: String = ""
+	for arg: String in args:
+		if arg.begins_with("clip="):
+			clip = arg.trim_prefix("clip=")
+	_run(args[0], args.has("fire=1"), clip)
 
 
-func _run(out_dir: String, fire: bool) -> void:
+func _run(out_dir: String, fire: bool, clip: String) -> void:
 	DisplayServer.window_set_size(WINDOW_SIZE)
 	root.size = WINDOW_SIZE
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -62,6 +67,11 @@ func _run(out_dir: String, fire: bool) -> void:
 		player.set_process_unhandled_input(false)
 	for layer: Node in scene.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).visible = false
+	if not clip.is_empty():
+		rig.set("stand_clip", clip)
+		rig.call("_play", "idle", 0.0)
+		for i: int in SETTLE_FRAMES:
+			await process_frame
 	var light := DirectionalLight3D.new()
 	light.light_energy = LIGHT_ENERGY
 	light.light_cull_mask = CULL_MASK
