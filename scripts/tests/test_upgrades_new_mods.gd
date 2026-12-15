@@ -97,6 +97,16 @@ func run_checks() -> void:
 	check(trail.followed_count() == 0, "the trail stops after follow_s")
 	var ghost_type: bool = _cloud.history_types.size() > 0 and _cloud.history_types[_cloud.history_types.size() - 1] == PointCloud.PointType.GHOST
 	check(ghost_type, "trail dots are dim ghost dots")
+	# A followed enemy that dies (is freed) mid-trail is dropped quietly (playtest 2026-12-15: it
+	# was cast after being freed, a script error every frame).
+	var doomed := Node3D.new()
+	doomed.add_to_group(&"enemy")
+	add_child(doomed)
+	Events.enemy_tagged.emit(doomed, 1.0)
+	check(trail.followed_count() == 1, "a second tagged enemy is followed")
+	doomed.free()
+	await wait_physics_frames(2)
+	check(trail.followed_count() == 0, "a freed enemy is dropped from the trail")
 	_set_level(GHOST_TRAIL_ID, 0)
 	Events.enemy_tagged.emit(_drifter, 1.0)
 	check(trail.followed_count() == 0, "without the upgrade nothing is followed")
