@@ -155,6 +155,8 @@ spending Meshy credits on Acts 2 to 4.
 
 ## Meshy candidates: prompts, rigs, clips, budgets
 
+The full, copy-paste versions (with every clip) are in [meshy-prompts/](meshy-prompts/README.md); the style rules are in [art-direction.md](art-direction.md).
+
 Base style to append to every prompt: *"grungy industrial horror, derelict deep-sea pump station,
 rusted steel, worn hazard paint, chunky readable shapes, flat colours, no baked lighting or
 shadows, game asset"*. Characters and humanoid enemies: add *"A-pose, arms apart from the body"*.

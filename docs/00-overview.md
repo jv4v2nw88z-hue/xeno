@@ -43,6 +43,7 @@ dark is unchanged. See [08-art-audio.md](08-art-audio.md), "Cel-shaded lit layer
 | [06-progression.md](06-progression.md) | In-run build and between-run meta progression |
 | [07-story-world.md](07-story-world.md) | Kestrel Station, the four acts, endings |
 | [08-art-audio.md](08-art-audio.md) | Sensor layer, cel-shaded lit layer, the player's close light, audio |
+| [art-direction.md](art-direction.md) | Style guide for every model: palette, silhouettes, budgets, base Meshy prompt; prompts per model in [meshy-prompts/](meshy-prompts/README.md) |
 | [09-tech.md](09-tech.md) | Engine choice, lidar rendering, performance target |
 | [10-roadmap.md](10-roadmap.md) | The five phases and their gates |
 | [11-asset-pipeline.md](11-asset-pipeline.md) | Asset sources, Blender, export rules |

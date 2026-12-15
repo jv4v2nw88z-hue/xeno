@@ -423,3 +423,12 @@ Plan: [meshy-remake-plan.md](meshy-remake-plan.md). Every visual asset the playe
 - [ ] P1 in Meshy: Ines Varga, Sgt. Okafor, Subject 9, Drifter, THE FOREMAN
 - [ ] P2 in Meshy: nail gun, pump shotgun, bolt pistol, scanner, Stalker, Mimic with lockers, THE HOST, THE ARRAY, crate, barrel, crew body
 - [ ] P3 in Meshy: Listener, THE DEEP, the other props, the pickups, the capsule plinth
+
+## Art direction and Meshy prompts (2026-12-15, user request)
+
+Style guide: [art-direction.md](art-direction.md). Prompts per model: [meshy-prompts/](meshy-prompts/README.md).
+
+- [x] Style guide for every Meshy and Blender model (palette, silhouettes, shape language, acts, budgets, base prompt)
+- [x] Prompt files with every animation clip for WARDEN-7, Ines, Okafor, Subject 9, Drifter, Stalker, Mimic, Listener and the four bosses
+- [ ] Brian: generate Ines, Okafor and Subject 9 in Meshy from their prompt files
+- [ ] Play the wanted clips once they exist: strafes, walk back, flinch, dodge, death fall, stairs (characters); flinch and per-attack clips (bosses); Scream, Beacon_Drop, Dead_Lying

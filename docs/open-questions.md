@@ -301,3 +301,13 @@ date and reason.
 
 - [ ] **Lit props: keep a Meshy model's own texture?** `tools/glb_to_mesh.gd` saves prop meshes without materials, and the lit shader paints its own rust and plate, so a Meshy prop only changes shape. Keep its texture in the lit copy (closer to the model, less uniform with the walls), or stay shape-only? See `docs/meshy-remake-plan.md`.
 - [ ] **Boss looks before Meshy.** The Meshy boss prompts follow the placeholder descriptions; confirm each boss's look (see "Bosses for Acts 2 to 4") before spending credits on it.
+
+## Art direction (Dec 15, 2026, docs/art-direction.md)
+
+- [ ] **Finger bones for Ines, Okafor and Subject 9.** The remake plan wanted fingers for their grips, but the shared rig has none and `meshy_check.gd`, `meshy_prepare.py` and the import hook refuse a rig with extra bones. Proposed default: no fingers (fists, like WARDEN-7). Fingers mean widening the shared rig in `data/meshy.json` and the checks.
+- [ ] **Character heights.** Proposed: Ines 1.70 m, Okafor 1.85 m, Subject 9 1.65 m (WARDEN-7 is 2.0 m). Smaller characters are fewer pixels at play size (1 px is about 2 cm).
+- [ ] **Ines's orange vest vs WARDEN-7's orange.** Both read hazard orange. Proposed: keep her vest to panels and straps so the white hard hat and olive overalls read first. Or change her vest to yellow-green hi-vis (close to sensor green) or another colour.
+- [ ] **Hub texture size.** Characters are imported at 1024 px (`data/meshy.json categories.char.texture_px`); the remake plan proposed 2048 for the hub close-up. Raise it for characters only?
+- [ ] **Infection spreading by act.** Proposed: enemies and rooms look more taken over the deeper the act (crew remnants in Act 1, flesh and growth by Act 4). Is that the story's intent?
+- [ ] **Pale growth colour.** Proposed `#b8ad9a` (dull bone-white) for the infection on enemies; not in any data file yet.
+- [ ] **Per-attack boss clips and character extras.** `EnemyAnimator` plays one `attack` clip for every boss attack, and `CharacterRig` plays only idle, walk and run. The prompt files list extra clips (slam, charge, lash, burrow, Scream, Beacon_Drop, Dead_Lying, strafes, flinch, dodge). Make them now and wire them later, or only make what plays today?
