@@ -57,19 +57,26 @@ func _check_rooms_perks_logs() -> void:
 	check((_hub.find_child("Line", true, false) as Label).text == HubRules.hub_line(meta) and not HubRules.hub_line(meta).is_empty(),
 		"the hub shows a line for this run count")
 
-	# BASE: START RUN first, then every room, cheapest first.
+	# Four tabs; BASE lists every room, cheapest first. START RUN and HEAT live in the dock.
+	check(HubScreen.TAB_NAMES == PackedStringArray(["BASE", "UPGRADES", "LOCKER", "LOGS"]), "the hub has 4 tabs")
 	_hub.select_tab(HubScreen.Tab.BASE)
 	var rows: Array[Dictionary] = _hub.items()
 	var rooms: PackedStringArray = HubRules.room_ids()
-	check(rows.size() == rooms.size() + 2 and rows[0]["kind"] == HubScreen.KIND_START and rows[1]["kind"] == HubScreen.KIND_HEAT,
-		"BASE lists START RUN, HEAT and %d rooms" % rooms.size())
-	var room_row: int = rows.size() - rooms.size()
-	_hub.move_cursor(1)
-	check(_hub.activate() and GameState.heat_level == 1 and _hub.row_text(_hub.selected()).contains(HeatRules.display_name().to_upper()),
-		"E on HEAT raises the heat for the next run")
-	for _i: int in HeatRules.max_level():
-		_hub.activate()
-	check(GameState.heat_level == HeatRules.NO_HEAT, "past the top level the heat goes back to none")
+	check(rows.size() == rooms.size() and rows[0]["kind"] == HubScreen.KIND_ROOM, "BASE lists the %d rooms" % rooms.size())
+	var room_row: int = 0
+	var start := _hub.find_child("Start", true, false) as Control
+	check(start != null and start.is_visible_in_tree(), "START RUN is on screen on BASE")
+	for tab: int in HubScreen.TAB_NAMES.size():
+		_hub.select_tab(tab as HubScreen.Tab)
+		start = _hub.find_child("Start", true, false) as Control
+		check(start != null and start.is_visible_in_tree() and _hub.find_child("Heat", true, false).is_visible_in_tree(),
+			"START RUN and HEAT stay on screen on %s" % HubScreen.TAB_NAMES[tab])
+	check(_hub.select_heat(1) == 1 and GameState.heat_level == 1 and (_hub.find_child("Heat", true, false) as Label).text.contains(HeatRules.display_name()),
+		"the dock raises the heat for the next run")
+	check(_hub.select_heat(-1) == HeatRules.NO_HEAT, "and lowers it again")
+	var frames: Array[Node] = _all_children(_hub).filter(func(n: Node) -> bool: return n is UiTerminalPanel or n is UiGrungeFrame)
+	check(frames.size() == 3 and frames.all(func(n: Node) -> bool: return n is UiTerminalPanel),
+		"the hub has 3 frames, all the one terminal style (%d)" % frames.size())
 	_hub.select_tab(HubScreen.Tab.BASE)
 	check(rooms.has("workshop") and rooms.has("med_bay") and rooms.has("comms"), "the rooms are the workshop, med bay and comms")
 	var locked: PackedStringArray = HubRules.locked_mods(meta)
@@ -120,10 +127,13 @@ func _check_rooms_perks_logs() -> void:
 	check(_hub.detail_text().contains(String(HubRules.story_log(log_id)["text"])) and _hub.detail_text().contains("HINT"),
 		"the log's text and a hint show")
 
-	# PERKS: tree order, then a purchase.
-	_hub.select_tab(HubScreen.Tab.PERKS)
+	# UPGRADES: the perks in tree order, then the buffs; then a purchase.
+	_hub.select_tab(HubScreen.Tab.UPGRADES)
 	var perks: Array = HubRules.perks(GameState.selected_character)
-	check(perks.size() == _hub.items().size() and perks.size() >= 8, "PERKS lists the character's %d perks" % perks.size())
+	check(perks.size() == _hub.section_items(HubScreen.KIND_PERK).size() and perks.size() >= 8,
+		"UPGRADES lists the character's %d perks" % perks.size())
+	check(_hub.items().size() == perks.size() + ShopRules.buffs(GameState.selected_character).size() and _hub.items()[0]["kind"] == HubScreen.KIND_PERK,
+		"then the character's buffs")
 	var second: int = -1
 	for i: int in perks.size():
 		if not String(perks[i]["requires"]).is_empty():
@@ -132,7 +142,7 @@ func _check_rooms_perks_logs() -> void:
 	_hub.move_cursor(second)
 	check(_hub.row_text(_hub.selected()).contains("LOCKED") and not _hub.activate() and _hub.last_message.begins_with("NEEDS"),
 		"a perk whose requirement isn't owned is locked")
-	_hub.select_tab(HubScreen.Tab.PERKS)
+	_hub.select_tab(HubScreen.Tab.UPGRADES)
 	var first_id: String = _hub.selected()["id"]
 	check(_hub.activate() and HubRules.owns_perk(meta, GameState.selected_character, first_id) and int(meta["data_banked"]) == 0,
 		"E buys the first perk with the data left (%s)" % _hub.last_message)
@@ -144,3 +154,12 @@ func _check_rooms_perks_logs() -> void:
 		and HubRules.is_log_read(saved, log_id) and int(saved["data_banked"]) == 0, "rooms, perks and read logs are saved")
 	_hub.refresh()
 	GameState.scene_changes_enabled = true
+
+
+## Every node under `node`, internal children too (the frames are internal).
+func _all_children(node: Node) -> Array[Node]:
+	var out: Array[Node] = []
+	for child: Node in node.get_children(true):
+		out.append(child)
+		out.append_array(_all_children(child))
+	return out

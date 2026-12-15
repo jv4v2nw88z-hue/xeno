@@ -86,9 +86,9 @@ func run_checks() -> void:
 	await wait_physics_frames(2)
 	check(hub.stats_text().contains("RUNS 1") and hub.data_text() == "DATA %d" % per_kill,
 		"the hub shows the runs and the banked data")
-	_press(&"interact")
+	_press(&"hub_start")
 	await wait_physics_frames(2)
-	check(GameState.last_scene_request == GameState.RUN_SCENE, "E / A at the hub starts a new run")
+	check(GameState.last_scene_request == GameState.RUN_SCENE, "Space / Start at the hub starts a new run")
 	hub.queue_free()
 
 	# Leave nothing behind.
