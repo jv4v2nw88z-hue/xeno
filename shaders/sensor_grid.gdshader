@@ -10,6 +10,10 @@ uniform float cell_size_m = 1.0;
 uniform float major_every = 5.0;
 uniform float line_width_px = 1.0;
 
+// A hole in the grid (FloorLevel sets it over the floor's down stairwell, so the flight below the
+// floor shows): world x/z min in .xy, max in .zw. Empty (min >= max) by default.
+instance uniform vec4 hole_rect = vec4(0.0);
+
 varying vec3 world_pos;
 
 float grid_line(vec2 coord) {
@@ -22,6 +26,10 @@ void vertex() {
 }
 
 void fragment() {
+	if (hole_rect.x < hole_rect.z && world_pos.x > hole_rect.x && world_pos.x < hole_rect.z
+			&& world_pos.z > hole_rect.y && world_pos.z < hole_rect.w) {
+		discard;
+	}
 	vec2 coord = world_pos.xz / cell_size_m;
 	float minor = grid_line(coord);
 	float major = grid_line(coord / major_every);

@@ -19,6 +19,8 @@ const NAV_SNAP_M: float = 0.6
 const WORLD_MASK: int = 1
 const RAY_HEIGHT_M: float = 0.9
 const TOLERANCE_M: float = 0.05
+## PlayerSpawn stands on the landing, clear of the first step.
+const SPAWN_AT_FOOT_M: float = 1.5
 ## The door test ray starts this far inside the exit corridor, in front of the locked exit.
 const DOOR_RAY_BACK_M: float = 3.0
 const DOOR_SLAB_HALF_M: float = 0.1
@@ -116,8 +118,14 @@ func _check_sockets(rooms: Array[RoomModule]) -> void:
 func _check_spawns(rooms: Array[RoomModule]) -> void:
 	var spawn: Vector3 = _floor.get_spawn("PlayerSpawn")
 	var start: RoomModule = _floor.get_node(FloorLevel.ROOMS_NODE + "/" + start_room) as RoomModule
-	check(_floor.has_node("Spawns/PlayerSpawn") and _room_contains(start, spawn),
-		"Spawns/PlayerSpawn stands in the start room (%s)" % start_room)
+	var arrival := _floor.get_stairs_marker(FloorLevel.STAIRS_UP_KIND, FloorLevel.STAIRS_FOOT)
+	if arrival == null:
+		check(_floor.has_node("Spawns/PlayerSpawn") and _room_contains(start, spawn),
+			"Spawns/PlayerSpawn stands in the start room (%s)" % start_room)
+	else:
+		# docs/contracts.md: a floor with arrival stairs puts PlayerSpawn at their foot (the descent ends there).
+		check(_floor.has_node("Spawns/PlayerSpawn") and spawn.distance_to(arrival.global_position) < SPAWN_AT_FOOT_M,
+			"Spawns/PlayerSpawn stands at the foot of the arrival stairs")
 	var safe: RoomModule = _safe_rooms()[0]
 	var markers: Array[Marker3D] = _floor.get_markers(RoomModule.ENEMY_SPAWN_GROUP)
 	var in_safe: int = markers.filter(func(m: Marker3D) -> bool: return _room_contains(safe, m.global_position)).size()

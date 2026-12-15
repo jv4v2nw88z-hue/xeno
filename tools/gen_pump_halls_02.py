@@ -32,7 +32,7 @@ LAYOUT = [
 ]
 START_ROOM = "Dock"
 # At the foot of the arrival stairs, just inside the Dock's south door.
-PLAYER_SPAWN = ("Dock", (0, 4))
+PLAYER_SPAWN = ("StairsUp", (0, -1))  # on the landing at the foot of the arrival stairs (docs/contracts.md), clear of the first step
 # The card reader stands on a pickup spawn of the Archive, the room furthest from the exit.
 OBJECTIVE = dict(kind="keycard", room="Archive", marker="Pickup1", objective_id="find_keycard")
 LOCKED_EXIT = ("CorridorExit", "SocketN")

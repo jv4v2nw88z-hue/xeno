@@ -527,3 +527,10 @@ Agent 2 (`docs/agents/2-enemies.md`):
 - **Why:** the user asked for it. Floors that load instantly felt like a cut; the stairs make the run read as one descent. The objective marker and text replace the found task "the HUD doesn't show the floor's objective".
 - **Alternatives:** instant load (what existed), a fade to black, an on-screen guide line (the user rejected the line).
 - **Open:** what the minimap shows in a game where you only see what you scan (see open questions).
+
+## 2026-12-15: How the descent between floors works
+
+- **Decision:** the next floor loads beside the old one, stacked one floor height (4 m) below so the two flights of stairs meet. The player is walked down by RunScene (input off, untouchable, the director asleep), with a step bob and a forward lean on the flights (the user asked for a walking-down animation). The old floor's points fade in the shader (points scanned before the descent started fade over 2 s once the player is off the old flight), then the old floor is freed. `floor_entered` fires when the walk and the fade are both done. PlayerSpawn on floors 2 and 3 moved from the start room to the landing at the foot of the arrival stairs (the contract), 1 m clear of the first step so the capsule doesn't ride up on it.
+- **Why:** the 2026-12-14 decision (stairs, the camera follows, old points fade, old floor freed). A shader cutoff fades the old dots without touching the buffer (CLAUDE.md rule 3) and keeps the stairs painted for the descent. The grid is one opaque plane, so each floor cuts a hole over its own down flight (instance uniform), or the flight would be hidden under it.
+- **Alternatives:** clear the cloud at once (a cut, not a fade); a fade to black; moving the new floor to the old floor's place (the stairs wouldn't meet); a skeletal walk animation (there is no rigged model yet; the player is a capsule).
+

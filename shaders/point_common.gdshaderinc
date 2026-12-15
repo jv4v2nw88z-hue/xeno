@@ -29,6 +29,11 @@ uniform float enemy_blink_duty = 0.65;
 uniform float enemy_blink_min = 0.35;
 uniform float enemy_size_mult = 1.4;
 uniform float ghost_ring_inner = 0.6;
+// A floor change (PointCloud.fade_out_before): every point spawned before fade_cutoff fades out over
+// fade_s, starting at fade_start (both on the owning node's clock). The default cutoff hides nothing.
+uniform float fade_cutoff = -1.0;
+uniform float fade_start = 0.0;
+uniform float fade_s = 1.0;
 
 const float TYPE_ENEMY = 1.0;
 const float TYPE_PICKUP = 2.0;
@@ -47,7 +52,11 @@ float point_life(vec4 custom) {
 	if (lifetime <= 0.0 || age < 0.0 || age > lifetime) {
 		return 0.0;
 	}
-	return 1.0 - age / lifetime;
+	float life = 1.0 - age / lifetime;
+	if (custom.x < fade_cutoff) {
+		life *= 1.0 - clamp((now - fade_start) / max(fade_s, 0.001), 0.0, 1.0);
+	}
+	return life;
 }
 
 // Older points shrink (docs/08-art-audio.md: "older dots dim and shrink"). 0 hides the point.

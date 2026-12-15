@@ -40,7 +40,7 @@ LAYOUT = [
 ]
 START_ROOM = "Intake"
 # At the foot of the arrival stairs, just inside the Intake's south door.
-PLAYER_SPAWN = ("Intake", (0, 4))
+PLAYER_SPAWN = ("StairsUp", (0, -1))  # on the landing at the foot of the arrival stairs (docs/contracts.md), clear of the first step
 # The terminal stands on the Archive hall's objective spot; the interact point is in front of its
 # screen (terminal-local position).
 OBJECTIVE = dict(kind="interact", room="ArchiveHall", spot=(0, -3, 0), piece="terminal", interact=(0, 0, -1.2),
