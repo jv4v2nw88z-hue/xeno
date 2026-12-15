@@ -88,7 +88,8 @@ are found.
 - [ ] Hub: write the real story logs, hints and hub lines (every text in `data/story.json` is a placeholder)
 - [ ] Hub: set real room and perk costs and effect sizes (`data/hub.json`), after a playtest of how much data a run earns
 - [x] Hub: the upgrade picks (`UpgradeRules.offers`, `RunUpgrades.open_pick`) skip `HubRules.locked_mods(meta)`, so Echo and Long memory are offered only once the workshop is built (`test_core_hub`)
-- [ ] Hub: map memory (docs/06-progression.md) is not built
+- [x] Hub: map memory (docs/06-progression.md): rooms scanned in earlier runs show as faint dotted wall lines near the player and a faint line on the minimap; saved per floor and room in `user://meta.json` (`MapMemory`, `MapMemoryRules`, `data/map_memory.json`, `scenes/tests/test_level_map_memory.tscn`)
+- [ ] Map memory: answer the open questions (scan rule, unlock, look) after a playtest (`open-questions.md` "Map memory")
 - [ ] Hub: show "+N DATA" in the run HUD on `Events.data_salvaged` (Agent 3's `PlayerHud`)
 - [x] Shop: outfits per character, skins per weapon and per-character percentage buffs (levels, rising cost) bought with salvaged data in the hub's OUTFITS, SKINS and BUFFS tabs; saved; worn in the hub preview and in runs; buffs applied when a run starts (`ShopRules`, `data/shop.json`, `test_shop_rules`, `test_shop_hub`, `test_shop_run`)
 - [ ] Shop: real outfit and skin looks once the character and weapon models land (models join groups `cosmetic_outfit` / `cosmetic_weapon`, contracts "Cosmetics and buffs")

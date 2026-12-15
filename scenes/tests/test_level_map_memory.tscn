@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/test_level_map_memory.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/player/top_down_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/lidar/point_cloud.gd" id="4_cloud"]
+
+[node name="TestLevelMapMemory" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("3_camera")
+
+[node name="PointCloud" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("4_cloud")

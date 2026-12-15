@@ -1217,3 +1217,23 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** a killed enemy's body (`EnemyCorpse`) no longer frees itself after its death clip. It plays the clip as before (snapshots while it falls, the Drifter's death_blast at 30%), then lies still in its last pose until the floor changes (`Events.floor_transition_started`, which both the stairs and the instant floor change send). **Why:** Brian: "When a enemy dies, have there body stay there till you move onto the next floor." Director-spawned enemies live outside the Level, so their bodies would outlive a freed floor; the signal clears both kinds. **Alternatives:** let the floor's free take placed bodies only (spawned ones would leak onto the next floor).
 - **Decision:** a body stays visible to the lidar as before: each later pulse that reaches it in line of sight (world layer only) repaints it as red ENEMY points when the wave arrives, `corpse.rescan_points_mult` x the enemy's `death_burst_points`, for that pulse's dot lifetime. The surface is sampled once when the body settles and reused, so a repaint is one write of about 60 points per scan, never per frame. Bodies have no collision, so they never block rays, bullets or movement. **Why:** "you only see what you scan"; red matches how the body already reads while falling. **Alternatives:** a collision body the pulse rays hit (would block shots and walls behind it); a new point colour for the dead (open question).
 - **Decision:** at most `corpse.max_bodies` = 40 bodies stay in a run scene; past that the oldest goes first. **Why:** each body keeps a copy of its model; a floor has far fewer kills than 40, so the cap only bites in surges and swarms. **Alternatives:** no cap.
+
+## 2026-12-15: Map memory (Brian's task list: "3rd map memory")
+
+- **Decision:** a room is identified by its floor id and its room node name (`RoomModule` under `Rooms`), saved in
+  `meta.json` as `map_memory: {floor_id: [room, ...]}` and capped at `max_rooms`. **Why:** floors are hand-built
+  scenes, so node names are stable across runs and need no extra ids. **Alternatives:** a hash of the room's position
+  (breaks when a room moves); a grid of scanned cells (bigger save, more detail than "a room you've been in").
+- **Decision:** a room counts as scanned when a pulse starts inside it during a run (`Events.scan_started`). The save
+  is written to meta at once and saved with the run's end (and on pause). **Why:** cheap and clear; the passive sweep
+  and decoys don't count. **Alternatives:** every room the wave reaches (open question).
+- **Decision:** remembered rooms show only on later runs: the floor takes a snapshot of the save when it loads.
+  **Why:** the design says "on later visits"; drawing rooms the moment you scan them would duplicate the live dots.
+  **Alternatives:** show this run's rooms too.
+- **Decision:** the look is flat dotted strips along the room's wall footprints (wall kit pieces' collision shapes,
+  lintels skipped so doorways stay open), on the seen render layer, faint (`strength` 0.55), and the dots shrink to
+  nothing between 6 m and 16 m from the player. The minimap mirrors the same mesh as a solid faint line. Colour
+  `memory_color` follows the sensor palettes. **Why:** Brian removed green clutter around the player; a fade by
+  distance keeps the screen dark and still gives a hint of the layout near you. One mesh per floor, no per-frame
+  GDScript loops. **Alternatives:** full-height wall outlines (clutter); minimap only (less "the world remembers");
+  ghost points written into the point cloud (would eat its ring buffer).

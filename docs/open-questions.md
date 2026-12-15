@@ -98,7 +98,8 @@ date and reason.
   Built (agent/minimap, merged 2026-12-15): the map shows the point cloud's live dots, so walls fade after 30 s and the
   map clears on a new floor. Two questions for the team:
   - Should the map keep what you have scanned on this floor (a persistent, slowly fading map memory) instead of only
-    the live dots? That needs its own accumulation texture.
+    the live dots? That needs its own accumulation texture. (Map memory across runs is built: see "Map memory" below.
+    It shows rooms from earlier runs only, not this run.)
   - Should the objective marker stay hidden until the objective has been scanned once (stricter pillar 1), or always
     show (the request as written; built)?
 
@@ -357,3 +358,18 @@ date and reason.
 
 - [ ] **Body colour.** Dead bodies repaint in the same red as live enemies when a later pulse reaches them. Keep red, or give the dead their own colour (grey, dim red) so they don't read as threats?
 - [ ] **Bodies and the passive sweep.** Only pulses repaint bodies now; should the short-range passive sweep show them too?
+
+## Map memory (Dec 15, 2026, docs/06-progression.md)
+
+Built with first-guess answers; every number is in `data/map_memory.json` and `data/view.json memory_color`.
+
+- [ ] **What counts as scanned.** Today a room is remembered when you fire a pulse while standing in it. Should rooms the
+      pulse wave reaches from a doorway count too (more generous, costs a per-room hit check)?
+- [ ] **Unlock.** Always on today. Should it be a hub room or perk you buy (for example comms or a "cartographer" perk)?
+- [ ] **Heat.** Should a heat level turn map memory off for a harder run?
+- [ ] **Minimap.** The minimap draws remembered walls as a faint line. Keep, or world only (stricter pillar 1)?
+- [ ] **Look.** Dotted wall lines on the floor, fading from 6 m to 16 m around the player, colour `#1f6e3c` (palettes
+      follow). Too faint, too strong, or outlines on the walls' tops instead?
+- [ ] **Does memory fade.** Should a room fade from memory if you skip it for a few runs?
+- [ ] **Generated floors.** Rooms are named by floor id and room node name. If floors are ever generated, rooms need a
+      stable id from the generator seed.
