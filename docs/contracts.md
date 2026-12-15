@@ -88,6 +88,7 @@ On enemies (Agent 2 implements, the caller owns the call site):
 | Method | Called by | When |
 | --- | --- | --- |
 | `on_pulse_hit(world_pos: Vector3, origin: Vector3)` | `PulseEmitter` (Agent 1) | A pulse ray hit it |
+| `on_pulse_hit_untagged(world_pos: Vector3, origin: Vector3)` | `PulseEmitter` (Agent 1) | A pulse hit it before that player's `tag_after_pulses`: react, don't tag |
 | `on_sweep_hit(origin: Vector3)` | `PassiveSweep` (Agent 1) | The sweep painted it |
 | `on_focus_hit(world_pos: Vector3, origin: Vector3)` | `FocusBeam` (Agent 1, new) | The focus beam is on it (each tick) |
 | `on_emp(origin: Vector3)` | `PowerUps` (Agent 3) | An EMP went off in range |
@@ -119,7 +120,8 @@ for the short cooldown; `on_pulse_fired()` spends the Overclock charge instead o
   - `lifetime_mult` (default 1.0): how long points stay
   - `tag_after_pulses` (default 1): an enemy is tagged (outline, `Events.enemy_tagged`) only from the Nth pulse of that player that hits it
 - **Read hook (Agent 3):** `Player.pulse_rules() -> Dictionary` returns those four keys with the defaults filled in.
-- **Apply (Agents 1 and 2, not started):** `PulseEmitter` calls `pulse_rules()` on its own parent if it has the method; with none, it keeps today's behaviour (tests, the grey box). `tag_after_pulses` needs the emitter and `PulseTag` to agree on how the count reaches the tag. Agent 1 proposes; Agent 5 rules before either builds it.
+- **Apply:** `PulseEmitter` reads `pulse_rules()` from its own parent at each pulse start; with no method it keeps today's behaviour (built, Agent 1). `density_mult` scales jitter rays inside the ray budget; `lifetime_mult` applies to the emitter's own points.
+- **`tag_after_pulses` (ruling 2026-12-14, Agent 1's proposal):** the emitter counts, per enemy and per floor, how many of its pulses hit that enemy, at most +1 a pulse. While the count is below N it calls a new optional `on_pulse_hit_untagged(world_pos: Vector3, origin: Vector3)`: the enemy hears and hunts as for `on_pulse_hit`, but gets no outline and no `Events.enemy_tagged`. From the Nth pulse on it calls `on_pulse_hit`. An enemy without the new method gets `on_pulse_hit`. The sweep and the focus beam aren't pulses and keep tagging. Agent 1: the count and the switch. Agent 2: `Enemy.on_pulse_hit_untagged`.
 
 **Levels.** A floor scene's root script provides `get_spawn(marker_name: String) -> Vector3` and has a
 `Marker3D` named `PlayerSpawn` (like `GreyBoxLevel`). Agent 5's run scene loads the floor and places
