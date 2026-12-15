@@ -141,3 +141,7 @@ signal run_paused(next_floor_id: String)
 ## A saved run was picked up again (RunScene emits, after its state is restored).
 @warning_ignore("unused_signal")
 signal run_resumed(floor_id: String)
+## The slow-motion death camera finished or was skipped (DeathCam emits); the death screen's dim
+## shows then.
+@warning_ignore("unused_signal")
+signal death_cam_ended()

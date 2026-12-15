@@ -13,6 +13,8 @@ extends CanvasLayer
 const RUN_FILE: String = "run"
 const ENDINGS_FILE: String = "endings"
 const SCREENS_KEY: String = "summary."
+## Engine.time_scale floor when turning a frame's delta back into real time.
+const MIN_TIME_SCALE: float = 0.01
 ## The theme variation of each line of summary_text(), by its index there (keep in step with it).
 ## An empty line at a SEPARATOR_LINES index is a blank strip; any other empty line is left out.
 ## BUILD_LINE (build lost / all acts cleared) is danger red on a death and ok on a cleared run.
@@ -45,7 +47,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _show_in < 0.0:
 		return
-	_show_in -= delta
+	# Real time: the slow-motion death camera must not stretch the wait.
+	_show_in -= delta / maxf(Engine.time_scale, MIN_TIME_SCALE)
 	if _show_in <= 0.0:
 		_show_in = -1.0
 		shown = true

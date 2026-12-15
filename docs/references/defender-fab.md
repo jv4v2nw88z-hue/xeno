@@ -46,8 +46,8 @@ standard licence, not a permissive one).
 | --- | --- | --- |
 | Close, wide, steep follow camera | **Already in** (12 m, 59 degree vertical lens, 60 degrees down) | Matches the gallery; done by agent/camera-fab |
 | Aim between player and cursor | **Already in** (`camera_aim_lean_frac` 0.6, player kept within 60% of the half-screen) | Same |
-| Camera volumes | **Good fit, not built** | Lets a level author frame a boss arena, a safe room or a long corridor on purpose, instead of relying only on the automatic space and boss zoom |
-| Slow-motion death cam | **Good fit, not built** | A horror game wants the player to see what killed them, and the new close player light is the place to show it |
+| Camera volumes | **Built** (camera zones, 2026-12-15) | Lets a level author frame a boss arena, a safe room or a long corridor on purpose, instead of relying only on the automatic space and boss zoom |
+| Slow-motion death cam | **Built** (death cam, 2026-12-15) | A horror game wants the player to see what killed them, and the new close player light is the place to show it |
 | Occluder fade | **Not needed today** | Walls are black stand-ins on render layer 2, which the game camera never draws; only points are seen. Worth keeping in mind if the cel-shaded look starts drawing wall meshes |
 | Co-op framing | **Not needed** | Xeno is single-player |
 | Cinematic bars | **Maybe, for boss intros** | Cheap and readable; small cost to the HUD space |
@@ -60,20 +60,25 @@ No change to `data/view.json` from this research. The docs and videos give no ca
 screenshots, and the current values already match them. The 16 to 18 m middle ground stays as the open
 question from agent/camera-fab, to settle in a playtest.
 
-If we build the two good fits, these are the starting numbers I'd suggest (placeholders, to go in
-`data/view.json` when built):
+Brian said yes to the two good fits, and both are built with these starting numbers (placeholders in
+`data/view.json` `camera_zones` and `death_cam`, each with an on/off switch; test scenes
+`test_camera_zones` and `test_camera_death`):
 
-1. **Camera volume** (an `Area3D` with a camera override):
+1. **Camera zone** (`CameraZones`; a hand-placed `CameraZone` box, a room holding a live boss, or a
+   room kind):
    - blend in 0.6 s, blend out 0.8 s, blend delay 0 s (Defender exposes all three; short blends keep the
      twin-stick aim from feeling sluggish)
    - override only zoom, pitch and an offset target, never yaw (screen up must stay world -Z)
    - boss arena: zoom 1.3 (about 31 x 18 m in view) so the boss and the player both fit
-   - safe room: zoom 0.85, aim lean off, so it feels still
-   - long corridor: offset the target 3 m along the corridor
-2. **Death cam:**
+   - safe room: zoom 0.85, aim lean off, pitch 64 degrees, so it feels still
+   - corridor (and cave corridor): zoom 0.95, aim lean 0.6, lead 3 m along the corridor towards
+     where you aim or walk (flips only once you turn 0.5 m the other way)
+2. **Death cam** (`DeathCam`, both camera modes):
    - `Engine.time_scale` 0.25 for 1.2 s of real time (the hit-stop already counts real time the same way)
    - zoom in to 0.75 over that time, centred between the player and the killer
-   - then the run summary. Skip on any button.
+   - centred towards whatever last hurt the player, half way, if it is within 12 m
+   - any key, button or click skips; the death screen's dim waits for it, and the run summary's
+     2 s delay counts real time so it isn't stretched
 
 ## Other ideas worth borrowing
 

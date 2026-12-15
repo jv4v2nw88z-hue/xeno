@@ -51,10 +51,16 @@ static func recharges(room: Node3D) -> bool:
 
 ## Whether world point `point` is inside `room`'s box.
 func contains(room: RoomModule, point: Vector3) -> bool:
+	return box_contains(room, point, _height_m)
+
+
+## Whether world point `point` is inside `room`'s box, for a floor `height_m` tall (the camera zones
+## use the same rule).
+static func box_contains(room: RoomModule, point: Vector3, height_m: float) -> bool:
 	var local: Vector3 = room.to_local(point)
 	var half: Vector2 = Vector2(room.size_cells) * RoomModule.CELL_M * 0.5
 	return absf(local.x) <= half.x and absf(local.z) <= half.y \
-		and local.y >= -FLOOR_SLACK_M and local.y < _height_m - FLOOR_SLACK_M
+		and local.y >= -FLOOR_SLACK_M and local.y < height_m - FLOOR_SLACK_M
 
 
 func _physics_process(_delta: float) -> void:

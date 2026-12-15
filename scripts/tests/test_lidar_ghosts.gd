@@ -21,6 +21,9 @@ func setup() -> void:
 	_player.global_position = _level.get_spawn("PlayerSpawn")
 	_drifter.global_position = _level.get_spawn("DrifterSpawnCorridor")
 	_player.sweep.enabled = false
+	# The Drifter may reach and kill the player during the long waits; the slow-motion death camera
+	# would then stretch the ghost's fade past the frames counted here. Deaths aren't tested here.
+	_camera.death_cam.enabled = false
 
 
 func run_checks() -> void:

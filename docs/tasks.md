@@ -310,5 +310,9 @@ Contracts: `docs/contracts.md`.
 ## Defender research (2026-12-15, agent/fab-research)
 
 - [x] Research the Fab "Defender" template (docs, forum, roadmap, videos): `docs/references/defender-fab.md`
-- [ ] Decide on camera volumes, a slow-motion death cam and gamepad aim assist (docs/open-questions.md)
+- [x] Camera zones: boss room, safe room, corridor and hand-placed `CameraZone`, with blends (`view.json camera_zones`, `test_camera_zones`)
+- [x] Slow-motion death cam (`view.json death_cam`, `test_camera_death`)
+- [ ] Decide on gamepad aim assist (docs/open-questions.md)
+- [ ] Look at the zone and death cam numbers on a real screen (all placeholders)
+- [ ] Settings toggles for camera zones and the death cam (today `view.json` switches only)
 - [ ] Playtest the 12 m camera against a 16 to 18 m middle ground
