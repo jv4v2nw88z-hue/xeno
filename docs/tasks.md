@@ -306,3 +306,9 @@ Contracts: `docs/contracts.md`.
 - [ ] Real textures for lit surfaces once the prop and model agents land (the shader uses an albedo texture when a mesh has one)
 - [ ] A settings toggle or strength slider for post-processing (UI agent; reads `fx.json enabled` today)
 - [ ] The new 3-card upgrade pick (`upgrade_pick.gd`, `upgrade_card.gd`) keeps its own colours from `mods.json cards.colors`; move them onto `UiTheme` so the colour-blind palettes recolour it (agent/upgrade-cards or ui-art)
+
+## Defender research (2026-12-15, agent/fab-research)
+
+- [x] Research the Fab "Defender" template (docs, forum, roadmap, videos): `docs/references/defender-fab.md`
+- [ ] Decide on camera volumes, a slow-motion death cam and gamepad aim assist (docs/open-questions.md)
+- [ ] Playtest the 12 m camera against a 16 to 18 m middle ground

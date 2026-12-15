@@ -213,3 +213,13 @@ date and reason.
       +10/20/30% range, move +8/16/25%, health +15/30/50%, dead eye +35/60/90% damage with a slower reload.
 - [ ] **Should the game wait for the card to land?** Now it resumes the moment you pick and the cards
       finish leaving over the game (0.5 s). Hades-style would hold the pause until they're gone.
+
+## Found with the Defender research (2026-12-15, agent/fab-research)
+
+- [ ] **Camera volumes?** Defender lets a level take over the camera in a box (boss arena, safe room,
+      corridor) with blend in and out times. Xeno only zooms by itself (space and boss zoom). Add authored
+      volumes? Suggested start: blend in 0.6 s, out 0.8 s, boss zoom 1.3, safe room 0.85 with no aim lean.
+- [ ] **Slow-motion death cam?** Defender slows time on death. Suggested start: time scale 0.25 for 1.2 s,
+      zoom in to 0.75 between the player and the killer, skip on any button.
+- [ ] **Gamepad aim assist?** Defender added gamepad targeting logic. Xeno's stick aim has none. Add a small
+      cone that bends aim toward a tagged enemy, or keep aim raw?

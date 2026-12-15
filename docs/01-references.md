@@ -15,6 +15,7 @@ Scanner Sombre for the look, and Darkwood for top-down dread. The rest each lend
 | Hades | Roguelike where death advances the story and a hub between runs | Hub conversations, story beats unlocked by dying |
 | Returnal | Third-person roguelike with a mystery revealed across loops | Audio logs and recurring locations that change between runs |
 | Risk of Rain 2 | Difficulty rises with time spent, not only with progress | A rising threat meter that punishes lingering |
+| [Defender: Top-Down Shooter](https://www.fab.com/listings/502b6728-3e1c-4307-9996-2b97be4fe2e3) (Unreal template on Fab) | Close, wide, steep twin-stick camera; camera volumes; slow-motion deaths | Camera framing and feel; research notes in [references/defender-fab.md](references/defender-fab.md) |
 
 These are references for systems and feel. Xeno does not copy any of their names, characters, art,
 music or levels.
