@@ -139,20 +139,23 @@ func _attacks() -> Array[StringName]:
 ## Puts the player where the attack can reach, starts it, and checks what it did.
 func _force(attack_name: StringName) -> void:
 	await _wait_idle()
+	_clear_arena()
 	_heal()
 	_boss.global_position = _home
 	_boss.velocity = Vector3.ZERO
 	var offset: float = NEAR_M if attack_name == &"lash" else MID_M
 	if attack_name == &"beam":
 		offset = Data.num(ENEMY_FILE, _key + "beam.length_m") * 0.5
-	var dir: Vector3 = Vector3.BACK
-	if attack_name == &"nova":
-		# On the line of the ring's glob nearest due south (into the arena), so one crosses the player.
-		var count: int = _boss.call(&"_count", &"nova")
-		var turn: float = deg_to_rad(Data.num(ENEMY_FILE, _key + "nova.offset_deg")) * int(_boss.get(&"_nova_turns"))
-		dir = Vector3.FORWARD.rotated(Vector3.UP, turn + TAU * float(count / 2) / float(count))
-	_put_player(_home + dir * offset)
+	_put_player(_home + Vector3.BACK * offset)
 	await get_tree().physics_frame
+	if attack_name == &"nova":
+		# The ring starts unturned, so its glob at index count / 2 flies due south (into the arena);
+		# the player stands on that glob's line, set just before the attack so nothing moves it first.
+		_boss.set(&"_nova_turns", 0)
+		var count: int = _boss.call(&"_count", &"nova")
+		var dir: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * float(count / 2) / float(count))
+		_boss.global_position = _home
+		_put_player(_home + dir * offset)
 	var hits_before: int = _boss.attack_hits.get(attack_name, 0)
 	var counts_before: int = _boss.attack_counts.get(attack_name, 0)
 	var globs_before: int = _globs
@@ -288,6 +291,18 @@ func _check_death() -> void:
 
 func _wait_idle() -> void:
 	await _wait_until(func() -> bool: return _boss.attack == Boss.Attack.NONE and _boss.state == Enemy.State.CHASING, _seconds(SAFE_S / 100.0))
+
+
+## Takes away what the boss's own attacks between forced ones left behind (pools, globs in flight)
+## and stills its adds (kept alive, so the death check can see them die with it), so each forced
+## attack is checked alone and nothing else hurts the player first.
+func _clear_arena() -> void:
+	for group: StringName in [BossHazard.GROUP, BossProjectile.GROUP]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			node.queue_free()
+	for add: Enemy in _boss.summoned:
+		if is_instance_valid(add) and not add.dead:
+			add.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _alive_adds() -> int:
