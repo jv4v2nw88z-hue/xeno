@@ -150,6 +150,16 @@ Contracts: `docs/contracts.md`.
 - [x] Generator notes (`docs/agents/4-levels.md`)
 - [x] Floors 2 and 3 of the Pump halls (find a keycard; extract a log)
 - [x] Floor to floor in a run: 01 -> 02 -> 03, then the act is cleared
+- [x] Acts 2 to 4 placeholder floors: Crew quarters, Survey labs, The cavern, 3 floors each from the room kit (`tools/gen_acts_2_4.py`, `test_level_<floor>`)
+- [x] A run goes act to act: Pump halls 03 -> the boss floor -> Crew quarters 01 ... -> Cavern 03, then RUN CLEARED (`test_run_floor`)
+- [x] Per-act difficulty step: enemy health and speed, director pressure and cap from `data/levels.json acts` through `ActRules` (`test_run_acts`)
+- [x] Boss stubs for Acts 2 to 4: the act's last floor has a BossArena and a "hold E to skip" stub objective
+- [x] Run scenes that start at each act: `run_crew_quarters_01`, `run_survey_labs_01`, `run_cavern_01`
+- [ ] Real bosses for Acts 2 to 4 (swap each stub objective for a boss floor like `pump_halls_boss`: a `BossFloor` with a `Boss`)
+- [ ] Boss floors have no stairs down, so Act 1 to Act 2 swaps floors at once; add a stairwell if the descent should play
+- [ ] Act names, objectives, wording and difficulty numbers for Acts 2 to 4 are placeholders (marked `placeholder: true`)
+- [ ] The cavern uses the station room kit; it needs organic rooms
+- [ ] Endings after Act 4 (today the run summary just says RUN CLEARED)
 - [x] Point cloud on a floor change: the old floor's points fade out in the shader (`PointCloud.fade_out_before`), no clear() needed
 - [x] Stairs between floors: stairwell rooms, floors 01-03 end at a down staircase and 02-03 begin at arrival stairs (`test_level_rooms`, `test_level_floor`)
 - [x] The descent: next floor stacked below, the player walks down (step bob, lean), stairwells painted, old floor fades and is freed, then `floor_entered` (`test_run_floor`)

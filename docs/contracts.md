@@ -186,7 +186,7 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/characters.json` | Agent 3 | One section per character (`warden_7`, `ines_varga`); heat, Overclock, footsteps, dodge |
 | `data/weapons.json`, `data/pickups.json`, `data/audio.json` | Agent 3 | |
 | `data/feedback.json` | Agent 3 (new file) | Hit-stop, shake strengths, damage-direction indicator |
-| `data/levels.json` | Agent 4 (new file) | Objective and interact numbers, floor list |
+| `data/levels.json` | Agent 4 (new file) | Objective and interact numbers, floor list (`act`, `floor`, `next`, `placeholder`), `acts` (name, difficulty multipliers, boss stub) read through `ActRules` |
 | `data/run.json` | Agent 5 | |
 | `data/mods.json` | Agent 8 | Upgrade picks (`picks`), story upgrades (`story`), one entry per upgrade (`mods`) with its levels |
 | `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |

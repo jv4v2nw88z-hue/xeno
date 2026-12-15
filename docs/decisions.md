@@ -573,3 +573,21 @@ Agent 9 (`docs/agents/9-boss.md`). Every number, name and line below is a placeh
 - **After the kill:** `kill_boss` completes at once, the floor completes 2.5 s later so the death burst reads, then ACT CLEARED.
 - **Objective line:** the boss floor has no exit, so after the kill the line and marker go blank (new tracker rule).
 - **Sound:** no new sounds. The boss reuses the Stalker voice pitched down and emits `sound_cue` for the audio agent.
+
+## 2026-12-15: Acts 2 to 4 as placeholder floors in one run (agent/acts-2-4)
+
+- **Decision:** a run now goes through all four acts, three floors each: Pump halls, Crew quarters,
+  Survey labs, The cavern. Act 1 keeps its boss floor (pump_halls_boss), which now leads on to
+  Crew quarters 1 at once (it has no stairs down). Acts 2 to 4 are grey-box floors made by `tools/gen_acts_2_4.py` from the
+  existing room kit. Each act's last floor has a BossArena with a stub objective ("hold E to skip") in
+  place of a boss. Every new floor carries `placeholder: true` in `data/levels.json`.
+- **Difficulty step:** `data/levels.json acts.<n>` holds enemy health and speed multipliers, a director
+  pressure multiplier and extra spawn cap; `ActRules` (scripts/levels/act_rules.gd) knows the current
+  act and the enemy and director scripts read through it. Act 1 is neutral (1.0, 0), so nothing changed
+  for the Pump halls.
+- **Why:** the user asked for every part of the plan filled with placeholders so a full run can be
+  playtested; they will fill in names, content and numbers later.
+- **Other choices:** each act's first floor starts at arrival stairs, like Pump halls 02 and 03. The run
+  summary title is RUN CLEARED (was ACT CLEARED) and a loss names the act.
+- **Alternatives:** one scene per act with a hub stop between acts; scaling enemy counts in each floor
+  file instead of multipliers; leaving Acts 2 to 4 out until real content exists.
