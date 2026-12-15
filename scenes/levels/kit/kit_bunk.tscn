@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/props/prop_bunk.tres" id="1_prop_bunk"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="2_sensor_black"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.08, 1.8, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(1.9, 0.2, 0.85)
+
+[node name="KitBunk" type="StaticBody3D"]
+collision_mask = 0
+metadata/kit_piece = "bunk"
+metadata/footprint_cells = Vector2i(1, 1)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.9, -0.42)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.9, 0.42)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.9, -0.42)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.9, 0.42)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Shape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Shape5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Model" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("1_prop_bunk")
+material_override = ExtResource("2_sensor_black")

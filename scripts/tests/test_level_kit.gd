@@ -25,6 +25,11 @@ const PULSE_FILE: String = "pulse"
 const HALF: float = 0.5
 ## Any physics layer other than world, as an imported body might have.
 const IMPORT_STRAY_LAYER: int = 1 << 3
+const MODEL_DIR: String = "res://assets/models/props/"
+const MODEL_PREFIX: String = "prop_"
+const MODEL_EXT: String = ".tres"
+## The generator and the water tank, at least.
+const MIN_MODELS: int = 2
 
 var _pieces: Array[StaticBody3D] = []
 
@@ -84,6 +89,7 @@ func run_checks() -> void:
 		% [bin_width_m, RING_RADIUS_M, ", ".join(too_thin)])
 
 	_check_import_rules()
+	_check_models()
 
 	check(_player.emitter.try_pulse(), "a pulse fires from the middle of the ring")
 	await wait_physics_frames(WAVE_FRAMES)
@@ -117,6 +123,28 @@ func _points_on(piece: StaticBody3D) -> int:
 		if bounds.has_point(p):
 			hits += 1
 	return hits
+
+
+## Every Blender prop mesh in MODEL_DIR is drawn by its kit piece (a "Model" node, black and on the
+## unseen layer like every kit mesh), and a modelled piece draws nothing else.
+func _check_models() -> void:
+	var models: PackedStringArray = PackedStringArray()
+	for file: String in DirAccess.get_files_at(MODEL_DIR):
+		if file.begins_with(MODEL_PREFIX) and file.ends_with(MODEL_EXT):
+			models.append(file.trim_prefix(MODEL_PREFIX).trim_suffix(MODEL_EXT))
+	var missing := PackedStringArray()
+	for piece_name: String in models:
+		var found: bool = false
+		for piece: StaticBody3D in _pieces:
+			if piece.get_meta(&"kit_piece", "") != piece_name:
+				continue
+			var model := piece.get_node_or_null(^"Model") as MeshInstance3D
+			found = model != null and model.mesh != null and LevelRules.black_meshes(piece).size() == 1 \
+				and model.mesh.resource_path == MODEL_DIR + MODEL_PREFIX + piece_name + MODEL_EXT
+		if not found:
+			missing.append(piece_name)
+	check(models.size() >= MIN_MODELS and missing.is_empty(),
+		"all %d Blender prop meshes are drawn by their kit pieces (not: %s)" % [models.size(), ", ".join(missing)])
 
 
 ## The rule the Blender import script applies (LevelRules.apply_layer_rules), on a tree shaped like

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/props/prop_boulder.tres" id="1_prop_boulder"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="2_sensor_black"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_1"]
+points = PackedVector3Array(-0.93, 0, -0.308, -0.2397, 0, -0.7048, 0.5375, 0, -0.3843, 0.8491, 0, 0.2658, 0.1084, 0, 0.6094, -0.4548, 0, 0.4245, -0.4581, 1.3, -0.1971, -0.2434, 1.3, -0.432, 0.4005, 1.3, -0.1966, 0.3864, 1.3, 0.1363, 0.2142, 1.3, 0.3702, -0.2271, 1.3, 0.2675)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_2"]
+points = PackedVector3Array(-0.0551, 0, -0.4389, 0.3962, 0, -0.2438, 0.3496, 0, 0.2577, -0.0241, 0, 0.4757, -0.3258, 0, 0.1972, -0.3322, 0, -0.3717, 0.0511, 0.8, -0.285, 0.1854, 0.8, -0.1286, 0.1788, 0.8, 0.1054, -0.0388, 0.8, 0.2571, -0.2185, 0.8, 0.0847, -0.1935, 0.8, -0.2093)
+
+[node name="KitBoulder" type="StaticBody3D"]
+collision_mask = 0
+metadata/kit_piece = "boulder"
+metadata/footprint_cells = Vector2i(1, 1)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, 0.1)
+shape = SubResource("ConvexPolygonShape3D_1")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -0.35)
+shape = SubResource("ConvexPolygonShape3D_2")
+
+[node name="Model" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("1_prop_boulder")
+material_override = ExtResource("2_sensor_black")

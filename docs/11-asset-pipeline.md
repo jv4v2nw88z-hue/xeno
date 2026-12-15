@@ -85,4 +85,18 @@ From Agent 4's log (2026-12-14). Scripts in `tools/blender/`; the import hook is
    (`lvl_*.glb`), the imported colliders are the level; check the dots with a pulse, as
    `test_level_kit` does.
 
+**Without a Blender install (cloud sessions, 2026-12-15):** `python3.13 -m venv /opt/bpyenv && /opt/bpyenv/bin/pip install bpy`
+gives the same Blender 5.3.1 as a Python module. Then, from the project root:
+
+```
+/opt/bpyenv/bin/python -B tools/blender/build_pump_hall_props.py -- --all --out build/props/props.blend --export-dir build/props
+godot --headless --path . -s tools/glb_to_mesh.gd -- build/props assets/models/props
+python -B tools/gen_kit.py
+```
+
+The first builds every prop (kit parts with bevels plus visual-only details, one `-convcolonly` hull
+per part) and exports a checked `.glb` each; the second keeps each drawn mesh as a text
+`prop_<piece>.tres` (no Git LFS); the third makes the kit pieces draw those meshes. `build/` is
+git-ignored. Re-run all three after changing a piece's parts in `tools/gen_kit.py`.
+
 CC0 lit-moment shortlist (pick: Kenney Factory Kit) and the import test steps: `docs/agents/4-levels.md`.
