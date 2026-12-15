@@ -22,6 +22,8 @@ signal pause_chosen
 
 const DATA_FILE: String = "loadout"
 const UI_KEY: String = "ui."
+## Colour names this screen uses and the theme colours they are.
+const THEME_COLORS: Dictionary = {"text_color": "text", "dim_color": "text_dim", "accent_color": "accent"}
 const TEXT_KEY: String = "text."
 const CHAR_KEY: String = "characters.%s."
 const MODS_FILE: String = "mods"
@@ -283,8 +285,10 @@ func _slot(mod_id: String, level: int) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var size_px: PackedFloat32Array = Data.floats(DATA_FILE, UI_KEY + "slot_size_px")
 	panel.custom_minimum_size = Vector2(size_px[0], size_px[1])
-	panel.add_theme_stylebox_override(&"panel", _box(_ui_color("slot_empty_color" if empty else "slot_color"),
-		_ui_color("slot_empty_border_color" if empty else "slot_border_color")))
+	# A filled slot is a slim rusted plate; an empty one a faint plate.
+	panel.theme_type_variation = UiTheme.HUD_PANEL if empty else UiTheme.PLATE_PANEL
+	if not empty:
+		UiTheme.add_frame(panel, UiGrungeFrame.STYLE_PLATE)
 	var column := VBoxContainer.new()
 	panel.add_child(column)
 	if empty:
@@ -328,10 +332,8 @@ func _build() -> void:
 	if not theme_path.is_empty() and ResourceLoader.exists(theme_path):
 		_root.theme = load(theme_path) as Theme
 	add_child(_root)
-	var backdrop := ColorRect.new()
-	backdrop.color = _ui_color("backdrop_color")
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(backdrop)
+	# The grungy backdrop: a dark dim with code rain and scan lines (UiTheme.backdrop).
+	_root.add_child(UiTheme.backdrop())
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var m: int = Data.integer(DATA_FILE, UI_KEY + "margin_px")
@@ -409,9 +411,8 @@ func _build() -> void:
 
 ## A bordered column with a heading; returns the column to fill.
 func _panel(parent: Control, heading: String) -> VBoxContainer:
-	var panel := PanelContainer.new()
+	var panel: PanelContainer = UiTheme.panel()
 	panel.custom_minimum_size.x = Data.num(DATA_FILE, UI_KEY + "column_width_px")
-	panel.add_theme_stylebox_override(&"panel", _box(_ui_color("panel_color"), _ui_color("panel_border_color")))
 	parent.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", Data.integer(DATA_FILE, UI_KEY + "gap_px"))
@@ -419,15 +420,6 @@ func _panel(parent: Control, heading: String) -> VBoxContainer:
 	if not heading.is_empty():
 		column.add_child(_heading(heading))
 	return column
-
-
-func _box(fill: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(Data.integer(DATA_FILE, UI_KEY + "panel_border_px"))
-	style.set_content_margin_all(Data.num(DATA_FILE, UI_KEY + "gap_px"))
-	return style
 
 
 func _heading(text: String) -> Label:
@@ -441,12 +433,9 @@ func _button(node_name: String, color_key: String) -> Button:
 	button.name = node_name
 	button.focus_mode = Control.FOCUS_ALL
 	button.add_theme_font_size_override(&"font_size", _font("heading_size"))
-	button.add_theme_color_override(&"font_color", _ui_color(color_key))
-	button.add_theme_color_override(&"font_focus_color", _ui_color("accent_color"))
-	button.add_theme_stylebox_override(&"normal", _box(_ui_color("slot_empty_color"), _ui_color("slot_empty_border_color")))
-	button.add_theme_stylebox_override(&"focus", _box(_ui_color("slot_color"), _ui_color("accent_color")))
-	button.add_theme_stylebox_override(&"hover", _box(_ui_color("slot_color"), _ui_color("slot_border_color")))
-	button.add_theme_stylebox_override(&"pressed", _box(_ui_color("slot_color"), _ui_color("accent_color")))
+	# The theme's rusty plates; the main choice is the hazard-striped one.
+	if color_key == "accent_color":
+		button.theme_type_variation = UiTheme.ACCENT_BUTTON
 	return button
 
 
@@ -490,7 +479,11 @@ func _ui_text(key: String) -> String:
 	return Data.text(DATA_FILE, UI_KEY + key)
 
 
+## A colour by its data/loadout.json name: the shared ones come from the theme (data/ui.json, so the
+## sensor palettes recolour this screen), the rest from data/loadout.json "ui".
 func _ui_color(key: String) -> Color:
+	if THEME_COLORS.has(key):
+		return UiTheme.color(THEME_COLORS[key])
 	return Data.color(DATA_FILE, UI_KEY + key)
 
 
