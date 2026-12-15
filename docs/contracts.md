@@ -229,6 +229,26 @@ own space, one floor height tall. Abilities are once per room: no timer (`abilit
 - Where it applies: `ActRules.num` / `integer` fold in `enemy_health_mult`, `enemy_speed_mult`, `director_pressure_mult` and `director_max_alive_bonus` (`ActRules.HEAT_KEYS`); `PickupDrops` scales its fill and kill-drop chances by `drop_chance_mult`; `GameState.end_run` banks data x `data_mult()`.
 - Hub hook (for the hub rework to move anywhere): `HubScreen.select_heat(step) -> int`, `heat_text()`, a Label named `Heat`; up / down (`move_up` / `move_down`, arrows) step the level.
 
+**Final look (2026-12-15, agent/visuals).** `VisualFx` (`scripts/fx/`, group `visual_fx`) is added by
+the first `PointCloud` in a scene when `data/fx.json enabled` is on. It changes no gameplay. Children:
+- `PostFx`: a `CanvasLayer` at `fx.json post.canvas_layer` (0, under every HUD) with one full-screen
+  shader (`shaders/post_fx.gdshader`): grade, vignette, grain, scanlines, hit split and glitch, low
+  health pulse. Reads `Events.player_damaged`, `Events.emp_fired` and the player's health.
+- `LitLayer` (group `lit_layer`): real light. A silent `PulseEmitter` whose **node name** is in
+  `fx.json lit.emitter_kinds` (`FlareLight`, `Floodlight`, `SafeRoomLight`) starts a `LitMoment` on
+  `Events.scan_started`: an `OmniLight3D` and lit copies (render layer 1 only, `shaders/lit_reveal.gdshader`,
+  cut off at the light's reach) of the layer-2 stand-ins near it. Enemies get flesh copies as children
+  of their own mesh (skin and skeleton copied), so they move and animate with it. A new light emitter:
+  give it a silent `PulseEmitter` and add its node name to `emitter_kinds`. `muzzle(gun, pos)` lights
+  each shot. New models (enemy, prop, boss): keep the black stand-in on layer 2 as today; anything
+  using a non-black `StandardMaterial3D` shows its own albedo inside a light.
+- `WaveFronts`: a ring at every scan's wave front (`fx.json wave_front`); `ring(pos, range_m, speed, color)` for others.
+- `CombatFx`: on each `Gun.shot_fired`, a muzzle flash and light, sparks at the hit; on
+  `Events.enemy_killed`, a red burst, a shock ring and a ghost imprint of the enemy's `PulseTag` shell;
+  a boss also emits `camera_shake_requested`.
+- Point shader (`shaders/point_common.gdshaderinc`) gained `fresh_flash_*`, `glow_gain`,
+  `enemy_glow_gain`, `depth_bias_m`, set from `data/view.json`.
+
 ## Data files
 
 The **shape** (file names, top-level sections) belongs to Agent 5. Inside its own sections an agent
@@ -250,6 +270,7 @@ file. To avoid merge conflicts, new top-level sections and files are split by ow
 | `data/heat.json` | agent/endings-heat (new file) | Heat levels: per level `display_name`, `data_bonus`, `modifiers`; `modifier_names` for the hub |
 | `data/endings.json` | agent/endings-heat (new file) | Ending screen wording, `order`, per ending `title`, `lines`, `unlock`, `data_bonus` |
 | `data/hub.json`, `data/story.json` | agent/hub (new files) | Rooms, perks, hub UI; story logs, hints, hub lines. All placeholders |
+| `data/fx.json` | agent/visuals (new file) | Post-processing, environment glow and fog, lit moments, wave fronts, combat effects |
 | `data/hud.json` | Agent 7 (new file) | Minimap and objective line: sizes, colours, refresh rate, wording |
 
 Every number lives in data and is read through `Data`. Constants that are not tuning are named
@@ -274,6 +295,7 @@ Every number lives in data and is read through `Data`. Constants that are not tu
 | 7 Minimap and objective line | `test_hud_` |
 | 8 Power-ups and upgrades | `test_upgrades_` |
 | 9 Act 1 boss | `test_boss_` |
+| agent/visuals | `test_fx_` |
 
 Existing tests keep their names; their owners are the owners of the system they test.
 
