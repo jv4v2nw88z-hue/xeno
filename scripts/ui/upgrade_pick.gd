@@ -31,7 +31,6 @@ const SMALL_FONT_SIZE: int = 15
 const BANNER_TOP_PX: float = 70.0
 const BANNER_SIZE: Vector2 = Vector2(640.0, 96.0)
 const TEXT_COLOR: Color = Color(0.55, 1.0, 0.65, 1.0)
-const BANNER_BG: Color = Color(0.0, 0.0, 0.0, 0.8)
 ## Where the title, the held line, the hint and Skip sit, as fractions of the screen height.
 const TITLE_Y: float = 0.12
 const HELD_Y: float = 0.82
@@ -49,7 +48,6 @@ const CARD_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]
 ## Look of the lines around the cards (alphas, the scanline spacing in line widths, how far a
 ## dismissed card drifts sideways as a share of its drop).
 const HINT_ALPHA: float = 0.6
-const SKIP_BORDER_ALPHA: float = 0.5
 const SCANLINE_GAP_LINES: float = 4.0
 const DISMISS_SIDEWAYS: float = 0.25
 
@@ -348,6 +346,11 @@ func _view_size() -> Vector2:
 	return get_viewport().get_visible_rect().size
 
 
+## The card look and timing read from data (tests build a lone card with it).
+func card_config() -> Dictionary:
+	return _cfg if not _cfg.is_empty() else _read_config()
+
+
 func _read_config() -> Dictionary:
 	var out: Dictionary = {
 		"size": Vector2(Data.num(DATA_FILE, CARDS + "card_width_px"), Data.num(DATA_FILE, CARDS + "card_height_px")),
@@ -414,20 +417,6 @@ func _build_pick() -> void:
 	skip_button.name = "Skip"
 	skip_button.text = SKIP_LABEL
 	skip_button.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	skip_button.add_theme_color_override(&"font_color", _cfg["dim_text"])
-	skip_button.add_theme_color_override(&"font_focus_color", _cfg["text"])
-	skip_button.add_theme_color_override(&"font_hover_color", _cfg["text"])
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = _cfg["panel"]
-	normal.border_color = Color(_cfg["dim_text"], SKIP_BORDER_ALPHA)
-	normal.set_border_width_all(1)
-	var focus := normal.duplicate() as StyleBoxFlat
-	focus.border_color = _cfg["edge"]
-	skip_button.add_theme_stylebox_override(&"normal", normal)
-	skip_button.add_theme_stylebox_override(&"hover", focus)
-	skip_button.add_theme_stylebox_override(&"focus", focus)
-	skip_button.add_theme_stylebox_override(&"pressed", focus)
-	skip_button.add_theme_stylebox_override(&"disabled", normal)
 	skip_button.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	skip_button.anchor_top = SKIP_Y
 	skip_button.anchor_bottom = SKIP_Y
@@ -471,9 +460,7 @@ func _build_banner() -> void:
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_banner.custom_minimum_size = BANNER_SIZE
 	_banner.position = Vector2(-BANNER_SIZE.x * 0.5, BANNER_TOP_PX)
-	var style := StyleBoxFlat.new()
-	style.bg_color = BANNER_BG
-	_banner.add_theme_stylebox_override(&"panel", style)
+	_banner.theme_type_variation = UiTheme.BANNER_PANEL
 	banner_label = _label("", FONT_SIZE)
 	banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner.add_child(banner_label)

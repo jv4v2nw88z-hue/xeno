@@ -13,8 +13,8 @@ signal settings_opened()
 signal settings_closed()
 
 const TITLE_FILE: String = "title"
-const LOGO_PATH: String = "res://assets/ui/logo.svg"
-const LOGO_SHADER_PATH: String = "res://shaders/ui_logo_scan.gdshader"
+const LOGO_PATH: String = UiLogo.LOGO_PATH
+const LOGO_SHADER_PATH: String = UiLogo.SHADER_PATH
 const FIELD_SHADER_PATH: String = "res://shaders/ui_title_field.gdshader"
 const VERSION_SETTING: String = "application/config/version"
 const CANCEL_ACTION: StringName = &"ui_cancel"
@@ -129,8 +129,6 @@ func _notification(what: int) -> void:
 
 ## The shaders take the theme's colours (they are not themed controls, so they follow by hand).
 func _apply_colors() -> void:
-	_logo_material.set_shader_parameter(&"tint", UiTheme.color("text"))
-	_logo_material.set_shader_parameter(&"band_color", UiTheme.color("text_bright"))
 	_field_material.set_shader_parameter(&"dot_color", UiTheme.color("text"))
 	_field_material.set_shader_parameter(&"danger_color", UiTheme.color("danger"))
 
@@ -148,6 +146,11 @@ func _build() -> void:
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	# The derelict control room with its CRTs and code rain, then the drifting lidar points over it.
+	var room := UiDerelictRoom.new()
+	room.name = "Room"
+	room.modulate.a = Data.num(TITLE_FILE, "room_alpha")
+	add_child(room)
 	_build_field()
 	var lines := UiScanlines.new()
 	lines.name = "Scanlines"
@@ -182,21 +185,14 @@ func _build_column() -> void:
 	column.add_theme_constant_override(&"separation", 0)
 	center.add_child(column)
 
-	var texture := load(LOGO_PATH) as Texture2D
-	logo = TextureRect.new()
-	logo.name = "Logo"
-	logo.texture = texture
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var logo_width: float = Data.num(TITLE_FILE, "layout.logo_width_px")
-	var aspect: float = float(texture.get_height()) / float(texture.get_width()) if texture != null else 0.0
-	logo.custom_minimum_size = Vector2(logo_width, logo_width * aspect)
-	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_logo_material = ShaderMaterial.new()
-	_logo_material.shader = load(LOGO_SHADER_PATH) as Shader
-	_set_uniforms(_logo_material, "logo")
-	logo.material = _logo_material
-	column.add_child(logo)
+	# The logo in a rusted, riveted frame with slime dripping off it (UiLogo, UiGrungeFrame).
+	logo = UiLogo.new(Data.num(TITLE_FILE, "layout.logo_width_px"))
+	_logo_material = logo.shader_material
+	var logo_frame: PanelContainer = UiTheme.panel()
+	logo_frame.name = "LogoFrame"
+	logo_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	logo_frame.add_child(logo)
+	column.add_child(logo_frame)
 
 	column.add_child(_gap(Data.num(TITLE_FILE, "layout.subtitle_gap_px")))
 	# The subtitle between two short rules: ---- LIDAR ROGUELIKE SHOOTER ----

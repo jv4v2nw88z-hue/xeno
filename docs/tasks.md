@@ -289,7 +289,7 @@ Contracts: `docs/contracts.md`.
 - [x] Pause menu restyle on a shared `SettingsPanel`
 - [x] Upgrade pick cards and story banner, act-cleared, ending and run summary screens (`EndScreenKit`, `data/screens.json`)
 - [ ] Remove HUD colour keys nothing reads now: `view.json health_bar_color`, `health_bar_low_color`; `feedback.json heat_bar_color`, `heat_bar_hot_color`, `overheat_color`, `damage_indicator_color`; `mods.json hud_list.color`, `hud_list.font_size`; the boss bar colour keys in `enemies.json` (owners' call)
-- [ ] Hub screens through the theme: `hub_screen.gd` still sets its own colours and sizes (hub agent)
+- [x] Hub screens through the theme (agent/menu-art, 2026-12-15)
 - [ ] Title subtitle "LIDAR ROGUELIKE SHOOTER" is a placeholder (`data/title.json`)
 - [ ] Playtest every HUD size and position (`data/hud.json layout`, `look`); all placeholders
 
@@ -329,3 +329,16 @@ Contracts: `docs/contracts.md`.
 - [ ] Decide the close light's noise and battery rules (open-questions.md)
 - [ ] A toon toggle in the settings menu (menu agent; reads `fx.json toon.enabled` today)
 - [ ] Hand-painted textures and smooth-normal exports for the cel look (asset agents)
+
+## Menu art: grungy horror + code rain (2026-12-15, agent/menu-art)
+
+- [x] Rusted frames with slime drips, plates, hazard-striped action plates, code rain, derelict room (`data/ui.json grunge`, `shaders/ui_*.gdshader`)
+- [x] Glitch logo (glow, ghost copies, scan rows, tears) on title and hub (`UiLogo`, `data/title.json logo`)
+- [x] Hub in the reference layout, character in a glass capsule (`data/hub.json ui`, `data/shop.json preview.capsule`)
+- [x] Loadout slots, upgrade cards and their Skip button, pause, act cleared, endings, death and summary in the grunge style
+- [x] `test_ui_grunge`; screenshot tools `tools/godot/ui_shot.gd` and `ui_gallery.tscn`; reference and shots in `docs/references/`
+- [x] Fixed: changing the palette with the hub open recursed forever (theme rebuild)
+- [ ] Look at it on a real screen: every `grunge`, `logo` and `capsule` number is a placeholder
+- [ ] Upgrade card faces still use `mods.json cards.colors`, not the theme palettes
+- [ ] The capsule model has no ink outline (see decisions.md); find why the outline pass blanks it in a see-through viewport
+- [ ] Painted textures if the procedural rust reads too clean next to the reference

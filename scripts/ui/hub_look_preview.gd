@@ -8,6 +8,9 @@ extends SubViewportContainer
 ## body, visor and gun stand-ins stay in the pivot, hidden, and are still dressed the same way
 ## (groups cosmetic_outfit / cosmetic_weapon, meta cosmetic_slot = "accent"), so part_color() keeps
 ## telling what is worn.
+## The character stands in a glass capsule (docs/references/hub-reference.png): a steel plinth and
+## lid with hazard-striped bands, glowing green glass with code running down it, and a green light
+## inside. The capsule stays still while the character turns; it follows the theme's colours.
 ## Sizes and colours: data/shop.json "preview".
 
 const SHOP_FILE: String = "shop"
@@ -38,6 +41,28 @@ var gun: MeshInstance3D
 var rig: CharacterRig
 
 var _viewport: SubViewport
+## The capsule's glass and hazard bands (their colours follow the theme).
+var capsule: Node3D
+var _glass_material: ShaderMaterial
+var _ring_material: ShaderMaterial
+var _steel_material: StandardMaterial3D
+var _glow: OmniLight3D
+
+const CAPSULE_KEY: String = "preview.capsule."
+const GLASS_SHADER_PATH: String = "res://shaders/ui_capsule_glass.gdshader"
+const RING_SHADER_PATH: String = "res://shaders/ui_hazard_ring.gdshader"
+## Keys such as "_doc" are notes, not uniforms.
+const PRIVATE_KEY_PREFIX: String = "_"
+## Capsule shape (framing, not tuning): the plinth flares out at its foot, the lid narrows to the
+## glass, the bands sit just proud of the steel, and the floor light sits low inside.
+const PLINTH_FLARE: float = 1.5
+const LID_TOP: float = 0.6
+const BAND_PROUD: float = 1.02
+const LID_BAND: float = 0.92
+const BASE_BAND_DROP: float = 0.3
+const LID_BAND_RISE: float = 0.45
+const FLOOR_LIGHT_HEIGHT: float = 0.2
+const FLOOR_LIGHT_REACH: float = 2.0
 
 
 func _ready() -> void:
@@ -48,13 +73,13 @@ func _ready() -> void:
 	_viewport = SubViewport.new()
 	_viewport.name = "Viewport"
 	_viewport.own_world_3d = true
-	_viewport.transparent_bg = false
+	# Transparent, so the derelict room shows through the capsule's glass.
+	_viewport.transparent_bg = true
 	_viewport.size = Vector2i(int(size_px[0]), int(size_px[1]))
 	add_child(_viewport)
 	var environment := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Data.color(SHOP_FILE, KEY + "background")
+	env.background_mode = Environment.BG_CLEAR_COLOR
 	# Ambient light, so metal and dark finishes still read.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Data.color(SHOP_FILE, KEY + "ambient_color")
@@ -95,7 +120,7 @@ func _ready() -> void:
 	var distance: float = Data.num(SHOP_FILE, KEY + "camera_distance_m")
 	_viewport.add_child(camera)
 	camera.position = Vector3(0.0, Data.num(SHOP_FILE, KEY + "camera_height_m"), -distance)
-	camera.look_at(Vector3(0.0, height * LOOK_AT_FRACTION, 0.0))
+	camera.look_at(Vector3(0.0, Data.num(SHOP_FILE, KEY + "look_at_height_m"), 0.0))
 	camera.fov = Data.num(SHOP_FILE, KEY + "camera_fov_deg")
 	camera.current = true
 	# A fill light by the camera, so metal finishes catch a highlight.
@@ -104,6 +129,7 @@ func _ready() -> void:
 	fill.omni_range = Data.num(SHOP_FILE, KEY + "fill_light_range_m")
 	_viewport.add_child(fill)
 	fill.position = camera.position
+	_build_capsule()
 	refresh()
 
 
@@ -133,6 +159,122 @@ func _show_model() -> void:
 		rig.build(PlayerAvatar._rig_id(character), weapon, CharacterRig._vec(Data.floats(CharacterRig.DATA_FILE, "default_mount_m")))
 	rig.wear_look(ShopRules.look(GameState.meta, character))
 	rig.set_silhouette(not CharacterUnlocks.is_unlocked(character))
+	_drop_ink_outlines()
+
+
+## The ink outline pass (ToonStyle) blanks the model out of this see-through viewport (the room
+## shows where the model should be), so the preview wears the cel shading without the outline: each
+## mesh gets its own copy with outline-free copies of its materials, and each override (outfit,
+## skin) its own copy too, so which surfaces are painted is unchanged. In game the outline stays.
+func _drop_ink_outlines() -> void:
+	var ink: Material = ToonStyle.model_outline()
+	for mi: MeshInstance3D in rig.meshes():
+		if mi.mesh == null:
+			continue
+		var copied: Mesh = null
+		for i: int in mi.mesh.get_surface_count():
+			var own: Material = mi.mesh.surface_get_material(i)
+			if own != null and own.next_pass == ink:
+				if copied == null:
+					copied = mi.mesh.duplicate() as Mesh
+				copied.surface_set_material(i, _without_outline(own))
+			var shown: Material = mi.get_surface_override_material(i)
+			if shown != null and shown.next_pass == ink:
+				mi.set_surface_override_material(i, _without_outline(shown))
+		if copied != null:
+			mi.mesh = copied
+
+
+func _without_outline(mat: Material) -> Material:
+	var out: Material = mat.duplicate()
+	out.next_pass = null
+	return out
+
+
+func _build_capsule() -> void:
+	capsule = Node3D.new()
+	capsule.name = "Capsule"
+	_viewport.add_child(capsule)
+	var radius: float = _cap("radius_m")
+	var height: float = _cap("height_m")
+	var base_h: float = _cap("base_height_m")
+	var cap_h: float = _cap("cap_height_m")
+	var ring_h: float = _cap("ring_height_m")
+	var rim: float = _cap("rim_m")
+	_glass_material = ShaderMaterial.new()
+	_glass_material.shader = load(GLASS_SHADER_PATH) as Shader
+	for entry: Variant in Data.section(SHOP_FILE, CAPSULE_KEY + "glass").keys():
+		var key: String = str(entry)
+		if not key.begins_with(PRIVATE_KEY_PREFIX):
+			_glass_material.set_shader_parameter(StringName(key), Data.num(SHOP_FILE, CAPSULE_KEY + "glass." + key))
+	_ring_material = ShaderMaterial.new()
+	_ring_material.shader = load(RING_SHADER_PATH) as Shader
+	_steel_material = StandardMaterial3D.new()
+	_steel_material.metallic = _cap("steel_metallic")
+	_steel_material.roughness = _cap("steel_roughness")
+	var glass := CylinderMesh.new()
+	glass.top_radius = radius
+	glass.bottom_radius = radius
+	glass.height = height
+	glass.cap_top = false
+	glass.cap_bottom = false
+	_capsule_part("Glass", glass, height * 0.5, _glass_material)
+	# The plinth under the glass and the lid over it, each with a hazard band.
+	_capsule_part("Base", _disc(radius + rim, radius + rim * PLINTH_FLARE, base_h), -base_h * 0.5, _steel_material)
+	_capsule_part("BaseRing", _disc(radius + rim * BAND_PROUD, radius + rim * BAND_PROUD, ring_h), -ring_h * 0.5 - base_h * BASE_BAND_DROP, _ring_material)
+	_capsule_part("Cap", _disc(radius + rim * LID_TOP, radius + rim, cap_h), height + cap_h * 0.5, _steel_material)
+	_capsule_part("CapRing", _disc(radius + rim * LID_BAND, radius + rim * LID_BAND, ring_h), height + cap_h * LID_BAND_RISE, _ring_material)
+	_glow = OmniLight3D.new()
+	_glow.name = "Glow"
+	_glow.light_energy = _cap("glow_energy")
+	_glow.omni_range = _cap("glow_range_m")
+	_glow.position = Vector3(0.0, _cap("glow_height_m"), 0.0)
+	capsule.add_child(_glow)
+	var floor_glow := OmniLight3D.new()
+	floor_glow.name = "FloorGlow"
+	floor_glow.light_energy = _cap("floor_glow_energy")
+	floor_glow.omni_range = radius * FLOOR_LIGHT_REACH
+	floor_glow.position = Vector3(0.0, radius * FLOOR_LIGHT_HEIGHT, 0.0)
+	capsule.add_child(floor_glow)
+	_apply_colors()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED and capsule != null:
+		_apply_colors()
+
+
+func _apply_colors() -> void:
+	_glass_material.set_shader_parameter(&"glass_color", UiTheme.color("slime"))
+	_glass_material.set_shader_parameter(&"code_color", UiTheme.color("code"))
+	_ring_material.set_shader_parameter(&"stripe_color", UiTheme.color("hazard"))
+	_ring_material.set_shader_parameter(&"dark_color", UiTheme.color("hazard_dark"))
+	_steel_material.albedo_color = UiTheme.color("steel")
+	for light: Node in capsule.get_children():
+		if light is OmniLight3D:
+			(light as OmniLight3D).light_color = UiTheme.color("slime")
+
+
+func _cap(key: String) -> float:
+	return Data.num(SHOP_FILE, CAPSULE_KEY + key)
+
+
+func _disc(top: float, bottom: float, height: float) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	return mesh
+
+
+func _capsule_part(part_name: String, mesh: Mesh, y: float, mat: Material) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.name = part_name
+	part.mesh = mesh
+	part.material_override = mat
+	part.position.y = y
+	capsule.add_child(part)
+	return part
 
 
 ## The colour a part wears now (tests): its first surface's albedo.

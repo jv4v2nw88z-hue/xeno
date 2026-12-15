@@ -125,6 +125,7 @@ func setup(i: int, new_offer: Dictionary, config: Dictionary) -> void:
 	_panel.border_color = Color(rarity_color, DIM_ALPHA)
 	_panel.anti_aliasing = true
 	_build_labels()
+	UiTheme.add_frame(self, UiGrungeFrame.STYLE_PLATE)
 	_set_face(false)
 	mouse_entered.connect(_on_mouse_entered)
 

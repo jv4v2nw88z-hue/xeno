@@ -80,21 +80,48 @@
     "min_value": 0.45
   },
   "preview": {
-    "_doc": "The turning look preview in the hub's character select (HubLookPreview). Sizes in pixels, metres and degrees; not tuning that affects play.",
-    "size_px": [300, 340],
+    "_doc": "The turning look preview in the hub's character select (HubLookPreview): the character standing in a glowing glass capsule (docs/references/hub-reference.png). Sizes in pixels, metres and degrees; not tuning that affects play. look_at_height_m: where the camera aims. capsule: radius_m / height_m of the glass; base_height_m / cap_height_m: the steel plinth and lid; ring_height_m: their hazard-striped bands; rim_m: how far plinth and lid stick out past the glass. glow_*: the green light inside, near the top. glass: shaders/ui_capsule_glass.gdshader uniforms. Colours from the theme (steel, slime, code, hazard).",
+    "size_px": [540, 920],
     "turn_deg_s": 40.0,
-    "camera_distance_m": 3.0,
-    "camera_height_m": 1.4,
+    "camera_distance_m": 4.1,
+    "camera_height_m": 1.5,
     "camera_fov_deg": 50.0,
     "fill_light_energy": 2.5,
     "fill_light_range_m": 8.0,
     "light_energy": 1.6,
     "ambient_color": "#6f8a80",
     "ambient_energy": 0.8,
-    "background": "#05080a",
     "body_radius_m": 0.45,
     "body_height_m": 1.8,
     "visor_size_m": [0.5, 0.14, 0.1],
-    "gun_size_m": [0.15, 0.15, 0.8]
+    "gun_size_m": [0.15, 0.15, 0.8],
+    "look_at_height_m": 1.2,
+    "capsule": {
+      "radius_m": 0.72,
+      "height_m": 2.3,
+      "base_height_m": 0.22,
+      "cap_height_m": 0.3,
+      "ring_height_m": 0.07,
+      "rim_m": 0.1,
+      "glow_energy": 2.2,
+      "glow_range_m": 3.2,
+      "glow_height_m": 2.0,
+      "floor_glow_energy": 1.2,
+      "steel_metallic": 0.6,
+      "steel_roughness": 0.7,
+      "glass": {
+        "face_alpha": 0.05,
+        "rim_alpha": 0.75,
+        "rim_power": 2.5,
+        "code_columns": 48,
+        "code_rows": 40,
+        "code_speed": 6.0,
+        "code_alpha": 0.2,
+        "scan_period_s": 3.5,
+        "scan_width": 0.05,
+        "scan_alpha": 0.3,
+        "floor_glow": 0.35
+      }
+    }
   }
 }

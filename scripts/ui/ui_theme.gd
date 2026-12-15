@@ -14,6 +14,13 @@ extends RefCounted
 ## (accent bar on the left), DangerPanel (red edge). Button variations: the default, CardButton
 ## (upgrade cards), AccentButton (new or important). Plus HSlider, OptionButton, PopupMenu,
 ## ProgressBar, HSeparator.
+##
+## The grungy menu look (docs/08-art-audio.md "Menu style", data/ui.json "grunge"): menu panels get a
+## rusted, riveted frame with dripping slime (UiGrungeFrame) instead of plain brackets, plate()
+## makes the slimmer plates (tab bars, hint strips), buttons are generated rusty plates with a
+## coloured lip and AccentButton is the hazard-striped plate (UiGrungeArt), the backdrop behind a
+## menu has falling code (UiCodeRain), and HUD plates get only a light rusty edge so the HUD stays
+## readable over the point cloud.
 
 const UI_FILE: String = "ui"
 const THEME_PATH: String = "res://assets/ui/xeno_theme.tres"
@@ -36,6 +43,12 @@ const DISPLAY_LABEL: StringName = &"DisplayLabel"
 const HUD_PANEL: StringName = &"HudPanel"
 const BANNER_PANEL: StringName = &"BannerPanel"
 const DANGER_PANEL: StringName = &"DangerPanel"
+## A slim plate (plate()): less padding than a panel.
+const PLATE_PANEL: StringName = &"PlatePanel"
+## Hazard-striped plates (UiGrungeArt.hazard_plate): HazardPanel dim (warning strips), HazardLitPanel
+## glowing (the chosen START RUN row).
+const HAZARD_PANEL: StringName = &"HazardPanel"
+const HAZARD_LIT_PANEL: StringName = &"HazardLitPanel"
 const CARD_BUTTON: StringName = &"CardButton"
 const ACCENT_BUTTON: StringName = &"AccentButton"
 
@@ -107,13 +120,35 @@ static func label(text: String, variation: StringName = &"") -> Label:
 	return out
 
 
-## A PanelContainer in `variation` with corner brackets over it (no brackets for HudPanel).
+## A PanelContainer in `variation` with the rusted grunge frame over it (UiGrungeFrame: rivets,
+## slime drips). brackets = false: no frame (HUD plates, banners).
 static func panel(variation: StringName = &"", brackets: bool = true) -> PanelContainer:
 	ensure()
 	var out := PanelContainer.new()
 	out.theme_type_variation = variation
 	if brackets:
-		add_brackets(out)
+		add_frame(out, UiGrungeFrame.STYLE_FRAME, "danger" if variation == DANGER_PANEL else "border_bright")
+	return out
+
+
+## A slim rusted plate (UiGrungeFrame "plate" style, no drips): tab bars, hint strips, small labels.
+static func plate(variation: StringName = &"") -> PanelContainer:
+	ensure()
+	var out := PanelContainer.new()
+	out.theme_type_variation = PLATE_PANEL if variation == &"" else variation
+	add_frame(out, UiGrungeFrame.STYLE_PLATE)
+	return out
+
+
+## The grunge frame over `target` (an internal UiGrungeFrame child that fills it). `style`: a
+## data/ui.json "grunge" section; `lip_key`: the colour of its inner lip.
+static func add_frame(target: Control, style: String = UiGrungeFrame.STYLE_FRAME,
+		lip_key: String = "border_bright") -> UiGrungeFrame:
+	var out := UiGrungeFrame.new()
+	out.name = "Brackets"
+	out.style = style
+	out.lip_key = lip_key
+	target.add_child(out, false, Node.INTERNAL_MODE_BACK)
 	return out
 
 
@@ -135,6 +170,7 @@ static func backdrop() -> ColorRect:
 	out.color = color("backdrop")
 	out.set_anchors_preset(Control.PRESET_FULL_RECT)
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	out.add_child(UiCodeRain.new(Data.num(UI_FILE, "grunge.code_rain.backdrop_rain_alpha")), false, Node.INTERNAL_MODE_BACK)
 	var lines := UiScanlines.new()
 	lines.set_anchors_preset(Control.PRESET_FULL_RECT)
 	out.add_child(lines, false, Node.INTERNAL_MODE_BACK)
@@ -154,9 +190,11 @@ static func _build() -> void:
 	_panels(t)
 	_buttons(t)
 	_controls(t)
-	project.merge_with(t)
+	# Mark it built before merging: merging tells every Control the theme changed, and a screen that
+	# rebuilds its panels then must not start a second build (endless recursion).
 	_built = true
 	_built_palette = SensorPalette.active()
+	project.merge_with(t)
 
 
 static func _make_fonts() -> void:
@@ -229,7 +267,16 @@ static func _panels(t: Theme) -> void:
 	t.set_stylebox(&"panel", &"PanelContainer", _box(color("panel"), color("border"), border_px, Vector2(pad, pad)))
 	t.set_stylebox(&"panel", &"Panel", _box(color("panel"), color("border"), border_px, Vector2(pad, pad)))
 	t.set_type_variation(HUD_PANEL, &"PanelContainer")
-	t.set_stylebox(&"panel", HUD_PANEL, _box(color("panel_soft"), Color(color("border"), color("border").a * 0.5), border_px, Vector2(hud_pad, hud_pad)))
+	# The light touch over the point cloud: a soft plate with a faint rusty edge and corner rivets.
+	t.set_stylebox(&"panel", HUD_PANEL, UiGrungeArt.plate(color("panel_soft"), Color(color("border"), color("border").a * 0.5),
+		Vector2(hud_pad, hud_pad), num("grunge.plate.rust_amount"), num("grunge.hud.edge_alpha"), num("grunge.hud.rivet_alpha")))
+	t.set_type_variation(PLATE_PANEL, &"PanelContainer")
+	var plate_pad: float = num("grunge.plate.frame_px") + hud_pad
+	t.set_stylebox(&"panel", PLATE_PANEL, _box(color("panel"), Color(0, 0, 0, 0), 0, Vector2(plate_pad * 1.5, plate_pad)))
+	t.set_type_variation(HAZARD_PANEL, &"PanelContainer")
+	t.set_stylebox(&"panel", HAZARD_PANEL, UiGrungeArt.hazard_plate(color("panel"), color("border"), Vector2(pad, hud_pad)))
+	t.set_type_variation(HAZARD_LIT_PANEL, &"PanelContainer")
+	t.set_stylebox(&"panel", HAZARD_LIT_PANEL, UiGrungeArt.hazard_plate(color("slime_dark"), color("slime"), Vector2(pad, hud_pad * 1.5)))
 	t.set_type_variation(BANNER_PANEL, &"PanelContainer")
 	var banner := _box(color("panel"), color("border"), border_px, Vector2(pad, hud_pad * 1.5))
 	banner.border_width_left = bar_px
@@ -248,13 +295,15 @@ static func _panels(t: Theme) -> void:
 
 static func _button_styles(t: Theme, type: StringName, padding: Vector2, idle_border: Color,
 		text_color: Color) -> void:
-	var border_px: int = Data.integer(UI_FILE, "panel.border_px")
 	var focus_px: int = Data.integer(UI_FILE, "panel.focus_border_px")
-	t.set_stylebox(&"normal", type, _box(color("panel"), idle_border, border_px, padding))
-	t.set_stylebox(&"hover", type, _box(color("panel_hover"), color("border_bright"), border_px, padding))
-	t.set_stylebox(&"pressed", type, _box(color("panel_pressed"), color("accent"), border_px, padding))
-	t.set_stylebox(&"hover_pressed", type, _box(color("panel_pressed"), color("accent"), border_px, padding))
-	t.set_stylebox(&"disabled", type, _box(color("panel_soft"), Color(idle_border, idle_border.a * 0.4), border_px, padding))
+	var rust: float = num("grunge.frame.rust_amount")
+	# Rusty generated plates (UiGrungeArt); the accent button is the hazard-striped plate.
+	var hazard: bool = type == ACCENT_BUTTON
+	t.set_stylebox(&"normal", type, _plate(hazard, color("panel_hover") if hazard else color("panel"), idle_border, padding, rust))
+	t.set_stylebox(&"hover", type, _plate(hazard, color("panel_pressed") if hazard else color("panel_hover"), color("border_bright"), padding, rust))
+	t.set_stylebox(&"pressed", type, _plate(hazard, color("panel_pressed"), color("accent"), padding, rust))
+	t.set_stylebox(&"hover_pressed", type, _plate(hazard, color("panel_pressed"), color("accent"), padding, rust))
+	t.set_stylebox(&"disabled", type, UiGrungeArt.plate(color("panel_soft"), Color(idle_border, idle_border.a * 0.4), padding, rust, 0.5, 0.5))
 	var focus := _box(Color(0, 0, 0, 0), color("accent"), focus_px, padding)
 	focus.draw_center = false
 	t.set_stylebox(&"focus", type, focus)
@@ -265,6 +314,10 @@ static func _button_styles(t: Theme, type: StringName, padding: Vector2, idle_bo
 	t.set_color(&"font_hover_pressed_color", type, color("accent"))
 	t.set_color(&"font_disabled_color", type, color("text_dim"))
 	t.set_color(&"font_outline_color", type, color("outline"))
+
+
+static func _plate(hazard: bool, face: Color, lip: Color, padding: Vector2, rust: float) -> StyleBox:
+	return UiGrungeArt.hazard_plate(face, lip, padding) if hazard else UiGrungeArt.plate(face, lip, padding, rust)
 
 
 static func _buttons(t: Theme) -> void:
