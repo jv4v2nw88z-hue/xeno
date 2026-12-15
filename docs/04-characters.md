@@ -21,8 +21,19 @@ Each has a short personal story arc told through hub conversations.
 
 ## In the prototype
 
-Only a capsule stand-in for WARDEN-7 exists. It uses the shared pulse values from `data/pulse.json`
-and battery, not heat. Per-character numbers live in [`data/characters.json`](../data/characters.json).
+All four are playable as capsule stand-ins, picked in the hub. Every number is a placeholder in
+[`data/characters.json`](../data/characters.json) (weapons in `data/weapons.json`).
+
+- **WARDEN-7:** heat, Overclock, loud steps, the longest pulse.
+- **Ines Varga:** dense, long-lasting map that tags from the second sweep, two survey beacons, quiet nail gun.
+- **Sgt. Okafor:** pump shotgun (7 pellets); the pulse key pings a motion tracker that tags moving enemies
+  through walls, silently, and no lidar pulse or focus beam; the Flare gun lands a flare that lights the
+  area with silent scans for 8 s.
+- **Subject 9:** bolt pistol; free pulses and every gunshot is a pulse; Scream (a pulse at twice the range,
+  a loud noise, stuns enemies within 10 m for 3 s); her heartbeat is a noise below 35 % health.
+- **Unlocks:** data rules in `characters.json <id>.unlock` (start, act bosses defeated, item found), saved in
+  `user://character_unlocks.json`. Subject 9's "story midpoint" stands in as two act bosses; Okafor's dog
+  tags lie on Pump halls 2 (no body yet). `_unlock_all_for_playtest` keeps all four open for now.
 
 ## Open questions
 

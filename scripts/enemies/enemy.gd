@@ -23,6 +23,8 @@ extends CharacterBody3D
 ## - Melee: in attack_range_m it winds up (attack_windup_s, a snarl), then strikes: the player takes
 ##   attack_damage if still within attack_reach_m, and the whole body flashes red either way. A hit
 ##   during the wind-up cancels the strike. Then it recovers and heads for wherever the player went.
+## - Stun: on_stun(seconds) (Subject 9's Scream) stops it where it stands and cancels a wind-up;
+##   bosses (group "boss") and the dead shrug it off.
 ## - Navigation: EnemyNavigator walks the NavigationAgent3D path; voice: EnemyVoice.
 ## Every type reads its tuning from its own section of data/enemies.json (named by enemy_type).
 ## Subclasses set enemy_type in _init() and override the virtual _methods below.
@@ -33,6 +35,7 @@ extends CharacterBody3D
 enum State { IDLE, INVESTIGATING, CHASING, WINDUP, RECOVERING, FROZEN, LUNGING, DISGUISED, CHARGING, SEARCHING }
 
 const ENEMY_GROUP: StringName = &"enemy"
+const STUN_IMMUNE_GROUP: StringName = &"boss"
 const DATA_FILE: String = "enemies"
 const MIN_STEER_M: float = 0.05
 ## Line-of-sight checks run between chests at this height. Only the world (layer 1) blocks them.
@@ -87,6 +90,8 @@ var health: float = 0.0
 var dead: bool = false
 ## Seconds of stagger left; it moves at stagger_speed_mult while this is above zero.
 var stagger_left: float = 0.0
+## Seconds of stun left (on_stun); it stands still and does not think while this is above zero.
+var stun_left: float = 0.0
 ## Sound counters, for tests and debugging.
 var moans_played: int = 0
 var alerts_played: int = 0
@@ -207,6 +212,21 @@ func take_damage(amount: float, _hit_pos: Vector3, _from: Vector3) -> void:
 		_die()
 
 
+## Stops it where it stands for `seconds` (it does not think or move) and cancels a wind-up. Returns
+## false, and does nothing, for the dead and for bosses (group "boss").
+func on_stun(seconds: float) -> bool:
+	if dead or is_in_group(STUN_IMMUNE_GROUP):
+		return false
+	stun_left = maxf(stun_left, seconds)
+	velocity.x = 0.0
+	velocity.z = 0.0
+	if state == State.WINDUP:
+		attacks_interrupted += 1
+		voice.stop_snarl()
+		state = State.CHASING
+	return true
+
+
 ## Sends it to `origin` as if it heard something there (the director uses this). Returns false if
 ## it ignores the clue (already after the player, or dead).
 func alert_to(origin: Vector3) -> bool:
@@ -232,7 +252,11 @@ func can_sense(target: Player) -> bool:
 
 func _physics_process(delta: float) -> void:
 	_alive_time += delta
-	var desired: Vector3 = _think(delta)
+	var desired: Vector3 = Vector3.ZERO
+	if stun_left > 0.0:
+		stun_left = maxf(stun_left - delta, 0.0)
+	else:
+		desired = _think(delta)
 	if stagger_left > 0.0:
 		stagger_left = maxf(stagger_left - delta, 0.0)
 		desired *= stagger_speed_mult

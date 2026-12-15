@@ -187,6 +187,8 @@ func power_text() -> String:
 	var parts: PackedStringArray = []
 	for kind: String in _player.power_ups.timers.keys():
 		parts.append("%s %d" % [kind.to_upper(), ceili(_player.power_ups.time_left(kind))])
+	if _player.tracker != null:
+		parts.append(_player.tracker.status_text())
 	return "   ".join(parts)
 
 

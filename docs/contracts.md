@@ -72,7 +72,7 @@ Signals are past tense, declared with `@warning_ignore("unused_signal")`, emitte
 | `passive_sweep` | `PassiveSweep` | HUDs |
 | `gun` | `Gun` | HUDs |
 | `pickup` | `Pickup` | Pulse (amber points) |
-| `scanner_power` | Agent 3's scanner heat node on the player (one at most) | Agent 1's `PulseEmitter` and `FocusBeam` (below) |
+| `scanner_power` | The player's scanner node, one at most: WARDEN-7's heat, Okafor's `MotionTracker` (`can_scan()` false: no pulse or beam), Subject 9's `Echolocation` (no battery) | Agent 1's `PulseEmitter` and `FocusBeam` (below) |
 | `enemy_spawn` | `Marker3D` in rooms (Agent 4) | Agent 2's director |
 | `pickup_spawn` | `Marker3D` in rooms (Agent 4) | Agent 4 floor layout, later the generator |
 | `door_socket` | `Marker3D` in rooms (Agent 4) | The future room-stitching generator |
@@ -99,6 +99,16 @@ On enemies (Agent 2 implements, the caller owns the call site):
 | `on_focus_hit(world_pos: Vector3, origin: Vector3)` | `FocusBeam` (Agent 1, new) | The focus beam is on it (each tick) |
 | `on_emp(origin: Vector3)` | `PowerUps` (Agent 3) | An EMP went off in range |
 | `take_damage(amount: float, hit_pos: Vector3, from: Vector3)` | `Gun` (Agent 3) | A shot hit it |
+| `on_stun(seconds: float) -> bool` | `Abilities` (Subject 9's Scream) | Stand still and think nothing for `seconds`, cancel a wind-up; false (no effect) for the dead and group `boss` |
+
+**Character unlocks** (2026-12-15). `CharacterUnlocks` (static, `scripts/progression/`) answers
+`is_unlocked(id)` from `characters.json <id>.unlock` and the save `user://character_unlocks.json`;
+test scenes use a file of their own (`XenoTestScene`). The player's `CharacterUnlockTracker` child records,
+while a run is running, `Events.enemy_killed` on a node in group `boss` and `Events.pickup_collected` of an
+unlock item, and on `Events.floor_entered` puts an unfound unlock item on that floor's farthest empty
+`pickup_spawn`. Pickups of kind `keepsake` do nothing but get collected.
+Sound hooks (optional `data/audio.json` keys, for the audio side): `motion_tracker_ping_sound`,
+`heartbeat_sound`, and the usual `ability_<kind>_sound` for `flare_gun` and `scream`.
 
 **Noise and hearing** (2026-12-15, Agent 2, for the user's "enemies hear me from across the map").
 `Events.noise_made` is the one hook for anything enemies can hear; no other signal or call is needed.

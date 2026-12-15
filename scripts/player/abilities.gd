@@ -8,9 +8,15 @@ extends Node
 ##     draws enemies to it. She carries beacon_carry of them; used ones come back in the next new
 ##     room. Standing within beacon_pickup_radius_m of a live beacon, the same input picks it back
 ##     up (the beacon comes back at once).
+##   flare_gun (Sgt. Okafor): fires a Flare along the aim; it lands at the first wall within
+##     flare_range_m and lights flare_radius_m around it with silent scans for flare_lifetime_s.
+##     The shot is a noise of flare_noise_radius_m. Once per room.
+##   scream (Subject 9): one huge pulse (her pulse range x scream_range_mult, skipping the cooldown,
+##     free), a noise of scream_noise_radius_m, and every enemy within scream_stun_radius_m is
+##     stunned for scream_stun_s (Enemy.on_stun; bosses shrug it off). Once per room.
 ## "Once per room" (docs/04-characters.md): there is no timer. A RoomTracker child watches the
 ## player; walking into a room for the first time on a floor (one whose kind recharges, data/
-## levels.json rooms.recharge_on_entry) calls reset_recharge(), which makes Overclock ready and
+## levels.json rooms.recharge_on_entry) calls reset_recharge(), which makes Overclock, the flare and the Scream ready and
 ## refills the beacons. A scene without rooms (tests, the grey box) never recharges.
 ## Child of the Player; the player calls setup() once its character is known.
 
@@ -21,6 +27,10 @@ signal beacon_picked_up(beacon: SurveyBeacon)
 const DATA_FILE: String = "characters"
 const OVERCLOCK: String = "overclock"
 const SURVEY_BEACON: String = "survey_beacon"
+const FLARE_GUN: String = "flare_gun"
+const SCREAM: String = "scream"
+const ENEMY_GROUP: StringName = &"enemy"
+const STUN_METHOD: StringName = &"on_stun"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 const AUDIO_FILE: String = "audio"
 const SFX_BUS: StringName = &"SFX"
@@ -52,6 +62,12 @@ var beacons_left: int = 0
 var beacon_pickup_radius: float = 0.0
 ## Her beacons still out in the level.
 var live_beacons: Array[SurveyBeacon] = []
+
+## Flares fired so far, and the latest one (null once it has burnt out).
+var flares_fired: int = 0
+var last_flare: Flare
+## Enemies the last Scream stunned.
+var last_stunned: int = 0
 
 var _player: Player
 var _audio: AudioStreamPlayer
@@ -115,10 +131,14 @@ func try_use() -> bool:
 			used = _start_overclock()
 		SURVEY_BEACON:
 			used = _drop_beacon()
+		FLARE_GUN:
+			used = _fire_flare()
+		SCREAM:
+			used = _scream()
 	if not used:
 		return false
 	uses += 1
-	if kind == OVERCLOCK:
+	if kind != SURVEY_BEACON:
 		spent = true
 	if _audio.stream != null:
 		_audio.play()
@@ -228,6 +248,49 @@ func _pick_up(beacon: SurveyBeacon) -> bool:
 	if _pickup_audio.stream != null:
 		_pickup_audio.play()
 	beacon_picked_up.emit(beacon)
+	return true
+
+
+func _fire_flare() -> bool:
+	var key: String = _player.character_id + "."
+	var from: Vector3 = _player.global_position + Vector3.UP * _player.aim_height
+	var landing: Vector3 = Flare.landing_point(_player.get_world_3d().direct_space_state, from,
+		_player.aim_direction, Data.num(DATA_FILE, key + "flare_range_m"))
+	var flare := Flare.new()
+	flares_fired += 1
+	flare.name = "Flare%d" % flares_fired
+	flare.setup(_player.character_id)
+	get_tree().current_scene.add_child(flare)
+	flare.global_position = Vector3(landing.x, _player.global_position.y, landing.z)
+	last_flare = flare
+	Events.noise_made.emit(_player.global_position, Data.num(DATA_FILE, key + "flare_noise_radius_m"), _player)
+	return true
+
+
+func _scream() -> bool:
+	var key: String = _player.character_id + "."
+	var emitter: PulseEmitter = _player.emitter
+	var skip: bool = emitter.ignore_cooldown
+	emitter.ignore_cooldown = true
+	_player.pulse_range_boost = Data.num(DATA_FILE, key + "scream_range_mult")
+	var fired: bool = emitter.try_pulse()
+	_player.pulse_range_boost = 1.0
+	emitter.ignore_cooldown = skip
+	if not fired:
+		return false
+	var origin: Vector3 = _player.global_position
+	Events.noise_made.emit(origin, Data.num(DATA_FILE, key + "scream_noise_radius_m"), _player)
+	var radius: float = Data.num(DATA_FILE, key + "scream_stun_radius_m")
+	var seconds: float = Data.num(DATA_FILE, key + "scream_stun_s")
+	last_stunned = 0
+	for node: Node in get_tree().get_nodes_in_group(ENEMY_GROUP):
+		var enemy := node as Node3D
+		if enemy == null or not enemy.has_method(STUN_METHOD):
+			continue
+		var flat: Vector3 = enemy.global_position - origin
+		flat.y = 0.0
+		if flat.length() <= radius and enemy.call(STUN_METHOD, seconds):
+			last_stunned += 1
 	return true
 
 

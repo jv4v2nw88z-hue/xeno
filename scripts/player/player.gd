@@ -20,6 +20,11 @@ extends CharacterBody3D
 ## an overheat shuts the scanner off. A "battery" character uses the emitter's battery.
 ## Footsteps: a step every footstep_stride_m walked; a loud character's steps are a noise enemies
 ## hear within footstep_noise_radius_m (WARDEN-7: "slow and loud").
+## Other scanners (data/characters.json "<id>.scanner"): "motion_tracker" (Sgt. Okafor) gets a
+## MotionTracker child (`tracker`): no lidar pulse, the pulse key pings the tracker instead.
+## "echolocation" (Subject 9) gets an Echolocation child (`echo`): free pulses, gunshots pulse too.
+## A character with "heartbeat_health_fraction" (Subject 9) gets a Heartbeat child (`heartbeat`).
+## A CharacterUnlockTracker child records, during a run, what unlocks characters (CharacterUnlocks).
 ## Tuning: data/characters.json, keyed by character_id (GameState.selected_character by default).
 
 const GROUP: StringName = &"player"
@@ -28,6 +33,9 @@ const MIN_AIM_DISTANCE_M: float = 0.1
 const AUDIO_FILE: String = "audio"
 const HURT_SOUND: AudioStream = preload("res://assets/audio/sfx/player_hurt.wav")
 const SCANNER_HEAT: String = "heat"
+const SCANNER_MOTION_TRACKER: String = "motion_tracker"
+const SCANNER_ECHOLOCATION: String = "echolocation"
+const HEARTBEAT_KEY: String = ".heartbeat_health_fraction"
 const SFX_BUS: StringName = &"SFX"
 const DODGE_ACTION: StringName = &"dodge"
 const DODGE_SOUND: AudioStream = preload("res://assets/audio/sfx/dodge.wav")
@@ -107,6 +115,12 @@ var _restart_on_death: bool = false
 @onready var pause_menu: PauseMenu = $PauseMenu
 ## The scanner's heat, or null for a battery character.
 var heat: ScannerHeat
+## Sgt. Okafor's motion tracker, Subject 9's echolocation and heartbeat (null for the others).
+var tracker: MotionTracker
+var echo: Echolocation
+var heartbeat: Heartbeat
+## Multiplies the next pulse's range_mult (Subject 9's Scream sets it for one pulse).
+var pulse_range_boost: float = 1.0
 var ears: AudioListener3D
 var _hurt_audio: AudioStreamPlayer
 
@@ -136,6 +150,7 @@ func _ready() -> void:
 		add_child(heat)
 		heat.setup(character_id, emitter)
 		hit_feedback.watch_heat(heat)
+	_add_scanner_extras()
 	abilities.setup(self)
 	footsteps.configure(character_id, Data.num(DATA_FILE, character_id + ".footstep_stride_m"),
 		Data.num(DATA_FILE, character_id + ".footstep_noise_radius_m"))
@@ -227,9 +242,37 @@ func _animate_descent(delta: float) -> void:
 
 
 ## Fires the pulse if cooldown and scanner allow it. The emitter asks the scanner_power node
-## (`heat`) itself (docs/contracts.md). Returns true if it fired.
+## (`heat`) itself (docs/contracts.md). Okafor has no pulse: the key pings his motion tracker.
+## Returns true if it fired.
 func try_pulse() -> bool:
+	if tracker != null:
+		return tracker.ping()
 	return emitter.try_pulse()
+
+
+## The motion tracker, echolocation and heartbeat of the characters that have them, and the unlock
+## tracker in a run.
+func _add_scanner_extras() -> void:
+	var scanner: String = Data.text(DATA_FILE, character_id + ".scanner")
+	if scanner == SCANNER_MOTION_TRACKER:
+		tracker = MotionTracker.new()
+		tracker.name = "MotionTracker"
+		add_child(tracker)
+		tracker.setup(self)
+	elif scanner == SCANNER_ECHOLOCATION:
+		echo = Echolocation.new()
+		echo.name = "Echolocation"
+		add_child(echo)
+		echo.setup(self)
+	if Data.has_value(DATA_FILE, character_id + HEARTBEAT_KEY):
+		heartbeat = Heartbeat.new()
+		heartbeat.name = "Heartbeat"
+		add_child(heartbeat)
+		heartbeat.setup(self)
+	# Always added: it checks for a run when something happens (the run starts after this).
+	var unlocks := CharacterUnlockTracker.new()
+	unlocks.name = "CharacterUnlocks"
+	add_child(unlocks)
 
 
 ## Takes the heat scanner away, so the pulse and the focus beam go back to battery rules. For tests
@@ -245,7 +288,9 @@ func remove_heat() -> void:
 ## This character's pulse rules (docs/contracts.md): range_mult, density_mult, lifetime_mult and
 ## tag_after_pulses, with the shared defaults filled in. PulseEmitter asks its parent for these.
 func pulse_rules() -> Dictionary:
-	return Player.pulse_rules_for(character_id)
+	var rules: Dictionary = Player.pulse_rules_for(character_id)
+	rules["range_mult"] = float(rules["range_mult"]) * pulse_range_boost
+	return rules
 
 
 ## The pulse rules of `id` in data/characters.json ("<id>.pulse"), defaults filled in.

@@ -66,8 +66,8 @@ date and reason.
 
 ## Found with Ines Varga's kit and Pump halls floors 2 and 3
 
-- [ ] **Ines unlock.** The design unlocks her "after the first act boss". There is no act boss or unlock
-      progression yet; today the hub lets you pick her.
+- [x] **Ines unlock.** Built 2026-12-15 as a data rule: one act boss defeated (any act), saved between runs.
+      `characters.json _unlock_all_for_playtest` keeps everyone open for now.
 - [ ] **Survey beacons.** Can enemies destroy a beacon? Do beacon pings count towards her second-pulse tagging?
       (Today: no, and beacons tag on the first ping.)
 - [ ] **Floor 3's log.** Does it carry story text (pillar 3), and where is that shown?
@@ -95,7 +95,7 @@ date and reason.
       attacks, numbers and the armour-exposed-by-scans rule. Questions for the team:
   - Should the director keep spawning adds on the boss floor, or should the arena be quiet (it runs today)?
   - Should the boss arena be lit or set-dressed differently from a normal floor?
-  - Does killing the boss unlock Ines (see "Ines unlock" above)? Nothing unlocks today.
+  - Does killing the boss unlock Ines (see "Ines unlock" above)? Yes since 2026-12-15 (any act boss counts).
   - Should the boss drop anything, or show a story log, when it dies?
 
 
@@ -126,3 +126,19 @@ date and reason.
 - [ ] **Scenes without rooms.** In the grey box and the test scenes an ability is used once and never comes back.
       Fine for tests; the grey box is no longer in the run.
 
+## Found with Sgt. Okafor and Subject 9 (2026-12-15, characters agent)
+
+- [ ] **Okafor without lidar.** Built: the tracker replaces the pulse and the focus beam entirely; only the passive
+      sweep shows walls. Too blind? Should he keep a weak pulse, or the focus beam?
+- [ ] **Tracker range and walls.** 25 m through walls, a ping every 1.5 s, on the pulse key (placeholders). A
+      constant sweep instead of a ping? Should still enemies near him show at all?
+- [ ] **Flare "real light".** Built as silent scans every 0.5 s in a 12 m radius for 8 s, like the Floodlight.
+      Should it be a real light that shows the grey box, and should enemies hate or seek light?
+- [ ] **Subject 9's shout.** Her shout is her ordinary pulse (free, no battery) with the usual ping sound. Should
+      shouting be loud (a noise), and does she need her own shout sound? Is the focus beam part of her kit
+      (it is free for her today)?
+- [ ] **Scream on bosses.** Bosses ignore the stun today. Should the Scream stagger them a little?
+- [ ] **Unlock rules.** Subject 9 "through the story's midpoint" stands in as two act bosses defeated. What is the
+      midpoint? Should Okafor's dog tags be on a fixed floor (Pump halls 2 today), on a random floor, or only with
+      his body as a story beat? Should the hub show locked characters (with what unlocks them) or hide them
+      (hidden today)?

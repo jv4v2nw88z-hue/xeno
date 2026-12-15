@@ -616,3 +616,34 @@ Agent 9 (`docs/agents/9-boss.md`). Every number, name and line below is a placeh
 - **Inputs.** `focus_beam`, `ability`, `interact` and `pause` all work already; the README line saying otherwise was out of date.
 - **Point cloud on a floor change.** Already covered by the stairs work (`PointCloud.fade_out_before`); no `clear()` added.
 
+## 2026-12-15: Sgt. Okafor and Subject 9, placeholder kits (characters agent, the user's "placeholders everywhere" request)
+
+- **Okafor's motion tracker replaces the lidar.** It is his `scanner_power` node with `can_scan()` false, so
+  the pulse and the focus beam never fire; the pulse key pings the tracker instead (25 m, every 1.5 s).
+  Enemies moving at 0.6 m/s or more get `on_pulse_hit` (tag and sensor contact) through walls; nothing
+  hears the ping. *Why:* the roster says "in place of lidar: silent, shows only things that move" and
+  "blind to still enemies and to walls beyond passive sweep range"; the sweep still runs. *Alternatives:*
+  a constant tracker sweep; keeping a weak lidar pulse.
+- **Flare = light = silent scan.** The flare lands at the first wall along his aim (14 m at most) and every
+  0.5 s a silent 12 m scan paints and tags around it, for 8 s; the shot is a 10 m noise. *Why:* the world is
+  only seen through scans, and the Floodlight already made "light" a silent scan (it shows a Sponge too).
+  *Alternative:* a real `OmniLight3D` (the black stand-ins would show nothing).
+- **Shotgun pellets in `Gun`.** Optional `pellets`, `spread_deg`, `spread_jitter_deg` in `weapons.json`; one
+  noise and one `shot_fired` per shot. *Why:* one gun script for every weapon.
+- **Subject 9's echolocation.** Her `scanner_power` node costs no battery (free pulses); with
+  `echo_on_gunshot` every shot also fires a pulse past the cooldown, at most one per 0.5 s. Her pulse is
+  shorter, sparser and fades sooner (x0.8, x0.8, x0.6). *Why:* "every gunshot and shout is a free pulse";
+  the shout is her pulse key. *Alternative:* a separate shout input.
+- **Scream and stun.** One pulse at twice her range past the cooldown, a 45 m noise, and every enemy within
+  10 m is stunned for 3 s through the new `Enemy.on_stun(seconds)` (stands still, wind-up cancelled; bosses
+  and the dead ignore it). *Why:* "a huge pulse that stuns nearby enemies"; a big noise is the cost.
+- **Flare gun and Scream are once per room,** like Overclock (the polish pass's `RoomTracker`): no timer. *Why:* "once per room" is the rule for abilities now; a timer would be a second rule.
+- **Heartbeat.** At or below 35 % health her heart is a 6 m noise every 1.2 s, faster as health drops.
+- **Unlocks as data rules, saved apart.** `characters.json <id>.unlock`: `start`, `bosses_defeated` (count),
+  `item_found` (pickup id and floor). A `CharacterUnlockTracker` on the player records boss kills and
+  unlock items only while a run is running; progress goes to `user://character_unlocks.json`, not
+  `meta.json`, so the hub's save stays the hub agent's. The hub skips locked characters. *Why:* the docs
+  give the rules; Subject 9's "story midpoint" has no story yet, so two act bosses stand in; Okafor's dog
+  tags are a new `keepsake` pickup put on Pump halls 2's farthest empty pickup spawn until found.
+  `_unlock_all_for_playtest: true` keeps all four open so the playtest can try them. *Alternatives:*
+  keep unlocks in `meta.json`; show locked characters greyed out in the hub.

@@ -1,5 +1,5 @@
 {
-  "_doc": "Weapon tuning (docs/04-characters.md starting weapons, docs/06-progression.md). Keys listed in _placeholder are prototype guesses, not design. Ammo: a magazine and a carried reserve, per weapon; ammo boxes (data/pickups.json) refill the reserve.",
+  "_doc": "Weapon tuning (docs/04-characters.md starting weapons, docs/06-progression.md). Keys listed in _placeholder are prototype guesses, not design. Ammo: a magazine and a carried reserve, per weapon; ammo boxes (data/pickups.json) refill the reserve. Optional pellets (rays per shot, default 1), spread_deg (the fan they cover) and spread_jitter_deg (random wobble per pellet): the pump shotgun. Each pellet does the full damage.",
   "assault_rifle": {
     "display_name": "ASSAULT RIFLE",
     "_placeholder": ["damage", "fire_interval_s", "range_m", "noise_radius_m", "impact_points", "impact_spread_m", "impact_dot_lifetime_s", "enemy_hit_dot_lifetime_s", "magazine_size", "reserve_start", "reserve_max", "reload_s"],
@@ -34,5 +34,42 @@
     "reserve_max": 128,
     "reload_s": 2.2,
     "sound": "nail_gun"
+  },
+  "pump_shotgun": {
+    "display_name": "PUMP SHOTGUN",
+    "_placeholder": ["display_name", "damage", "fire_interval_s", "range_m", "noise_radius_m", "impact_points", "impact_spread_m", "impact_dot_lifetime_s", "enemy_hit_dot_lifetime_s", "magazine_size", "reserve_start", "reserve_max", "reload_s", "pellets", "spread_deg", "spread_jitter_deg"],
+    "damage": 9.0,
+    "pellets": 7,
+    "spread_deg": 20.0,
+    "spread_jitter_deg": 1.5,
+    "fire_interval_s": 0.85,
+    "range_m": 18.0,
+    "noise_radius_m": 22.0,
+    "impact_points": 2,
+    "impact_spread_m": 0.12,
+    "impact_dot_lifetime_s": 2.0,
+    "enemy_hit_dot_lifetime_s": 1.0,
+    "tracer_time_s": 0.05,
+    "magazine_size": 6,
+    "reserve_start": 18,
+    "reserve_max": 48,
+    "reload_s": 2.6
+  },
+  "bolt_pistol": {
+    "display_name": "BOLT PISTOL",
+    "_placeholder": ["display_name", "damage", "fire_interval_s", "range_m", "noise_radius_m", "impact_points", "impact_spread_m", "impact_dot_lifetime_s", "enemy_hit_dot_lifetime_s", "magazine_size", "reserve_start", "reserve_max", "reload_s"],
+    "damage": 24.0,
+    "fire_interval_s": 0.55,
+    "range_m": 32.0,
+    "noise_radius_m": 12.0,
+    "impact_points": 3,
+    "impact_spread_m": 0.1,
+    "impact_dot_lifetime_s": 2.0,
+    "enemy_hit_dot_lifetime_s": 1.0,
+    "tracer_time_s": 0.04,
+    "magazine_size": 8,
+    "reserve_start": 24,
+    "reserve_max": 64,
+    "reload_s": 1.6
   }
 }
