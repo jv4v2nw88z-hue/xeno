@@ -57,10 +57,6 @@ func setup() -> void:
 	_run = (load(RUN_SCENE_PATH) as PackedScene).instantiate() as RunScene
 	_run.name = "Run"
 	add_child(_run)
-	# An upgrade pick is due every 2 to 5 floors at random (data/mods.json picks) and pauses the
-	# game when it opens, which froze the descent to the boss floor in about one run in four.
-	# Picks have their own test (test_upgrades_run); here they are queued but never shown.
-	(_run.get_node(^"Upgrades") as RunUpgrades).show_screens = false
 
 
 func run_checks() -> void:
