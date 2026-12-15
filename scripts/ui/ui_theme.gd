@@ -26,6 +26,8 @@ const UI_FILE: String = "ui"
 const THEME_PATH: String = "res://assets/ui/xeno_theme.tres"
 const FONT_REGULAR_PATH: String = "res://assets/fonts/xeno_sensor_regular.ttf"
 const FONT_BOLD_PATH: String = "res://assets/fonts/xeno_sensor_bold.ttf"
+## The bold condensed face for titles, headers and buttons (tools/gen_font.py, Block).
+const FONT_BLOCK_PATH: String = "res://assets/fonts/xeno_sensor_block.ttf"
 const PALETTES_KEY: String = "palettes"
 const DEFAULT_PALETTE: String = "default"
 
@@ -104,7 +106,7 @@ static func font(bold: bool = false) -> Font:
 	return _bold if bold else _regular
 
 
-## The bold font with title letter spacing (logos, screen titles).
+## The bold condensed Block font with title letter spacing (logos, screen titles).
 static func title_font() -> Font:
 	ensure()
 	return _title
@@ -202,6 +204,7 @@ static func _make_fonts() -> void:
 		return
 	var regular := load(FONT_REGULAR_PATH) as FontFile
 	var bold := load(FONT_BOLD_PATH) as FontFile
+	var block := load(FONT_BLOCK_PATH) as FontFile
 	var fallbacks: Array[Font] = [ThemeDB.fallback_font]
 	_regular = FontVariation.new()
 	_regular.base_font = regular
@@ -210,11 +213,11 @@ static func _make_fonts() -> void:
 	_bold.base_font = bold
 	_bold.fallbacks = fallbacks
 	_title = FontVariation.new()
-	_title.base_font = bold
+	_title.base_font = block
 	_title.fallbacks = fallbacks
 	_title.spacing_glyph = Data.integer(UI_FILE, "font.title_letter_spacing_px")
 	_header = FontVariation.new()
-	_header.base_font = bold
+	_header.base_font = block
 	_header.fallbacks = fallbacks
 	_header.spacing_glyph = Data.integer(UI_FILE, "font.header_letter_spacing_px")
 

@@ -4,7 +4,7 @@
 [ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="2_black"]
 [ext_resource type="Script" path="res://scripts/enemies/pulse_tag.gd" id="3_tag"]
 [ext_resource type="Script" uid="uid://c82cxjtop16xn" path="res://scripts/audio/footsteps.gd" id="4_steps"]
-[ext_resource type="PackedScene" path="res://assets/models/enemies/enemy_drifter.tscn" id="90_model"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/enemy_drifter_meshy.tscn" id="90_model"]
 [ext_resource type="Script" path="res://scripts/enemies/enemy_animator.gd" id="91_anim"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]

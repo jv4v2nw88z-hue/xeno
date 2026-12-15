@@ -24,6 +24,11 @@ const SKINNED_ANIMS: PackedStringArray = ["idle", "walk", "run"]
 const FINGER_BONES: PackedStringArray = ["mixamorig_LeftHandIndex1", "mixamorig_LeftHandIndex2", "mixamorig_RightHandThumb1"]
 const HAND_BONES: PackedStringArray = ["mixamorig_LeftHand", "mixamorig_LeftHandIndex1", "mixamorig_RightHand"]
 const HAIR_BONE: String = "hair_01"
+## The Meshy Drifter (docs/meshy-prompts/drifter.md): imported, not yet swapped into drifter.tscn.
+const DRIFTER_GLB: String = "res://assets/models/enemies/enemy_drifter_meshy.glb"
+## The EnemyAnimator clips it must carry, and the ones of those that loop.
+const DRIFTER_CLIPS: PackedStringArray = ["idle", "move", "attack", "death", "flinch"]
+const DRIFTER_LOOPS: PackedStringArray = ["idle", "move"]
 
 
 func run_checks() -> void:
@@ -32,6 +37,7 @@ func run_checks() -> void:
 	_check_character()
 	_check_fingers()
 	_check_rifle()
+	_check_drifter()
 	await get_tree().process_frame
 
 
@@ -148,6 +154,35 @@ func _check_rifle() -> void:
 		unseen = unseen and layer == TopDownCamera.UNSEEN_LAYER_BIT
 	check(unseen, "the prop rule puts every mesh on render layer 2 only")
 	check(body.collision_layer == LevelRules.WORLD_LAYER_BIT and body.collision_mask == 0, "and colliders on physics layer 1 with no mask")
+	scene.free()
+
+
+## The Meshy Drifter as imported (the hook has run): it passes the enemy rules, carries every clip
+## EnemyAnimator plays, idle and move loop, and every mesh is on render layer 2 only.
+func _check_drifter() -> void:
+	var cats: Dictionary = Data.section(DATA_FILE, MeshyRules.CATEGORIES_KEY)
+	var rig: Dictionary = Data.section(DATA_FILE, MeshyRules.RIG_KEY)
+	check(MeshyRules.category_of(DRIFTER_GLB, cats) == "enemy", "enemy_ files get the enemy rules")
+	var scene := (load(DRIFTER_GLB) as PackedScene).instantiate() as Node3D
+	var problems: PackedStringArray = MeshyRules.check(scene, cats["enemy"], rig)
+	check(problems.is_empty(), "the Meshy Drifter passes the enemy rules (%s)" % "; ".join(problems))
+	var player: AnimationPlayer = EnemyAnimator.find_player(scene)
+	check(player != null, "EnemyAnimator finds its AnimationPlayer")
+	if player == null:
+		scene.free()
+		return
+	var has_clips: bool = true
+	for clip: String in DRIFTER_CLIPS:
+		has_clips = has_clips and player.has_animation(clip)
+	check(has_clips, "it has every EnemyAnimator clip (%s)" % ", ".join(DRIFTER_CLIPS))
+	var looped: bool = true
+	for clip: String in DRIFTER_LOOPS:
+		looped = looped and player.get_animation(clip).loop_mode == Animation.LOOP_LINEAR
+	check(looped, "its idle and move loop (rig.loop_clips)")
+	var unseen: bool = not _layers(scene).is_empty()
+	for layer: int in _layers(scene):
+		unseen = unseen and layer == TopDownCamera.UNSEEN_LAYER_BIT
+	check(unseen, "its meshes are on render layer 2 only")
 	scene.free()
 
 

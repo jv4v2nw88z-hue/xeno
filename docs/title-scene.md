@@ -1,6 +1,6 @@
 # 3D title scene
 
-The title screen's backdrop is a small 3D scene: WARDEN-7 stands guard in a dark pump hall while
+The title screen's backdrop is a small 3D scene: WARDEN-7 stands guard in the derelict lab (shared with the hub) while
 his lidar sweeps the room in green points. It replaces the flat 2D backdrop (the derelict room
 shader and the drifting point field). Brian asked for it (Dec 15, "start with the 3D title scene
 first"). Code: `TitleStage` (`scripts/ui/title_stage.gd`) and `TitleLidar`
@@ -14,10 +14,12 @@ Test: `scenes/tests/test_ui_title_stage.tscn`. `stage.enabled: false` brings the
   screen opens; the focused button grows a little.
 - **Right of centre:** WARDEN-7, full body, facing the camera, rifle held low. Today he plays his
   `Idle_02`; with a `Title_Idle` clip in his model he plays that instead (slow head scan).
-- **Behind him:** a broken turbine drum (placeholder cylinder), two pumps, a water tank, a
-  generator, pillars, pipe runs on a 6 m back wall, lockers, a terminal, crates, barrels, a railing
-  and a crew body near the camera. All kit pieces (`scenes/levels/kit/`) repainted in the
-  art-direction palette with the cel look.
+- **Behind him:** the shared lab the hub stands in (Dec 15 art pass; `LabRoom`, `data/lab.json`,
+  [art-direction.md](art-direction.md) "Hub and title lab"): CRTs with code rain, racks, desks,
+  pipes, cable bundles and the empty hex glass pod, inked by the full-screen ink pass. The title's
+  own extras sit on top: the broken turbine, the caged tube light, the red beacon, a crew body and
+  the hidden Drifter (`data/title.json stage.pieces`). Before Dec 15 this was a pump hall of kit
+  pieces.
 - **The Drifter:** stands in the far corner, never drawn. It shows only as red lidar points when
   the sweep or a pulse crosses it.
 

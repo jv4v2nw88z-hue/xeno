@@ -19,6 +19,8 @@ const SHELL_SLACK_M: float = 0.05
 const CENTRE_TOLERANCE_M: float = 0.25
 ## A shell point lies within the collision radius times this, horizontally.
 const FOOTPRINT_SPREAD: float = 2.5
+## A skinned model's surface lies within this of its bones' joints (flesh, hands, the top of the head).
+const SKIN_SLACK_M: float = 0.35
 ## A moving pose differs from the idle pose by at least this (metres, summed over parts).
 const POSE_CHANGE_M: float = 0.01
 const ROW_START := Vector3(30.0, 0.0, -30.0)
@@ -196,7 +198,9 @@ func _enemy_points() -> int:
 	return count
 
 
-## The box around a model's meshes as posed now, in `space`'s local coordinates.
+## The box around a model's meshes as posed now, in `space`'s local coordinates. A skinned mesh
+## (a Meshy model) is boxed by its skeleton's joints as posed, grown by SKIN_SLACK_M, which
+## checks the shell against the bones on its own (not against ModelShell's skinning).
 func _posed_bounds(model: Node3D, space: Node3D) -> AABB:
 	var to_space: Transform3D = space.global_transform.affine_inverse()
 	var box := AABB()
@@ -204,15 +208,29 @@ func _posed_bounds(model: Node3D, space: Node3D) -> AABB:
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		var part_box: AABB = (to_space * mi.global_transform) * mi.get_aabb()
+		var skeleton := mi.get_node_or_null(mi.skeleton) as Skeleton3D if mi.skin != null else null
+		if skeleton != null:
+			var to_bones: Transform3D = to_space * skeleton.global_transform
+			part_box = AABB(to_bones * skeleton.get_bone_global_pose(0).origin, Vector3.ZERO)
+			for bone: int in skeleton.get_bone_count():
+				part_box = part_box.expand(to_bones * skeleton.get_bone_global_pose(bone).origin)
+			part_box = part_box.grow(SKIN_SLACK_M)
 		box = part_box if first else box.merge(part_box)
 		first = false
 	return box
 
 
+## Every part's transform, and every bone's pose for a skinned model.
 func _pose(model: Node3D) -> Array[Transform3D]:
 	var pose: Array[Transform3D] = []
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		pose.append((node as Node3D).transform)
+	for node: Node in model.find_children("*", "Skeleton3D", true, false):
+		var skeleton := node as Skeleton3D
+		for bone: int in skeleton.get_bone_count():
+			# Bone poses are in the skeleton's units; scale to metres for the change threshold.
+			var global := skeleton.global_transform * skeleton.get_bone_global_pose(bone)
+			pose.append(Transform3D(global.basis.orthonormalized(), global.origin))
 	return pose
 
 

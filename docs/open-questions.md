@@ -314,7 +314,17 @@ date and reason.
 
 ## 3D title scene (Dec 15, 2026, docs/title-scene.md)
 
-- [ ] **Menu font.** The title still uses the UI theme font. Pick a font with more character for the logo line and buttons (permissive licence), or keep it?
+- [x] **Menu font.** Dec 15 (hub/title art pass, Brian asked to match the reference): titles, headers and buttons now use our own bold condensed Xeno Block; body text keeps Xeno Sensor.
 - [ ] **Title scare.** Should the hidden Drifter step into the tube light now and then, or stay as red points only?
 - [ ] **Button sounds.** Which sounds for hover and select once the horror audio pack lands?
 - [ ] **Meshy Agent WARDEN rig.** The Meshy desktop agent's newer WARDEN-7 (`warden-game-animated.glb`) uses a 54-bone custom rig, not the shared 24-bone Mixamo rig in `data/meshy.json`. Retarget its clips onto the shared rig, or move the game to the new rig?
+
+## Less green around the player (Dec 15, 2026)
+
+- [x] **Pulse wave-front ring and floor grid.** Answered Dec 15: keep both (user: "push as is"). The radar wedge, range rings and heading ring are now hidden (`data/view.json`). Still on: the glowing ring that runs out with each pulse (`fx.json wave_front`) and the faint green floor grid. Hide those too for an even darker screen, or keep them as the pulse's feedback and the sense of floor?
+
+## Hub and title lab (Dec 15, 2026, docs/art-direction.md "Hub and title lab")
+
+- [ ] **Body text font.** The reference's body text is a clean, plain bold sans; ours is the thin monospaced Xeno Sensor. Draw a proportional sans for body text, or keep the sensor look for small text?
+- [ ] **Pod glow on the character.** The green light inside the pod tints WARDEN-7's orange. The reference keeps him orange with a green rim. Less glow (darker pod) or keep the tint?
+- [ ] **One lab or two rooms.** The hub and the title now share one lab. Should the title get its own room later (the old pump hall), or stay in the lab?

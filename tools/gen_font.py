@@ -27,6 +27,9 @@ DESCENT = 260
 SMALL_CAP_Y = 0.76      # lowercase height as a share of the capitals
 SMALL_CAP_X = 0.9
 WEIGHTS = {"Regular": 90.0, "Bold": 118.0}
+# Xeno Block: the same strokes on a narrow, tall grid with a heavy pen, a bold condensed face for
+# titles, headers and buttons (docs/art-direction.md: "bold condensed UI sans").
+BLOCK = {"style": "Block", "weight": 156.0, "grid_x": 82.0, "grid_y": 130.0, "left": 84.0, "advance": 580}
 
 # Each glyph: a list of strokes; a stroke is a list of (x, y) grid points. One point is a dot.
 O_RING = [(1, 0), (0, 1), (0, 5), (1, 6), (3, 6), (4, 5), (4, 1), (3, 0), (1, 0)]
@@ -123,8 +126,12 @@ FILLED = {
 del GLYPHS["▲"]
 
 
+# The grid that to_units maps onto; build() swaps it for the Block face.
+_grid = {"x": GRID_X, "y": GRID_Y, "left": LEFT}
+
+
 def to_units(x: float, y: float) -> tuple[float, float]:
-    return LEFT + x * GRID_X, y * GRID_Y
+    return _grid["left"] + x * _grid["x"], y * _grid["y"]
 
 
 def stroke_outline(strokes: list, half: float, sx: float = 1.0, sy: float = 1.0, ox: float = 0.0):
@@ -170,7 +177,9 @@ def glyph_name(ch: str) -> str:
     return "uni%04X" % ord(ch)
 
 
-def build(style: str, weight: float) -> Path:
+def build(style: str, weight: float, grid_x: float = GRID_X, grid_y: float = GRID_Y,
+          left: float = LEFT, advance: int = ADVANCE) -> Path:
+    _grid.update({"x": grid_x, "y": grid_y, "left": left})
     half = weight * 0.5
     order = [".notdef", "space"]
     glyphs: dict = {}
@@ -214,7 +223,7 @@ def build(style: str, weight: float) -> Path:
     for name in order:
         g = glyf[name]
         lsb = g.xMin if hasattr(g, "xMin") and g.numberOfContours else 0
-        metrics[name] = (ADVANCE, lsb)
+        metrics[name] = (advance, lsb)
     fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=ASCENT, descent=-DESCENT)
     fb.setupNameTable({
@@ -228,11 +237,11 @@ def build(style: str, weight: float) -> Path:
         "licenseDescription": "CC0 1.0 Universal (public domain dedication)",
     })
     fb.setupOS2(sTypoAscender=ASCENT, sTypoDescender=-DESCENT, sTypoLineGap=0, usWinAscent=ASCENT,
-                usWinDescent=DESCENT, sCapHeight=round(6 * GRID_Y), sxHeight=round(6 * GRID_Y * SMALL_CAP_Y),
-                usWeightClass=700 if style == "Bold" else 400, fsType=0,
-                fsSelection=0x20 if style == "Bold" else 0x40)
+                usWinDescent=DESCENT, sCapHeight=round(6 * grid_y), sxHeight=round(6 * grid_y * SMALL_CAP_Y),
+                usWeightClass={"Bold": 700, "Block": 900}.get(style, 400), fsType=0,
+                fsSelection=0x40 if style == "Regular" else 0x20)
     fb.setupPost(isFixedPitch=1)
-    fb.font["head"].macStyle = 1 if style == "Bold" else 0
+    fb.font["head"].macStyle = 0 if style == "Regular" else 1
     path = OUT_DIR / ("xeno_sensor_%s.ttf" % style.lower())
     fb.save(str(path))
     return path
@@ -242,3 +251,5 @@ if __name__ == "__main__":
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for style, weight in WEIGHTS.items():
         print("wrote", build(style, weight))
+    print("wrote", build(BLOCK["style"], BLOCK["weight"], BLOCK["grid_x"], BLOCK["grid_y"], BLOCK["left"],
+                         BLOCK["advance"]))

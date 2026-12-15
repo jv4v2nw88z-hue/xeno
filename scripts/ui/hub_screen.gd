@@ -73,10 +73,19 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	UiTheme.ensure()
 	GameState.load_meta()
-	# The derelict control room (rusted walls, CRTs, code rain) behind everything, then scan lines.
-	var room := UiDerelictRoom.new()
-	room.name = "Room"
-	add_child(room)
+	# The derelict lab (3D, with the character in its pod) or the flat derelict room behind
+	# everything, then scan lines.
+	var in_lab: bool = Data.flag(HUB_FILE, UI_KEY + "lab_room")
+	if in_lab:
+		preview = HubLookPreview.new(true)
+		preview.name = "LookPreview"
+		preview.set_anchors_preset(Control.PRESET_FULL_RECT)
+		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(preview)
+	else:
+		var room := UiDerelictRoom.new()
+		room.name = "Room"
+		add_child(room)
 	var lines := UiScanlines.new()
 	lines.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(lines)
@@ -179,6 +188,9 @@ func _ready() -> void:
 		UiTheme.DIM_LABEL))
 	add_child(hints)
 
+	if in_lab:
+		refresh()
+		return
 	# The character in a glowing glass capsule, on the right.
 	preview = HubLookPreview.new()
 	preview.name = "LookPreview"

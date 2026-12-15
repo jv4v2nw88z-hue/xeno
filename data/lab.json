@@ -1,0 +1,508 @@
+{
+  "_doc": "The derelict lab behind the hub and the title (LabRoom, scripts/ui/lab_room.gd; reference docs/references/hub-reference.jpg; art direction docs/art-direction.md 'Menu backdrop'). One room, two camera views (views.hub, views.title). The camera looks down +Z, so world +X is screen LEFT and -X is screen right. shell: the room's box (walls split into rusty panels, ceiling beams, a floor), in metres. paint: flat colours of the stand-ins (cel-shaded, grimed by grime). models: the Meshy GLB that replaces every stand-in of that kind when the file exists (docs/meshy-prompts/lab-room.md); drop the GLB at the path and it swaps in, scaled to the row's box. pieces: rows {id, kind, pos, yaw_deg, size [w, h, d] or cylinder [r, h], paint, glow}. kind: box, cylinder, crt (bezel and a code screen), rack (server rack with blinking lights), desk (terminal desk with a keyboard), pipe (a cylinder from 'from' to 'to'), screen (a flat code panel on a wall), crate, barrel. cables: hanging bundles, each a sagging tube from 'from' to 'to' (sag_m down at the middle), strands tubes spread_m apart. pod: the hexagonal glass chamber the hub's character stands in. lights: extra omni lights. environment: fog, glow, ambient. ink: the comic ink outline, posterised light, paper grime and vignette (shaders/ink_post.gdshader; Forward+ only, see InkPost).",
+  "_placeholder": [
+    "every stand-in here is a box or cylinder waiting for its Meshy model (docs/meshy-prompts/lab-room.md)",
+    "positions and colours are a first pass from the hub reference; tune on a real screen"
+  ],
+  "paint_roughness": 0.85,
+  "paint": {
+    "wall": "#36443a",
+    "wall_panel": "#2c3a31",
+    "floor": "#3a3830",
+    "ceiling": "#141a16",
+    "beam": "#3a3d33",
+    "rust": "#6e4224",
+    "steel": "#4d5147",
+    "steel_dark": "#23261f",
+    "pipe": "#3c4238",
+    "cable": "#101311",
+    "rack": "#1d2320",
+    "desk": "#3d4036",
+    "bezel": "#55574a",
+    "crate": "#4b3b24",
+    "hazard": "#e3aa10",
+    "slime": "#3d7a1c"
+  },
+  "grime": {
+    "_doc": "A triplanar noise multiplied into every stand-in's paint: rust patches and dark stains. amount 0..1, scale: noise cells per metre, size_px: the generated texture.",
+    "amount": 0.75,
+    "scale": 0.45,
+    "size_px": 256,
+    "rust_color": "#7a4419",
+    "dark_color": "#0d100e",
+    "light_color": "#c4c7b4"
+  },
+  "shell": {
+    "center": [-0.4, 0.0, 2.2],
+    "width_m": 9.0,
+    "depth_m": 11.0,
+    "height_m": 4.6,
+    "wall_thick_m": 0.3,
+    "panel_m": 1.25,
+    "panel_gap_m": 0.06,
+    "panel_proud_m": 0.06,
+    "panel_rust_every": 3,
+    "beam_every_m": 1.4,
+    "beam_size_m": [0.24, 0.32],
+    "rib_every_m": 2.5,
+    "rib_size_m": [0.3, 0.22]
+  },
+  "models": {
+    "_doc": "Kind -> Meshy GLB that replaces every stand-in of that kind (docs/meshy-prompts/lab-room.md). The GLB is fitted into the row's size box (largest side) and keeps its own painted colours.",
+    "crt": "res://assets/models/props/lab/lab_crt_monitor.glb",
+    "rack": "res://assets/models/props/lab/lab_server_rack.glb",
+    "desk": "res://assets/models/props/lab/lab_terminal_desk.glb",
+    "crate": "res://assets/models/props/lab/lab_crate.glb",
+    "barrel": "res://assets/models/props/lab/lab_barrel.glb",
+    "junction": "res://assets/models/props/lab/lab_junction_box.glb",
+    "pod": "res://assets/models/props/lab/lab_hex_pod.glb"
+  },
+  "screen": {
+    "_doc": "The code on every CRT and wall panel (shaders/lab_screen.gdshader): cells across, fall speed, brightness, scan lines, flicker.",
+    "columns": 18.0,
+    "rows": 12.0,
+    "speed": 0.35,
+    "energy": 2.2,
+    "scanlines": 140.0,
+    "flicker": 0.08,
+    "color": "#62ff86",
+    "back_color": "#04140a"
+  },
+  "pieces": [
+    {
+      "id": "desk_left",
+      "kind": "desk",
+      "pos": [2.75, 0.0, 0.9],
+      "yaw_deg": -110.0,
+      "size": [1.6, 0.85, 0.75],
+      "paint": "desk"
+    },
+    {
+      "id": "crt_desk_a",
+      "kind": "crt",
+      "pos": [2.95, 0.85, 0.6],
+      "yaw_deg": -125.0,
+      "size": [0.62, 0.52, 0.55]
+    },
+    {
+      "id": "crt_desk_b",
+      "kind": "crt",
+      "pos": [2.6, 0.85, 1.3],
+      "yaw_deg": -100.0,
+      "size": [0.55, 0.46, 0.5]
+    },
+    {
+      "id": "shelf_left",
+      "kind": "box",
+      "pos": [3.6, 1.75, 2.2],
+      "yaw_deg": -90.0,
+      "size": [1.6, 0.08, 0.6],
+      "paint": "steel_dark"
+    },
+    {
+      "id": "crt_shelf_a",
+      "kind": "crt",
+      "pos": [3.6, 1.79, 1.8],
+      "yaw_deg": -85.0,
+      "size": [0.5, 0.42, 0.45]
+    },
+    {
+      "id": "crt_shelf_b",
+      "kind": "crt",
+      "pos": [3.6, 1.79, 2.6],
+      "yaw_deg": -95.0,
+      "size": [0.5, 0.42, 0.45]
+    },
+    {
+      "id": "crt_wall_hi",
+      "kind": "crt",
+      "pos": [3.75, 2.55, 3.4],
+      "yaw_deg": -88.0,
+      "size": [0.48, 0.4, 0.42]
+    },
+    {
+      "id": "junction_left",
+      "kind": "junction",
+      "pos": [3.95, 1.4, 3.6],
+      "yaw_deg": -90.0,
+      "size": [0.45, 0.6, 0.2],
+      "paint": "steel"
+    },
+    {
+      "id": "rack_back_left",
+      "kind": "rack",
+      "pos": [2.9, 0.0, 7.1],
+      "yaw_deg": 180.0,
+      "size": [0.9, 2.2, 0.8]
+    },
+    {
+      "id": "rack_back_left_b",
+      "kind": "rack",
+      "pos": [1.9, 0.0, 7.1],
+      "yaw_deg": 180.0,
+      "size": [0.9, 2.2, 0.8]
+    },
+    {
+      "id": "desk_back",
+      "kind": "desk",
+      "pos": [0.2, 0.0, 7.1],
+      "yaw_deg": 180.0,
+      "size": [2.0, 0.85, 0.75],
+      "paint": "desk"
+    },
+    {
+      "id": "crt_back_a",
+      "kind": "crt",
+      "pos": [0.7, 0.85, 7.2],
+      "yaw_deg": 180.0,
+      "size": [0.55, 0.46, 0.5]
+    },
+    {
+      "id": "crt_back_b",
+      "kind": "crt",
+      "pos": [-0.25, 0.85, 7.2],
+      "yaw_deg": 175.0,
+      "size": [0.5, 0.42, 0.45]
+    },
+    {
+      "id": "screen_back_a",
+      "kind": "screen",
+      "pos": [1.0, 2.2, 7.6],
+      "yaw_deg": 180.0,
+      "size": [1.1, 1.3, 0.05]
+    },
+    {
+      "id": "screen_back_b",
+      "kind": "screen",
+      "pos": [-0.6, 2.4, 7.6],
+      "yaw_deg": 180.0,
+      "size": [0.9, 1.0, 0.05]
+    },
+    {
+      "id": "screen_left_wall",
+      "kind": "screen",
+      "pos": [3.95, 2.3, 4.8],
+      "yaw_deg": -90.0,
+      "size": [1.3, 1.6, 0.05]
+    },
+    {
+      "id": "rack_right",
+      "kind": "rack",
+      "pos": [-4.2, 0.0, 5.2],
+      "yaw_deg": 120.0,
+      "size": [0.9, 2.2, 0.8]
+    },
+    {
+      "id": "crt_right_a",
+      "kind": "crt",
+      "pos": [-1.0, 0.85, 4.6],
+      "yaw_deg": 165.0,
+      "size": [0.55, 0.46, 0.5]
+    },
+    {
+      "id": "crt_right_b",
+      "kind": "crt",
+      "pos": [-0.35, 0.85, 4.75],
+      "yaw_deg": 190.0,
+      "size": [0.5, 0.42, 0.45]
+    },
+    {
+      "id": "desk_right",
+      "kind": "desk",
+      "pos": [-0.7, 0.0, 4.7],
+      "yaw_deg": 180.0,
+      "size": [1.7, 0.85, 0.7],
+      "paint": "desk"
+    },
+    {
+      "id": "crt_right_wall",
+      "kind": "crt",
+      "pos": [-4.65, 1.6, 2.6],
+      "yaw_deg": 95.0,
+      "size": [0.5, 0.42, 0.45]
+    },
+    {
+      "id": "junction_right",
+      "kind": "junction",
+      "pos": [-4.75, 1.5, 0.4],
+      "yaw_deg": 90.0,
+      "size": [0.4, 0.55, 0.18],
+      "paint": "steel"
+    },
+    {
+      "id": "crate_a",
+      "kind": "crate",
+      "pos": [2.2, 0.0, 3.6],
+      "yaw_deg": 12.0,
+      "size": [0.8, 0.7, 0.8],
+      "paint": "crate"
+    },
+    {
+      "id": "crate_b",
+      "kind": "crate",
+      "pos": [2.05, 0.7, 3.65],
+      "yaw_deg": 35.0,
+      "size": [0.55, 0.5, 0.55],
+      "paint": "crate"
+    },
+    {
+      "id": "barrel_a",
+      "kind": "barrel",
+      "pos": [3.3, 0.0, 5.6],
+      "cylinder": [0.32, 0.95],
+      "paint": "rust"
+    },
+    {
+      "id": "barrel_b",
+      "kind": "barrel",
+      "pos": [-4.1, 0.0, -0.6],
+      "cylinder": [0.32, 0.95],
+      "paint": "rust"
+    },
+    {
+      "id": "pipe_ceiling_a",
+      "kind": "pipe",
+      "from": [3.9, 4.05, 6.0],
+      "to": [-4.9, 4.05, 6.0],
+      "radius_m": 0.16,
+      "paint": "pipe"
+    },
+    {
+      "id": "pipe_ceiling_b",
+      "kind": "pipe",
+      "from": [3.9, 3.85, 4.8],
+      "to": [-4.9, 3.85, 4.8],
+      "radius_m": 0.1,
+      "paint": "rust"
+    },
+    {
+      "id": "pipe_left_wall",
+      "kind": "pipe",
+      "from": [3.95, 3.2, -3.0],
+      "to": [3.95, 3.2, 7.6],
+      "radius_m": 0.12,
+      "paint": "pipe"
+    },
+    {
+      "id": "pipe_left_down",
+      "kind": "pipe",
+      "from": [3.9, 0.0, 5.4],
+      "to": [3.9, 4.4, 5.4],
+      "radius_m": 0.14,
+      "paint": "rust"
+    },
+    {
+      "id": "pipe_right_down",
+      "kind": "pipe",
+      "from": [-4.75, 0.0, 3.6],
+      "to": [-4.75, 4.4, 3.6],
+      "radius_m": 0.16,
+      "paint": "pipe"
+    },
+    {
+      "id": "pipe_back_low",
+      "kind": "pipe",
+      "from": [3.9, 0.45, 7.5],
+      "to": [-4.9, 0.45, 7.5],
+      "radius_m": 0.12,
+      "paint": "rust"
+    }
+  ],
+  "cables": [
+    {
+      "id": "bundle_front_left",
+      "from": [3.9, 4.4, -1.6],
+      "to": [1.6, 4.4, 0.2],
+      "sag_m": 1.6,
+      "radius_m": 0.035,
+      "strands": 5,
+      "spread_m": 0.09
+    },
+    {
+      "id": "bundle_front_mid",
+      "from": [2.2, 4.4, -1.0],
+      "to": [-1.0, 4.4, -0.4],
+      "sag_m": 1.1,
+      "radius_m": 0.04,
+      "strands": 4,
+      "spread_m": 0.1
+    },
+    {
+      "id": "bundle_mid",
+      "from": [3.2, 4.4, 2.0],
+      "to": [-0.4, 4.4, 2.6],
+      "sag_m": 1.7,
+      "radius_m": 0.03,
+      "strands": 6,
+      "spread_m": 0.08
+    },
+    {
+      "id": "bundle_back",
+      "from": [3.9, 4.2, 5.6],
+      "to": [-4.0, 4.2, 5.2],
+      "sag_m": 1.4,
+      "radius_m": 0.03,
+      "strands": 5,
+      "spread_m": 0.08
+    },
+    {
+      "id": "bundle_pod",
+      "from": [-0.6, 4.4, 0.0],
+      "to": [-3.4, 4.4, 1.4],
+      "sag_m": 0.8,
+      "radius_m": 0.045,
+      "strands": 4,
+      "spread_m": 0.11
+    },
+    {
+      "id": "bundle_right",
+      "from": [-4.4, 4.3, -1.4],
+      "to": [-4.6, 4.3, 3.8],
+      "sag_m": 1.9,
+      "radius_m": 0.035,
+      "strands": 5,
+      "spread_m": 0.09
+    },
+    {
+      "id": "hang_left_a",
+      "from": [3.4, 4.4, -0.6],
+      "to": [3.5, 2.2, -0.7],
+      "sag_m": 0.05,
+      "radius_m": 0.03,
+      "strands": 2,
+      "spread_m": 0.07
+    },
+    {
+      "id": "hang_left_b",
+      "from": [3.6, 4.4, 1.2],
+      "to": [3.5, 1.5, 1.3],
+      "sag_m": 0.05,
+      "radius_m": 0.03,
+      "strands": 3,
+      "spread_m": 0.06
+    },
+    {
+      "id": "floor_to_pod",
+      "from": [0.6, 0.04, 2.6],
+      "to": [-1.7, 0.04, 1.3],
+      "sag_m": -0.0,
+      "radius_m": 0.05,
+      "strands": 3,
+      "spread_m": 0.12,
+      "wiggle_m": 0.35
+    },
+    {
+      "id": "floor_left",
+      "from": [3.6, 0.04, 2.8],
+      "to": [1.4, 0.04, -0.8],
+      "sag_m": 0.0,
+      "radius_m": 0.045,
+      "strands": 2,
+      "spread_m": 0.12,
+      "wiggle_m": 0.45
+    }
+  ],
+  "pod": {
+    "_doc": "The hexagonal glass chamber: a bolted steel plinth and lid with hazard-stripe bands, six corner posts, green glass with code running down it, holo rings and a green light inside. radius_m is the hexagon's corner radius; heights in metres. holo_rings: [metres above the glass's foot, fraction of the radius].",
+    "pos": [-2.3, 0.0, 1.15],
+    "yaw_deg": 0.0,
+    "radius_m": 0.95,
+    "glass_height_m": 2.1,
+    "base_height_m": 0.34,
+    "cap_height_m": 0.38,
+    "rim_m": 0.22,
+    "post_m": 0.07,
+    "band_height_m": 0.12,
+    "step_m": 0.18,
+    "holo_rings": [[0.3, 0.62], [1.35, 0.75]],
+    "holo_width_m": 0.02,
+    "holo_energy": 2.4,
+    "glow_energy": 1.8,
+    "glow_range_m": 4.5,
+    "floor_glow_energy": 2.0,
+    "lamp_energy": 3.5,
+    "glass": {
+      "alpha": 0.12,
+      "fresnel": 2.4,
+      "edge_glow": 0.95,
+      "code_alpha": 0.2,
+      "code_columns": 26.0,
+      "code_speed": 0.35,
+      "energy": 0.9
+    }
+  },
+  "lights": [
+    {
+      "id": "crt_glow_left",
+      "pos": [2.2, 1.5, 0.9],
+      "color": "#62ff86",
+      "energy": 1.4,
+      "range_m": 3.2
+    },
+    {
+      "id": "back_glow",
+      "pos": [0.4, 1.8, 6.4],
+      "color": "#4fe07a",
+      "energy": 1.3,
+      "range_m": 4.0
+    },
+    {
+      "id": "ceiling_lamp",
+      "pos": [1.6, 4.0, 2.5],
+      "color": "#b8d6a8",
+      "energy": 0.9,
+      "range_m": 6.0,
+      "shadows": true
+    },
+    {
+      "id": "warm_rust",
+      "pos": [2.8, 2.8, 4.8],
+      "color": "#ff9d4a",
+      "energy": 1.1,
+      "range_m": 4.5
+    },
+    {
+      "id": "warm_key",
+      "pos": [0.8, 3.6, 0.4],
+      "color": "#e6c79a",
+      "energy": 1.2,
+      "range_m": 7.5
+    }
+  ],
+  "environment": {
+    "background": "#050806",
+    "ambient_color": "#7d8a7a",
+    "ambient_energy": 0.9,
+    "fog_color": "#1f2b24",
+    "fog_density": 0.03,
+    "fog_height_m": 3.6,
+    "fog_height_density": 0.18,
+    "glow_intensity": 0.9,
+    "glow_bloom": 0.08,
+    "glow_threshold": 0.85,
+    "adjust_saturation": 1.1,
+    "adjust_contrast": 1.12,
+    "adjust_brightness": 1.0
+  },
+  "views": {
+    "_doc": "Camera per screen: position, look_at, fov_deg. hub: the pod fills the right third (the UI column covers the middle left). The title's camera (it drifts) is data/title.json stage.camera.",
+    "hub": {
+      "position": [0.4, 1.6, -3.3],
+      "look_at": [-0.9, 1.45, 3.0],
+      "fov_deg": 52.0
+    }
+  },
+  "ink": {
+    "_doc": "The comic look on the whole 3D backdrop (InkPost, shaders/ink_post.gdshader), drawn over the finished frame: black ink where depth jumps (depth_threshold, relative) or the surface turns (normal_threshold), width_px wide, fading out by far_fade_m; blotchy grime (grime, grime_scale_px) and a vignette (strength, radius). The painted bands come from the toon lighting of every surface; saturation and contrast are environment.adjust_*. Forward+ only (it reads the normal buffer); other renderers fall back to the hull outlines on each surface.",
+    "depth_threshold": 0.045,
+    "normal_threshold": 0.45,
+    "width_px": 1.6,
+    "ink_color": "#050706",
+    "ink_alpha": 0.92,
+    "far_fade_m": 22.0,
+    "grime": 0.22,
+    "grime_scale_px": 260.0,
+    "vignette": 0.75,
+    "vignette_radius": 0.62
+  }
+}

@@ -3,6 +3,7 @@
   "listener_height_m": 1.5,
 
   "ping_volume_db": -6.0,
+  "ping_voices": 2,
   "echo_volume_db": -4.0,
   "echo_unit_size_m": 8.0,
   "echo_max_distance_m": 45.0,
@@ -37,10 +38,11 @@
   "ability_overclock_volume_db": -4.0,
 
   "footstep_warden_7_sound": "footstep_warden",
-  "footstep_warden_7_volume_db": -12.0,
+  "footstep_warden_7_volume_db": -8.0,
   "footstep_warden_7_bus": "SFX",
   "footstep_warden_7_positional": false,
-  "footstep_warden_7_pitch_variation": 0.06,
+  "footstep_warden_7_pitch_variation": 0.08,
+  "footstep_warden_7_variants": 4,
 
   "dodge_volume_db": -6.0,
   "dodge_ines_varga_sound": "dodge_light",
@@ -51,6 +53,7 @@
   "footstep_drifter_bus": "Enemies",
   "footstep_drifter_positional": true,
   "footstep_drifter_pitch_variation": 0.1,
+  "footstep_drifter_variants": 4,
   "footstep_drifter_unit_size_m": 3.0,
   "footstep_drifter_max_distance_m": 20.0,
   "footstep_drifter_stride_m": 0.9,
@@ -69,7 +72,7 @@
   "settings_default_volume": 1.0,
 
   "footstep_ines_varga_sound": "footstep_light",
-  "footstep_ines_varga_volume_db": -16.0,
+  "footstep_ines_varga_volume_db": -11.0,
   "footstep_ines_varga_bus": "SFX",
   "footstep_ines_varga_positional": false,
   "footstep_ines_varga_pitch_variation": 0.08,
@@ -78,16 +81,120 @@
   "footstep_okafor_bus": "SFX",
   "footstep_okafor_positional": false,
   "footstep_okafor_pitch_variation": 0.07,
+  "footstep_okafor_variants": 4,
   "footstep_subject_9_sound": "footstep_light",
   "footstep_subject_9_volume_db": -18.0,
   "footstep_subject_9_bus": "SFX",
   "footstep_subject_9_positional": false,
   "footstep_subject_9_pitch_variation": 0.1,
+  "footstep_subject_9_variants": 4,
+  "footstep_ines_varga_variants": 4,
   "ability_survey_beacon_sound": "beacon_drop",
   "ability_survey_beacon_volume_db": -6.0,
   "ability_survey_beacon_pickup_sound": "beacon_pickup",
   "ability_survey_beacon_pickup_volume_db": -8.0,
   "beacon_ping_sound": "beacon_ping",
   "beacon_ping_volume_db": -4.0,
-  "beacon_ping_max_distance_m": 35.0
+  "beacon_ping_max_distance_m": 35.0,
+
+  "_doc_horror": "Horror sound pass (docs/08-art-audio.md). bus_effects: per bus, a list of Godot audio effects, each {class, then its properties}; RoomAcoustics puts them on the buses (a wet, empty concrete hall). room_tone_*, drip_*, groan_*: AmbientDread, the sounds of the halls around the player. Sounds: tools/gen_horror_sfx.py.",
+  "bus_effects": {
+    "SFX": [
+      {
+        "class": "AudioEffectReverb",
+        "room_size": 0.8,
+        "damping": 0.55,
+        "spread": 0.9,
+        "hipass": 0.08,
+        "dry": 1.0,
+        "wet": 0.28,
+        "predelay_msec": 60.0,
+        "predelay_feedback": 0.35
+      },
+      {
+        "class": "AudioEffectHighShelfFilter",
+        "cutoff_hz": 5000.0,
+        "gain": 0.6
+      }
+    ],
+    "Enemies": [
+      {
+        "class": "AudioEffectReverb",
+        "room_size": 0.9,
+        "damping": 0.6,
+        "spread": 1.0,
+        "hipass": 0.05,
+        "dry": 1.0,
+        "wet": 0.38,
+        "predelay_msec": 80.0,
+        "predelay_feedback": 0.4
+      },
+      {
+        "class": "AudioEffectHighShelfFilter",
+        "cutoff_hz": 4000.0,
+        "gain": 0.5
+      }
+    ],
+    "Ambience": [
+      {
+        "class": "AudioEffectReverb",
+        "room_size": 0.95,
+        "damping": 0.7,
+        "spread": 1.0,
+        "hipass": 0.0,
+        "dry": 1.0,
+        "wet": 0.5,
+        "predelay_msec": 90.0,
+        "predelay_feedback": 0.3
+      }
+    ],
+    "Music": [
+      {
+        "class": "AudioEffectReverb",
+        "room_size": 0.7,
+        "damping": 0.7,
+        "spread": 1.0,
+        "hipass": 0.0,
+        "dry": 1.0,
+        "wet": 0.15,
+        "predelay_msec": 40.0,
+        "predelay_feedback": 0.2
+      }
+    ]
+  },
+  "room_tone_sound": "room_tone",
+  "room_tone_volume_db": -14.0,
+  "room_tone_bus": "Ambience",
+  "drip_variants": 4,
+  "drip_voices": 3,
+  "drip_bus": "Ambience",
+  "drip_volume_db": -10.0,
+  "drip_unit_size_m": 3.0,
+  "drip_max_distance_m": 25.0,
+  "drip_filter_cutoff_hz": 3000.0,
+  "drip_interval_min_s": 2.5,
+  "drip_interval_max_s": 7.0,
+  "drip_distance_min_m": 3.0,
+  "drip_distance_max_m": 14.0,
+  "drip_height_m": 0.1,
+  "drip_pitch_variation": 0.15,
+  "groan_variants": 6,
+  "groan_voices": 2,
+  "groan_bus": "Enemies",
+  "groan_volume_db": 2.0,
+  "groan_unit_size_m": 6.0,
+  "groan_max_distance_m": 60.0,
+  "groan_filter_cutoff_hz": 1500.0,
+  "groan_first_min_s": 8.0,
+  "groan_first_max_s": 18.0,
+  "groan_interval_min_s": 15.0,
+  "groan_interval_max_s": 35.0,
+  "groan_threat_interval_scale": 0.5,
+  "groan_near_enemy_chance": 0.6,
+  "groan_enemy_search_m": 40.0,
+  "groan_offset_m": 7.0,
+  "groan_distance_min_m": 14.0,
+  "groan_distance_max_m": 30.0,
+  "groan_height_m": 1.4,
+  "groan_pitch_variation": 0.12
 }

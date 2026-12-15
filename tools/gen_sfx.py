@@ -9,6 +9,9 @@
 # These are original, synthesized sounds made for this project (no samples, no third-party
 # material), logged in docs/asset-licences.md. Replace them with real sound design in the
 # vertical slice; keep the file names and the game picks the new ones up.
+#
+# The game's files are this script's sounds after tools/gen_horror_sfx.py has darkened them and
+# replaced some: run that script after this one (it calls this one itself, so it alone is enough).
 
 import os
 import sys
