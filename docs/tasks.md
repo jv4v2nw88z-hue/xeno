@@ -435,3 +435,13 @@ Style guide: [art-direction.md](art-direction.md). Prompts per model: [meshy-pro
 - [x] Finger bones for `char_` models and 2048 px character textures (Brian, Dec 15)
 - [ ] Dodge: no dodge in the game, so `Dodge_Roll` plays nowhere (design first)
 - [ ] Okafor's `Dead_Lying`: pose his body prop from the clip once his model exists
+
+## 3D title scene (2026-12-15, user request)
+
+Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md](meshy-prompts/title-scene.md).
+
+- [x] `TitleStage`: WARDEN-7 in a kit-built pump hall, lights, camera drift, lidar sweep and pulse, hidden Drifter as red points; test `test_ui_title_stage`
+- [x] Menu on the left over a shade; logo flicker-in; focused button grows
+- [ ] Brian: make `Title_Idle`, the turbine, the tube light and the beacon in Meshy (no code needed)
+- [ ] Button hover and select sounds (after the horror audio lands)
+- [ ] Tune the look on a real screen (light levels, point size, camera framing)

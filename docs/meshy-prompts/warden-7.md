@@ -17,6 +17,7 @@ Model fixes still open (not clips): textures 4096 -> 2048, the missing lidar puc
 | `Idle_02` | **Plays today** (`anims.idle`) | (have it) | Robot standing still, small servo sway, loops |
 | `Walking` | **Plays today** (`anims.walk`) | (have it) | Heavy robot walk, loops |
 | `Running` | **Plays today** (`anims.run`) | (have it) | Heavy robot run, loops |
+| `Title_Idle` | **Plays when present** (title screen, `data/title.json stage.warden.stand_clip`) | look around idle, alert idle, rifle idle | Standing guard, rifle low, head turns slowly left and right, loops about 6 s ([title-scene.md](title-scene.md)) |
 | `Rifle_Idle` | Wanted (loop clip; no code yet) | rifle idle, gun ready idle, aim idle | Standing with a rifle held ready at the hip, feet apart, still, loops |
 | `Strafe_Left` | Wanted (loop clip; no code yet) | strafe left | Heavy side steps left, facing forward, loops |
 | `Strafe_Right` | Wanted (loop clip; no code yet) | strafe right | Heavy side steps right, facing forward, loops |

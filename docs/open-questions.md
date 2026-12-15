@@ -311,3 +311,9 @@ date and reason.
 - [x] **Infection spreading by act.** Brian, Dec 15: no, it doesn't (removed from art-direction.md). Proposed: enemies and rooms look more taken over the deeper the act (crew remnants in Act 1, flesh and growth by Act 4). Is that the story's intent?
 - [ ] **Pale growth colour.** Proposed `#b8ad9a` (dull bone-white) for the infection on enemies; not in any data file yet.
 - [x] **Per-attack boss clips and character extras.** Brian, Dec 15: add them now (done: they play when the model has them; dodge has no gameplay yet; Okafor's Dead_Lying not wired). `EnemyAnimator` plays one `attack` clip for every boss attack, and `CharacterRig` plays only idle, walk and run. The prompt files list extra clips (slam, charge, lash, burrow, Scream, Beacon_Drop, Dead_Lying, strafes, flinch, dodge). Make them now and wire them later, or only make what plays today?
+
+## 3D title scene (Dec 15, 2026, docs/title-scene.md)
+
+- [ ] **Menu font.** The title still uses the UI theme font. Pick a font with more character for the logo line and buttons (permissive licence), or keep it?
+- [ ] **Title scare.** Should the hidden Drifter step into the tube light now and then, or stay as red points only?
+- [ ] **Button sounds.** Which sounds for hover and select once the horror audio pack lands?
