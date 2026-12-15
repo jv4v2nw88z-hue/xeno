@@ -173,25 +173,97 @@ def rock_wall_parts():
 
 
 def tank_parts():
-    # Blue water tank (Pump halls): a square plinth under a round tank, so the low rays paint a
-    # square and the higher ones a circle, plus an outlet pipe.
-    return [
-        box((0, 0.15, 0), (3.6, 0.3, 3.6)),
-        cyl((0, 1.65, 0), 1.5, 2.7),
+    # Blue water tank (Pump halls) on four steel legs: the 0.3 m rays pass under the tank and paint
+    # four leg posts, a drain pipe and the ladder rails; the higher ones paint the round tank, with
+    # the outlet pipe and the ladder's rungs (on the 0.9 m and 1.5 m heights) standing off it.
+    parts = [box((0, 0.075, 0), (3.6, 0.15, 3.6))]
+    for x in (-1.0, 1.0):
+        for z in (-1.0, 1.0):
+            parts.append(box((x, 0.375, z), (0.25, 0.45, 0.25)))
+    parts += [
+        cyl((0, 1.8, 0), 1.5, 2.4),
+        cyl((0, 2.3, 0), 1.56, 0.12),
+        cyl((0, 3.1, 0), 0.4, 0.2),
         cyl((1.75, 0.9, 0), 0.15, 0.5, ALONG_X),
+        cyl((1.85, 0.45, 0), 0.12, 0.6),
     ]
+    for z in (-0.25, 0.25):
+        parts.append(box((-1.62, 1.675, z), (0.08, 3.05, 0.08)))
+    for y in (RAY_HEIGHTS_M[1], RAY_HEIGHTS_M[2], 2.1, 2.7):
+        parts.append(box((-1.62, y, 0), (0.08, 0.05, 0.5)))
+    return parts
 
 
 def generator_parts():
-    # Diesel generator: skid, engine block, tall radiator, exhaust stack and a control panel on
-    # the -Z side, where the floor puts the "restore power" interact point.
+    # Diesel generator on a skid: a stepped engine block (the 1.5 m rays paint only the narrower
+    # cover), a radiator with a round fan shroud on the +X end, an alternator drum on the -X end, an
+    # exhaust stack, a fuel tank on the +Z side under the 0.3 m rays, and the control panel on the
+    # -Z side, where the floor puts the "restore power" interact point.
     return [
         box((0, 0.1, 0), (3.6, 0.2, 1.8)),
-        box((-0.4, 0.85, 0), (2.4, 1.3, 1.4)),
-        box((1.3, 1.1, 0), (0.6, 1.8, 1.6)),
-        cyl((-1.3, 1.4, 0.4), 0.15, 2.4),
+        box((-0.4, 0.7, 0), (2.2, 1.0, 1.2)),
+        box((-0.5, 1.425, 0), (1.6, 0.45, 0.8)),
+        box((1.2, 1.1, 0), (0.4, 1.8, 1.6)),
+        cyl((1.55, 1.1, 0), 0.6, 0.3, ALONG_X),
+        cyl((-1.625, 0.75, 0), 0.45, 0.25, ALONG_X),
+        cyl((-1.3, 1.4, 0.72), 0.15, 2.4),
+        box((-0.2, 0.45, 0.72), (1.4, 0.5, 0.24)),
         box((-0.4, 0.8, -0.8), (0.8, 1.2, 0.2)),
     ]
+
+
+# Props for Acts 2 to 4, in the same style: a few simple shapes whose outline at the pulse's ray
+# heights says what the thing is. Placeholders to place in rooms and model over in Blender.
+def lockers_parts():
+    # Crew quarters: a bank of lockers on the -Z side and a bench in front; the 0.3 m rays paint
+    # the bench legs, the 0.9 m and 1.5 m ones the locker fronts.
+    parts = [box((x, 1.0, -0.55), (0.58, 2.0, 0.5)) for x in (-0.6, 0.0, 0.6)]
+    parts.append(box((0, 0.45, 0.27), (1.6, 0.08, 0.35)))
+    parts += [box((x, 0.205, 0.27), (0.08, 0.41, 0.25)) for x in (-0.7, 0.7)]
+    return parts
+
+
+def bunk_parts():
+    # Crew quarters: a two-high bunk along X. Four posts, a lower and an upper bed; the 0.9 m rays
+    # pass between the beds and paint only the posts, so it reads as a frame, not a block.
+    parts = [box((x, 0.9, z), (0.08, 1.8, 0.08)) for x in (-0.95, 0.95) for z in (-0.42, 0.42)]
+    parts.append(box((0, 0.45, 0), (1.9, 0.2, 0.85)))
+    parts.append(box((0, RAY_HEIGHTS_M[2] - 0.05, 0), (1.9, 0.2, 0.85)))
+    return parts
+
+
+def lab_bench_parts():
+    # Survey labs: a bench top on the 0.9 m ray height, a cabinet under one end, two legs under
+    # the other, and an upright screen at the back on the 1.5 m height.
+    return [
+        box((0, RAY_HEIGHTS_M[1], 0), (1.9, 0.08, 0.8)),
+        box((-0.55, 0.43, 0), (0.75, 0.86, 0.75)),
+        box((0.85, 0.43, -0.32), (0.08, 0.86, 0.08)),
+        box((0.85, 0.43, 0.32), (0.08, 0.86, 0.08)),
+        box((0.3, 1.35, -0.3), (0.6, 0.5, 0.06)),
+        cyl((-0.5, 1.09, 0.1), 0.08, 0.3),
+    ]
+
+
+def server_racks_parts():
+    # Survey labs: two tall racks with a gap between them and a cable tray on top.
+    return [
+        box((-0.45, 1.0, -0.4), (0.8, 2.0, 1.0)),
+        box((0.45, 1.0, -0.4), (0.8, 2.0, 1.0)),
+        box((0, 2.15, -0.4), (1.8, 0.1, 0.3)),
+    ]
+
+
+def boulder_parts():
+    # The cavern: a free-standing boulder of two rough rocks (the cave rooms' rock hulls), so its
+    # outline is ragged at every ray height.
+    rng = random.Random(11)
+    return [rock(rng, (-0.15, 0, 0.1), (0.85, 0.7), 1.3, 0.55), rock(rng, (0.5, 0, -0.35), (0.45, 0.4), 0.8)]
+
+
+def stalagmite_parts():
+    # The cavern: a column that narrows as it rises, three stacked drums.
+    return [cyl((0, 0.4, 0), 0.5, 0.8), cyl((0, 1.2, 0), 0.35, 0.8), cyl((0, 2.0, 0), 0.2, 0.8)]
 
 
 def terminal_parts():
@@ -222,13 +294,22 @@ PIECES = {
     "generator": ((2, 1), generator_parts()),
     "terminal": ((1, 1), terminal_parts()),
     "stairs": (STAIRS_CELLS, stairs_parts()),
+    "lockers": ((1, 1), lockers_parts()),
+    "bunk": ((1, 1), bunk_parts()),
+    "lab_bench": ((1, 1), lab_bench_parts()),
+    "server_racks": ((1, 1), server_racks_parts()),
+    "boulder": ((1, 1), boulder_parts()),
+    "stalagmite": ((1, 1), stalagmite_parts()),
 }
 
 
-def add_rock(s, parent, i, part):
-    # A ("rock", pos, radii, height, taper, yaw, points) part: hull collider and low-poly mesh.
+def add_rock(s, parent, i, part, draw=True):
+    # A ("rock", pos, radii, height, taper, yaw, points) part: hull collider and low-poly mesh (no
+    # mesh with draw false, for a piece drawn by its Blender model).
     _, pos, radii, height, taper, yaw, points = part
     s.node("Shape%d" % i, "CollisionShape3D", parent, [("transform", xform(pos)), ("shape", convex_shape(s, points))])
+    if not draw:
+        return
     s.node("Mesh%d" % i, "MeshInstance3D", parent,
            mesh_props(black_rock_mesh(s, taper, ROCK_SEGMENTS), rock_mesh_xform(pos, radii, height, yaw)))
 
@@ -241,8 +322,21 @@ def pascal(name):
     return "".join(w.capitalize() for w in name.split("_"))
 
 
+# Modelled props (tools/blender/build_pump_hall_props.py, then tools/glb_to_mesh.gd): when a piece
+# has a mesh here, one MeshInstance3D "Model" draws it (black, render layer 2, like every kit mesh)
+# in place of the parts' boxes and drums. The colliders are always the parts: the pulse paints those.
+MODEL_DIR = "assets/models/props"
+SENSOR_BLACK = "res://assets/materials/sensor_black.tres"
+
+
+def model_path(name):
+    path = "%s/prop_%s.tres" % (MODEL_DIR, name)
+    return path if os.path.exists(path) else None
+
+
 def build_piece(name, footprint, parts):
     s = Scene()
+    model = model_path(name)
     root = "Kit" + pascal(name)
     s.node(root, "StaticBody3D", props=[
         ("collision_mask", "0"),
@@ -252,18 +346,24 @@ def build_piece(name, footprint, parts):
     for i, part in enumerate(parts):
         kind, center, size, basis = part[:4]
         if kind == "box":
-            shape, mesh = box_shape(s, size), black_box(s, size)
+            shape, mesh = box_shape(s, size), (black_box(s, size) if model is None else None)
         elif kind == "cyl":
-            shape, mesh = cylinder_shape(s, *size), black_cylinder(s, *size)
+            shape, mesh = cylinder_shape(s, *size), (black_cylinder(s, *size) if model is None else None)
         elif kind == "rock":
-            add_rock(s, ".", i, part)
+            add_rock(s, ".", i, part, draw=model is None)
             continue
         else:  # ramp: convex wedge collider in piece space, prism mesh turned into place
             s.node("Shape%d" % i, "CollisionShape3D", ".", [("shape", convex_shape(s, part[4]))])
-            s.node("Mesh%d" % i, "MeshInstance3D", ".", mesh_props(black_prism(s, size, 0), xform(center, basis)))
+            if model is None:
+                s.node("Mesh%d" % i, "MeshInstance3D", ".", mesh_props(black_prism(s, size, 0), xform(center, basis)))
             continue
         s.node("Shape%d" % i, "CollisionShape3D", ".", [("transform", xform(center, basis)), ("shape", shape)])
-        s.node("Mesh%d" % i, "MeshInstance3D", ".", mesh_props(mesh, xform(center, basis)))
+        if model is None:
+            s.node("Mesh%d" % i, "MeshInstance3D", ".", mesh_props(mesh, xform(center, basis)))
+    if model is not None:
+        props = mesh_props(s.ext("ArrayMesh", "res://" + model), xform((0, 0, 0)))
+        props.append(("material_override", s.ext("StandardMaterial3D", SENSOR_BLACK)))
+        s.node("Model", "MeshInstance3D", ".", props)
     return s
 
 

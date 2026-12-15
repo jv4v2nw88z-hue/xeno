@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/props/prop_server_racks.tres" id="1_prop_server_racks"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="2_sensor_black"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.8, 2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(1.8, 0.1, 0.3)
+
+[node name="KitServerRacks" type="StaticBody3D"]
+collision_mask = 0
+metadata/kit_piece = "server_racks"
+metadata/footprint_cells = Vector2i(1, 1)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1, -0.4)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1, -0.4)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, -0.4)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Model" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("1_prop_server_racks")
+material_override = ExtResource("2_sensor_black")

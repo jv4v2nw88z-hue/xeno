@@ -17,6 +17,7 @@ const TOLERANCE_M: float = 0.05
 const WORLD_MASK: int = 1
 const LEVELS_DIR: String = "res://scenes/levels/"
 const SCENE_EXT: String = ".tscn"
+const NAV_REGION_NODE: String = "NavigationRegion3D"
 
 @onready var _level: GreyBoxLevel = $GreyBox01
 @onready var _player: Player = $Player
@@ -25,7 +26,14 @@ const SCENE_EXT: String = ".tscn"
 
 func setup() -> void:
 	_player.global_position = _level.get_spawn("PlayerSpawn")
-
+	# The navigation region and map normally sync on worker threads, which under load can lag the
+	# physics frames this test waits, so the path check below sometimes saw an empty map. Sync them
+	# on the main thread instead and hand the region its baked mesh again, so the bake from
+	# GreyBoxLevel._ready is in the map after the next physics frame, however busy the machine is.
+	var region := _level.get_node(NAV_REGION_NODE) as NavigationRegion3D
+	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
+	NavigationServer3D.map_set_use_async_iterations(get_world_3d().navigation_map, false)
+	NavigationServer3D.region_set_navigation_mesh(region.get_rid(), region.navigation_mesh)
 
 func run_checks() -> void:
 	await wait_physics_frames(SETTLE_FRAMES)
@@ -43,6 +51,7 @@ func run_checks() -> void:
 		"a ray through the doorway and corridor reaches room B's east wall")
 
 	var map: RID = get_world_3d().navigation_map
+	check(NavigationServer3D.map_get_iteration_id(map) > 0, "the navigation map has synced before the path check")
 	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, spawn, _level.get_spawn("DrifterSpawnFar"), true)
 	check(path.size() > 2, "the navigation mesh links room A to room B (%d path points)" % path.size())
 

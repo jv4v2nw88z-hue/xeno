@@ -93,10 +93,10 @@ are found.
 - [x] Show which side a hit came from (`PlayerHud` damage arrows, `test_player_hit_feedback`)
 - [ ] Playtest the attack numbers: wind-up long enough to dodge on a reaction, not so long it's free
 - [x] Inputs `focus_beam`, `ability`, `interact` and `pause`: all four work (focus beam on RMB, the character's ability on Q, objectives and the hub on E, the pause menu on Esc); checked 2026-12-15, nothing left to build
-- [ ] **Flaky engine warning.** Once in 8 headless runs of `test_passive_sweep`, Godot 4.8's Jolt
-      printed "job system exceeded the maximum number of jobs. This should not happen. Please
-      report this." It is inside the engine, not our code, and did not repeat in 6 reruns. If it
-      comes back, check for a Jolt job-limit setting or report it upstream
+- [x] **Flaky engine warning** in `test_passive_sweep` (Jolt: "job system exceeded the maximum number of
+      jobs"): Godot's own bug (godotengine/godot#110724, open and confirmed). The pool is a fixed 2,048 jobs
+      in the engine with no project setting, so there is nothing to change in Xeno; 64 runs at 12 at once
+      came back clean (agent/props-flakes, 2026-12-15). If it shows up again, rerun the scene
 - [x] Camera smoothing above 60 Hz: physics interpolation (already on) smooths it; `test_lidar_camera_smoothing`
       runs physics at 30 Hz and checks the camera moves every rendered frame in even steps (agent/levels-camera)
 - [x] Battery pickups (`battery.tscn`, spawn fill and kill drops; regen stays on for now behind `pulse.json` `battery_regen_enabled`, with `battery_regen_cap_pct`)
@@ -191,8 +191,11 @@ Contracts: `docs/contracts.md`.
 - [x] Upgrade pick between floors: every 2 to 5 cleared floors, cap of 5 (Agent 8, `test_upgrades_run`)
 - [x] Safe room between floors (`SafeRoomRest`, `data/safe_room.json`: lights the room, rests you, hosts the pick; placeholder, `test_upgrades_safe_room`)
 - [x] Blender export pipeline scripts and import hook (checked end to end with Blender 5.3.1)
-- [ ] Model the generator and water tank over the block-outs (`tools/blender/build_pump_hall_props.py`)
-- [ ] CC0 lit-moment art test (shortlist done, pick Kenney Factory Kit; download and import need a person)
+- [x] Model the generator and water tank over the block-outs (`tools/blender/build_pump_hall_props.py`, Blender 5.3.1 as the `bpy` module): more detailed colliders for the pulse (tank on legs with a ladder, stepped generator with radiator fan, alternator and fuel tank), placeholder Blender models drawn by the kit pieces as text meshes in `assets/models/props/` (agent/props-flakes)
+- [x] Placeholder props for Acts 2 to 4 in the kit, modelled the same way: `lockers`, `bunk` (crew quarters), `lab_bench`, `server_racks` (survey labs), `boulder` (two of the cave rooms' rock hulls), `stalagmite` (cavern); checked in `test_level_kit` (agent/props-flakes)
+- [ ] Place the Acts 2 to 4 props in rooms (per-act room dressing in `tools/gen_rooms.py` / `tools/gen_acts_2_4.py`; left to the rooms' owner after agent/levels-camera lands)
+- [ ] Replace the placeholder prop models with real art (all eight in `assets/models/props/` are block-outs with bevels and a few details)
+- [ ] CC0 lit-moment art test (pick Kenney Factory Kit): the cloud can't reach kenney.nl, Poly Haven or Blender's site, so the download needs Brian's PC; the list is in `docs/agents/props-flakes.md`
 - [x] `test_level_kit` deterministic (pieces on pulse bin centres)
 
 ## Agent 5: Integration
@@ -237,4 +240,4 @@ Contracts: `docs/contracts.md`.
 - [x] **Flaky:** `test_run_floor` (a random upgrade pick paused the descent) and `test_level_rooms` (the navigation map joined a room late under load); fixed in the tests (2026-12-15)
 - [x] **Rare exit leak** ("ObjectDB instances leaked at exit"): a Drifter could start a new moan while `XenoTestScene._stop_audio` drained; it now disables the tree first (agent/endings-heat). This was the last `test_drifter` flake
 - [ ] **Rare engine crash at quit** (about 1 run in 500 under 8 runs at once, never seen in a normal suite run): "The caller thread can't call the function `propagate_notification()` on /root", then signal 11, exit 134. All checks have passed by then, and it also hits a run whose scene failed to load, so it is Godot 4.8's shutdown, not a test. Rerun the scene; report upstream if it shows up more (agent/endings-heat)
-- [ ] **`test_grey_box` under load:** "the navigation mesh links room A to room B (0 path points)" failed once in about 10 suite runs at `-j 4`; the navigation map probably hadn't synced yet (see contracts: wait for `map_changed`)
+- [x] **`test_grey_box` under load:** "the navigation mesh links room A to room B (0 path points)" (12 of 48 runs at 12 at once): the region and the map synced on worker threads after the test's settle frames. The test now syncs its own region and map on the main thread; 156 of 156 runs pass (agent/props-flakes, 2026-12-15)
