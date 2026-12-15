@@ -12,6 +12,12 @@ extends Node3D
 ## with the bins interleaved: when the slot budget is below the slot count, each frame advances
 ## every n-th bin all round the ring instead of one arc, so a lower budget spreads the cost of a
 ## wave over n frames without the ring lagging in one sector.
+## Per-character pulse rules (docs/contracts.md): if this emitter's parent has pulse_rules(), each
+## pulse multiplies range_m by range_mult, dot_lifetime (walls, doors, pickup dots) by
+## lifetime_mult, and jitter_rays_per_hit by density_mult. Density changes jitter rays only (so the
+## points each hit spreads around it); the per-frame ray budgets stay as they are, a denser pulse
+## just takes a few frames longer to finish its fill-in. No method (tests, Floodlight, beacons):
+## every multiplier is 1 and the pulse is exactly as before.
 ## Shared budget (pulse.json shared_rays_per_frame): the player's own pulse (an emitter that uses
 ## battery) runs first each physics frame; helper emitters (Floodlight, survey beacon, stress
 ## tests) run after it and cast only what is left of the shared budget. A helper starved for a frame
@@ -41,6 +47,13 @@ signal pulse_echo(position: Vector3, delay: float)
 
 const GROUP: StringName = &"pulse_emitter"
 const ENEMY_GROUP: StringName = &"enemy"
+## Per-character pulse rules: the parent's method and its keys (docs/contracts.md).
+const PULSE_RULES_METHOD: StringName = &"pulse_rules"
+const RULE_RANGE: String = "range_mult"
+const RULE_DENSITY: String = "density_mult"
+const RULE_LIFETIME: String = "lifetime_mult"
+## The multiplier when the parent has no rules or leaves a key out.
+const RULE_DEFAULT_MULT: float = 1.0
 ## Physics priority of helper emitters: after the default 0, so after the player's pulse.
 const HELPER_PHYSICS_PRIORITY: int = 1
 const PICKUP_GROUP: StringName = &"pickup"
@@ -81,6 +94,11 @@ var pulse_points: int = 0
 ## Overcharge (arcade pickup): pulses cost no battery and cool down in overcharge_cooldown_s.
 var overcharged: bool = false
 var overcharge_cooldown_s: float = 0.0
+## The active (or last) pulse after the parent's pulse rules: its range, point lifetime and
+## jitter rays per hit.
+var pulse_range_m: float = 0.0
+var pulse_lifetime_s: float = 0.0
+var pulse_jitter_per_hit: int = 0
 ## pulse.json stratify_heights (see the class notes); a test may switch it to compare.
 var stratify_heights: bool = true
 
@@ -207,7 +225,7 @@ func _physics_process(delta: float) -> void:
 	var start_usec: int = Time.get_ticks_usec()
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	_elapsed += delta
-	front_m = minf(wave_speed * _elapsed, range_m)
+	front_m = minf(wave_speed * _elapsed, pulse_range_m)
 	var allowance: int = shared_allowance()
 	var slot_rays: int = _advance_slots(space, mini(_max_slot_rays, allowance))
 	last_frame_rays = slot_rays + _cast_jitter(space, mini(_max_jitter_rays, allowance - slot_rays))
@@ -266,6 +284,7 @@ func _build_slots() -> void:
 
 func _start_pulse() -> void:
 	_origin = global_position
+	_apply_pulse_rules()
 	_elapsed = 0.0
 	front_m = 0.0
 	# Per-pulse setup over the slots (a few hundred), not over points. Every slot gets a fresh
@@ -307,6 +326,23 @@ func _start_pulse() -> void:
 		Events.noise_made.emit(_origin, noise_radius, self)
 
 
+## Sets this pulse's range, lifetime and density from the base values and the parent's rules.
+func _apply_pulse_rules() -> void:
+	var rules: Dictionary = pulse_rules()
+	pulse_range_m = range_m * float(rules.get(RULE_RANGE, RULE_DEFAULT_MULT))
+	pulse_lifetime_s = dot_lifetime * float(rules.get(RULE_LIFETIME, RULE_DEFAULT_MULT))
+	pulse_jitter_per_hit = roundi(float(_jitter_per_hit) * float(rules.get(RULE_DENSITY, RULE_DEFAULT_MULT)))
+
+
+## The parent's pulse_rules() (a character's pulse), or {} when the parent has none.
+func pulse_rules() -> Dictionary:
+	var parent: Node = get_parent()
+	if parent == null or not parent.has_method(PULSE_RULES_METHOD):
+		return {}
+	var rules: Variant = parent.call(PULSE_RULES_METHOD)
+	return rules if rules is Dictionary else {}
+
+
 ## True for the player's own pulse, which has first call on the shared ray budget.
 func is_primary() -> bool:
 	return uses_battery
@@ -336,14 +372,14 @@ func _advance_slots(space: PhysicsDirectSpaceState3D, budget: int) -> int:
 		var checked: float = _slot_checked[slot]
 		# Once the wave is at full range every open slot gets its last cast, even if its stored
 		# distance (32-bit) rounded up to the front; otherwise the wave could never finish.
-		if checked < 0.0 or (checked >= front_m and front_m < range_m):
+		if checked < 0.0 or (checked >= front_m and front_m < pulse_range_m):
 			continue
 		cast += 1
 		var dir: Vector3 = _slot_dirs[slot]
 		var base: Vector3 = _origin + Vector3(0.0, _slot_height[slot], 0.0)
 		var hit: Dictionary = _cast(space, base + dir * maxf(checked - _overlap, 0.0), base + dir * front_m)
 		if hit.is_empty():
-			if front_m >= range_m:
+			if front_m >= pulse_range_m:
 				_close_slot(slot)
 			else:
 				_slot_checked[slot] = front_m
@@ -361,7 +397,7 @@ func _close_slot(slot: int) -> void:
 
 
 func _queue_jitter(angle: float, height: float, distance: float) -> void:
-	for _n: int in _jitter_per_hit:
+	for _n: int in pulse_jitter_per_hit:
 		_jitter_queue.append(angle)
 		_jitter_queue.append(height)
 		_jitter_queue.append(distance)
@@ -432,4 +468,4 @@ func _collect_echo(pos: Vector3) -> void:
 
 func _add_point(pos: Vector3, type: PointCloud.PointType) -> void:
 	if _point_cloud != null:
-		_point_cloud.add_point(pos, type, dot_lifetime)
+		_point_cloud.add_point(pos, type, pulse_lifetime_s)
