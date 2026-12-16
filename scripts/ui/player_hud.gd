@@ -35,6 +35,7 @@ const RELOADING_TEXT: String = "RELOADING"
 const EMPTY_TEXT: String = "EMPTY"
 const LOW_AMMO_TEXT: String = "LOW AMMO"
 const DECOY_TEXT: String = "DECOY x%d  [G]"
+const FLARE_TEXT: String = "FLARE x%d  [F]"
 const REGEN_TEXT: String = "+%d"
 const PERCENT_TEXT: String = "%d%%"
 const RESERVE_TEXT: String = "/ %d"
@@ -89,6 +90,7 @@ var _heat_bar: UiBar
 # Ammo plate (bottom right).
 var _ammo_plate: PanelContainer
 var _decoys: Label
+var _flares: Label
 var _ammo_status: Label
 var _ammo: Label
 var _reserve: Label
@@ -231,6 +233,13 @@ func ammo_text() -> String:
 	return decoys + _gun_text(gun)
 
 
+## "FLARE x2  [F]" while hand flares are carried, else "".
+func flare_text() -> String:
+	if _player.hand_flares == null or _player.hand_flares.carried <= 0:
+		return ""
+	return FLARE_TEXT % _player.hand_flares.carried
+
+
 ## Running power-ups with whole seconds left, e.g. "OVERCHARGE 7   FLOODLIGHT 3".
 func power_text() -> String:
 	var parts: PackedStringArray = []
@@ -315,6 +324,7 @@ func _restyle() -> void:
 	_death.add_theme_color_override(&"font_color", _c_danger)
 	_regen.add_theme_color_override(&"font_color", _c_ok)
 	_decoys.add_theme_color_override(&"font_color", _c_accent)
+	_flares.add_theme_color_override(&"font_color", _c_accent)
 
 
 func _read_colors() -> void:
@@ -404,6 +414,11 @@ func _update_ammo() -> void:
 		_decoys.visible = decoys > 0
 		changed = true
 	changed = _set_text(_decoys, DECOY_TEXT % decoys) or changed
+	var flares: String = flare_text()
+	if _flares.visible == flares.is_empty():
+		_flares.visible = not flares.is_empty()
+		changed = true
+	changed = _set_text(_flares, flares) or changed
 	var reloading: bool = gun.is_reloading()
 	var empty: bool = not reloading and gun.magazine == 0 and gun.reserve == 0
 	var low: bool = gun.is_low_on_ammo()
@@ -596,6 +611,11 @@ func _build_ammo(margin: float, row_gap: int) -> void:
 	_decoys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_decoys.visible = false
 	rows.add_child(_decoys)
+	_flares = UiTheme.label("", UiTheme.HUD_SMALL)
+	_flares.name = "FlareLabel"
+	_flares.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_flares.visible = false
+	rows.add_child(_flares)
 	_ammo_status = UiTheme.label("", UiTheme.HUD_LABEL)
 	_ammo_status.name = "AmmoStatus"
 	_ammo_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

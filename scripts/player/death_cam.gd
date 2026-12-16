@@ -37,7 +37,8 @@ var _has_last_source: bool = false
 
 
 func _ready() -> void:
-	enabled = Data.flag(DATA_FILE, "death_cam_enabled")
+	# view.json is the master switch; the player's DEATH CAM setting can turn it off.
+	enabled = Data.flag(DATA_FILE, "death_cam_enabled") and Settings.flag(PauseSettings.DEATH_CAM_KEY)
 	_time_scale = Data.num(DATA_FILE, "death_cam.time_scale")
 	_duration = Data.num(DATA_FILE, "death_cam.duration_s")
 	_zoom = Data.num(DATA_FILE, "death_cam.zoom")

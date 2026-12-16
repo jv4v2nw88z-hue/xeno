@@ -27,6 +27,7 @@ Losing a run costs your build, not your progress.
 - **Character perks:** each character gets a small skill tree, about 8 nodes.
 - **Map memory:** rooms you scanned in earlier runs show as faint outlines on later visits. The world
   remembers, and so do you.
+  Built 2026-12-15 (`scripts/levels/map_memory.gd`); open choices in `open-questions.md` "Map memory".
 - **Heat levels** (like Hades' Pact of Punishment): optional modifiers for harder runs and better
   rewards.
 - **Shop** (the user's request, 2026-12-15): salvaged data also buys outfits for each character,

@@ -1,0 +1,51 @@
+{
+  "_doc": "The music (docs/08-art-audio.md, Music; autoload Music, scripts/audio/music.gd). One looping cue plays at a time and changes with a crossfade. A cue is a set of stems (assets/audio/music/<cue>_<stem>.ogg, made by tools/gen_music.py) that start together and stay in step. Run cues are driven: their tension and danger stems follow the threat (MusicDirector on the player, data/audio.json music_*); the bed is always up. Scene cues play every stem at full. Volumes in dB, times in seconds. Every level is a first guess from loudness measured on the files (tools/gen_music.py --check, about -21 LUFS a stem) against the scan ping and room tone: tune by ear.",
+  "_placeholder": [
+    "every volume_db, crossfade_s and fade_in_s",
+    "duck_*",
+    "scenes, cue picks (which cue follows a boss, the run over)"
+  ],
+
+  "dir": "res://assets/audio/music/",
+  "stems": ["bed", "tension", "danger"],
+  "crossfade_s": 3.0,
+  "stop_fade_s": 2.0,
+
+  "_duck_doc": "Each lidar pulse (Events.pulse_emitted) and tracker ping (Events.tracker_pinged) pulls the music down by duck_db so the ping and its echoes read: down over duck_attack_s, held duck_hold_s, back over duck_release_s.",
+  "duck_db": -6.0,
+  "duck_attack_s": 0.05,
+  "duck_hold_s": 0.6,
+  "duck_release_s": 1.2,
+
+  "_scenes_doc": "The cue a scene starts when it becomes the current scene (by its file). Scenes not listed keep what plays (the run scene picks its cue per floor).",
+  "scenes": {
+    "res://scenes/ui/title_screen.tscn": "title",
+    "res://scenes/hub/hub.tscn": "hub"
+  },
+
+  "_run_doc": "In a run: a floor of act N plays act_cue % N, a floor whose objective is kill_boss plays boss_cue % N. A boss's death plays after_boss_cue (or ending_cue on the run's last floor); the loadout screen between acts plays loadout_cue; a run that ends in death plays run_over_cue, a cleared one ending_cue. default_run_cue plays when a player spawns and nothing driven is on (test scenes, a floor scene opened on its own).",
+  "act_cue": "act_%d",
+  "boss_cue": "boss_%d",
+  "after_boss_cue": "loadout",
+  "loadout_cue": "loadout",
+  "ending_cue": "ending",
+  "run_over_cue": "run_over",
+  "default_run_cue": "act_1",
+
+  "_cues_doc": "Per cue: stems it has (in stems order), driven (threat layers), volume_db per stem, fade_in_s (optional, else crossfade_s). Mood and key are in tools/gen_music.py.",
+  "cues": {
+    "title": {"stems": ["bed"], "driven": false, "volume_db": {"bed": -4.0}, "fade_in_s": 4.0},
+    "hub": {"stems": ["bed"], "driven": false, "volume_db": {"bed": -6.0}},
+    "act_1": {"stems": ["bed", "tension", "danger"], "driven": true, "volume_db": {"bed": -6.0, "tension": -6.0, "danger": -7.0}},
+    "act_2": {"stems": ["bed", "tension", "danger"], "driven": true, "volume_db": {"bed": -6.0, "tension": -6.0, "danger": -8.0}},
+    "act_3": {"stems": ["bed", "tension", "danger"], "driven": true, "volume_db": {"bed": -6.0, "tension": -6.0, "danger": -8.0}},
+    "act_4": {"stems": ["bed", "tension", "danger"], "driven": true, "volume_db": {"bed": -6.0, "tension": -6.0, "danger": -8.0}},
+    "boss_1": {"stems": ["bed", "tension", "danger"], "driven": true, "volume_db": {"bed": -5.0, "tension": -5.0, "danger": -8.0}, "fade_in_s": 1.5},
+    "boss_2": {"stems": ["bed", "tension", "danger"], "driven": true, "volume_db": {"bed": -5.0, "tension": -5.0, "danger": -8.0}, "fade_in_s": 1.5},
+    "boss_3": {"stems": ["bed", "tension", "danger"], "driven": true, "volume_db": {"bed": -5.0, "tension": -5.0, "danger": -8.0}, "fade_in_s": 1.5},
+    "boss_4": {"stems": ["bed", "tension", "danger"], "driven": true, "volume_db": {"bed": -5.0, "tension": -5.0, "danger": -8.0}, "fade_in_s": 1.5},
+    "loadout": {"stems": ["bed"], "driven": false, "volume_db": {"bed": -8.0}, "fade_in_s": 4.0},
+    "ending": {"stems": ["bed"], "driven": false, "volume_db": {"bed": -5.0}, "fade_in_s": 5.0},
+    "run_over": {"stems": ["bed"], "driven": false, "volume_db": {"bed": -6.0}, "fade_in_s": 4.0}
+  }
+}

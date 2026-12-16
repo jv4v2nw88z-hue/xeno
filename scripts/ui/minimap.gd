@@ -7,8 +7,11 @@ extends Control
 ## its own World3D holding one MultiMeshInstance3D that shares the PointCloud's MultiMesh (the same
 ## GPU buffer, nothing copied), on the seen render layer, and an orthographic camera that draws
 ## that layer only. No wall, prop or enemy body is ever in that world, so the unscanned layout
-## cannot show. The map's dots are drawn bigger than the game's (hud.json minimap_point_size_*),
-## or at map scale they would be smaller than a pixel.
+## cannot show. The one exception is map memory: every room you have scanned on this floor, in this
+## run or an earlier one, stays as a faint line (MapMemory's outline mesh, mirrored into the map's
+## world), since it was scanned too.
+## The map's dots are drawn bigger than the game's (hud.json minimap_point_size_*), or at map scale
+## they would be smaller than a pixel.
 ##
 ## North up: screen up is world -Z, like the game camera. The map follows the node `follow` (the
 ## player) and refreshes at hud.json minimap_hz, not every frame: camera move, one render
@@ -22,6 +25,7 @@ extends Control
 const HUD_FILE: String = "hud"
 const SEEN_RENDER_LAYER_BIT: int = 1
 const POINT_CLOUD_GROUP: StringName = &"point_cloud"
+const MAP_MEMORY_FILE: String = "map_memory"
 const PLAYER_GROUP: StringName = &"player"
 const NOW_PARAM: StringName = &"now"
 const PLAYER_POS_PARAM: StringName = &"player_pos"
@@ -65,6 +69,10 @@ var _cloud_points_mode: bool = false
 var _label: Label
 var _marks: MinimapMarks
 var _back: ColorRect
+## Map memory (MapMemory, group "map_memory"): one mirror of each floor's outline mesh in the map's
+## world, drawn as a faint solid line. Null material: data/map_memory.json show_on_minimap is off.
+var _memory_material: ShaderMaterial
+var _memory_mirrors: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -108,6 +116,7 @@ func refresh() -> void:
 		return
 	var centre: Vector3 = follow.global_position
 	_sync_points(centre)
+	_sync_memory()
 	_camera.transform = Transform3D(TOP_DOWN_BASIS, Vector3(centre.x, centre.y + _height_m, centre.z))
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var aim: Vector3 = player.aim_direction if player != null else Vector3.FORWARD
@@ -197,6 +206,44 @@ func _sync_points(centre: Vector3) -> void:
 	_material.set_shader_parameter(PLAYER_POS_PARAM, centre)
 
 
+## Mirrors each MapMemory outline mesh (shared, nothing copied) into the map's world, placed like its
+## floor. A few nodes a refresh, nothing per room or point.
+func _sync_memory() -> void:
+	if _memory_material == null:
+		return
+	var shown: int = 0
+	for node: Node in get_tree().get_nodes_in_group(MapMemory.GROUP):
+		var memory := node as MapMemory
+		if memory == null or memory.mesh == null or not memory.is_inside_tree():
+			continue
+		if shown == _memory_mirrors.size():
+			var mirror := MeshInstance3D.new()
+			mirror.name = "MapMemory%d" % shown
+			mirror.layers = SEEN_RENDER_LAYER_BIT
+			mirror.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mirror.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+			mirror.material_override = _memory_material
+			_viewport.add_child(mirror)
+			_memory_mirrors.append(mirror)
+		var shown_mirror: MeshInstance3D = _memory_mirrors[shown]
+		shown_mirror.mesh = memory.mesh
+		shown_mirror.transform = memory.global_transform
+		shown_mirror.visible = true
+		shown += 1
+	for i: int in range(shown, _memory_mirrors.size()):
+		_memory_mirrors[i].visible = false
+		_memory_mirrors[i].mesh = null
+
+
+## Map memory mirrors showing now (tests).
+func memory_mirror_count() -> int:
+	var count: int = 0
+	for mirror: MeshInstance3D in _memory_mirrors:
+		if mirror.visible and mirror.mesh != null:
+			count += 1
+	return count
+
+
 func _on_floor_entered(_floor_id: String) -> void:
 	# The tracker re-reads the floor on the same signal; refresh after it, this frame.
 	_timer = 0.0
@@ -257,6 +304,8 @@ func _build() -> void:
 	_points.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_points.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_viewport.add_child(_points)
+	if MapMemoryRules.enabled() and Data.flag(MAP_MEMORY_FILE, "show_on_minimap"):
+		_memory_material = MapMemory.make_material()
 
 	var map := TextureRect.new()
 	map.name = "Map"

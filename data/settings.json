@@ -1,0 +1,370 @@
+{
+  "_doc": "The player's settings menu (SettingsPanel, title screen and pause menu) and the Settings autoload that applies it. Saved in user://settings.json (PauseSettings). Defaults that already lived elsewhere stay there: volumes (audio.json settings_default_volume), shake (feedback.json default_shake_strength), palette (view.json palette), camera mode (view.json camera_mode) and death cam (view.json death_cam_enabled). Every number is a placeholder.",
+  "defaults": {
+    "_doc": "Default for each new setting. window_mode: one of window_modes. max_fps: one of fps_caps (0 = no cap). render_scale, brightness, ui_scale: 1 = as built. film_grain and screen_effects multiply data/fx.json post (grain, scanlines and flicker; chromatic split and hit/EMP glitch); 0 turns them off. stick_deadzone: the movement and aim sticks' InputMap deadzone (project.godot has 0.2).",
+    "window_mode": "windowed",
+    "vsync": true,
+    "max_fps": 0,
+    "render_scale": 1.0,
+    "brightness": 1.0,
+    "ui_scale": 1.0,
+    "show_fps": false,
+    "film_grain": 1.0,
+    "screen_effects": 1.0,
+    "pause_on_focus_loss": true,
+    "mute_on_focus_loss": false,
+    "stick_deadzone": 0.2
+  },
+  "ranges": {
+    "_doc": "Slider ends and step for each slider setting (min, max, step). Volumes and shake run 0..1 with menus.json settings_panel.slider_step.",
+    "render_scale": [
+      0.5,
+      1.0,
+      0.05
+    ],
+    "brightness": [
+      0.5,
+      1.5,
+      0.05
+    ],
+    "ui_scale": [
+      0.8,
+      1.2,
+      0.05
+    ],
+    "film_grain": [
+      0.0,
+      1.0,
+      0.1
+    ],
+    "screen_effects": [
+      0.0,
+      1.0,
+      0.1
+    ],
+    "stick_deadzone": [
+      0.05,
+      0.5,
+      0.05
+    ]
+  },
+  "window_modes": [
+    "windowed",
+    "fullscreen",
+    "exclusive"
+  ],
+  "fps_caps": [
+    0,
+    30,
+    60,
+    120,
+    144,
+    165,
+    240
+  ],
+  "camera_modes": [
+    "adaptive",
+    "fixed"
+  ],
+  "rebind": {
+    "_doc": "Actions the CONTROLS tab can rebind, in row order, each with a keyboard/mouse slot and a gamepad slot. Pause, debug and restart keep their project.godot keys. reserved_keys are physical keycodes that can't be bound (Esc). capture_axis_threshold: how far a trigger or stick must move to count as the new pad input. deadzone_actions: the stick actions STICK DEADZONE sets. capture_timeout_s: a rebind waiting this long for an input gives up.",
+    "actions": [
+      "move_up",
+      "move_down",
+      "move_left",
+      "move_right",
+      "fire",
+      "focus_beam",
+      "pulse",
+      "ability",
+      "dodge",
+      "reload",
+      "interact",
+      "decoy",
+      "throw_flare",
+      "toggle_sweep"
+    ],
+    "reserved_keys": [
+      4194305
+    ],
+    "capture_axis_threshold": 0.6,
+    "deadzone_actions": [
+      "move_left",
+      "move_right",
+      "move_up",
+      "move_down",
+      "aim_left",
+      "aim_right",
+      "aim_up",
+      "aim_down"
+    ],
+    "capture_timeout_s": 6.0
+  },
+  "brightness_layer": 120,
+  "fps_label": {
+    "_doc": "The FPS counter (SHOW FPS): canvas layer, margin from the top right corner, how often it updates.",
+    "layer": 121,
+    "margin_px": 12,
+    "refresh_s": 0.25
+  },
+  "panel": {
+    "_doc": "SettingsPanel layout: page_height_px is the fixed height of each tab's page (longer pages scroll), so the panel doesn't jump between tabs. tab_gap_px: space between tab buttons.",
+    "page_height_px": 360,
+    "tab_gap_px": 6
+  },
+  "pause_menu_group": "pause_menu",
+  "look": {
+    "_doc": "The settings menu look, after Brian's reference mockup (2026-12-15, 'it doesn't need to be exact'). frame_style: the data/ui.json grunge section of the frame (no drips); padding_px [x, y] inside it. subtitle: the small line under SETTINGS, subtitle_px its size. frame_lip_key: the colour key of the frame's inner line. Corner blocks beside the title, each corner_block_px wide (both the same so SETTINGS stays centred), tiny text at corner_text_px: corner_left is a big icon with a caption under it and lines beside it; corner_right is a row of icons with lines under it (filled warning signs). The tiny lines are placeholder flavour after the mockup. tab_icons: the icon on each tab; tab_icon_px its size on screen, icon_gap_px between an icon and its words, icon_texture_px the size it's drawn at (then scaled down), icon_stroke its line width as a fraction of the icon. leader_*: the line after each caption (gap_px either side, px thick, alpha). hatch_*: the slanted stripes beside KEYBOARD and GAMEPAD (stripe_px wide, gap_px apart, height_px tall, alpha). slider: the segmented amber bar (bar_px tall, stripe_px wide stripes, line_px track, a tick every tick_gap_px, tick_px tall, off_alpha of the unfilled track). readout_format: a slider's value. reset_icon: the icon on RESET TAB. chevrons: the >>>> at each end of RESET TAB (count, width_px, gap_px, inset_px from the edge, stroke_px). stripes: the green hazard stripes at each end of BACK (width_px, stripe_px, inset_px). back_text: the BACK button. hints: the key caps under BACK, [keys, words] (A / D gives two caps). hint_gap_px: between hints. flavour: tiny dim lines in the footer corners [left, right], flavour_px their size. boxes: the bordered boxes (fill_key / line_key: data/ui.json colour keys so the palettes recolour them; *_alpha 0..1; line_px; radius_px; padding_px [x, y]): tab / tab_active / tab_focus, bind_kb (keyboard, green) and bind_pad (gamepad, amber) with *_focus, field (toggles and pickers) with field_focus, reset / reset_focus, back / back_focus.",
+    "frame_style": "settings",
+    "padding_px": [
+      42,
+      30
+    ],
+    "subtitle": "SYSTEM CONFIGURATION // EMERGENCY OVERRIDE // TERMINAL C7-6",
+    "subtitle_px": 12,
+    "frame_lip_key": "steel",
+    "corner_block_px": 170,
+    "corner_text_px": 8,
+    "corner_left": {
+      "icon": "biohazard",
+      "icon_px": 54,
+      "caption": "BSL-4 C7",
+      "lines": [
+        "CONTAINMENT LVL 4 ACTIVE",
+        "SECTOR C7 // LAB 06",
+        "AIR SCRUB: FAULT 0x3F",
+        "SEAL PRESSURE: LOW"
+      ]
+    },
+    "corner_right": {
+      "icons": [
+        "warning_bio",
+        "warning_filled"
+      ],
+      "icon_px": 40,
+      "lines": [
+        "DECON CYCLE 03/07 ERR",
+        "DO NOT OPEN // QUARANTINE"
+      ]
+    },
+    "tab_icons": {
+      "AUDIO": "speaker",
+      "DISPLAY": "monitor",
+      "GAME": "gear",
+      "CONTROLS": "gamepad",
+      "ACCESS": "sliders"
+    },
+    "tab_icon_px": 20,
+    "icon_gap_px": 6,
+    "icon_texture_px": 96,
+    "icon_stroke": 0.085,
+    "leader_gap_px": 10,
+    "leader_px": 1,
+    "leader_alpha": 0.45,
+    "hatch_stripe_px": 5,
+    "hatch_gap_px": 5,
+    "hatch_height_px": 8,
+    "hatch_alpha": 0.55,
+    "slider": {
+      "bar_px": 12,
+      "stripe_px": 5,
+      "line_px": 2,
+      "tick_gap_px": 24,
+      "tick_px": 6,
+      "off_alpha": 0.5
+    },
+    "readout_format": "[ %d%% ]",
+    "reset_icon": "refresh",
+    "chevrons": {
+      "count": 4,
+      "width_px": 11,
+      "gap_px": 4,
+      "inset_px": 14,
+      "stroke_px": 3
+    },
+    "stripes": {
+      "width_px": 90,
+      "stripe_px": 12,
+      "inset_px": 4
+    },
+    "back_text": "[ BACK ]",
+    "hints": [
+      [
+        "ESC",
+        "BACK"
+      ],
+      [
+        "ENTER",
+        "SELECT"
+      ],
+      [
+        "A / D",
+        "SWITCH TABS"
+      ]
+    ],
+    "hint_gap_px": 18,
+    "flavour": [
+      "CENTER INTEGRITY COMPROMISED",
+      "WARNING: HOSTILE ORGANISM DETECTED"
+    ],
+    "flavour_px": 9,
+    "boxes": {
+      "tab": {
+        "fill_key": "panel",
+        "fill_alpha": 0.7,
+        "line_key": "border",
+        "line_alpha": 0.9,
+        "line_px": 1,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "tab_active": {
+        "fill_key": "panel_pressed",
+        "fill_alpha": 0.85,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          9,
+          5
+        ]
+      },
+      "tab_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.85,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          9,
+          5
+        ]
+      },
+      "bind_kb": {
+        "fill_key": "panel",
+        "fill_alpha": 0.7,
+        "line_key": "border_bright",
+        "line_alpha": 0.6,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "bind_kb_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.9,
+        "line_key": "border_bright",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "bind_pad": {
+        "fill_key": "panel",
+        "fill_alpha": 0.7,
+        "line_key": "accent",
+        "line_alpha": 0.6,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "bind_pad_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.9,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "field": {
+        "fill_key": "panel",
+        "fill_alpha": 0.7,
+        "line_key": "border_bright",
+        "line_alpha": 0.45,
+        "line_px": 1,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          5
+        ]
+      },
+      "field_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.9,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          9,
+          4
+        ]
+      },
+      "reset": {
+        "fill_key": "panel",
+        "fill_alpha": 0.75,
+        "line_key": "border",
+        "line_alpha": 0.9,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          84,
+          8
+        ]
+      },
+      "reset_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.9,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          84,
+          8
+        ]
+      },
+      "back": {
+        "fill_key": "slime_dark",
+        "fill_alpha": 0.55,
+        "line_key": "border_bright",
+        "line_alpha": 0.9,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          14,
+          8
+        ]
+      },
+      "back_focus": {
+        "fill_key": "slime_dark",
+        "fill_alpha": 0.85,
+        "line_key": "text_bright",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          14,
+          8
+        ]
+      }
+    }
+  }
+}

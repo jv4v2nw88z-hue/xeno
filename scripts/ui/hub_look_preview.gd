@@ -18,6 +18,8 @@ extends SubViewportContainer
 ## `capsule`. The ink outlines stay on the model there, since the viewport is opaque.
 
 const SHOP_FILE: String = "shop"
+## The lab view (data/lab.json views) the hub opens on.
+const HUB_VIEW: String = "hub"
 const KEY: String = "preview."
 ## The camera looks at this fraction of the body's height (framing, not tuning).
 const LOOK_AT_FRACTION: float = 0.5
@@ -38,6 +40,8 @@ const SHOWN_META: StringName = &"shown_character"
 
 ## The character shown and the meta it is dressed from (refresh() re-reads both).
 var character: String = ""
+## A look to try on over the equipped one ({"outfit": entry} and/or {"skin": entry}); {} = none.
+var trial: Dictionary = {}
 var turn_deg_s: float = 0.0
 var pivot: Node3D
 var body: MeshInstance3D
@@ -49,6 +53,12 @@ var rig: CharacterRig
 var room_mode: bool = false
 var room: LabRoom
 var camera: Camera3D
+## The slime puddles and drips in the lab (room mode only).
+var slime: LabSlime
+## The data/lab.json view the camera is at or moving to (room mode).
+var view: String = ""
+var _camera_tween: Tween
+var _look_point: Vector3
 
 var _viewport: SubViewport
 ## The capsule's glass and hazard bands (their colours follow the theme).
@@ -161,8 +171,42 @@ func _process(delta: float) -> void:
 func refresh(who: String = "") -> void:
 	character = GameState.selected_character if who.is_empty() else who
 	if pivot != null:
-		ShopRules.apply_look(pivot, GameState.meta, character)
+		ShopRules.wear(pivot, worn())
 		_show_model()
+
+
+## Moves the lab camera to view `to` (data/lab.json views) over `seconds` (0: at once). Room mode only.
+func move_to_view(to: String, seconds: float) -> void:
+	if not room_mode or camera == null or to == view:
+		return
+	var from: Dictionary = {"position": camera.position, "look_at": _look_point, "fov_deg": camera.fov}
+	view = to
+	if _camera_tween != null:
+		_camera_tween.kill()
+	var target: Dictionary = LabRoom.view_shot(to)
+	if seconds <= 0.0 or not is_inside_tree():
+		_blend_view(1.0, from, target)
+		return
+	_camera_tween = create_tween()
+	_camera_tween.tween_method(_blend_view.bind(from, target), 0.0, 1.0, seconds) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _blend_view(t: float, from: Dictionary, target: Dictionary) -> void:
+	camera.position = (from["position"] as Vector3).lerp(target["position"], t)
+	camera.fov = lerpf(from["fov_deg"], target["fov_deg"], t)
+	_look_point = (from["look_at"] as Vector3).lerp(target["look_at"], t)
+	if camera.is_inside_tree():
+		camera.look_at(_look_point, Vector3.UP)
+	else:
+		camera.basis = Basis.looking_at(_look_point - camera.position, Vector3.UP)
+
+
+## The look shown: the equipped outfit and skin, with `trial` on top (try before you buy).
+func worn() -> Dictionary:
+	var look: Dictionary = ShopRules.look(GameState.meta, character)
+	look.merge(trial, true)
+	return look
 
 
 func _show_model() -> void:
@@ -181,7 +225,7 @@ func _show_model() -> void:
 		# stays inside the glass (halfway between the muzzle and the back of the body).
 		var muzzle_z: float = rig.rest_muzzle_position().z
 		rig.position.z = -(muzzle_z + Data.num(SHOP_FILE, KEY + "body_radius_m")) * TURN_CENTRE_FRACTION if muzzle_z < 0.0 else 0.0
-	rig.wear_look(ShopRules.look(GameState.meta, character))
+	rig.wear_look(worn())
 	rig.set_silhouette(not CharacterUnlocks.is_unlocked(character))
 	if not room_mode:
 		_drop_ink_outlines()
@@ -249,8 +293,12 @@ func _build_room() -> void:
 	camera = Camera3D.new()
 	camera.name = "Camera"
 	_viewport.add_child(camera)
-	LabRoom.frame_camera(camera, "hub")
+	LabRoom.frame_camera(camera, HUB_VIEW)
+	view = HUB_VIEW
+	_look_point = LabRoom.view_shot(HUB_VIEW)["look_at"]
 	camera.current = true
+	slime = LabSlime.new()
+	room.add_child(slime)
 	if InkPost.available():
 		camera.add_child(InkPost.new())
 	var key := OmniLight3D.new()
@@ -318,6 +366,8 @@ func _notification(what: int) -> void:
 func _apply_colors() -> void:
 	if room_mode:
 		room.apply_colors(UiTheme.color("code"), UiTheme.color("slime"))
+		if slime != null:
+			slime.apply_color(UiTheme.color(Data.text(LabSlime.DATA_FILE, LabSlime.KEY + "color_key")))
 		return
 	_glass_material.set_shader_parameter(&"glass_color", UiTheme.color("slime"))
 	_glass_material.set_shader_parameter(&"code_color", UiTheme.color("code"))

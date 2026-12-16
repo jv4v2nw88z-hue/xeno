@@ -25,9 +25,7 @@ const CANCEL_ACTION: StringName = &"ui_cancel"
 const START_TEXT: String = "START"
 const SETTINGS_TEXT: String = "SETTINGS"
 const QUIT_TEXT: String = "QUIT"
-const BACK_TEXT: String = "BACK"
 const MENU_HINT: String = "ENTER  SELECT"
-const SETTINGS_HINT: String = "ESC  BACK"
 const VERSION_FORMAT: String = "XENO  /  %s"
 ## data/title.json "field" keys that are [x, y] pairs; every other field and logo key is a number.
 const VECTOR_KEYS: PackedStringArray = ["drift_px_s", "pulse_center"]
@@ -98,6 +96,13 @@ func quit() -> void:
 
 func is_settings_open() -> bool:
 	return _settings_layer.visible
+
+
+## Opens the settings on tab number `index` (SettingsPanel.TABS): a hook for ui_shot screenshots.
+func open_settings_tab(index: int) -> void:
+	open_settings()
+	settings_panel.show_tab(SettingsPanel.TABS[clampi(index, 0, SettingsPanel.TABS.size() - 1)])
+	settings_panel.first_control().grab_focus()
 
 
 ## SETTINGS: shows the settings panel over the title, focus on its first row.
@@ -327,35 +332,27 @@ func _build_settings() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_settings_layer.add_child(center)
-	var panel: PanelContainer = UiTheme.panel()
+	var panel: PanelContainer = UiSettingsLook.frame()
 	panel.name = "SettingsFrame"
 	panel.custom_minimum_size.x = Data.num(TITLE_FILE, "layout.settings_width_px")
 	center.add_child(panel)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", Data.integer(TITLE_FILE, "layout.button_gap_px"))
 	panel.add_child(rows)
-	var header: Label = UiTheme.label(SETTINGS_TEXT, UiTheme.TITLE_LABEL)
-	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rows.add_child(header)
-	rows.add_child(HSeparator.new())
+	rows.add_child(UiSettingsLook.header(SETTINGS_TEXT))
 	settings_panel = SettingsPanel.new()
 	settings_panel.name = "Settings"
 	settings_panel.settings_path = settings_path
 	rows.add_child(settings_panel)
-	rows.add_child(HSeparator.new())
-	back_button = Button.new()
+	back_button = UiSettingsLook.back_button()
 	back_button.name = "Back"
-	back_button.text = BACK_TEXT
 	back_button.pressed.connect(close_settings)
 	rows.add_child(back_button)
-	var hint: Label = UiTheme.label(SETTINGS_HINT, UiTheme.DIM_LABEL)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rows.add_child(hint)
+	rows.add_child(UiSettingsLook.footer())
 	# Up and down walk the rows and Back, and wrap round.
 	var first: Control = settings_panel.first_control()
 	var last: Control = settings_panel.last_control()
-	first.focus_neighbor_top = first.get_path_to(back_button)
-	last.focus_neighbor_bottom = last.get_path_to(back_button)
+	settings_panel.link_outside(back_button, back_button)
 	back_button.focus_neighbor_top = back_button.get_path_to(last)
 	back_button.focus_neighbor_bottom = back_button.get_path_to(first)
 

@@ -67,7 +67,7 @@ are found.
 - [x] Pulse sound (sonar ping) and a placeholder Drifter sound, placed in 3D (`scenes/tests/test_audio.tscn`)
 - [ ] Listen to the placeholder sounds on real speakers and headphones and tune `data/audio.json`
       (the automatic test can only check that they play, not how they sound)
-- [ ] Audio buses (SFX, enemies, music) and a volume setting
+- [x] Audio buses (SFX, enemies, music) and a volume setting (AUDIO tab, `test_ui_settings`)
 - [ ] Footsteps for the player and the Drifter; music drone (docs/08-art-audio.md)
 - [x] Drifter "last seen" ghost after the tag fades (`LastSeenGhosts`, `test_lidar_ghosts`)
 - [x] Fire: a placeholder hitscan rifle so the Drifter can be killed (`scenes/tests/test_gun.tscn`)
@@ -88,7 +88,8 @@ are found.
 - [ ] Hub: write the real story logs, hints and hub lines (every text in `data/story.json` is a placeholder)
 - [ ] Hub: set real room and perk costs and effect sizes (`data/hub.json`), after a playtest of how much data a run earns
 - [x] Hub: the upgrade picks (`UpgradeRules.offers`, `RunUpgrades.open_pick`) skip `HubRules.locked_mods(meta)`, so Echo and Long memory are offered only once the workshop is built (`test_core_hub`)
-- [ ] Hub: map memory (docs/06-progression.md) is not built
+- [x] Hub: map memory (docs/06-progression.md): rooms you scan stay on the minimap as a faint wall line, in this run and every later one, and nothing is drawn on the ground (Brian, Dec 15); saved per floor and room in `user://meta.json` (`MapMemory`, `MapMemoryRules`, `data/map_memory.json`, `scenes/tests/test_level_map_memory.tscn`)
+- [ ] Map memory: answer the open questions (scan rule, unlock, look) after a playtest (`open-questions.md` "Map memory")
 - [ ] Hub: show "+N DATA" in the run HUD on `Events.data_salvaged` (Agent 3's `PlayerHud`)
 - [x] Shop: outfits per character, skins per weapon and per-character percentage buffs (levels, rising cost) bought with salvaged data in the hub's OUTFITS, SKINS and BUFFS tabs; saved; worn in the hub preview and in runs; buffs applied when a run starts (`ShopRules`, `data/shop.json`, `test_shop_rules`, `test_shop_hub`, `test_shop_run`)
 - [ ] Shop: real outfit and skin looks once the character and weapon models land (models join groups `cosmetic_outfit` / `cosmetic_weapon`, contracts "Cosmetics and buffs")
@@ -116,7 +117,7 @@ Contracts: `docs/contracts.md`.
 - [x] Adaptive camera retuned to the Fab "Defender" screenshots (agent/camera-fab, 2026-12-15): 12 m away with a 59 degree (90 horizontal) lens, about 24 x 14 m in view; the mouse leans the view by 0.6 of the cursor's ground offset so the player and cursor sit either side of the middle, never past 60% of the half-screen; leads, kick and shake scaled to the closer view; sensor rings every 5 m (`docs/agents/camera-fab.md`, `test_camera_adaptive`)
 - [x] Headless screenshot tool for camera comparisons: `tools/godot/camera_shot.gd` (scene, output, mode, aim, reveal, pulse)
 - [ ] Playtest the adaptive camera's feel: distance (12 m now; 16 to 18 if too close), smooth time, lead lengths, zoom range, pitch (60 vs 65), kick size (Agent 1)
-- [ ] A "Camera: adaptive / fixed" choice in the pause menu, saved as `user://settings.json "camera_mode"`; the camera already reads it (pause menu owner)
+- [x] A "Camera: adaptive / fixed" choice in the pause menu, saved as `user://settings.json "camera_mode"` (GAME tab, switches at once)
 - [x] Sensor HUD: range rings, heading marker, off-screen arrows
 - [x] Last-seen ghosts
 - [x] Focus beam
@@ -146,7 +147,7 @@ Contracts: `docs/contracts.md`.
 - [ ] Playtest the new hearing, search and pack numbers (all placeholders)
 - [x] Sponge: soaks up pulses and the sweep, shown by light, the focus beam and gunfire; director sends one late (`scenes/tests/test_enemy_sponge.tscn`) (2026-12-15)
 - [ ] Sponge sounds: it reuses the Drifter voice pitched down (`enemies.json sponge.voice`); swap in its own
-- [ ] Sponge and flares: the design says flares and fire show it; flares don't exist yet, so gunfire lights it for a moment
+- [x] Sponge and flares: hand flares for every character show it (`test_player_hand_flares`, 2026-12-16)
 - [x] Final-look models for every enemy and boss (Drifter, Stalker, Mimic, Listener, Swarm, Sponge, THE FOREMAN, THE HOST, THE ARRAY, THE DEEP) with idle, move, attack and death, built in Blender (`tools/blender/build_enemy_models.py`, our own CC0 work), saved as text scenes in `assets/models/enemies/` (agent/enemy-models, 2026-12-15)
 - [x] Scans draw each enemy's model in its current pose instead of the capsule (`ModelShell`, `PulseTag.model_path`); `EnemyAnimator` plays the animation for the enemy's state; a kill leaves an `EnemyCorpse` that paints the body falling (`scenes/tests/test_enemy_models.tscn`)
 - [ ] Playtest how the shaped shells read at a distance and in a pack; tune `data/enemy_models.json` (all placeholders) and `outline_points`
@@ -171,7 +172,7 @@ Contracts: `docs/contracts.md`.
 - [ ] A hub line for a locked character (the hub agent's screen; the close-up already shows a locked character as a silhouette)
 - [ ] Sounds for the new hooks: `audio.json motion_tracker_ping_sound`, `heartbeat_sound`, `ability_flare_gun_sound`, `ability_scream_sound` (audio agent)
 - [ ] Playtest Okafor and Subject 9: every number in their `characters.json` and `weapons.json` entries is a placeholder
-- [ ] Music kept across scene changes (room tone on the Ambience bus: done in the horror sound pass)
+- [x] Music kept across scene changes: the `Music` autoload (room tone on the Ambience bus: done in the horror sound pass) (`test_audio_music`, 2026-12-15)
 - [x] Horror sound pass: bus reverb, deep echoing scan ping, wet footsteps with variations, room tone, 3D drips and groans, everything darker (`test_audio_horror`)
 - [ ] Listen on headphones and speakers and tune `data/audio.json` (bus_effects, groan_*, drip_*, footstep volumes)
 - [ ] Swap in CC0/CC-BY recordings where they beat the synthesized ones (footsteps, groans); sound libraries weren't reachable from the build machine
@@ -216,7 +217,7 @@ Contracts: `docs/contracts.md`.
 - [x] Heat levels 0 to 5, picked in the hub with up / down, placeholder modifiers in `data/heat.json` (`test_core_heat`, agent/endings-heat)
 - [ ] Write the endings (lines, the third ending and its real unlock) and the real heat list; all placeholder
 - [ ] Ending art or a scene at the core instead of a text screen
-- [ ] The hub rework places the heat selector (today the hook in `hub_screen.gd`)
+- [x] The hub rework places the heat selector (the heat row in the hub dock, Z / X, LT / RT or the arrows; hub redesign 2026-12-15)
 - [x] Point cloud on a floor change: the old floor's points fade out in the shader (`PointCloud.fade_out_before`), no clear() needed
 - [x] Stairs between floors: stairwell rooms, floors 01-03 end at a down staircase and 02-03 begin at arrival stairs (`test_level_rooms`, `test_level_floor`)
 - [x] The descent: next floor stacked below, the player walks down (step bob, lean), stairwells painted, old floor fades and is freed, then `floor_entered` (`test_run_floor`)
@@ -266,7 +267,11 @@ Contracts: `docs/contracts.md`.
 - [x] Floor grid colours follow the palette: `view.json grid_line_color`, `grid_major_line_color` per palette (`test_ui_palette`, agent/polish)
 - [x] Room-entered hook: `RoomTracker` emits `Events.room_entered`; a first visit to a room (not corridors, junctions or stairwells) calls `Abilities.reset_recharge()`; `ability_recharge_s` is gone (`test_level_room_tracker`, agent/polish)
 - [ ] Playtest "once per room": which room kinds recharge (`data/levels.json rooms.recharge_on_entry`, placeholder)
-- [ ] Music survives scene changes and plays in the hub: move `MusicDirector` out of the player scene (Agents 3 and 5)
+- [x] Music survives scene changes and plays in the hub: the `Music` autoload plays it; `MusicDirector` on the player only sets the threat layers (`test_audio_music`, `test_player_audio`, 2026-12-15)
+- [x] Music for every scene: title, hub, 4 acts, 4 bosses, loadout, ending, run over; 29 seamless Ogg stems from `tools/gen_music.py`, crossfades, ducking under the pulse (`data/music.json`, `test_audio_music`, 2026-12-15)
+- [ ] Listen to the music in a real run and tune `data/music.json` levels (see `open-questions.md`, Music)
+- [ ] Remove the old `assets/audio/music/music_*.wav` loops and their code in `tools/gen_sfx.py` / `tools/gen_horror_sfx.py` once the new music is kept (nothing loads them now)
+- [ ] Load the next cue's stems ahead (a short stall is possible when a cue first loads; not seen in tests)
 - [x] Raised floors: the pulse assumes flat floors, so the kit's ramp is unused (Agents 1 and 4). Rays now climb tilted floors and ray heights are measured from the ground under the player (`data/pulse.json ground_*`, `test_lidar_ramp`, agent/levels-camera)
 - [x] Raised floors, left over: rays drop back down off a ledge or down a ramp (raised ground looks down, `ground_drop_*`), the ledge top and the ramp carry their own floor grid, and the passive sweep and focus beam follow the ground too (`GroundRay`, `test_lidar_ramp`, agent/levels-camera)
 - [ ] Raised floors: a high ray still passes over a low ramp and keeps its height from the floor below (fine for a 0.5 m ledge; check taller ledges in a playtest)
@@ -309,7 +314,7 @@ Contracts: `docs/contracts.md`.
 - [ ] Look at it on a real screen: every `fx.json` number is a placeholder (grain, scanlines, glow, fog, light colours)
 - [ ] Profile lit moments in a busy room on a normal gaming PC (`lit.max_reveal_meshes` caps copies at 220)
 - [ ] Real textures for lit surfaces once the prop and model agents land (the shader uses an albedo texture when a mesh has one)
-- [ ] A settings toggle or strength slider for post-processing (UI agent; reads `fx.json enabled` today)
+- [x] A settings toggle or strength slider for post-processing: FILM GRAIN and SCREEN EFFECTS sliders (ACCESS tab)
 - [ ] The new 3-card upgrade pick (`upgrade_pick.gd`, `upgrade_card.gd`) keeps its own colours from `mods.json cards.colors`; move them onto `UiTheme` so the colour-blind palettes recolour it (agent/upgrade-cards or ui-art)
 
 ## Defender research (2026-12-15, agent/fab-research)
@@ -319,7 +324,7 @@ Contracts: `docs/contracts.md`.
 - [x] Slow-motion death cam (`view.json death_cam`, `test_camera_death`)
 - [ ] Decide on gamepad aim assist (docs/open-questions.md)
 - [ ] Look at the zone and death cam numbers on a real screen (all placeholders)
-- [ ] Settings toggles for camera zones and the death cam (today `view.json` switches only)
+- [ ] Settings toggles for camera zones and the death cam (DEATH CAM done on the GAME tab; camera zones still `view.json` only)
 - [ ] Playtest the 12 m camera against a 16 to 18 m middle ground
 
 ## Cel-shaded lit layer and close light (2026-12-15, agent/toon-light)
@@ -489,3 +494,44 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 
 - [x] Hide the radar wedge, the range rings and the heading ring (`view.json` flags; sweep and markers kept)
 - [ ] Brian: decide on the pulse wave-front ring and the floor grid (`docs/open-questions.md`)
+
+## Hub menu redesign (2026-12-15, Brian's plan from his claude.ai chat)
+
+- [x] Phase 1 quick wins: no slime on panels, 600 px column, stats on one line, two-column rows (`test_core_hub`)
+- [x] Phase 2: one terminal panel (`UiTerminalPanel`), 4 tabs BASE / UPGRADES / LOCKER / LOGS, START RUN dock with heat (`test_core_hub`, `test_shop_hub`)
+- [x] Phase 3: mouse (hover, click, wheel), pad glyphs in the hint strip, row colour roles, NEW dots on tabs, press twice to spend 50+ data, try-on in LOCKER (`test_core_hub`)
+- [x] Phase 4: panels flicker on, LOCKER eases the camera toward the pod, slime puddles and wall drips in the 3D lab (`LabSlime`, `data/lab.json slime`; `test_core_hub`)
+- [x] V2 look from Brian's reference mockup: clean sans, stat chips with icons, row cards with icons, tab brackets, heat meter, START RUN key badge, key-cap hints; XENO logo kept as phase 4 (`test_core_hub`, `test_ui_grunge`)
+- [ ] Hover and select sounds for the hub (no UI sounds exist yet; see open questions)
+- [ ] Selection bar that slides between rows (left out of phase 4)
+- [ ] Swap the slime placeholder meshes for Meshy puddle and drip models if Brian wants them
+
+## Settings and quality of life (2026-12-15, Brian's task 1)
+
+- [x] `Settings` autoload applies every setting at start and on each change; defaults and ranges in `data/settings.json`; saved to `user://settings.json` (`test_ui_settings`)
+- [x] Tabbed settings panel (AUDIO, DISPLAY, GAME, CONTROLS, ACCESS) with RESET TAB, on the title and in the pause menu
+- [x] Display: window mode (windowed, fullscreen, exclusive), VSYNC, FPS CAP, RENDER SCALE, BRIGHTNESS, SHOW FPS
+- [x] Game: CAMERA, SHAKE, DEATH CAM, PAUSE UNFOCUSED; audio: MUTE UNFOCUSED
+- [x] Controls: keyboard/mouse and gamepad rebinding for 14 actions (throw_flare added with hand flares) (swap on conflict, Esc or Start cancels), STICK DEADZONE
+- [x] Access: COLOURS, UI SCALE, FILM GRAIN, SCREEN EFFECTS
+- [x] Restyle after Brian's settings mockup: rusted frame without drips, icon tabs, segmented sliders, hatched KEYBOARD and GAMEPAD headers, green and amber binding boxes, chevron RESET TAB, striped BACK, key hint bar; A / D and LB / RB switch tabs (`UiSettingsLook`, look in `data/settings.json look`)
+- [x] Second pass after Brian's mockup: biohazard and filled warning signs with tiny print in the top corners, rustier weathered frame with rust in the glass corners and corner bolts (`data/ui.json grunge.settings`)
+- [ ] Brian: try window modes, VSYNC and brightness on the Windows PC (cloud tests can't change the window)
+- [ ] Subtitles once the game has spoken lines (none today)
+- [ ] Controller vibration setting once the game has rumble (none today)
+- [ ] Aim assist slider if Brian wants aim assist (open question)
+- [ ] Rebind the aim stick and the pause button (not offered: pause is the menu key; aim uses both stick axes)
+
+## Enemy bodies stay until the next floor (2026-12-16, user request)
+
+- [x] Bodies stay where they fell after the death clip, cleared on floor change (`EnemyCorpse`, `data/enemy_models.json corpse`)
+- [x] Later pulses repaint a body in line of sight when the wave arrives; cap of 40 bodies, oldest first
+- [x] Test scene `test_enemy_corpses`; screenshot tool `tools/godot/corpse_shot.gd`
+- [ ] Check by eye in a real run that red bodies don't read as live enemies (see open questions)
+
+## Hand flares (2026-12-16)
+
+- [x] Hand flares: carried (1 at start, cap 3), F / D-pad down throw, arc, sodium light, Sponge reveal, HUD count, sounds (`test_player_hand_flares`)
+- [ ] Tune flare numbers in play (`data/pickups.json flare`)
+- [ ] A real flare model in place of the thin black stick (`scenes/pickups/flare.tscn`)
+- [ ] Crafting flares from scrap once workbenches exist (open question)

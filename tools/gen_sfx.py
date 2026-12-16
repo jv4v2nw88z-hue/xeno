@@ -623,7 +623,66 @@ def music_perc_2():
     return normalize(out, 0.8)
 
 
+
+# --- Hand flares (HandFlares, HandFlare). Own noise generators, so they can be written alone. ---
+
+
+def pickup_flare():
+    # A cardboard tube picked up: a dry rattle and a soft paper tap.
+    r = own_rng("pickup_flare")
+    t = t_axis(0.3)
+    tap = lowpass(r.standard_normal(len(t)), 1800.0) * env_ad(t, 0.001, 0.015)
+    rattle = lowpass(r.standard_normal(len(t)), 5000.0) * env_ad(t, 0.004, 0.04) * (0.6 + 0.4 * np.sin(2.0 * np.pi * 45.0 * t))
+    return normalize(tap + 0.5 * rattle, 0.7)
+
+
+def flare_throw():
+    # Striking the cap: a scratch, then the hot rush of ignition that whooshes away.
+    r = own_rng("flare_throw")
+    t = t_axis(0.6)
+    scratch = lowpass(r.standard_normal(len(t)), 6000.0) * env_ad(t, 0.002, 0.03)
+    rush = lowpass(r.standard_normal(len(t)), 3500.0) * np.clip((t - 0.03) / 0.04, 0.0, 1.0) * np.exp(-np.maximum(t - 0.08, 0.0) / 0.18)
+    return normalize(scratch + 0.8 * rush, 0.7)
+
+
+def flare_land():
+    # A light tube hitting deck plate: a hollow tock and two small bounces.
+    r = own_rng("flare_land")
+    t = t_axis(0.5)
+    out = np.zeros(len(t))
+    for start, gain in ((0.0, 1.0), (0.12, 0.45), (0.2, 0.2)):
+        local = np.maximum(t - start, 0.0)
+        hit = (t >= start) * (np.sin(2.0 * np.pi * 520.0 * local) + 0.5 * np.sin(2.0 * np.pi * 1310.0 * local)) * np.exp(-local / 0.025)
+        click = (t >= start) * lowpass(r.standard_normal(len(t)), 4000.0) * np.exp(-local / 0.006)
+        out += gain * (hit + click)
+    return normalize(out, 0.75)
+
+
+def flare_burn():
+    # The sputtering burn, written as a seamless loop: a hiss with crackle and slow uneven surges.
+    r = own_rng("flare_burn")
+    seconds = 2.0
+    t = t_axis(seconds)
+    n = len(t)
+    hiss = lowpass(r.standard_normal(n), 7000.0)
+    surge = 0.75 + 0.25 * np.sin(2.0 * np.pi * t / seconds * 3.0) * np.sin(2.0 * np.pi * t / seconds * 5.0 + 1.3)
+    crackle = np.zeros(n)
+    for pos in r.integers(0, n - 400, 70):
+        local = np.arange(400) / RATE
+        crackle[pos:pos + 400] += r.uniform(0.4, 1.0) * r.standard_normal(400) * np.exp(-local / 0.002)
+    x = hiss * surge + 1.2 * crackle
+    # Crossfade the tail into the head so the loop has no seam.
+    fade = int(0.05 * RATE)
+    ramp = np.linspace(0.0, 1.0, fade)
+    x[:fade] = x[:fade] * ramp + x[-fade:] * (1.0 - ramp)
+    x = x[:-fade]
+    return normalize(x, 0.6)
+
 NEW_SOUNDS = {
+    "pickup_flare": (pickup_flare, OUT_DIR, True),
+    "flare_throw": (flare_throw, OUT_DIR, True),
+    "flare_land": (flare_land, OUT_DIR, True),
+    "flare_burn": (flare_burn, OUT_DIR, False),
     "nail_gun": (nail_gun, OUT_DIR, True),
     "footstep_light": (footstep_light, OUT_DIR, True),
     "beacon_ping": (beacon_ping, OUT_DIR, True),

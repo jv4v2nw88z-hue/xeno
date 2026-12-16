@@ -1,8 +1,9 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The pause menu ("pause": Esc / Start). Pauses the game and offers: Resume, the settings
-## (SettingsPanel: a volume slider per audio bus, the screen-shake strength, the sensor colour
-## palette; they apply at once, the floor grid included) and Back to hub.
+## (SettingsPanel: tabs for audio, display, game, controls and accessibility; they apply at once,
+## the floor grid included) and Back to hub. The Settings autoload opens it when the window loses
+## focus (PAUSE UNFOCUSED).
 ## Everything is saved to settings_path (user://settings.json) when the menu closes or goes back to
 ## the hub. On load it applies the saved volumes. Runs while the tree is paused
 ## (PROCESS_MODE_ALWAYS). Lives in the player scene (scenes/ui/pause_menu.tscn).
@@ -16,6 +17,7 @@ signal closed()
 const PAUSE_ACTION: StringName = &"pause"
 const MENU_LAYER: int = 50
 const MENUS_FILE: String = "menus"
+const SETTINGS_FILE: String = "settings"
 const TITLE_TEXT: String = "PAUSED"
 const SETTINGS_TEXT: String = "SETTINGS"
 const RESUME_TEXT: String = "RESUME"
@@ -47,6 +49,8 @@ var _settings_panel: SettingsPanel
 
 func _ready() -> void:
 	layer = MENU_LAYER
+	# The Settings autoload opens it when the window loses focus (PAUSE UNFOCUSED).
+	add_to_group(Data.text(SETTINGS_FILE, "pause_menu_group"))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_root.visible = false
@@ -63,6 +67,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 		else:
 			open()
+
+
+## The settings panel inside the menu (tests and screenshots).
+func settings_panel_node() -> SettingsPanel:
+	return _settings_panel
 
 
 func open() -> void:
@@ -117,7 +126,7 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 
-	var panel: PanelContainer = UiTheme.panel()
+	var panel: PanelContainer = UiSettingsLook.frame()
 	panel.name = "Panel"
 	panel.custom_minimum_size.x = Data.num(MENUS_FILE, "pause_menu.panel_width_px")
 	center.add_child(panel)
@@ -153,14 +162,13 @@ func _build() -> void:
 	_link_focus()
 
 
-## Up and down walk Resume -> settings rows -> Back to hub and wrap round.
+## Up and down walk Resume -> settings tabs -> the tab's rows -> RESET TAB -> Back to hub and wrap.
 func _link_focus() -> void:
 	var first: Control = _settings_panel.first_control()
 	var last: Control = _settings_panel.last_control()
+	_settings_panel.link_outside(resume_button, hub_button)
 	resume_button.focus_neighbor_bottom = resume_button.get_path_to(first)
 	resume_button.focus_neighbor_top = resume_button.get_path_to(hub_button)
-	first.focus_neighbor_top = first.get_path_to(resume_button)
-	last.focus_neighbor_bottom = last.get_path_to(hub_button)
 	hub_button.focus_neighbor_top = hub_button.get_path_to(last)
 	hub_button.focus_neighbor_bottom = hub_button.get_path_to(resume_button)
 

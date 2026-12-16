@@ -29,6 +29,10 @@
     "snapshot_at": [0.35, 0.7, 1.0],
     "snapshot_points_mult": 0.7,
     "linger_s": 0.3,
+    "_doc_stay": "Bodies stay where they fell until the floor changes (Events.floor_transition_started). Each later pulse that reaches a body in line of sight repaints it when the wave gets there: rescan_points_mult x the enemy's death_burst_points, aimed at rescan_aim_height_m above the floor. At most max_bodies per run scene; the oldest goes first.",
+    "max_bodies": 40,
+    "rescan_points_mult": 1.0,
+    "rescan_aim_height_m": 0.3,
     "death_variants": {
       "_doc": "Per model scene (file name without .tscn): another death clip and the chance (0 to 1) that it plays instead of death. The Meshy Drifter's death_blast is a body thrown back by a blast.",
       "enemy_drifter_meshy": { "clip": "death_blast", "chance": 0.3 }

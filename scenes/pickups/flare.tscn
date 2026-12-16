@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickups/pickup.gd" id="1_pickup"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/sensor_black.tres" id="2_black"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tube"]
+size = Vector3(0.5, 0.3, 0.3)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tube"]
+material = ExtResource("2_black")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.45
+radial_segments = 10
+rings = 1
+
+[node name="Flare" type="StaticBody3D" groups=["pickup"]]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_pickup")
+pickup_id = "flare"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("BoxShape3D_tube")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+layers = 2
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.08, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_tube")

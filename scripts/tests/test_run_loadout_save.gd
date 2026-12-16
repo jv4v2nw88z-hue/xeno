@@ -152,11 +152,10 @@ func _check_hub() -> void:
 	var hub := HUB_SCENE.instantiate() as HubScreen
 	add_child(hub)
 	await get_tree().process_frame
-	var first: Dictionary = hub.items()[0]
-	check(first["kind"] == HubScreen.KIND_RESUME and hub.row_text(first).contains(Data.text(CHARACTERS_FILE_KEY, CHARACTER + ".display_name").to_upper()),
-		"the hub lists RESUME RUN first, with the character (%s)" % hub.row_text(first))
-	hub.cursor = 1
-	check(not hub.activate() and GameState.has_saved_run() and hub.last_message == Data.text("loadout", "hub.abandon_warning"),
+	var resume := hub.find_child("Resume", true, false) as Control
+	check(resume != null and resume.is_visible_in_tree() and hub.resume_text().contains(Data.text(CHARACTERS_FILE_KEY, CHARACTER + ".display_name").to_upper()),
+		"the hub's dock shows RESUME RUN, with the character (%s)" % hub.resume_text())
+	check(not hub.start_new_run() and GameState.has_saved_run() and hub.last_message == Data.text("loadout", "hub.abandon_warning"),
 		"START RUN over a saved run warns first and keeps the save")
 	hub.move_cursor(0)
 	check(not hub.confirm_new_run, "moving off it clears the warning")

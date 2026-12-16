@@ -135,13 +135,23 @@ static func make_environment() -> WorldEnvironment:
 
 ## Places `camera` at view `view` ("hub" or "title") of data/lab.json views.
 static func frame_camera(camera: Camera3D, view: String) -> void:
-	var k: String = "views." + view + "."
-	camera.fov = Data.num(DATA_FILE, k + "fov_deg")
-	camera.position = _vec(Data.floats(DATA_FILE, k + "position"))
+	var shot: Dictionary = view_shot(view)
+	camera.fov = shot["fov_deg"]
+	camera.position = shot["position"]
 	if camera.is_inside_tree():
-		camera.look_at(_vec(Data.floats(DATA_FILE, k + "look_at")), Vector3.UP)
+		camera.look_at(shot["look_at"], Vector3.UP)
 	else:
-		camera.basis = Basis.looking_at(_vec(Data.floats(DATA_FILE, k + "look_at")) - camera.position, Vector3.UP)
+		camera.basis = Basis.looking_at(shot["look_at"] - camera.position, Vector3.UP)
+
+
+## View `view` of data/lab.json views: {position: Vector3, look_at: Vector3, fov_deg: float}.
+static func view_shot(view: String) -> Dictionary:
+	var k: String = "views." + view + "."
+	return {
+		"position": _vec(Data.floats(DATA_FILE, k + "position")),
+		"look_at": _vec(Data.floats(DATA_FILE, k + "look_at")),
+		"fov_deg": Data.num(DATA_FILE, k + "fov_deg"),
+	}
 
 
 ## Recolours the code screens and the pod glass with the theme (sensor palettes).

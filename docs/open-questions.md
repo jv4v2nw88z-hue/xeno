@@ -98,7 +98,8 @@ date and reason.
   Built (agent/minimap, merged 2026-12-15): the map shows the point cloud's live dots, so walls fade after 30 s and the
   map clears on a new floor. Two questions for the team:
   - Should the map keep what you have scanned on this floor (a persistent, slowly fading map memory) instead of only
-    the live dots? That needs its own accumulation texture.
+    the live dots? That needs its own accumulation texture. (Built as map memory, see "Map memory" below: every room
+    you scan stays on the map as a wall line, in this run and later ones. The live dots still fade.)
   - Should the objective marker stay hidden until the objective has been scanned once (stricter pillar 1), or always
     show (the request as written; built)?
 
@@ -328,3 +329,56 @@ date and reason.
 - [ ] **Body text font.** The reference's body text is a clean, plain bold sans; ours is the thin monospaced Xeno Sensor. Draw a proportional sans for body text, or keep the sensor look for small text?
 - [ ] **Pod glow on the character.** The green light inside the pod tints WARDEN-7's orange. The reference keeps him orange with a green rim. Less glow (darker pod) or keep the tint?
 - [ ] **One lab or two rooms.** The hub and the title now share one lab. Should the title get its own room later (the old pump hall), or stay in the lab?
+
+## Music (Dec 15, 2026, Brian: "Start the music")
+
+- [ ] **Mood per act.** First pass: pump halls pipes and a heartbeat, crew quarters a detuned music box and strings, survey labs hum and data blips, cavern rumble, breath and a buried choir (`docs/08-art-audio.md`, Music). Keep, or a different colour for an act?
+- [ ] **Levels.** Every `data/music.json volume_db`, `crossfade_s` and `duck_db` is a first guess from measured loudness. Tune by ear on headphones and speakers.
+- [ ] **After a boss.** The boss's death switches to the quiet loadout cue at once. Keep, a sting first, or silence until the loadout opens?
+- [ ] **Recorded or composed music.** Keep the synthesized stems, or swap in CC0/CC-BY tracks (or a composer) later? The file names and `data/music.json` take any Ogg loop.
+
+## Hub redesign (Dec 15, 2026)
+
+- [ ] **Hub sounds.** The plan wants a CRT click on tab changes and hover / buy sounds; no UI sounds exist yet (same question as the title's button sounds).
+- [ ] **Sliding selection bar.** Should the highlight slide between rows, or jump as it does now?
+- [ ] **LOCKED badge.** The row shows LOCKED and the detail box says why; is that enough, or should the row name the requirement?
+- [ ] **Confirm threshold.** Is 50 data the right point for press-twice?
+- [ ] **Slime models.** Keep the placeholder puddles and drips, or make a Meshy slime set?
+- [ ] **Logo drip.** The plan allowed one drip on the hub logo; none is drawn now.
+- [ ] **Clean font.** The hub uses DejaVu Sans (permissive, a little wider than the mockup's face). Keep it, or pick a narrower MIT / CC0 face?
+- [ ] **Mockup words.** The mockup shows ENTER on START RUN, ROTATE for A / D and the detail title STATION COMMS RELAY. The hub shows the real keys and the row names. Should rooms get longer display titles?
+
+## Settings (Dec 15, 2026, Brian's task 1)
+
+- [ ] **Fullscreen by default?** The game still opens windowed (`data/settings.json defaults.window_mode`). Switch to fullscreen for players?
+- [ ] **Aim assist.** If yes (see the gamepad aim assist question), add a strength slider on the GAME tab.
+- [ ] **Brightness range.** 50% to 150% is a first guess (`data/settings.json ranges.brightness`). Check on a real screen.
+
+## Enemy bodies (Dec 16, 2026)
+
+- [ ] **Body colour.** Dead bodies repaint in the same red as live enemies when a later pulse reaches them. Keep red, or give the dead their own colour (grey, dim red) so they don't read as threats?
+- [ ] **Bodies and the passive sweep.** Only pulses repaint bodies now; should the short-range passive sweep show them too?
+
+## Map memory (Dec 15, 2026, docs/06-progression.md)
+
+Brian (Dec 15): scanned areas stay on the minimap permanently, no outline on the ground. Built that way with first-guess
+answers to the rest; every number is in `data/map_memory.json` and `data/view.json memory_color`.
+
+- [ ] **What counts as scanned.** Today a room is kept when you fire a pulse while standing in it. Should rooms the pulse
+      wave reaches from a doorway count too (more generous, costs a per-room hit check)?
+- [ ] **Room outline or the real dots.** The map keeps the room's wall outline, not the scanned dots themselves.
+      Keeping the dots would need an accumulation texture per floor. Is the outline enough?
+- [ ] **Unlock.** Always on today. Should it be a hub room or perk you buy (for example comms or a "cartographer" perk)?
+- [ ] **Heat.** Should a heat level turn map memory off for a harder run?
+- [ ] **Look.** A solid line `line_width_m` 0.6 at `strength` 0.5 in `#1f6e3c` (palettes follow). Brighter or fainter?
+- [ ] **Does memory fade.** Should a room fade from the map if you skip it for a few runs?
+- [ ] **Generated floors.** Rooms are named by floor id and room node name. If floors are ever generated, rooms need a
+      stable id from the generator seed.
+
+## Hand flares (Dec 16, 2026, Brian's task list)
+
+- [ ] **Crafting.** Design mentions making flares from scrap; there are no workbenches yet. Add crafting when workbenches exist, or keep flares as drops only?
+- [ ] **Numbers.** 1 flare at run start, cap 3, drop weight 1, 8 m light for 6 s, 9 m throw: all first guesses. Tune in play.
+- [ ] **Landing noise.** The landing is a 4 m noise. Keep, louder, or silent?
+- [ ] **Light in flight.** `pickups.json flare.lit_in_flight` is off (lights only after landing). Try it on in play?
+- [ ] **Enemy reaction to light.** Enemies don't seek or flee the flare today (see "should enemies hate or seek light?").

@@ -4,11 +4,11 @@
   "enabled": true,
   "spawn_fill": {
     "chance": 0.35,
-    "weights": { "ammo": 4, "battery": 3, "medkit": 2 }
+    "weights": { "ammo": 4, "battery": 3, "medkit": 2, "flare": 1 }
   },
   "kill_drops": {
     "chance": { "default": 0.2, "drifter": 0.25, "stalker": 0.35, "mimic": 0.4, "listener": 0.35, "swarm": 0.05, "sponge": 0.6 },
-    "weights": { "ammo": 5, "battery": 3, "medkit": 2 },
+    "weights": { "ammo": 5, "battery": 3, "medkit": 2, "flare": 1 },
     "low_health_fraction": 0.35,
     "low_health_medkit_mult": 3.0,
     "pity_kills": 6,

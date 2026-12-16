@@ -47,6 +47,7 @@ func run_checks() -> void:
 		"the hub shows the chosen character's display name")
 	GameState.selected_character = before
 	await _check_rooms_perks_logs()
+	await _check_input_and_feedback()
 
 
 func _check_rooms_perks_logs() -> void:
@@ -57,19 +58,27 @@ func _check_rooms_perks_logs() -> void:
 	check((_hub.find_child("Line", true, false) as Label).text == HubRules.hub_line(meta) and not HubRules.hub_line(meta).is_empty(),
 		"the hub shows a line for this run count")
 
-	# BASE: START RUN first, then every room, cheapest first.
+	# Four tabs; BASE lists every room, cheapest first. START RUN and HEAT live in the dock.
+	check(HubScreen.TAB_NAMES == PackedStringArray(["BASE", "UPGRADES", "LOCKER", "LOGS"]), "the hub has 4 tabs")
 	_hub.select_tab(HubScreen.Tab.BASE)
 	var rows: Array[Dictionary] = _hub.items()
 	var rooms: PackedStringArray = HubRules.room_ids()
-	check(rows.size() == rooms.size() + 2 and rows[0]["kind"] == HubScreen.KIND_START and rows[1]["kind"] == HubScreen.KIND_HEAT,
-		"BASE lists START RUN, HEAT and %d rooms" % rooms.size())
-	var room_row: int = rows.size() - rooms.size()
-	_hub.move_cursor(1)
-	check(_hub.activate() and GameState.heat_level == 1 and _hub.row_text(_hub.selected()).contains(HeatRules.display_name().to_upper()),
-		"E on HEAT raises the heat for the next run")
-	for _i: int in HeatRules.max_level():
-		_hub.activate()
-	check(GameState.heat_level == HeatRules.NO_HEAT, "past the top level the heat goes back to none")
+	check(rows.size() == rooms.size() and rows[0]["kind"] == HubScreen.KIND_ROOM, "BASE lists the %d rooms" % rooms.size())
+	var room_row: int = 0
+	var start := _hub.find_child("Start", true, false) as Control
+	check(start != null and start.is_visible_in_tree(), "START RUN is on screen on BASE")
+	for tab: int in HubScreen.TAB_NAMES.size():
+		_hub.select_tab(tab as HubScreen.Tab)
+		start = _hub.find_child("Start", true, false) as Control
+		check(start != null and start.is_visible_in_tree() and _hub.find_child("Heat", true, false).is_visible_in_tree(),
+			"START RUN and HEAT stay on screen on %s" % HubScreen.TAB_NAMES[tab])
+	check(_hub.select_heat(1) == 1 and GameState.heat_level == 1 and (_hub.find_child("Heat", true, false) as Label).text.contains(HeatRules.display_name()),
+		"the dock raises the heat for the next run")
+	check(_hub.select_heat(-1) == HeatRules.NO_HEAT, "and lowers it again")
+	var frames: Array[Node] = _all_children(_hub).filter(func(n: Node) -> bool: return n is UiTerminalPanel or n is UiGrungeFrame)
+	# Brian's reference (2026-12-15): one terminal panel holds the tabs, list, heat and START RUN.
+	check(frames.size() == 1 and frames.all(func(n: Node) -> bool: return n is UiTerminalPanel),
+		"the hub has one framed panel, the terminal (%d)" % frames.size())
 	_hub.select_tab(HubScreen.Tab.BASE)
 	check(rooms.has("workshop") and rooms.has("med_bay") and rooms.has("comms"), "the rooms are the workshop, med bay and comms")
 	var locked: PackedStringArray = HubRules.locked_mods(meta)
@@ -115,15 +124,18 @@ func _check_rooms_perks_logs() -> void:
 	# LOGS after comms: readable, marked read, hint shown.
 	_hub.select_tab(HubScreen.Tab.LOGS)
 	var log_id: String = _hub.selected()["id"]
-	check(_hub.row_text(_hub.selected()).contains("(NEW)"), "a log you haven't read is marked NEW")
+	check(_hub.row_text(_hub.selected()).ends_with("NEW"), "a log you haven't read is marked NEW")
 	check(_hub.activate() and HubRules.is_log_read(meta, log_id), "E decodes and reads it")
 	check(_hub.detail_text().contains(String(HubRules.story_log(log_id)["text"])) and _hub.detail_text().contains("HINT"),
 		"the log's text and a hint show")
 
-	# PERKS: tree order, then a purchase.
-	_hub.select_tab(HubScreen.Tab.PERKS)
+	# UPGRADES: the perks in tree order, then the buffs; then a purchase.
+	_hub.select_tab(HubScreen.Tab.UPGRADES)
 	var perks: Array = HubRules.perks(GameState.selected_character)
-	check(perks.size() == _hub.items().size() and perks.size() >= 8, "PERKS lists the character's %d perks" % perks.size())
+	check(perks.size() == _hub.section_items(HubScreen.KIND_PERK).size() and perks.size() >= 8,
+		"UPGRADES lists the character's %d perks" % perks.size())
+	check(_hub.items().size() == perks.size() + ShopRules.buffs(GameState.selected_character).size() and _hub.items()[0]["kind"] == HubScreen.KIND_PERK,
+		"then the character's buffs")
 	var second: int = -1
 	for i: int in perks.size():
 		if not String(perks[i]["requires"]).is_empty():
@@ -132,7 +144,7 @@ func _check_rooms_perks_logs() -> void:
 	_hub.move_cursor(second)
 	check(_hub.row_text(_hub.selected()).contains("LOCKED") and not _hub.activate() and _hub.last_message.begins_with("NEEDS"),
 		"a perk whose requirement isn't owned is locked")
-	_hub.select_tab(HubScreen.Tab.PERKS)
+	_hub.select_tab(HubScreen.Tab.UPGRADES)
 	var first_id: String = _hub.selected()["id"]
 	check(_hub.activate() and HubRules.owns_perk(meta, GameState.selected_character, first_id) and int(meta["data_banked"]) == 0,
 		"E buys the first perk with the data left (%s)" % _hub.last_message)
@@ -144,3 +156,108 @@ func _check_rooms_perks_logs() -> void:
 		and HubRules.is_log_read(saved, log_id) and int(saved["data_banked"]) == 0, "rooms, perks and read logs are saved")
 	_hub.refresh()
 	GameState.scene_changes_enabled = true
+
+
+## Hub redesign phase 3: hints follow the device, rows carry colour roles, tabs carry NEW dots,
+## big spends ask once, the mouse picks and uses rows and tabs, LOCKER tries looks on the pod.
+func _check_input_and_feedback() -> void:
+	var meta: Dictionary = GameState.meta
+	var character: String = GameState.selected_character
+	GameState.scene_changes_enabled = false
+	_hub.select_tab(HubScreen.Tab.BASE)
+
+	# Hints: keys, then pad buttons after a pad press; the activate word follows the tab.
+	check(_hub.find_child("Hints", true, false) is HBoxContainer, "the hint strip is on screen")
+	_hub.set_pad_glyphs(false)
+	check(_hub.hints_text().contains(Data.text("hub", "ui.hints.keys.tabs")) and _hub.hints_text().contains("build"),
+		"the hints show keys and BASE's verb (%s)" % _hub.hints_text())
+	var pad_press := InputEventJoypadButton.new()
+	pad_press.button_index = JOY_BUTTON_A
+	pad_press.pressed = true
+	_hub._input(pad_press)
+	check(_hub.pad_glyphs and _hub.hints_text().contains(Data.text("hub", "ui.hints.pad.tabs")), "after a pad press they show pad buttons (%s)" % _hub.hints_text())
+	_hub.select_tab(HubScreen.Tab.LOGS)
+	check(_hub.hints_text().contains("read"), "LOGS's verb is read")
+	var key_press := InputEventKey.new()
+	key_press.keycode = KEY_W
+	key_press.pressed = true
+	_hub._input(key_press)
+	check(not _hub.pad_glyphs and _hub.hints_text().contains(Data.text("hub", "ui.hints.keys.tabs")), "a key press brings the keys back")
+
+	# Colour roles: a cost you can afford is amber, one you can't is red, owned is dim.
+	_hub.select_tab(HubScreen.Tab.UPGRADES)
+	var perk_row: Dictionary = {}
+	for row: Dictionary in _hub.section_items(HubScreen.KIND_PERK):
+		if _hub.spend_of(row) > 0:
+			perk_row = row
+			break
+	check(not perk_row.is_empty(), "there is a perk to buy")
+	var spend: int = _hub.spend_of(perk_row)
+	meta["data_banked"] = spend - 1
+	check(_hub.row_roles(perk_row)[1] == HubScreen.ROLE_CANT_AFFORD, "a cost you can't afford is red")
+	meta["data_banked"] = spend
+	check(_hub.row_roles(perk_row)[1] == HubScreen.ROLE_COST and _hub.tab_has_new(HubScreen.Tab.UPGRADES),
+		"one you can afford is amber and UPGRADES gets a NEW dot")
+	_hub.refresh()
+	var dot := _hub.find_child("UPGRADES", true, false).get_node("Head/Dot") as ColorRect
+	check(dot.color.a > 0.0, "the dot shows on the tab")
+	var owned: Dictionary = {"kind": HubScreen.KIND_PERK, "id": _hub.items()[0]["id"]}
+	check(HubRules.owns_perk(meta, character, owned["id"]) and _hub.row_roles(owned)[1] == "text_dim", "an owned perk is dim")
+
+	# A big spend asks once: the first E only warns, the second buys.
+	_hub.confirm_spend_data = spend
+	_hub.move_cursor(_hub.items().find(perk_row) - _hub.cursor)
+	check(not _hub.activate() and _hub.last_message.contains("AGAIN") and not HubRules.owns_perk(meta, character, perk_row["id"]),
+		"a purchase of %d data asks first (%s)" % [spend, _hub.last_message])
+	check(_hub.activate() and HubRules.owns_perk(meta, character, perk_row["id"]), "pressed again, it buys")
+	_hub.confirm_spend_data = 0
+
+	# The mouse: hover picks a row, a click on a tab opens it, a click on a row uses it.
+	_hub.select_tab(HubScreen.Tab.LOCKER)
+	_hub.point_at(1)
+	check(_hub.cursor == 1, "hovering row 1 puts the cursor on it")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	(_hub.find_child("LOGS", true, false) as Control).gui_input.emit(click)
+	await get_tree().process_frame
+	check(_hub.current_tab == HubScreen.Tab.LOGS, "a click on LOGS opens it")
+	(_hub.find_child("NextHeat", true, false) as Control).gui_input.emit(click)
+	await get_tree().process_frame
+	check(GameState.heat_level == 1, "a click on the heat arrow raises the heat")
+	_hub.select_heat(-1)
+
+	# LOCKER: the outfit under the cursor is tried on the pod before it's bought.
+	_hub.select_section(HubScreen.KIND_OUTFIT)
+	var outfits: Array = ShopRules.outfits(character)
+	_hub.move_cursor(outfits.size() - 1)
+	var tried: String = _hub.selected()["id"]
+	check(not ShopRules.owns_outfit(meta, character, tried) and _hub.preview != null
+		and String((_hub.preview.worn()["outfit"] as Dictionary).get("id", "")) == tried,
+		"the pod shows the outfit under the cursor (%s)" % tried)
+	meta["data_banked"] = 0
+	(_hub.find_child("Row%d" % _hub.cursor, true, false) as Control).gui_input.emit(click)
+	await get_tree().process_frame
+	check(not ShopRules.owns_outfit(meta, character, tried) and _hub.last_message.begins_with("NEED"), "a click on the row tries to buy it")
+	_hub.select_tab(HubScreen.Tab.BASE)
+	check(_hub.preview.worn()["outfit"]["id"] == ShopRules.equipped_outfit(meta, character), "off LOCKER the pod shows what's worn")
+
+	# Phase 4: the camera moves toward the pod on LOCKER and back elsewhere; slime lives in the lab.
+	if _hub.preview.room_mode:
+		_hub.select_tab(HubScreen.Tab.LOCKER)
+		check(_hub.preview.view == Data.text("hub", "ui.tab_views.LOCKER"), "LOCKER moves the lab camera to its view")
+		_hub.select_tab(HubScreen.Tab.BASE)
+		check(_hub.preview.view == HubLookPreview.HUB_VIEW, "BASE moves it back to the hub view")
+		var slime := _hub.preview.slime
+		check(slime != null and slime.puddle_count == Data.list("lab", "slime.puddles").size()
+			and slime.drip_count == Data.list("lab", "slime.drips").size(), "the slime puddles and drips are in the lab")
+	GameState.scene_changes_enabled = true
+
+
+## Every node under `node`, internal children too (the frames are internal).
+func _all_children(node: Node) -> Array[Node]:
+	var out: Array[Node] = []
+	for child: Node in node.get_children(true):
+		out.append(child)
+		out.append_array(_all_children(child))
+	return out

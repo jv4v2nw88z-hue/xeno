@@ -10,6 +10,7 @@ extends StaticBody3D
 ##   kind "ammo": adds `amount` rounds to the held weapon's reserve (Gun.add_ammo).
 ##   kinds "overcharge", "floodlight": timed power-ups (PowerUps.start_timed); always taken.
 ##   kind "decoy": `amount` decoys to carry and throw, up to a cap (PowerUps.add_decoys).
+##   kind "flare": `amount` hand flares to carry and throw, up to a cap (HandFlares.add).
 ##   kind "emp": goes off at once, killing every enemy in range (PowerUps.fire_emp); always taken.
 ##   kind "keepsake": a story find that does nothing in the run (Sgt. Okafor's dog tags); always
 ##     taken. CharacterUnlocks hears it through Events.pickup_collected.
@@ -28,6 +29,7 @@ const KIND_AMMO: String = "ammo"
 const KIND_OVERCHARGE: String = "overcharge"
 const KIND_FLOODLIGHT: String = "floodlight"
 const KIND_DECOY: String = "decoy"
+const KIND_FLARE: String = "flare"
 const KIND_EMP: String = "emp"
 const KIND_KEEPSAKE: String = "keepsake"
 const VIEW_FILE: String = "view"
@@ -122,6 +124,8 @@ func try_collect(player: Player) -> bool:
 			used = player.power_ups.start_timed(kind)
 		KIND_DECOY:
 			used = float(player.power_ups.add_decoys(roundi(amount)))
+		KIND_FLARE:
+			used = float(player.hand_flares.add(roundi(amount)))
 		KIND_EMP:
 			# Reported as 1 + kills, so it always counts as used.
 			used = 1.0 + float(player.power_ups.fire_emp())

@@ -70,9 +70,12 @@ player dies. It makes no noise and enemies don't react to it (open question).
 Brian's reference: [references/hub-reference.jpg](references/hub-reference.jpg) (the hub). Menus look
 like a derelict control room taken over by something alive, seen through old green terminals:
 
-- **Panels** sit in rusted, riveted steel frames with slime dripping off their top edge and hanging below
-  them ([`data/ui.json`](../data/ui.json) `grunge.frame`). Tab bars and hint strips use a slimmer plate
-  with no drips (`grunge.plate`).
+- **Panels** sit in rusted, riveted steel frames ([`data/ui.json`](../data/ui.json) `grunge.frame`). Tab
+  bars and hint strips use a slimmer plate (`grunge.plate`). Since the hub redesign (Dec 15, 2026) the hub
+  panels carry no slime: the slime lives in the 3D lab instead (puddles on the floor and drips down the
+  walls, [`data/lab.json`](../data/lab.json) `slime`), and the title logo keeps its drips. The hub v2 look
+  ([references/hub-reference-v2.jpg](references/hub-reference-v2.jpg)) uses a clean sans (DejaVu Sans) for
+  every word but the XENO logo, thin bordered cards for rows, chips and the heat, line icons, and key caps.
 - **The main action** (START RUN, RESUME) is a lit slime-green plate with leaning yellow and black hazard
   stripes at each end; other choices are hazard plates.
 - **Code rain**: columns of falling green glyphs behind every menu, faint, brightest at their heads
@@ -84,6 +87,13 @@ like a derelict control room taken over by something alive, seen through old gre
 - **The hub's character** stands in a glass capsule: a see-through tube with a green rim, falling code on
   the glass, a rising scan line, hazard-striped steel base and lid and a green glow, wearing the equipped
   outfit and weapon skin ([`data/shop.json`](../data/shop.json) `preview.capsule`).
+- **The hub** is one terminal panel on the left (4 tabs: BASE, UPGRADES, LOCKER, LOGS; a list in two
+  columns, name and cost; a detail box under it), a dock under it with the heat row and START RUN, the
+  character plate under the pod and one hint strip at the bottom that names each key for the device you
+  last used. Costs are amber, what you can't afford red, owned and locked rows dim, and a small amber dot
+  marks a tab with something new. Opening the hub flickers the panels on like old monitors; switching
+  tabs flickers the list. On LOCKER the camera eases a little toward the pod so you see what you try on
+  ([`data/hub.json`](../data/hub.json) `ui`, [`data/ui.json`](../data/ui.json) `terminal`).
 - **The in-run HUD** only gets the rusted plates on its readouts; it stays small and outlined so it reads
   over the point cloud.
 
@@ -97,6 +107,27 @@ are in [references/](references/).
 - Enemy sounds are placed in 3D, often outside the scanned area.
 - Music is a low drone that layers in percussion as the threat meter rises, and drops out before a scare.
 - Silence is a tool: the drone cuts out when a Stalker is close.
+
+## Music (2026-12-15, Brian: "Start the music")
+
+- **One cue at a time, kept across scenes.** The `Music` autoload plays a looping cue and crossfades
+  to the next (`data/music.json crossfade_s`, or a cue's own `fade_in_s`). Cues: title, hub, one per
+  act (`act_1`..`act_4`), one per boss (`boss_1`..`boss_4`), loadout (after a boss and between acts),
+  ending (last boss down or a cleared run) and run over (death).
+- **The threat layers stay.** A run cue has three stems in step: bed, tension, danger. The player's
+  `MusicDirector` sets their gains from the threat, a surge, a close Stalker, a scare and death, as
+  before; the bed is the drone.
+- **Room for the scan.** Every stem has a notch around the ping (about 185 Hz) and nothing under
+  28 Hz, and each pulse or tracker ping ducks the music by `duck_db`.
+- **Mood per act** (first pass, all synthesized by `tools/gen_music.py`): pump halls is pipes,
+  pumps and a heartbeat, then toms; crew quarters is a detuned music box over a low hum, with
+  strings when it gets bad; survey labs is instrument hum and data blips, then an arpeggio and
+  glitches; the cavern is rock rumble, breathing and a buried choir, with slow drums that turn to
+  pounding. Boss cues drive harder in their act's key (drone, ostinato, drums, then stabs). Title
+  is a cold swelling cluster with distant bells; the hub is the lab at rest; the loadout is a
+  breather; the ending is two chords with bells and a far choir; run over is a drone and four slow
+  falling notes.
+- Every loop is seamless (checked on the decoded file: `tools/gen_music.py --check`).
 
 ## Horror sound pass (2026-12-15, the user's direction)
 

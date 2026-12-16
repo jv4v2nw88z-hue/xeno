@@ -40,6 +40,7 @@
     "heat_scanner": "SCANNER HEAT  %d%%",
     "no_battery": "SCANNER  NO BATTERY",
     "decoys": "DECOYS  %d",
+    "flares": "FLARES  %d",
     "data": "SALVAGED DATA  %d",
     "run_heat": "HEAT  %s",
     "pick_waiting": "AN UPGRADE PICK WAITS ON THE NEXT FLOOR",

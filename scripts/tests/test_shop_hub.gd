@@ -24,8 +24,8 @@ func run_checks() -> void:
 	GameState.selected_character = CHARACTER
 	var meta: Dictionary = GameState.meta
 	_hub.refresh()
-	check(HubScreen.TAB_NAMES.has("OUTFITS") and HubScreen.TAB_NAMES.has("SKINS") and HubScreen.TAB_NAMES.has("BUFFS"),
-		"the hub has OUTFITS, SKINS and BUFFS tabs next to BASE, PERKS and LOGS")
+	check(HubScreen.TAB_NAMES.has("LOCKER") and HubScreen.TAB_NAMES.has("UPGRADES"),
+		"the hub has a LOCKER tab (outfits, skins) and an UPGRADES tab (perks, buffs)")
 	var preview := _hub.preview
 	check(preview != null and preview.is_inside_tree() and preview.body.is_in_group(ShopRules.OUTFIT_GROUP),
 		"character select has a look preview")
@@ -34,8 +34,8 @@ func run_checks() -> void:
 		"the preview wears the default outfit (primary body, accent visor)")
 
 	# OUTFITS
-	_hub.select_tab(HubScreen.Tab.OUTFITS)
-	check(_hub.items().size() == outfits.size() and _hub.row_text(_hub.selected()).contains("EQUIPPED"),
+	_hub.select_section(HubScreen.KIND_OUTFIT)
+	check(_hub.section_items(HubScreen.KIND_OUTFIT).size() == outfits.size() and _hub.row_text(_hub.selected()).contains("EQUIPPED"),
 		"OUTFITS lists %d outfits, the default EQUIPPED" % outfits.size())
 	_hub.move_cursor(1)
 	check(not _hub.activate() and _hub.last_message.begins_with("NEED"), "an outfit you can't afford isn't bought (%s)" % _hub.last_message)
@@ -56,15 +56,15 @@ func run_checks() -> void:
 	_hub.activate()
 
 	# SKINS
-	_hub.select_tab(HubScreen.Tab.SKINS)
-	check(_hub.items().size() == skins.size(), "SKINS lists the %d skins of the %s" % [skins.size(), weapon])
+	_hub.select_section(HubScreen.KIND_SKIN)
+	check(_hub.section_items(HubScreen.KIND_SKIN).size() == skins.size(), "SKINS lists the %d skins of the %s" % [skins.size(), weapon])
 	_hub.move_cursor(1)
 	check(_hub.activate() and ShopRules.equipped_skin(meta, weapon) == skins[1]["id"], "E buys and wears a skin (%s)" % _hub.last_message)
 	check(_same(HubLookPreview.part_color(preview.gun), skins[1]["primary"]), "the preview's gun wears the skin")
 
 	# BUFFS
-	_hub.select_tab(HubScreen.Tab.BUFFS)
-	check(_hub.items().size() == ShopRules.buffs(CHARACTER).size() and _hub.row_text(_hub.selected()).contains("LV 0/"),
+	_hub.select_section(HubScreen.KIND_BUFF)
+	check(_hub.section_items(HubScreen.KIND_BUFF).size() == ShopRules.buffs(CHARACTER).size() and _hub.row_text(_hub.selected()).contains("LV 0/"),
 		"BUFFS lists the character's own buffs at level 0")
 	check(_hub.activate() and _hub.activate() and ShopRules.buff_level(meta, CHARACTER, buff["id"]) == 2 and int(meta["data_banked"]) == 0,
 		"E raises a buff twice, paying each level's cost")
@@ -77,8 +77,9 @@ func run_checks() -> void:
 	_hub.select_character(1)
 	while GameState.selected_character != OTHER:
 		_hub.select_character(1)
-	check(_hub.items().size() == ShopRules.buffs(OTHER).size() and _hub.selected()["id"] == ShopRules.buffs(OTHER)[0]["id"],
-		"changing character shows that character's buffs")
+	var other_buffs: Array[Dictionary] = _hub.section_items(HubScreen.KIND_BUFF)
+	check(other_buffs.size() == ShopRules.buffs(OTHER).size() and other_buffs[0]["id"] == ShopRules.buffs(OTHER)[0]["id"] and _hub.cursor == 0,
+		"changing character shows that character's buffs, the cursor back at the top")
 	check(_same(HubLookPreview.part_color(preview.body), ShopRules.outfits(OTHER)[0]["primary"]),
 		"the preview shows the other character's outfit")
 	GameState.selected_character = CHARACTER

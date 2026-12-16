@@ -100,8 +100,8 @@ func _ready() -> void:
 	Events.objective_completed.connect(_on_objective_completed)
 	Events.floor_completed.connect(_on_floor_completed)
 	load_meta()
-	# The player's saved volumes (user://settings.json, Agent 3's pause menu) apply from the first frame.
-	PauseSettings.apply(PauseSettings.load_from())
+	# The player's saved settings (user://settings.json) apply from the first frame: the Settings
+	# autoload does it.
 
 
 func _process(delta: float) -> void:
@@ -261,6 +261,7 @@ func load_meta() -> void:
 		META_STORY_UPGRADES: [], META_ENDINGS_SEEN: [], META_CLEARED_WITH: []}
 	meta.merge(HubRules.empty_meta())
 	meta.merge(ShopRules.empty_meta())
+	meta.merge(MapMemoryRules.empty_meta())
 	if FileAccess.file_exists(meta_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 		if parsed is Dictionary:
@@ -296,6 +297,8 @@ func _read_meta(parsed: Dictionary) -> void:
 				meta[HubRules.PERKS_KEY][character] = ids
 	# The shop's outfits, skins and buff levels (ShopRules).
 	ShopRules.read_meta(meta, parsed)
+	# Rooms scanned in earlier runs (MapMemoryRules).
+	MapMemoryRules.read_meta(meta, parsed)
 
 
 ## Hub: builds a base room with salvaged data and saves. False if owned already or too costly.

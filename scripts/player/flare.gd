@@ -11,6 +11,8 @@ extends Node3D
 ## The ring is a helper emitter (no battery, after the player's pulse in the ray budget).
 
 const DATA_FILE: String = "characters"
+## data/fx.json lit.emitter_kinds keys the flare gun's light by this name.
+const EMITTER_NAME: String = "FlareLight"
 ## The flare burns this high off the floor.
 const BURN_HEIGHT_M: float = 0.3
 
@@ -29,14 +31,20 @@ var _dot_lifetime: float = 0.0
 ## Reads the flare numbers of character `id`. Call before adding it to the tree.
 func setup(id: String) -> void:
 	character_id = id
-	var key: String = id + ".flare_"
-	lifetime_left = Data.num(DATA_FILE, key + "lifetime_s")
-	_interval = Data.num(DATA_FILE, key + "interval_s")
-	_radius = Data.num(DATA_FILE, key + "radius_m")
-	_wave_speed = Data.num(DATA_FILE, key + "wave_speed_mps")
-	_dot_lifetime = Data.num(DATA_FILE, key + "dot_lifetime_s")
+	setup_from(DATA_FILE, id + ".flare_", EMITTER_NAME)
+
+
+## Reads lifetime_s, interval_s, radius_m, wave_speed_mps and dot_lifetime_s from `file` under
+## `key` (a prefix such as "okafor.flare_" or "flare.") and names the light emitter
+## `emitter_name`, which data/fx.json lit.emitter_kinds maps to a lit kind. HandFlare uses this.
+func setup_from(file: String, key: String, emitter_name: String) -> void:
+	lifetime_left = Data.num(file, key + "lifetime_s")
+	_interval = Data.num(file, key + "interval_s")
+	_radius = Data.num(file, key + "radius_m")
+	_wave_speed = Data.num(file, key + "wave_speed_mps")
+	_dot_lifetime = Data.num(file, key + "dot_lifetime_s")
 	emitter = PulseEmitter.new()
-	emitter.name = "FlareLight"
+	emitter.name = emitter_name
 	emitter.silent = true
 	emitter.uses_battery = false
 	emitter.ignore_cooldown = true
@@ -64,6 +72,11 @@ static func landing_point(space: PhysicsDirectSpaceState3D, from: Vector3, dir: 
 
 
 func _physics_process(delta: float) -> void:
+	_burn(delta)
+
+
+## One physics step of burning: counts the lifetime down and fires the next light ring when due.
+func _burn(delta: float) -> void:
 	lifetime_left -= delta
 	if lifetime_left <= 0.0:
 		queue_free()

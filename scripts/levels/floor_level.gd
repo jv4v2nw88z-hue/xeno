@@ -12,6 +12,8 @@ extends GreyBoxLevel
 ##
 ## Pickups (data/drops.json): a PickupDrops child fills some empty pickup_spawn markers and drops
 ## pickups on kills, once the run enters this floor (Events.floor_entered); see PickupDrops.
+## Map memory (data/map_memory.json): a MapMemory child remembers the rooms you scan and keeps their
+## outline for the minimap, in this run and every later one; see MapMemory.
 ##
 ## The floor is complete when the player reaches an ExitZone after the objective is done:
 ## Events.floor_completed(floor_id), once.
@@ -33,6 +35,7 @@ const STAIRS_HEAD: String = "StairsHead"
 const STAIRS_FOOT: String = "StairsFoot"
 const GRID_NODE: String = "Grid"
 const DROPS_NODE: String = "PickupDrops"
+const MAP_MEMORY_NODE: String = "MapMemory"
 ## sensor_grid.gdshader instance uniform: the hole over the down stairwell.
 const GRID_HOLE_PARAM: StringName = &"hole_rect"
 
@@ -43,6 +46,8 @@ var objective_id: String
 var objective_done: bool = false
 var completed: bool = false
 var drops: PickupDrops
+## Rooms scanned on this floor in any run, kept on the minimap (MapMemory).
+var map_memory: MapMemory
 
 
 func _ready() -> void:
@@ -57,6 +62,10 @@ func _ready() -> void:
 	drops.name = DROPS_NODE
 	drops.floor_id = floor_id
 	add_child(drops)
+	map_memory = MapMemory.new()
+	map_memory.name = MAP_MEMORY_NODE
+	map_memory.setup(self)
+	add_child(map_memory)
 
 
 ## The floor after `id` in data/levels.json, or "" if `id` is the last floor of its act.

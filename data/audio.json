@@ -33,6 +33,11 @@
   "boss_exposed_pitch_scale": 1.5,
   "decoy_ping_volume_db": -2.0,
   "decoy_ping_max_distance_m": 30.0,
+  "flare_throw_volume_db": -8.0,
+  "flare_land_volume_db": -6.0,
+  "flare_land_max_distance_m": 25.0,
+  "flare_burn_volume_db": -10.0,
+  "flare_burn_max_distance_m": 18.0,
 
   "ability_overclock_sound": "overclock",
   "ability_overclock_volume_db": -4.0,
@@ -58,9 +63,6 @@
   "footstep_drifter_max_distance_m": 20.0,
   "footstep_drifter_stride_m": 0.9,
 
-  "music_drone_volume_db": -10.0,
-  "music_perc_1_volume_db": -12.0,
-  "music_perc_2_volume_db": -14.0,
   "music_perc_1_threat": 0.35,
   "music_perc_2_threat": 0.7,
   "music_fade_in_s": 3.0,
