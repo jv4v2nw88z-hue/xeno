@@ -154,19 +154,29 @@
     }
   },
   "grunge": {
-    "_doc": "The grungy horror look of the menus (reference: docs/references/hub-reference.png; docs/08-art-audio.md 'Menu style'). frame: the rusted, riveted metal frame drawn over every menu panel (UiGrungeFrame, shaders/ui_grunge_frame.gdshader): frame_px thick, rivet_px rivets every rivet_gap_px, a glowing inner lip lip_px wide at lip_alpha, rust_amount of the metal rusted (0..1), grime: dark stains inside, glass_alpha: how much the tinted glass shows inside. Drips: one chance in drip_chance per drip_cell_px column, top drips up to top_drip_px long, bottom drips hang up to bottom_drip_px below the panel, drip_width_px [min, max], they swell and shrink over drip_period_s. plate: the slimmer frame of tab bars, hint strips and small plates. hud: the light touch on in-run HUD plates (generated texture, no shader): edge alpha and rivets only. code_rain: the falling glyphs (UiCodeRain, shaders/ui_code_rain.gdshader): cell_px [w, h], fall speed in cells a second [min, max], trail_cells long, glyphs change change_hz times a second, active: fraction of columns falling, alpha of the brightest glyph. backdrop_rain_alpha: the rain over a menu backdrop (pause, end screens). room: the derelict control room behind the hub and title (UiDerelictRoom, shaders/ui_derelict_room.gdshader): monitors are [x, y, w, h] in screen fractions, crt_flicker the flicker depth, cable_count hanging cables, vignette. buttons: the generated button plates (UiGrungeArt): plate_px [w, h] of the source image, margin_px of its nine-patch, stripe_px width of a hazard stripe, hazard_px width of the striped ends. corner_drips: 1 hangs a drip by each corner. code_alpha: faint code falling behind the glass (code_cell_px [w, h], code_speed cells a second [min, max], code_trail cells); 0 turns it off.",
+    "_doc": "The grungy horror look of the menus (reference: docs/references/hub-reference.png; docs/08-art-audio.md 'Menu style'). frame: the rusted metal frame drawn over every menu panel (UiGrungeFrame, shaders/ui_grunge_frame.gdshader), the settings menu's look after Brian's mockup: frame_px thick, rivet_px rivets every rivet_gap_px (0: none), a glowing inner lip lip_px wide at lip_alpha, rust_amount of the metal rusted (0..1), grime: dark stains inside, glass_alpha: how much the tinted glass shows inside. Weathering: rust eating into the glass from the corners (corner_rust strength 0..1, corner_rust_px reach) and flaking along its edge (edge_rust, edge_rust_px), a worn rim on the outer edge (outer_edge_px), a bolt in each corner of the glass (inner_bolt_px radius, inner_bolt_inset_px from the lip), metal_scale below 1 for bigger, smoother rust patches, metal_grain pixel grain, glass_rust_light brightens the rust in the glass; each defaults to off in the shader. logo: the title logo's older riveted frame. Drips: one chance in drip_chance per drip_cell_px column, top drips up to top_drip_px long, bottom drips hang up to bottom_drip_px below the panel, drip_width_px [min, max], they swell and shrink over drip_period_s. plate: the slimmer frame of tab bars, hint strips and small plates (its own _doc). hud: the light touch on in-run HUD plates (generated texture, no shader): rust_amount, edge alpha and rivets only. code_rain: the falling glyphs (UiCodeRain, shaders/ui_code_rain.gdshader): cell_px [w, h], fall speed in cells a second [min, max], trail_cells long, glyphs change change_hz times a second, active: fraction of columns falling, alpha of the brightest glyph. backdrop_rain_alpha: the rain over a menu backdrop (pause, end screens). room: the derelict control room behind the hub and title (UiDerelictRoom, shaders/ui_derelict_room.gdshader): monitors are [x, y, w, h] in screen fractions, crt_flicker the flicker depth, cable_count hanging cables, vignette. buttons: the generated button plates (UiGrungeArt): rust_amount of the metal rusted, plate_px [w, h] of the source image, margin_px of its nine-patch, stripe_px width of a hazard stripe, hazard_px width of the striped ends. corner_drips: 1 hangs a drip by each corner. code_alpha: faint code falling behind the glass (code_cell_px [w, h], code_speed cells a second [min, max], code_trail cells); 0 turns it off.",
     "_placeholder": [
       "every value here is a first pass for the playtest look; tune after seeing it on a real screen"
     ],
     "frame": {
-      "frame_px": 22,
-      "rivet_px": 5.5,
+      "frame_px": 18.0,
+      "rivet_px": 0.0,
       "rivet_gap_px": 72.0,
       "lip_px": 2.0,
-      "lip_alpha": 0.75,
-      "rust_amount": 0.3,
-      "grime": 0.55,
+      "lip_alpha": 0.55,
+      "rust_amount": 0.62,
+      "grime": 0.7,
       "glass_alpha": 0.35,
+      "corner_rust": 0.9,
+      "corner_rust_px": 95.0,
+      "edge_rust": 0.7,
+      "edge_rust_px": 16.0,
+      "outer_edge_px": 3.0,
+      "inner_bolt_px": 5.0,
+      "inner_bolt_inset_px": 12.0,
+      "metal_scale": 0.55,
+      "metal_grain": 0.45,
+      "glass_rust_light": 1.3,
       "drip_cell_px": 58.0,
       "drip_chance": 0.12,
       "top_drip_px": 64.0,
@@ -180,14 +190,16 @@
       "code_trail": 12.0
     },
     "plate": {
+      "_doc": "The slim plates (tab bars, hint strips, upgrade cards, loadout slots): the frame's rusted look scaled down to a thin rim. Lists only what differs from frame.",
       "frame_px": 10.0,
-      "rivet_px": 3.2,
       "rivet_gap_px": 110.0,
       "lip_px": 1.5,
-      "lip_alpha": 0.55,
-      "rust_amount": 0.35,
-      "grime": 0.4,
       "glass_alpha": 0.3,
+      "corner_rust_px": 42.0,
+      "edge_rust_px": 8.0,
+      "outer_edge_px": 2.0,
+      "inner_bolt_px": 2.6,
+      "inner_bolt_inset_px": 6.0,
       "drip_chance": 0.0,
       "corner_drips": 0.0,
       "code_alpha": 0.0
@@ -199,27 +211,28 @@
       "code_alpha": 0.06
     },
     "settings": {
-      "_doc": "The settings menu's frame (title and pause, SettingsPanel; data/settings.json look), after Brian's mockup: the menu frame with no drips, faint code behind the glass, more rust on the metal, rust eating into the glass from the corners (corner_rust strength 0..1, corner_rust_px reach) and flaking along its edge (edge_rust, edge_rust_px), a worn rim on the outer edge (outer_edge_px), a bolt in each corner of the glass (inner_bolt_px radius, inner_bolt_inset_px from the lip), metal_scale below 1 for bigger, smoother rust patches, metal_grain pixel grain, glass_rust_light brightens the rust in the glass. These weathering keys default to 0 in the shader, so other styles are unchanged. Lists only what differs from frame.",
+      "_doc": "The settings menu's frame (title and pause, SettingsPanel; data/settings.json look), after Brian's mockup: the menu frame with no drips and fainter code behind the glass. Lists only what differs from frame.",
       "drip_chance": 0.0,
       "corner_drips": 0.0,
-      "code_alpha": 0.04,
-      "frame_px": 18.0,
-      "rivet_px": 0.0,
-      "rust_amount": 0.62,
-      "lip_alpha": 0.55,
-      "grime": 0.7,
-      "corner_rust": 0.9,
-      "corner_rust_px": 95.0,
-      "edge_rust": 0.7,
-      "edge_rust_px": 16.0,
-      "outer_edge_px": 3.0,
-      "inner_bolt_px": 5.0,
-      "inner_bolt_inset_px": 12.0,
-      "metal_scale": 0.55,
-      "metal_grain": 0.45,
-      "glass_rust_light": 1.3
+      "code_alpha": 0.04
+    },
+    "logo": {
+      "_doc": "The XENO logo's frame on the title (TitleScreen): the older riveted frame, kept as Brian approved it, so it lists the keys it does not share with the rusted frame. The weathering keys at 0 (and metal_scale 1) turn the corner rust, flaking, worn rim, glass bolts and grain off.",
+      "frame_px": 22.0,
+      "rivet_px": 5.5,
+      "lip_alpha": 0.75,
+      "rust_amount": 0.3,
+      "grime": 0.55,
+      "corner_rust": 0.0,
+      "edge_rust": 0.0,
+      "outer_edge_px": 0.0,
+      "inner_bolt_px": 0.0,
+      "metal_scale": 1.0,
+      "metal_grain": 0.0,
+      "glass_rust_light": 1.0
     },
     "hud": {
+      "rust_amount": 0.35,
       "edge_alpha": 0.55,
       "rivet_alpha": 0.7
     },
@@ -249,6 +262,7 @@
       "rain_alpha": 0.4
     },
     "buttons": {
+      "rust_amount": 0.3,
       "plate_px": [96, 48],
       "margin_px": 12,
       "stripe_px": 9.0,

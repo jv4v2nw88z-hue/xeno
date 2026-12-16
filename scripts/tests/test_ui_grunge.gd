@@ -58,6 +58,19 @@ func run_checks() -> void:
 	var plate_frame := _frame_of(_plate)
 	check(plate_frame != null and plate_frame.style == UiGrungeFrame.STYLE_PLATE and is_zero_approx(plate_frame.drip_px()),
 		"a plate wears the slim plate frame, with no drips")
+	# Every metal border wears the settings menu's rusted look (Brian, 2026-12-16).
+	for f: UiGrungeFrame in [frame, plate_frame]:
+		check(f != null and float(f.material_ref.get_shader_parameter(&"corner_rust")) > 0.0
+			and float(f.material_ref.get_shader_parameter(&"metal_grain")) > 0.0
+			and is_zero_approx(float(f.material_ref.get_shader_parameter(&"rivet_px"))),
+			"the %s style has the settings rust: corner rust, grain, no rivets" % (f.style if f != null else "?"))
+	var logo_frame := UiTheme.add_frame(Control.new(), UiGrungeFrame.STYLE_LOGO)
+	add_child(logo_frame.get_parent())
+	await get_tree().process_frame
+	check(is_zero_approx(float(logo_frame.material_ref.get_shader_parameter(&"corner_rust")))
+		and float(logo_frame.material_ref.get_shader_parameter(&"rivet_px")) > 0.0 and logo_frame.drip_px() > 0.0,
+		"the logo frame keeps its riveted look and its drips")
+	logo_frame.get_parent().queue_free()
 
 	# Code rain behind every menu, and in the derelict room.
 	check(_child_of_type(_backdrop, "UiCodeRain") != null, "a menu backdrop carries falling code")

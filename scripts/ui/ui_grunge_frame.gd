@@ -1,18 +1,21 @@
 class_name UiGrungeFrame
 extends UiBrackets
-## The rusted, riveted metal frame over a menu panel, with slime dripping from its top edge and
+## The rusted metal frame over a menu panel, with slime dripping from its top edge and
 ## hanging below its bottom edge (shaders/ui_grunge_frame.gdshader). It takes the place of the corner
 ## brackets on menu panels (UiTheme.panel), so it is a UiBrackets: it fills its parent the same way
 ## and draws nothing itself; a ColorRect child carries the shader, one draw call. The frame sits on
 ## the panel's outer edge, the drips run past its bottom edge by grunge.frame.bottom_drip_px.
-## `style` is a data/ui.json "grunge" section: "frame" (menu panels) or "plate" (slim plates: tab
-## bars, hint strips; no drips). Colours follow the theme, so the sensor palettes recolour it.
+## `style` is a data/ui.json "grunge" section: "frame" (menu panels), "plate" (slim plates: tab
+## bars, hint strips; no drips), "settings" or "logo"; a style lists only what differs from "frame". Colours follow
+## the theme, so the sensor palettes recolour it.
 
 const DATA_FILE: String = "ui"
 const SECTION: String = "grunge."
 const SHADER_PATH: String = "res://shaders/ui_grunge_frame.gdshader"
 const STYLE_FRAME: String = "frame"
 const STYLE_PLATE: String = "plate"
+## The title logo's older riveted frame (kept as approved; see data/ui.json grunge.logo).
+const STYLE_LOGO: String = "logo"
 ## Keys of a grunge section that are not shader uniforms, or are pairs.
 const PAIR_KEYS: PackedStringArray = ["drip_width_px", "code_cell_px", "code_speed"]
 const PRIVATE_KEY_PREFIX: String = "_"
@@ -66,7 +69,7 @@ func _notification(what: int) -> void:
 
 ## How far the drips run below the panel (0 for plates).
 func drip_px() -> float:
-	return _num("bottom_drip_px") if Data.num(DATA_FILE, SECTION + style + ".drip_chance") > 0.0 else 0.0
+	return _num("bottom_drip_px") if _num("drip_chance") > 0.0 else 0.0
 
 
 func _num(key: String) -> float:

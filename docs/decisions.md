@@ -1252,3 +1252,19 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** a flare flies a low arc (`throw_speed_mps`, `arc_height_m`) to `throw_m` or `wall_margin_m` short of the first wall, and lights nothing until it lands (`lit_in_flight` false). Then it burns `lifetime_s` 6: a silent light ring of `radius_m` 8 every 0.5 s (paints, tags enemies, shows the Sponge, nobody hears it) and a sputtering sodium lit moment (`fx.json lit.hand_flare`, #ff4a2a, dropouts like a failing bulb). The landing is a small noise (4 m). **Why:** smaller and shorter than Okafor's Flare gun (12 m, 8 s) so his kit stays special; the landing noise gives a cost without making the light itself loud. **Alternatives:** a light that also burns in flight (switch kept; not tested in play); a silent landing.
 - **Decision:** `Flare` (Okafor's) gained `setup_from(file, key, emitter_name)`; `HandFlare` extends it with the throw, a speck in flight and sounds, and uses its own emitter name `HandFlareLight` so it gets its own lit kind. **Why:** reuse the burn and the silent scan instead of a copy. **Alternatives:** a new class from scratch.
 - **Decision:** four placeholder sounds (`pickup_flare`, `flare_throw`, `flare_land`, `flare_burn` loop) synthesized by `tools/gen_sfx.py`. **Why:** the brief asked for sounds hooked into `data/audio.json`; same pipeline as the other placeholders; stored as plain git files, not LFS (`.gitattributes` exception), because cloud sessions can't reach lfs.github.com.
+
+## 2026-12-16: The settings rust on every metal border (Brian: "Make the rest of the metal borders in different areas of the game like the border for the settings.")
+
+- **Decision:** the weathering keys of `grunge.settings` (rust 0.62, corner rust in the glass, edge flaking, worn rim,
+  glass bolts, grain, no rivets) move into `grunge.frame`, so every `UiTheme.panel()` frame (loadout, act cleared card,
+  ending, death summary) wears them; `grunge.plate` (upgrade cards, filled loadout slots) gets the same look scaled to
+  its thin rim (corner rust reach 42 px, bolts 2.6 px). `grunge.settings` now lists only its own differences (no drips,
+  fainter code). **Why:** Brian's ask; one look in one place, and the settings frame stays exactly as he approved it.
+- **Decision:** the XENO logo on the title gets its own `grunge.logo` style that restores the older riveted frame, and
+  the button plates and in-run HUD plates read their own `rust_amount` (`grunge.buttons`, `grunge.hud`) so they stay
+  as they were. Slime drips stay on the panels that had them. **Why:** the brief kept the logo unchanged; buttons are
+  not borders and the settings buttons were approved as they are; the HUD plates are thin green glass over the point
+  cloud, not metal, and heavier rust there would cost readability. The hub panels (`UiTerminalPanel`) are clean green
+  glass, not metal, and stay as approved. **Alternatives:** drop the drips everywhere to match the settings frame
+  exactly; rust the HUD plates and hub panels too (both offered to Brian).
+

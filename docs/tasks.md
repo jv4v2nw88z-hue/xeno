@@ -516,6 +516,7 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Access: COLOURS, UI SCALE, FILM GRAIN, SCREEN EFFECTS
 - [x] Restyle after Brian's settings mockup: rusted frame without drips, icon tabs, segmented sliders, hatched KEYBOARD and GAMEPAD headers, green and amber binding boxes, chevron RESET TAB, striped BACK, key hint bar; A / D and LB / RB switch tabs (`UiSettingsLook`, look in `data/settings.json look`)
 - [x] Second pass after Brian's mockup: biohazard and filled warning signs with tiny print in the top corners, rustier weathered frame with rust in the glass corners and corner bolts (`data/ui.json grunge.settings`)
+- [x] Every other metal border wears the settings frame's rust (2026-12-16, Brian: "Make the rest of the metal borders ... like the border for the settings"): menu panels (loadout, act cleared card, ending, death summary) and slim plates (upgrade cards, loadout slots); the XENO logo keeps its riveted frame (`grunge.logo`), buttons and HUD plates unchanged (`test_ui_grunge`, `test_ui_title`)
 - [ ] Brian: try window modes, VSYNC and brightness on the Windows PC (cloud tests can't change the window)
 - [ ] Subtitles once the game has spoken lines (none today)
 - [ ] Controller vibration setting once the game has rumble (none today)
