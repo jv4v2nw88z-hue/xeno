@@ -4,7 +4,10 @@ extends XenoTestScene
 ## defaults, and so does no file; applying sets the FPS cap, render and UI scale, the brightness pass, the FPS readout,
 ## the stick deadzone, the camera mode and the screen effects (PostFx); rebinding swaps an input
 ## another action had and RESET TAB brings the defaults back; a capture takes the next key and Esc
-## cancels it; losing focus mutes and opens the pause menu when those are on.
+## cancels it; losing focus mutes and opens the pause menu when those are on. The look (UiSettingsLook,
+## Brian's mockup): A / D and LB / RB step through the tabs, the tabs carry icons, keyboard binds sit
+## in green boxes and gamepad binds in amber ones, readouts read "[ 50% ]", and a palette change
+## re-colours the boxes.
 ## Play (F6): the settings panel on its own. Tabs across the top, Esc cancels a rebind.
 
 const SETTINGS_PATH: String = "user://test_ui_settings.json"
@@ -61,6 +64,8 @@ func run_checks() -> void:
 	_check_rebind()
 	_check_capture()
 	_check_tabs()
+	_check_tab_keys()
+	_check_look()
 	_check_focus_loss()
 	# Leave everything as a fresh start finds it.
 	Settings.apply(PauseSettings.defaults())
@@ -224,6 +229,55 @@ func _check_tabs() -> void:
 		check(only_this, "tab %s shows its page alone" % tab)
 	_panel.show_tab(SettingsPanel.TAB_AUDIO)
 	check(_panel.first_control() == _panel.tab_buttons[SettingsPanel.TAB_AUDIO], "focus starts on the active tab")
+
+
+func _check_tab_keys() -> void:
+	_panel.show_tab(SettingsPanel.TAB_AUDIO)
+	_panel._unhandled_input(_key(KEY_D))
+	check(_panel.active_tab == SettingsPanel.TAB_DISPLAY, "D steps to the next tab")
+	_panel._unhandled_input(_key(KEY_A))
+	_panel._unhandled_input(_key(KEY_A))
+	check(_panel.active_tab == SettingsPanel.TABS[-1], "A steps back and wraps to the last tab")
+	var rb := InputEventJoypadButton.new()
+	rb.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	rb.pressed = true
+	_panel._unhandled_input(rb)
+	check(_panel.active_tab == SettingsPanel.TABS[0], "RB steps on and wraps to the first tab")
+	_panel.start_capture(InputBindings.actions()[0], InputBindings.SLOTS[0])
+	_panel._unhandled_input(_key(KEY_D))
+	check(_panel.active_tab == SettingsPanel.TABS[0], "D doesn't switch tabs while a rebind waits")
+	_panel.cancel_capture()
+
+
+func _check_look() -> void:
+	var icons_ok: bool = true
+	for tab: String in SettingsPanel.TABS:
+		var texture: Texture2D = _panel.tab_buttons[tab].icon
+		if texture == null or texture.get_image().get_used_rect().size == Vector2i.ZERO:
+			icons_ok = false
+	check(icons_ok, "every tab has a drawn icon")
+	var action: String = InputBindings.actions()[0]
+	check(_border(_panel.binding_buttons[action]["kb"]).is_equal_approx(_line_color("bind_kb"))
+		and _border(_panel.binding_buttons[action]["pad"]).is_equal_approx(_line_color("bind_pad")),
+		"keyboard binds sit in green boxes and gamepad binds in amber ones")
+	_panel.set_setting(PauseSettings.SHAKE_KEY, 0.5)
+	var readout := _panel.shake_slider.get_parent().get_node(^"Value") as Label
+	check(readout.text == "[ 50% ]", "a slider's readout reads [ 50%% ] (got %s)" % readout.text)
+	var other: String = SensorPalette.names()[1]
+	_panel.choose_palette(other)
+	check(_border(_panel.binding_buttons[action]["kb"]).is_equal_approx(_line_color("bind_kb")),
+		"a palette change re-colours the bind boxes")
+	_panel.choose_palette(SensorPalette.names()[0])
+
+
+func _border(button: Button) -> Color:
+	return (button.get_theme_stylebox(&"normal") as StyleBoxFlat).border_color
+
+
+func _line_color(kind: String) -> Color:
+	var tint: Color = UiTheme.color(Data.text("settings", "look.boxes.%s.line_key" % kind))
+	tint.a = Data.num("settings", "look.boxes.%s.line_alpha" % kind)
+	return tint
 
 
 func _check_focus_loss() -> void:

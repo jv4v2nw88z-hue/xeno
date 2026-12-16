@@ -111,5 +111,239 @@
     "page_height_px": 360,
     "tab_gap_px": 6
   },
-  "pause_menu_group": "pause_menu"
+  "pause_menu_group": "pause_menu",
+  "look": {
+    "_doc": "The settings menu look, after Brian's reference mockup (2026-12-15, 'it doesn't need to be exact'). frame_style: the data/ui.json grunge section of the frame (no drips); padding_px [x, y] inside it. subtitle: the small line under SETTINGS, subtitle_px its size. corner_icons: [left, right] icons beside the title (UiSettingsLook icon names); corner_icon_px their size. tab_icons: the icon on each tab; tab_icon_px its size on screen, icon_gap_px between an icon and its words, icon_texture_px the size it's drawn at (then scaled down), icon_stroke its line width as a fraction of the icon. leader_*: the line after each caption (gap_px either side, px thick, alpha). hatch_*: the slanted stripes beside KEYBOARD and GAMEPAD (stripe_px wide, gap_px apart, height_px tall, alpha). slider: the segmented amber bar (bar_px tall, stripe_px wide stripes, line_px track, a tick every tick_gap_px, tick_px tall, off_alpha of the unfilled track). readout_format: a slider's value. reset_icon: the icon on RESET TAB. chevrons: the >>>> at each end of RESET TAB (count, width_px, gap_px, inset_px from the edge, stroke_px). stripes: the green hazard stripes at each end of BACK (width_px, stripe_px, inset_px). back_text: the BACK button. hints: the key caps under BACK, [keys, words] (A / D gives two caps). hint_gap_px: between hints. flavour: tiny dim lines in the footer corners [left, right], flavour_px their size. boxes: the bordered boxes (fill_key / line_key: data/ui.json colour keys so the palettes recolour them; *_alpha 0..1; line_px; radius_px; padding_px [x, y]): tab / tab_active / tab_focus, bind_kb (keyboard, green) and bind_pad (gamepad, amber) with *_focus, field (toggles and pickers) with field_focus, reset / reset_focus, back / back_focus.",
+    "frame_style": "settings",
+    "padding_px": [
+      42,
+      30
+    ],
+    "subtitle": "SYSTEM CONFIGURATION // EMERGENCY OVERRIDE // TERMINAL C7-6",
+    "subtitle_px": 12,
+    "corner_icons": [
+      "biohazard",
+      "warning"
+    ],
+    "corner_icon_px": 40,
+    "tab_icons": {
+      "AUDIO": "speaker",
+      "DISPLAY": "monitor",
+      "GAME": "gear",
+      "CONTROLS": "gamepad",
+      "ACCESS": "sliders"
+    },
+    "tab_icon_px": 20,
+    "icon_gap_px": 6,
+    "icon_texture_px": 64,
+    "icon_stroke": 0.085,
+    "leader_gap_px": 10,
+    "leader_px": 1,
+    "leader_alpha": 0.45,
+    "hatch_stripe_px": 5,
+    "hatch_gap_px": 5,
+    "hatch_height_px": 8,
+    "hatch_alpha": 0.55,
+    "slider": {
+      "bar_px": 12,
+      "stripe_px": 5,
+      "line_px": 2,
+      "tick_gap_px": 24,
+      "tick_px": 6,
+      "off_alpha": 0.5
+    },
+    "readout_format": "[ %d%% ]",
+    "reset_icon": "refresh",
+    "chevrons": {
+      "count": 4,
+      "width_px": 11,
+      "gap_px": 4,
+      "inset_px": 14,
+      "stroke_px": 3
+    },
+    "stripes": {
+      "width_px": 90,
+      "stripe_px": 12,
+      "inset_px": 4
+    },
+    "back_text": "[ BACK ]",
+    "hints": [
+      [
+        "ESC",
+        "BACK"
+      ],
+      [
+        "ENTER",
+        "SELECT"
+      ],
+      [
+        "A / D",
+        "SWITCH TABS"
+      ]
+    ],
+    "hint_gap_px": 18,
+    "flavour": [
+      "CENTER INTEGRITY COMPROMISED",
+      "WARNING: HOSTILE ORGANISM DETECTED"
+    ],
+    "flavour_px": 9,
+    "boxes": {
+      "tab": {
+        "fill_key": "panel",
+        "fill_alpha": 0.7,
+        "line_key": "border",
+        "line_alpha": 0.9,
+        "line_px": 1,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "tab_active": {
+        "fill_key": "panel_pressed",
+        "fill_alpha": 0.85,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          9,
+          5
+        ]
+      },
+      "tab_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.85,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          9,
+          5
+        ]
+      },
+      "bind_kb": {
+        "fill_key": "panel",
+        "fill_alpha": 0.7,
+        "line_key": "border_bright",
+        "line_alpha": 0.6,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "bind_kb_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.9,
+        "line_key": "border_bright",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "bind_pad": {
+        "fill_key": "panel",
+        "fill_alpha": 0.7,
+        "line_key": "accent",
+        "line_alpha": 0.6,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "bind_pad_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.9,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          6
+        ]
+      },
+      "field": {
+        "fill_key": "panel",
+        "fill_alpha": 0.7,
+        "line_key": "border_bright",
+        "line_alpha": 0.45,
+        "line_px": 1,
+        "radius_px": 2,
+        "padding_px": [
+          10,
+          5
+        ]
+      },
+      "field_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.9,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          9,
+          4
+        ]
+      },
+      "reset": {
+        "fill_key": "panel",
+        "fill_alpha": 0.75,
+        "line_key": "border",
+        "line_alpha": 0.9,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          84,
+          8
+        ]
+      },
+      "reset_focus": {
+        "fill_key": "panel_hover",
+        "fill_alpha": 0.9,
+        "line_key": "accent",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          84,
+          8
+        ]
+      },
+      "back": {
+        "fill_key": "slime_dark",
+        "fill_alpha": 0.55,
+        "line_key": "border_bright",
+        "line_alpha": 0.9,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          14,
+          8
+        ]
+      },
+      "back_focus": {
+        "fill_key": "slime_dark",
+        "fill_alpha": 0.85,
+        "line_key": "text_bright",
+        "line_alpha": 1.0,
+        "line_px": 2,
+        "radius_px": 2,
+        "padding_px": [
+          14,
+          8
+        ]
+      }
+    }
+  }
 }

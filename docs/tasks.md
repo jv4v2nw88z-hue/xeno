@@ -513,6 +513,7 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Game: CAMERA, SHAKE, DEATH CAM, PAUSE UNFOCUSED; audio: MUTE UNFOCUSED
 - [x] Controls: keyboard/mouse and gamepad rebinding for 13 actions (swap on conflict, Esc or Start cancels), STICK DEADZONE
 - [x] Access: COLOURS, UI SCALE, FILM GRAIN, SCREEN EFFECTS
+- [x] Restyle after Brian's settings mockup: rusted frame without drips, icon tabs, segmented sliders, hatched KEYBOARD and GAMEPAD headers, green and amber binding boxes, chevron RESET TAB, striped BACK, key hint bar; A / D and LB / RB switch tabs (`UiSettingsLook`, look in `data/settings.json look`)
 - [ ] Brian: try window modes, VSYNC and brightness on the Windows PC (cloud tests can't change the window)
 - [ ] Subtitles once the game has spoken lines (none today)
 - [ ] Controller vibration setting once the game has rumble (none today)

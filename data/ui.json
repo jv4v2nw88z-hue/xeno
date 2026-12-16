@@ -198,6 +198,12 @@
       "corner_drips": 0.0,
       "code_alpha": 0.06
     },
+    "settings": {
+      "_doc": "The settings menu's frame (title and pause, SettingsPanel; data/settings.json look): the menu frame with no drips and faint code behind the glass. Lists only what differs from frame.",
+      "drip_chance": 0.0,
+      "corner_drips": 0.0,
+      "code_alpha": 0.04
+    },
     "hud": {
       "edge_alpha": 0.55,
       "rivet_alpha": 0.7

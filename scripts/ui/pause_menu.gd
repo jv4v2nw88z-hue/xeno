@@ -126,7 +126,7 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 
-	var panel: PanelContainer = UiTheme.panel()
+	var panel: PanelContainer = UiSettingsLook.frame()
 	panel.name = "Panel"
 	panel.custom_minimum_size.x = Data.num(MENUS_FILE, "pause_menu.panel_width_px")
 	center.add_child(panel)

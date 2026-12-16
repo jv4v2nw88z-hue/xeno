@@ -14,7 +14,11 @@ extends VBoxContainer
 ## focused row lights up in the accent colour. Focusing a tab (keyboard, gamepad or mouse) shows its
 ## page; down goes into it. Every change applies at once (Settings.apply); save() writes everything
 ## to settings_path (user://settings.json, PauseSettings) and the owner calls it when its menu closes.
-## Layout: data/menus.json "settings_panel" and data/settings.json "panel". Colours: the theme.
+## A / D (or LB / RB) step through the tabs. The look (UiSettingsLook, after Brian's mockup):
+## icon tabs, green keyboard and amber gamepad boxes, leader lines, a segmented amber slider bar
+## and RESET TAB between chevrons.
+## Layout: data/menus.json "settings_panel" and data/settings.json "panel" and "look". Colours:
+## data/ui.json colour keys, restyled on a palette change.
 
 ## Emitted after any row changed a setting (already applied, not yet saved).
 signal setting_changed()
@@ -45,7 +49,6 @@ const NO_CAP_TEXT: String = "UNLIMITED"
 const KEYBOARD_HEADER: String = "KEYBOARD"
 const GAMEPAD_HEADER: String = "GAMEPAD"
 const PERCENT: float = 100.0
-const PERCENT_FORMAT: String = "%d%%"
 ## Slider rows that aren't volumes or shake: setting key -> caption.
 const SLIDER_CAPTIONS: Dictionary[String, String] = {
 	"render_scale": "RENDER SCALE", "brightness": "BRIGHTNESS", "ui_scale": "UI SCALE",
@@ -87,6 +90,15 @@ var _page_rows: Dictionary[String, VBoxContainer] = {}
 var _outside_top: Control
 var _outside_bottom: Control
 var _capture_left: float = 0.0
+## Buttons and their look: [Button, box kind, text colour key, lit colour key].
+var _styled: Array[Array] = []
+var _styling: bool = false
+
+
+func _notification(what: int) -> void:
+	# A palette change (UiTheme.refresh) re-colours every box; our own overrides land on children.
+	if what == NOTIFICATION_THEME_CHANGED and not _styling and not _styled.is_empty():
+		_restyle()
 
 
 func _ready() -> void:
@@ -219,6 +231,44 @@ static func palette_label(palette: String) -> String:
 	return palette.replace("_", "-").to_upper()
 
 
+## Shows the tab `step` along from the active one (wrapping) and focuses its button.
+func step_tab(step: int) -> void:
+	var index: int = wrapi(TABS.find(active_tab) + step, 0, TABS.size())
+	show_tab(TABS[index])
+	if tab_buttons[TABS[index]].is_inside_tree():
+		tab_buttons[TABS[index]].grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_capturing() or not is_visible_in_tree():
+		return
+	var step: int = _tab_step(event)
+	if step != 0:
+		step_tab(step)
+		get_viewport().set_input_as_handled()
+
+
+## -1 for A or LB, +1 for D or RB (pressed, not echoes), else 0.
+static func _tab_step(event: InputEvent) -> int:
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		if not key.pressed or key.echo:
+			return 0
+		if key.physical_keycode == KEY_A:
+			return -1
+		if key.physical_keycode == KEY_D:
+			return 1
+	if event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		if not button.pressed:
+			return 0
+		if button.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			return -1
+		if button.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			return 1
+	return 0
+
+
 func _input(event: InputEvent) -> void:
 	if not is_capturing() or not is_visible_in_tree():
 		return
@@ -333,6 +383,10 @@ func _build() -> void:
 		var button := Button.new()
 		button.name = "Tab" + tab.capitalize()
 		button.text = tab
+		button.icon = UiSettingsLook.icon(Data.text(SETTINGS_FILE, "look.tab_icons." + tab))
+		button.add_theme_constant_override(&"icon_max_width", Data.integer(SETTINGS_FILE, "look.tab_icon_px"))
+		button.add_theme_constant_override(&"h_separation", Data.integer(SETTINGS_FILE, "look.icon_gap_px"))
+		_style(button, "tab", "text", "accent")
 		button.toggle_mode = true
 		button.button_group = group
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -390,6 +444,11 @@ func _build() -> void:
 	reset_button = Button.new()
 	reset_button.name = "ResetTab"
 	reset_button.text = RESET_TEXT
+	reset_button.icon = UiSettingsLook.icon(Data.text(SETTINGS_FILE, "look.reset_icon"))
+	reset_button.add_theme_constant_override(&"icon_max_width", Data.integer(SETTINGS_FILE, "look.tab_icon_px"))
+	reset_button.add_theme_constant_override(&"h_separation", Data.integer(SETTINGS_FILE, "look.icon_gap_px"))
+	_style(reset_button, "reset", "text", "text_bright")
+	reset_button.add_child(UiSettingsLook.ChevronEnds.new())
 	reset_button.pressed.connect(func() -> void: reset_tab())
 	add_child(reset_button)
 	_show_settings()
@@ -431,20 +490,28 @@ func _row_of(control: Control) -> Node:
 	return control.get_parent()
 
 
-func _row(tab: String, caption_text: String) -> HBoxContainer:
+func _row(tab: String, caption_text: String, leader: bool = true) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", Data.integer(MENUS_FILE, "settings_panel.column_gap_px"))
 	var caption: Label = UiTheme.label(caption_text, UiTheme.DIM_LABEL)
 	caption.name = "Caption"
 	caption.custom_minimum_size.x = Data.num(MENUS_FILE, "settings_panel.caption_width_px")
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if leader:
+		caption.add_child(UiSettingsLook.Leader.new())
 	row.add_child(caption)
 	_page_rows[tab].add_child(row)
 	return row
 
 
 func _slider_row(tab: String, caption_text: String, value: float, ends: Array) -> HSlider:
-	var row: HBoxContainer = _row(tab, caption_text)
+	var row: HBoxContainer = _row(tab, caption_text, false)
+	var readout: Label = UiTheme.label("", UiTheme.BODY_LABEL)
+	readout.name = "Value"
+	readout.custom_minimum_size.x = Data.num(MENUS_FILE, "settings_panel.value_width_px")
+	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	readout.add_theme_color_override(&"font_color", UiTheme.color("accent"))
+	row.add_child(readout)
 	var slider := HSlider.new()
 	slider.min_value = ends[0]
 	slider.max_value = ends[1]
@@ -453,13 +520,10 @@ func _slider_row(tab: String, caption_text: String, value: float, ends: Array) -
 	slider.custom_minimum_size.x = Data.num(MENUS_FILE, "settings_panel.slider_width_px")
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for style: StringName in [&"slider", &"grabber_area", &"grabber_area_highlight"]:
+		slider.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+	slider.add_child(UiSettingsLook.SegmentTrack.new())
 	row.add_child(slider)
-	var readout: Label = UiTheme.label("", UiTheme.BODY_LABEL)
-	readout.name = "Value"
-	readout.custom_minimum_size.x = Data.num(MENUS_FILE, "settings_panel.value_width_px")
-	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(readout)
 	_readouts[slider] = readout
 	_show_value(slider)
 	_light_caption_on_focus(slider, row.get_node(^"Caption") as Label)
@@ -481,6 +545,7 @@ func _toggle_row(tab: String, key: String) -> void:
 	toggle.name = key.to_pascal_case()
 	toggle.toggle_mode = true
 	toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style(toggle, "field", "text", "text_bright")
 	toggle.toggled.connect(_on_toggled.bind(key))
 	row.add_child(toggle)
 	_light_caption_on_focus(toggle, row.get_node(^"Caption") as Label)
@@ -492,6 +557,7 @@ func _choice_row(tab: String, key: String) -> void:
 	var option := OptionButton.new()
 	option.name = key.to_pascal_case()
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style(option, "field", "text", "text_bright")
 	for choice: String in PauseSettings.choices(key):
 		option.add_item(choice.to_upper())
 	option.item_selected.connect(_on_choice_selected.bind(key))
@@ -505,6 +571,7 @@ func _fps_row() -> OptionButton:
 	var option := OptionButton.new()
 	option.name = "MaxFps"
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style(option, "field", "text", "text_bright")
 	for cap: int in PauseSettings.fps_caps():
 		option.add_item(NO_CAP_TEXT if cap == 0 else str(cap))
 	option.item_selected.connect(_on_fps_selected)
@@ -518,6 +585,7 @@ func _palette_row() -> OptionButton:
 	var option := OptionButton.new()
 	option.name = "Palette"
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style(option, "field", "text", "text_bright")
 	for palette: String in SensorPalette.names():
 		option.add_item(palette_label(palette))
 	option.item_selected.connect(_on_palette_selected)
@@ -526,13 +594,28 @@ func _palette_row() -> OptionButton:
 	return option
 
 
+## KEYBOARD and GAMEPAD over the bind columns, between hazard hatching.
 func _binding_header() -> void:
-	var row: HBoxContainer = _row(TAB_CONTROLS, "")
+	var row: HBoxContainer = _row(TAB_CONTROLS, "", false)
+	row.name = "BindHeader"
+	(row.get_node(^"Caption") as Label).add_child(_full_hatch())
 	for text: String in [KEYBOARD_HEADER, GAMEPAD_HEADER]:
+		var column := HBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.add_child(UiSettingsLook.Hatch.new())
 		var header: Label = UiTheme.label(text, UiTheme.DIM_LABEL)
-		header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		row.add_child(header)
+		header.name = "Header" + text.capitalize()
+		column.add_child(header)
+		column.add_child(UiSettingsLook.Hatch.new())
+		row.add_child(column)
+
+
+func _full_hatch() -> UiSettingsLook.Hatch:
+	var hatch := UiSettingsLook.Hatch.new()
+	hatch.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	hatch.offset_top = -hatch.custom_minimum_size.y * 0.5
+	hatch.offset_bottom = hatch.custom_minimum_size.y * 0.5
+	return hatch
 
 
 func _binding_row(action: String) -> void:
@@ -544,6 +627,10 @@ func _binding_row(action: String) -> void:
 		button.name = slot.to_pascal_case()
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = true
+		if slot == InputBindings.SLOTS[0]:
+			_style(button, "bind_kb", "border_bright", "text_bright")
+		else:
+			_style(button, "bind_pad", "accent", "text_bright")
 		button.pressed.connect(start_capture.bind(action, slot))
 		row.add_child(button)
 		_light_caption_on_focus(button, row.get_node(^"Caption") as Label)
@@ -552,7 +639,24 @@ func _binding_row(action: String) -> void:
 
 
 func _show_value(slider: HSlider) -> void:
-	_readouts[slider].text = PERCENT_FORMAT % roundi(slider.value * PERCENT)
+	_readouts[slider].text = Data.text(SETTINGS_FILE, "look.readout_format") % roundi(slider.value * PERCENT)
+
+
+## Styles `button` as UiSettingsLook box `kind` and remembers it for palette changes.
+func _style(button: Button, kind: String, text_key: String, lit_key: String) -> void:
+	_styled.append([button, kind, text_key, lit_key])
+	_styling = true
+	UiSettingsLook.style_button(button, kind, text_key, lit_key)
+	_styling = false
+
+
+func _restyle() -> void:
+	_styling = true
+	for entry: Array in _styled:
+		UiSettingsLook.style_button(entry[0] as Button, entry[1], entry[2], entry[3])
+	for slider: HSlider in _readouts:
+		_readouts[slider].add_theme_color_override(&"font_color", UiTheme.color("accent"))
+	_styling = false
 
 
 func _light_caption_on_focus(control: Control, caption: Label) -> void:
