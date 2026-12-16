@@ -382,3 +382,8 @@ answers to the rest; every number is in `data/map_memory.json` and `data/view.js
 - [ ] **Landing noise.** The landing is a 4 m noise. Keep, louder, or silent?
 - [ ] **Light in flight.** `pickups.json flare.lit_in_flight` is off (lights only after landing). Try it on in play?
 - [ ] **Enemy reaction to light.** Enemies don't seek or flee the flare today (see "should enemies hate or seek light?").
+
+## Ines Varga's Meshy model (agent/ines-model, 2026-12-16)
+
+- [ ] **Crouch.** Her Meshy file has a Crouch clip, but the game has no crouch. Add a crouch (sneak) state, use it for something else (the beacon pick-up?), or drop the clip?
+- [ ] **Clip quality.** Walk_Back, the strafes, Stairs_Down, Hit_Flinch and Beacon_Drop are procedural bakes from her own clips. Good enough, or replace them with Meshy clips (credits) or hand-keyed ones?

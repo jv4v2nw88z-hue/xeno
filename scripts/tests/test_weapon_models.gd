@@ -11,6 +11,9 @@ extends XenoTestScene
 ## run on it, with its clips standing in for the legs' code walk.
 ## Play (F6): WARDEN-7 stands in the light. WASD walks, left mouse fires, R reloads, Space pulses.
 
+## The animation states that count as walking for a skinned model.
+const WALKING_STATES: Array[String] = [CharacterRig.ANIM_WALK, CharacterRig.ANIM_RUN, CharacterRig.ANIM_STRAFE_LEFT,
+	CharacterRig.ANIM_STRAFE_RIGHT, CharacterRig.ANIM_WALK_BACK]
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const CHARACTERS: String = "characters"
 const MODELS: String = "models"
@@ -156,13 +159,18 @@ func _check_character(id: String) -> void:
 	rig.set_process(true)
 	if rig.skinned:
 		# The skinned model (test_model_skinned) plays its baked walk or run clip instead.
-		check(rig.walk_amount > 0.5 and rig.anim_state in [CharacterRig.ANIM_WALK, CharacterRig.ANIM_RUN], "%s walks (%.2f, %s)" % [id, rig.walk_amount, rig.anim_state])
+		# Moving sideways or back plays a strafe or walk-back clip where the model has them (Ines).
+		check(rig.walk_amount > 0.5 and rig.anim_state in WALKING_STATES, "%s walks (%.2f, %s)" % [id, rig.walk_amount, rig.anim_state])
 	else:
 		check(rig.walk_amount > 0.5 and absf((rig.parts["LegUpperL"] as Node3D).rotation.x) > 0.0, "%s walks (%.2f)" % [id, rig.walk_amount])
 	# Death lays the body down.
 	var standing: float = rig.head_position().y
 	Events.player_died.emit(_player.global_position)
-	await _seconds(Data.num(MODELS, "death_s") + SPARE_S)
+	# A model with its own death clip (Ines) falls as long as the clip lasts.
+	var fall_s: float = Data.num(MODELS, "death_s")
+	if rig.skinned and rig.has_clip(CharacterRig.ANIM_DEATH):
+		fall_s = maxf(fall_s, rig.anim.get_animation(rig.clip_for(CharacterRig.ANIM_DEATH)).length)
+	await _seconds(fall_s + SPARE_S)
 	var lying: float = rig.head_position().y
 	check(rig.dead and lying < standing * 0.5, "%s falls when killed (head %.2f -> %.2f m)" % [id, standing, lying])
 	_player.queue_free()
@@ -182,12 +190,15 @@ func _check_preview() -> void:
 	var outfit: Dictionary = ShopRules.look(GameState.meta, "ines_varga")["outfit"]
 	var painted: Array[String] = []
 	var kept_face: bool = true
+	# A skinned model (Ines's Meshy one) mixes the outfit over its texture (outfit_tint_mix).
+	var look: String = preview.rig.look_key()
+	var mix: float = Data.num(MODELS, look + "outfit_tint_mix") if preview.rig.skinned else 1.0
 	for mi: MeshInstance3D in preview.rig.meshes():
 		for i: int in mi.mesh.get_surface_count():
 			var own: Material = mi.mesh.surface_get_material(i)
 			var shown := mi.get_surface_override_material(i) as BaseMaterial3D
-			if own.resource_name in Data.texts(MODELS, "characters.ines_varga.outfit_primary") and shown != null \
-				and shown.albedo_color.is_equal_approx(Color.html(String(outfit["primary"]))):
+			if own.resource_name in Data.texts(MODELS, look + "outfit_primary") and shown != null \
+				and shown.albedo_color.is_equal_approx((own as BaseMaterial3D).albedo_color.lerp(Color.html(String(outfit["primary"])), mix)):
 				painted.append(own.resource_name)
 			if own.resource_name == "skin_b" and shown != null:
 				kept_face = false

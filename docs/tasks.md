@@ -164,6 +164,8 @@ Contracts: `docs/contracts.md`.
 - [x] Pause menu and settings
 - [x] Ines Varga stub
 - [x] Ines Varga's full kit (survey beacon x2, quiet nail gun, silent steps, pulse rules)
+- [x] Ines Varga's Meshy model with the shared clip set (Walk_Back, strafes, Stairs_Down, Hit_Flinch, Beacon_Drop baked in Blender by `tools/blender/ines_anims.py`) and the Meshy nail gun (`test_model_ines_skinned`)
+- [ ] Ines: tune her nail-gun hold and baked clips in play (strafe and stairs are procedural first passes); give Crouch a state or drop it
 - [x] Sgt. Okafor (placeholder kit): pump shotgun (pellets), motion tracker in place of the lidar, Flare gun (`test_player_okafor`, 2026-12-15)
 - [x] Subject 9 (placeholder kit): bolt pistol, echolocation (gunshots are pulses), Scream (stun), heartbeat at low health (`test_player_subject_9`, 2026-12-15)
 - [x] Character unlocks as data rules, saved; the hub skips locked characters; dog tags on Pump halls 2 (`test_character_unlocks`, 2026-12-15)

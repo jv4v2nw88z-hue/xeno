@@ -170,6 +170,63 @@
     },
     "ines_varga": {
       "model": "res://assets/models/characters/char_ines_varga.tscn",
+      "use_skinned": true,
+      "skinned": {
+        "_doc": "Ines's Meshy AI model (survey-engineer-animations-v2.glb, Brian's Meshy project; agent/ines-model), used while use_skinned is true; false brings back the rigid model above. The file's own Idle, Walking, Running and Death play idle/walk/run/death; tools/blender/ines_anims.py fixed the rig to the shared one (headfront added, the Toe_End leaves dropped) and baked Walk_Back, Strafe_Left, Strafe_Right, Stairs_Down, Hit_Flinch and Beacon_Drop (skinned_extras) from them, posed with the nail gun in her right hand (assets/source/ines/ines_nailgun_anims.blend). Crouch is in the file but has no state yet. One-handed: the right hand holds the nail gun's pistol grip (no Butt marker, so it is not shouldered), the left hand holds the handheld scanner (left_hand scanner, scanner_hold_m above). The keys are as WARDEN-7's skinned section says; mount_raise_m and grip_forward_m are first guesses, not yet tuned against her body.",
+        "model": "res://assets/models/characters/char_ines_varga_meshy.glb",
+        "height_m": 1.8,
+        "yaw_deg": 180,
+        "metallic": 0.0,
+        "roughness": 0.8,
+        "palm_m": 0.08,
+        "shoulder_reach_m": 0.2,
+        "torso_twist_deg": 30,
+        "spinner": "Scanner/Body/Spinner",
+        "outfit_primary": [
+          "Material_0.003"
+        ],
+        "outfit_accent": [],
+        "outfit_tint_mix": 0.35,
+        "anims": {
+          "idle": "Idle",
+          "walk": "Walking",
+          "run": "Running",
+          "death": "Death"
+        },
+        "walk_above_mps": 0.3,
+        "run_above_mps": 2.8,
+        "walk_clip_mps": 1.4,
+        "run_clip_mps": 4.4,
+        "anim_rate_min": 0.5,
+        "anim_rate_max": 1.6,
+        "blend_s": 0.2,
+        "death_fall_deg": 90,
+        "death_lift_m": 0.26,
+        "bones": {
+          "twist": "mixamorig_Spine1",
+          "head": "mixamorig_Head",
+          "upper_arm_L": "mixamorig_LeftArm",
+          "forearm_L": "mixamorig_LeftForeArm",
+          "hand_L": "mixamorig_LeftHand",
+          "upper_arm_R": "mixamorig_RightArm",
+          "forearm_R": "mixamorig_RightForeArm",
+          "hand_R": "mixamorig_RightHand"
+        },
+        "elbow_pole": [
+          0.6,
+          -1.0,
+          0.4
+        ],
+        "elbow_pole_l": [
+          -0.3,
+          -1.0,
+          0.0
+        ],
+        "mount_raise_m": 0.12,
+        "grip_forward_m": 0.2,
+        "grip_radius_m": 0.03,
+        "palm_roll_deg": 0.0
+      },
       "left_hand": "scanner",
       "scanner_model": "res://assets/models/devices/dev_lidar_handheld.tscn",
       "scanner_hold_m": [
@@ -324,6 +381,60 @@
     },
     "nail_gun": {
       "model": "res://assets/models/weapons/wpn_nail_gun.tscn",
+      "use_meshy": true,
+      "meshy": {
+        "_doc": "The Meshy AI nail gun (Industrial_Nailgun_Prop.glb from Brian's Downloads, prepared with tools/blender/meshy_prepare.py --length-m 0.55: 2,000 triangles, 1024 px textures; agent/ines-model), used while use_meshy is true; false brings back the rigid model above, which also lends the muzzle flash and the spare magazine. The keys are as the assault rifle's meshy section says. The nose is -X in the file (yaw_deg -90 turns it to -Z). No butt_m: it is held one-handed by the pistol grip, not shouldered; grip_l_m is only used by a character whose left hand is free for the weapon (Ines holds her scanner).",
+        "model": "res://assets/models/weapons/wpn_nail_gun_meshy.glb",
+        "length_m": 0.55,
+        "yaw_deg": -90,
+        "muzzle_m": [
+          0.0,
+          0.1,
+          -0.28
+        ],
+        "grip_r_m": [
+          0.0,
+          -0.01,
+          0.15
+        ],
+        "grip_l_m": [
+          0.0,
+          -0.05,
+          -0.15
+        ],
+        "mag_m": [
+          0.0,
+          -0.07,
+          0.01
+        ],
+        "mag_hidden_at_rest": true,
+        "metallic": 0.0,
+        "roughness": 0.85,
+        "skin_primary": [
+          "nail_gun_Material_0"
+        ],
+        "skin_tint_mix": 0.35,
+        "grip_r_knuckles": [
+          0.0,
+          0.2,
+          -1.0
+        ],
+        "grip_r_palm": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "grip_l_knuckles": [
+          0.6,
+          0.0,
+          -0.8
+        ],
+        "grip_l_palm": [
+          0.25,
+          1.0,
+          0.0
+        ]
+      },
       "kick_back_m": 0.03,
       "kick_pitch_deg": 4.0,
       "kick_recover_s": 0.12,

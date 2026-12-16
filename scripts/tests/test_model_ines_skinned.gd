@@ -1,0 +1,171 @@
+extends XenoTestScene
+## Test: Ines Varga's skinned Meshy model (agent/ines-model; data/models.json characters.ines_varga.skinned,
+## made ready by tools/blender/ines_anims.py) and the Meshy nail gun (weapons.nail_gun.meshy).
+## The player, as Ines, wears the model: inside the character triangle budget, on the shared rig,
+## height_m tall, feet on the floor, facing screen up (-Z); every clip the other characters use is in
+## the file (idle, walk, run, death and skinned_extras: hit, strafe, walk back, stairs, the beacon
+## drop) and the moving ones loop; standing, walking and running pick their clips; the beacon drop
+## plays her own clip with the arms left to it; her right hand holds the nail gun's pistol grip and
+## her left the handheld scanner; the nail gun is a real nail gun's size with its nose to -Z.
+## Play (F6): Ines stands in the light. WASD walks, left mouse fires, Q drops a beacon, Space pulses.
+
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+const MODELS: String = "models"
+const MESHY: String = "meshy"
+const ID: String = "ines_varga"
+const WEAPON: String = "nail_gun"
+const SETTLE_FRAMES: int = 30
+const STEP_S: float = 1.0 / 60.0
+const STEP_FRAMES: int = 60
+const WALK_MPS: float = 1.2
+const RUN_MPS: float = 4.5
+const CROWN_BONE: String = "mixamorig_HeadTop_End"
+const FACE_BONE: String = "headfront"
+const TOE_BONES: PackedStringArray = ["mixamorig_LeftToeBase", "mixamorig_RightToeBase"]
+## The crown bone ends above the hard hat's top: it may sit this much over height_m.
+const CROWN_MIN_FRAC: float = 0.85
+const CROWN_MAX_FRAC: float = 1.15
+const TOE_MAX_M: float = 0.1
+const HAND_TOLERANCE_M: float = 0.03
+const CHAR_TRI_BUDGET: int = 10000
+## The extra clip states the other characters use and Ines has.
+const EXTRA_STATES: PackedStringArray = ["hit", "strafe_left", "strafe_right", "walk_back", "stairs_down", "ability_survey_beacon"]
+const BEACON_STATE: String = "ability_survey_beacon"
+## A framing nailer is about half a metre long.
+const GUN_MIN_M: float = 0.4
+const GUN_MAX_M: float = 0.7
+const MUZZLE_TIP_TOLERANCE_M: float = 0.06
+
+var _player: Player
+
+
+func setup() -> void:
+	if not is_headless():
+		_player = _spawn()
+
+
+func run_checks() -> void:
+	_check_asset()
+	_player = _spawn()
+	await wait_physics_frames(SETTLE_FRAMES)
+	var rig: CharacterRig = (_player.get_node("Pivot/Avatar") as PlayerAvatar).rig
+	check(CharacterRig.uses_skinned(ID) and rig != null and rig.skinned, "Ines wears the skinned model")
+	if rig == null or not rig.skinned:
+		return
+	check(rig.skeleton != null and rig.anim != null and rig.pose != null, "it has its skeleton, clips and the upper-body modifier")
+	_check_shape(rig)
+	_check_hands(rig)
+	_check_gun(rig)
+	_check_clips(rig)
+	_check_beacon(rig)
+	_player.queue_free()
+	await get_tree().process_frame
+
+
+func _check_asset() -> void:
+	var path: String = Data.text(MODELS, "characters.%s.skinned.model" % ID)
+	var scene := (load(path) as PackedScene).instantiate()
+	var tris: int = 0
+	for mi: Node in scene.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for s: int in mesh.get_surface_count():
+			tris += mesh.surface_get_array_index_len(s) / 3
+	check(tris > 0 and tris <= CHAR_TRI_BUDGET, "her Meshy model keeps to the character budget (%d triangles)" % tris)
+	var skeleton: Skeleton3D = null
+	for node: Node in scene.find_children("*", "Skeleton3D", true, false):
+		skeleton = node as Skeleton3D
+	var missing: PackedStringArray = []
+	for bone: String in Data.texts(MESHY, "rig.bone_names"):
+		if skeleton == null or skeleton.find_bone(bone) < 0:
+			missing.append(bone)
+	check(missing.is_empty(), "its skeleton has every bone of the shared rig (missing: %s)" % ", ".join(missing))
+	scene.free()
+
+
+func _check_shape(rig: CharacterRig) -> void:
+	var to_rig: Transform3D = rig.global_transform.affine_inverse()
+	var crown: float = (to_rig * rig.pose.bone_position(rig.skeleton.find_bone(CROWN_BONE))).y
+	var height: float = Data.num(MODELS, "characters.%s.skinned.height_m" % ID)
+	check(crown > height * CROWN_MIN_FRAC and crown < height * CROWN_MAX_FRAC, "she stands about %.2f m tall (crown bone %.2f m)" % [height, crown])
+	var lowest: float = INF
+	for toe: String in TOE_BONES:
+		lowest = minf(lowest, (to_rig * rig.pose.bone_position(rig.skeleton.find_bone(toe))).y)
+	check(lowest >= 0.0 and lowest < TOE_MAX_M, "her feet are on the floor (toes %.3f m up)" % lowest)
+	var face: int = rig.skeleton.find_bone(FACE_BONE)
+	var head: Vector3 = to_rig * rig.pose.bone_position(rig.pose.head_bone)
+	var front: Vector3 = to_rig * rig.pose.bone_position(face)
+	check(face >= 0 and front.z < head.z, "she faces screen up, -Z (face %.2f m ahead of the head)" % (head.z - front.z))
+
+
+func _check_hands(rig: CharacterRig) -> void:
+	var right: Vector3 = rig.right_hand_target()
+	var r_off: float = rig.hand_position("R").distance_to(right)
+	check(rig.pose.hand_turned("R") and r_off < HAND_TOLERANCE_M, "her right hand holds the nail gun's grip (%.3f m)" % r_off)
+	check(rig.scanner != null, "she carries the handheld scanner")
+	var left: Variant = rig.left_hand_target()
+	var l_off: float = rig.hand_position("L").distance_to(left as Vector3) if left != null else INF
+	check(l_off < HAND_TOLERANCE_M, "her left hand holds the scanner (%.3f m)" % l_off)
+
+
+func _check_gun(rig: CharacterRig) -> void:
+	check(CharacterRig.uses_meshy_weapon(WEAPON), "she holds the Meshy nail gun")
+	var to_gun: Transform3D = rig.weapon.global_transform.affine_inverse()
+	var box := AABB()
+	var first: bool = true
+	for mi: MeshInstance3D in HoldClearance.weapon_meshes(rig.weapon):
+		var b: AABB = (to_gun * mi.global_transform) * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	check(box.size.z > GUN_MIN_M and box.size.z < GUN_MAX_M and box.size.x < box.size.z,
+		"it is a nail gun's length, along -Z (%.2f x %.2f x %.2f m)" % [box.size.x, box.size.y, box.size.z])
+	var muzzle: Vector3 = to_gun * rig.muzzle.global_position
+	check(absf(muzzle.z - box.position.z) < MUZZLE_TIP_TOLERANCE_M and muzzle.y > box.position.y and muzzle.y < box.end.y,
+		"its muzzle is at the nose (%.2f m from the tip)" % absf(muzzle.z - box.position.z))
+
+
+func _check_clips(rig: CharacterRig) -> void:
+	var missing: PackedStringArray = []
+	for state: String in [CharacterRig.ANIM_IDLE, CharacterRig.ANIM_WALK, CharacterRig.ANIM_RUN, CharacterRig.ANIM_DEATH]:
+		if not rig.has_clip(state):
+			missing.append(state)
+	for state: String in EXTRA_STATES:
+		if not rig.has_clip(state):
+			missing.append(state)
+	check(missing.is_empty(), "every clip the other characters use is in her file (missing: %s)" % ", ".join(missing))
+	var not_looping: PackedStringArray = []
+	var loop_states: Array = [CharacterRig.ANIM_IDLE, CharacterRig.ANIM_WALK, CharacterRig.ANIM_RUN]
+	loop_states.append_array(Data.texts(MODELS, "skinned_extras.loop"))
+	for state: String in loop_states:
+		var clip: String = rig.clip_for(state)
+		if not rig.anim.has_animation(clip) or rig.anim.get_animation(clip).loop_mode != Animation.LOOP_LINEAR:
+			not_looping.append(clip)
+	check(not_looping.is_empty(), "the moving clips loop (not looping: %s)" % ", ".join(not_looping))
+	check(rig.anim_state == CharacterRig.ANIM_IDLE and rig.anim.current_animation == rig.clip_for(CharacterRig.ANIM_IDLE),
+		"standing still plays %s" % rig.clip_for(CharacterRig.ANIM_IDLE))
+	var forward: Vector3 = -rig.global_basis.z.normalized()
+	_drive(rig, forward * WALK_MPS)
+	check(rig.anim.current_animation == rig.clip_for(CharacterRig.ANIM_WALK), "walking plays %s" % rig.clip_for(CharacterRig.ANIM_WALK))
+	_drive(rig, forward * RUN_MPS)
+	check(rig.anim.current_animation == rig.clip_for(CharacterRig.ANIM_RUN), "running plays %s" % rig.clip_for(CharacterRig.ANIM_RUN))
+	_drive(rig, Vector3.ZERO)
+
+
+func _check_beacon(rig: CharacterRig) -> void:
+	check(rig.play_action(BEACON_STATE) and rig.anim.current_animation == rig.clip_for(BEACON_STATE) and rig.arms_free(),
+		"the beacon drop plays %s, arms left to the clip" % rig.clip_for(BEACON_STATE))
+
+
+func _drive(rig: CharacterRig, velocity: Vector3) -> void:
+	rig.set_process(false)
+	for _i: int in STEP_FRAMES:
+		_player.global_position += velocity * STEP_S
+		rig._update_pose(STEP_S)
+	rig.set_process(true)
+
+
+func _spawn() -> Player:
+	var player := PLAYER_SCENE.instantiate() as Player
+	player.character_id = ID
+	player.name = "Player"
+	add_child(player)
+	return player
