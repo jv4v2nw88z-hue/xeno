@@ -161,7 +161,7 @@ func _check_frozen(enemy: Enemy) -> void:
 	enemy.velocity = Vector3.ZERO
 
 
-## A kill leaves a corpse that paints the body as it falls, then frees itself.
+## A kill leaves a corpse that paints the body as it falls, then stays until the floor changes.
 func _check_kill(enemy: Enemy) -> void:
 	var points_before: int = _enemy_points()
 	var burst: int = enemy.death_burst_points
@@ -188,8 +188,12 @@ func _check_kill(enemy: Enemy) -> void:
 	var frames: int = ceili((length + Data.num("enemy_models", "corpse.linger_s")) * Engine.physics_ticks_per_second) + ANIM_FRAMES
 	var snapshots: int = Data.floats("enemy_models", "corpse.snapshot_at").size() + 1
 	await wait_physics_frames(frames)
-	check(not is_instance_valid(corpse), "the corpse frees itself once it has fallen")
+	check(is_instance_valid(corpse) and corpse.settled, "the corpse stays where it fell once it has fallen")
 	check(_enemy_points() - points_before > burst, "it painted more snapshots while falling (%d snapshots planned)" % snapshots)
+	if is_instance_valid(corpse):
+		Events.floor_transition_started.emit("test_floor_a", "test_floor_b")
+		await wait_physics_frames(2)
+	check(not is_instance_valid(corpse), "the corpse goes when the floor changes")
 
 
 func _enemy_points() -> int:

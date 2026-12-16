@@ -347,3 +347,5 @@ date and reason.
 - [ ] **Clean font.** The hub uses DejaVu Sans (permissive, a little wider than the mockup's face). Keep it, or pick a narrower MIT / CC0 face?
 - [ ] **Mockup words.** The mockup shows ENTER on START RUN, ROTATE for A / D and the detail title STATION COMMS RELAY. The hub shows the real keys and the row names. Should rooms get longer display titles?
 
+- [ ] **Body colour.** Dead bodies repaint in the same red as live enemies when a later pulse reaches them. Keep red, or give the dead their own colour (grey, dim red) so they don't read as threats?
+- [ ] **Bodies and the passive sweep.** Only pulses repaint bodies now; should the short-range passive sweep show them too?

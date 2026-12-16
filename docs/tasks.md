@@ -505,3 +505,10 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [ ] Selection bar that slides between rows (left out of phase 4)
 - [ ] Swap the slime placeholder meshes for Meshy puddle and drip models if Brian wants them
 
+
+## Enemy bodies stay until the next floor (2026-12-16, user request)
+
+- [x] Bodies stay where they fell after the death clip, cleared on floor change (`EnemyCorpse`, `data/enemy_models.json corpse`)
+- [x] Later pulses repaint a body in line of sight when the wave arrives; cap of 40 bodies, oldest first
+- [x] Test scene `test_enemy_corpses`; screenshot tool `tools/godot/corpse_shot.gd`
+- [ ] Check by eye in a real run that red bodies don't read as live enemies (see open questions)
