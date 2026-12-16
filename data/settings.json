@@ -81,6 +81,7 @@
       "reload",
       "interact",
       "decoy",
+      "throw_flare",
       "toggle_sweep"
     ],
     "reserved_keys": [

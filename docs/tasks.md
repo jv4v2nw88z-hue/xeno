@@ -512,7 +512,7 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Tabbed settings panel (AUDIO, DISPLAY, GAME, CONTROLS, ACCESS) with RESET TAB, on the title and in the pause menu
 - [x] Display: window mode (windowed, fullscreen, exclusive), VSYNC, FPS CAP, RENDER SCALE, BRIGHTNESS, SHOW FPS
 - [x] Game: CAMERA, SHAKE, DEATH CAM, PAUSE UNFOCUSED; audio: MUTE UNFOCUSED
-- [x] Controls: keyboard/mouse and gamepad rebinding for 13 actions (swap on conflict, Esc or Start cancels), STICK DEADZONE
+- [x] Controls: keyboard/mouse and gamepad rebinding for 14 actions (throw_flare added with hand flares) (swap on conflict, Esc or Start cancels), STICK DEADZONE
 - [x] Access: COLOURS, UI SCALE, FILM GRAIN, SCREEN EFFECTS
 - [x] Restyle after Brian's settings mockup: rusted frame without drips, icon tabs, segmented sliders, hatched KEYBOARD and GAMEPAD headers, green and amber binding boxes, chevron RESET TAB, striped BACK, key hint bar; A / D and LB / RB switch tabs (`UiSettingsLook`, look in `data/settings.json look`)
 - [x] Second pass after Brian's mockup: biohazard and filled warning signs with tiny print in the top corners, rustier weathered frame with rust in the glass corners and corner bolts (`data/ui.json grunge.settings`)
