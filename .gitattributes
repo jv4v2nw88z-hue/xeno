@@ -29,3 +29,7 @@ docs/references/*.jpg !filter !diff !merge binary
 # Our own generated music (tools/gen_music.py, Ogg, 5.4 MB in all) is stored as plain files, not LFS,
 # so cloud sessions can push it (lfs.github.com is blocked there)
 assets/audio/music/*.ogg !filter !diff !merge binary
+
+# Our own generated hand-flare sounds (tools/gen_sfx.py, ~300 KB) are stored as plain files, not LFS,
+# so cloud sessions can push them (lfs.github.com is blocked there)
+assets/audio/sfx/*flare*.wav !filter !diff !merge binary

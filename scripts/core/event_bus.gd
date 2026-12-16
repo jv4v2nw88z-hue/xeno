@@ -66,6 +66,14 @@ signal emp_fired(origin: Vector3, radius: float, killed: int)
 @warning_ignore("unused_signal")
 signal decoy_landed(position: Vector3)
 
+## A hand flare was thrown from `from` toward `to` (HandFlares).
+@warning_ignore("unused_signal")
+signal flare_thrown(from: Vector3, to: Vector3)
+
+## A thrown hand flare came down at `position` and started to burn (HandFlare).
+@warning_ignore("unused_signal")
+signal flare_landed(position: Vector3)
+
 ## The player got `amount` health back (now `health`).
 @warning_ignore("unused_signal")
 signal player_healed(amount: float, health: float)

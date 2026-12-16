@@ -58,7 +58,7 @@
 
   "lit": {
     "_doc": "Lit moments (docs/09-tech.md step 6, 'light mask'): a real OmniLight3D, and lit copies of the unseen stand-in meshes (render layer 2) within its reach, drawn with shaders/lit_reveal.gdshader and cut off at the light's radius so nothing black ever covers the grid. Kinds: flare, floodlight, safe_room (a PulseEmitter with light_source on, keyed by its node name in emitter_kinds), muzzle (each shot). radius_mult scales the emitter's range_m; muzzle uses radius_m.",
-    "emitter_kinds": {"FlareLight": "flare", "Floodlight": "floodlight", "SafeRoomLight": "safe_room"},
+    "emitter_kinds": {"FlareLight": "flare", "HandFlareLight": "hand_flare", "Floodlight": "floodlight", "SafeRoomLight": "safe_room"},
     "index_cell_m": 4.0,
     "reveal_margin_m": 1.0,
     "rebuild_move_m": 1.5,
@@ -72,6 +72,7 @@
     "plate_scale": 2.2,
     "grime_scale": 0.35,
     "flare": {"color": "#ff4a2a", "energy": 6.0, "radius_mult": 1.1, "hold_s": 1.6, "fade_in_s": 0.12, "fade_out_s": 1.4, "flicker": 0.35, "flicker_hz": 11.0, "shadows": true, "reveal": true, "core_size_m": 0.35},
+    "hand_flare": {"_doc": "A thrown hand flare (HandFlare): the flare gun's sodium colour (art-direction.md #ff4a2a), a little dimmer, and it sputters: fast flicker plus short dropouts like a failing fuse. Placeholders.", "color": "#ff4a2a", "energy": 5.0, "radius_mult": 1.1, "hold_s": 1.2, "fade_in_s": 0.15, "fade_out_s": 1.0, "flicker": 0.45, "flicker_hz": 13.0, "dropout_chance_per_s": 0.9, "dropout_s": 0.07, "dropout_level": 0.35, "shadows": true, "reveal": true, "core_size_m": 0.3},
     "floodlight": {"color": "#dff6ff", "energy": 3.5, "radius_mult": 1.0, "hold_s": 1.2, "fade_in_s": 0.25, "fade_out_s": 1.0, "flicker": 0.05, "flicker_hz": 4.0, "shadows": true, "reveal": true, "core_size_m": 0.0},
     "safe_room": {"color": "#ffd9a0", "energy": 4.0, "radius_mult": 1.0, "hold_s": 9.0, "fade_in_s": 1.2, "fade_out_s": 3.0, "flicker": 0.08, "flicker_hz": 2.5, "shadows": true, "reveal": true, "core_size_m": 0.0},
     "muzzle": {"color": "#ffcf80", "energy": 9.0, "radius_m": 6.0, "hold_s": 0.0, "fade_in_s": 0.0, "fade_out_s": 0.08, "flicker": 0.0, "flicker_hz": 0.0, "shadows": false, "reveal": true, "core_size_m": 0.0},

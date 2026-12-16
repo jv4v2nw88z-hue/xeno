@@ -32,6 +32,8 @@ Existing (in the code before the vertical slice):
 | `power_up_ended` | `kind: String` | `PowerUps` |
 | `emp_fired` | `origin: Vector3, radius: float, killed: int` | `PowerUps` |
 | `decoy_landed` | `position: Vector3` | `Decoy` |
+| `flare_thrown` | `from: Vector3, to: Vector3` | `HandFlares` |
+| `flare_landed` | `position: Vector3` | `HandFlare` |
 | `run_started` | none | `GameState.begin_run()` |
 | `run_ended` | `summary: Dictionary` (run, time_s, kills, data, data_kept, data_banked, data_sources, logs_found, pulses, pickups, damage_taken, cleared, floors) | `GameState.end_run()` |
 | `data_salvaged` | `amount: int, source: String` (`"kills"`, `"objectives"`, `"floors"`, `"act"`) | `GameState.add_data()` (new, hub agent) |
@@ -222,7 +224,7 @@ the player there. The interact point reads the `interact` input itself and emits
 ## Input actions
 
 `move_left/right/up/down`, `aim_left/right/up/down` (right stick), `fire` (LMB), `pulse` (Space),
-`focus_beam` (RMB), `ability` (Q), `interact` (E), `reload` (R), `decoy` (G), `pause` (Esc),
+`focus_beam` (RMB), `ability` (Q), `interact` (E), `reload` (R), `decoy` (G), `throw_flare` (F, D-pad down), `pause` (Esc),
 `toggle_sweep` (Tab), `restart` (R in test scenes), `debug_reveal` (F1), **`debug_overlay` (F3, new,
 Agent 2)**, **`dodge` (Shift / pad B, new, Agent 3)**. Only Agent 5 edits the input map.
 
@@ -258,7 +260,7 @@ the first `PointCloud` in a scene when `data/fx.json enabled` is on. It changes 
   shader (`shaders/post_fx.gdshader`): grade, vignette, grain, scanlines, hit split and glitch, low
   health pulse. Reads `Events.player_damaged`, `Events.emp_fired` and the player's health.
 - `LitLayer` (group `lit_layer`): real light. A silent `PulseEmitter` whose **node name** is in
-  `fx.json lit.emitter_kinds` (`FlareLight`, `Floodlight`, `SafeRoomLight`) starts a `LitMoment` on
+  `fx.json lit.emitter_kinds` (`FlareLight`, `HandFlareLight`, `Floodlight`, `SafeRoomLight`) starts a `LitMoment` on
   `Events.scan_started`: an `OmniLight3D` and lit copies (render layer 1 only, `shaders/lit_reveal.gdshader`,
   cut off at the light's reach) of the layer-2 stand-ins near it. Enemies get flesh copies as children
   of their own mesh (skin and skeleton copied), so they move and animate with it. A new light emitter:

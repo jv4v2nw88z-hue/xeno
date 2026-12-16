@@ -147,7 +147,7 @@ Contracts: `docs/contracts.md`.
 - [ ] Playtest the new hearing, search and pack numbers (all placeholders)
 - [x] Sponge: soaks up pulses and the sweep, shown by light, the focus beam and gunfire; director sends one late (`scenes/tests/test_enemy_sponge.tscn`) (2026-12-15)
 - [ ] Sponge sounds: it reuses the Drifter voice pitched down (`enemies.json sponge.voice`); swap in its own
-- [ ] Sponge and flares: the design says flares and fire show it; flares don't exist yet, so gunfire lights it for a moment
+- [x] Sponge and flares: hand flares for every character show it (`test_player_hand_flares`, 2026-12-16)
 - [x] Final-look models for every enemy and boss (Drifter, Stalker, Mimic, Listener, Swarm, Sponge, THE FOREMAN, THE HOST, THE ARRAY, THE DEEP) with idle, move, attack and death, built in Blender (`tools/blender/build_enemy_models.py`, our own CC0 work), saved as text scenes in `assets/models/enemies/` (agent/enemy-models, 2026-12-15)
 - [x] Scans draw each enemy's model in its current pose instead of the capsule (`ModelShell`, `PulseTag.model_path`); `EnemyAnimator` plays the animation for the enemy's state; a kill leaves an `EnemyCorpse` that paints the body falling (`scenes/tests/test_enemy_models.tscn`)
 - [ ] Playtest how the shaped shells read at a distance and in a pack; tune `data/enemy_models.json` (all placeholders) and `outline_points`
@@ -528,3 +528,10 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Later pulses repaint a body in line of sight when the wave arrives; cap of 40 bodies, oldest first
 - [x] Test scene `test_enemy_corpses`; screenshot tool `tools/godot/corpse_shot.gd`
 - [ ] Check by eye in a real run that red bodies don't read as live enemies (see open questions)
+
+## Hand flares (2026-12-16)
+
+- [x] Hand flares: carried (1 at start, cap 3), F / D-pad down throw, arc, sodium light, Sponge reveal, HUD count, sounds (`test_player_hand_flares`)
+- [ ] Tune flare numbers in play (`data/pickups.json flare`)
+- [ ] A real flare model in place of the thin black stick (`scenes/pickups/flare.tscn`)
+- [ ] Crafting flares from scrap once workbenches exist (open question)

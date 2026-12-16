@@ -128,6 +128,8 @@ static func _capture_player(player: Player) -> Dictionary:
 		out["heat_max"] = player.heat.heat_max
 	if player.power_ups != null:
 		out["decoys"] = player.power_ups.decoys
+	if player.hand_flares != null:
+		out["flares"] = player.hand_flares.carried
 	if player.abilities != null:
 		out["ability"] = player.abilities.kind
 	return out
@@ -154,6 +156,8 @@ static func _restore_player(player: Player, saved: Dictionary) -> void:
 	if player.power_ups != null and saved.has("decoys"):
 		player.power_ups.decoys = 0
 		player.power_ups.add_decoys(int(saved["decoys"]))
+	if player.hand_flares != null and saved.has("flares"):
+		player.hand_flares.set_carried(int(saved["flares"]))
 
 
 static func _capture_upgrades(upgrades: RunUpgrades) -> Dictionary:

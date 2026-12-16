@@ -374,3 +374,11 @@ answers to the rest; every number is in `data/map_memory.json` and `data/view.js
 - [ ] **Does memory fade.** Should a room fade from the map if you skip it for a few runs?
 - [ ] **Generated floors.** Rooms are named by floor id and room node name. If floors are ever generated, rooms need a
       stable id from the generator seed.
+
+## Hand flares (Dec 16, 2026, Brian's task list)
+
+- [ ] **Crafting.** Design mentions making flares from scrap; there are no workbenches yet. Add crafting when workbenches exist, or keep flares as drops only?
+- [ ] **Numbers.** 1 flare at run start, cap 3, drop weight 1, 8 m light for 6 s, 9 m throw: all first guesses. Tune in play.
+- [ ] **Landing noise.** The landing is a 4 m noise. Keep, louder, or silent?
+- [ ] **Light in flight.** `pickups.json flare.lit_in_flight` is off (lights only after landing). Try it on in play?
+- [ ] **Enemy reaction to light.** Enemies don't seek or flee the flare today (see "should enemies hate or seek light?").

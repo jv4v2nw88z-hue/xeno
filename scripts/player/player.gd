@@ -11,6 +11,7 @@ extends CharacterBody3D
 ## scene. No natural regeneration: health comes from pickups, instantly (heal()) or over time
 ## (start_regen(): a medkit's 30 hp at 2.25 hp/s).
 ## "reload" (R / X) reloads the gun; "decoy" (G / Y) throws a carried decoy (PowerUps);
+## "throw_flare" (F / D-pad down) throws a carried hand flare (HandFlares);
 ## "ability" (Q / LB) uses the character's ability (Abilities: WARDEN-7's Overclock).
 ## "dodge" dashes dodge_speed_mps for dodge_s along the move input (or the aim when standing),
 ## untouchable if dodge_invulnerable, then waits dodge_cooldown_s. A loud character's dodge is a
@@ -109,6 +110,8 @@ var _restart_on_death: bool = false
 @onready var gun: Gun = $Pivot/Weapon
 @onready var power_ups: PowerUps = $PowerUps
 @onready var abilities: Abilities = $Abilities
+## Hand flares every character carries (made in _ready).
+var hand_flares: HandFlares
 @onready var footsteps: Footsteps = $Footsteps
 @onready var hit_feedback: HitFeedback = $HitFeedback
 @onready var music: MusicDirector = $Music
@@ -152,6 +155,10 @@ func _ready() -> void:
 		hit_feedback.watch_heat(heat)
 	_add_scanner_extras()
 	abilities.setup(self)
+	hand_flares = HandFlares.new()
+	hand_flares.name = "HandFlares"
+	add_child(hand_flares)
+	hand_flares.setup(self)
 	footsteps.configure(character_id, Data.num(DATA_FILE, character_id + ".footstep_stride_m"),
 		Data.num(DATA_FILE, character_id + ".footstep_noise_radius_m"))
 	_add_ears()
@@ -200,6 +207,8 @@ func _physics_process(delta: float) -> void:
 		power_ups.throw_decoy()
 	if Input.is_action_just_pressed(&"ability"):
 		abilities.try_use()
+	if InputMap.has_action(HandFlares.ACTION) and Input.is_action_just_pressed(HandFlares.ACTION):
+		hand_flares.throw()
 	if InputMap.has_action(DODGE_ACTION) and Input.is_action_just_pressed(DODGE_ACTION):
 		try_dodge()
 	if Input.is_action_just_pressed(&"toggle_sweep"):

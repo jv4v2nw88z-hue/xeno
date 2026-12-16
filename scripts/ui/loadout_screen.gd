@@ -226,6 +226,7 @@ func _stat_lines(id: String) -> PackedStringArray:
 	else:
 		lines.append(_text("no_battery"))
 	lines.append(_text("decoys") % int(player.get("decoys", 0)))
+	lines.append(_text("flares") % int(player.get("flares", 0)))
 	lines.append(_text("data") % int(stats.get("data", 0)))
 	lines.append(_text("run_heat") % HeatRules.display_name())
 	var upgrades: Dictionary = snapshot.get(RunSave.KEY_UPGRADES, {})
