@@ -113,7 +113,7 @@
   },
   "pause_menu_group": "pause_menu",
   "look": {
-    "_doc": "The settings menu look, after Brian's reference mockup (2026-12-15, 'it doesn't need to be exact'). frame_style: the data/ui.json grunge section of the frame (no drips); padding_px [x, y] inside it. subtitle: the small line under SETTINGS, subtitle_px its size. corner_icons: [left, right] icons beside the title (UiSettingsLook icon names); corner_icon_px their size. tab_icons: the icon on each tab; tab_icon_px its size on screen, icon_gap_px between an icon and its words, icon_texture_px the size it's drawn at (then scaled down), icon_stroke its line width as a fraction of the icon. leader_*: the line after each caption (gap_px either side, px thick, alpha). hatch_*: the slanted stripes beside KEYBOARD and GAMEPAD (stripe_px wide, gap_px apart, height_px tall, alpha). slider: the segmented amber bar (bar_px tall, stripe_px wide stripes, line_px track, a tick every tick_gap_px, tick_px tall, off_alpha of the unfilled track). readout_format: a slider's value. reset_icon: the icon on RESET TAB. chevrons: the >>>> at each end of RESET TAB (count, width_px, gap_px, inset_px from the edge, stroke_px). stripes: the green hazard stripes at each end of BACK (width_px, stripe_px, inset_px). back_text: the BACK button. hints: the key caps under BACK, [keys, words] (A / D gives two caps). hint_gap_px: between hints. flavour: tiny dim lines in the footer corners [left, right], flavour_px their size. boxes: the bordered boxes (fill_key / line_key: data/ui.json colour keys so the palettes recolour them; *_alpha 0..1; line_px; radius_px; padding_px [x, y]): tab / tab_active / tab_focus, bind_kb (keyboard, green) and bind_pad (gamepad, amber) with *_focus, field (toggles and pickers) with field_focus, reset / reset_focus, back / back_focus.",
+    "_doc": "The settings menu look, after Brian's reference mockup (2026-12-15, 'it doesn't need to be exact'). frame_style: the data/ui.json grunge section of the frame (no drips); padding_px [x, y] inside it. subtitle: the small line under SETTINGS, subtitle_px its size. frame_lip_key: the colour key of the frame's inner line. Corner blocks beside the title, each corner_block_px wide (both the same so SETTINGS stays centred), tiny text at corner_text_px: corner_left is a big icon with a caption under it and lines beside it; corner_right is a row of icons with lines under it (filled warning signs). The tiny lines are placeholder flavour after the mockup. tab_icons: the icon on each tab; tab_icon_px its size on screen, icon_gap_px between an icon and its words, icon_texture_px the size it's drawn at (then scaled down), icon_stroke its line width as a fraction of the icon. leader_*: the line after each caption (gap_px either side, px thick, alpha). hatch_*: the slanted stripes beside KEYBOARD and GAMEPAD (stripe_px wide, gap_px apart, height_px tall, alpha). slider: the segmented amber bar (bar_px tall, stripe_px wide stripes, line_px track, a tick every tick_gap_px, tick_px tall, off_alpha of the unfilled track). readout_format: a slider's value. reset_icon: the icon on RESET TAB. chevrons: the >>>> at each end of RESET TAB (count, width_px, gap_px, inset_px from the edge, stroke_px). stripes: the green hazard stripes at each end of BACK (width_px, stripe_px, inset_px). back_text: the BACK button. hints: the key caps under BACK, [keys, words] (A / D gives two caps). hint_gap_px: between hints. flavour: tiny dim lines in the footer corners [left, right], flavour_px their size. boxes: the bordered boxes (fill_key / line_key: data/ui.json colour keys so the palettes recolour them; *_alpha 0..1; line_px; radius_px; padding_px [x, y]): tab / tab_active / tab_focus, bind_kb (keyboard, green) and bind_pad (gamepad, amber) with *_focus, field (toggles and pickers) with field_focus, reset / reset_focus, back / back_focus.",
     "frame_style": "settings",
     "padding_px": [
       42,
@@ -121,11 +121,31 @@
     ],
     "subtitle": "SYSTEM CONFIGURATION // EMERGENCY OVERRIDE // TERMINAL C7-6",
     "subtitle_px": 12,
-    "corner_icons": [
-      "biohazard",
-      "warning"
-    ],
-    "corner_icon_px": 40,
+    "frame_lip_key": "steel",
+    "corner_block_px": 170,
+    "corner_text_px": 8,
+    "corner_left": {
+      "icon": "biohazard",
+      "icon_px": 54,
+      "caption": "BSL-4 C7",
+      "lines": [
+        "CONTAINMENT LVL 4 ACTIVE",
+        "SECTOR C7 // LAB 06",
+        "AIR SCRUB: FAULT 0x3F",
+        "SEAL PRESSURE: LOW"
+      ]
+    },
+    "corner_right": {
+      "icons": [
+        "warning_bio",
+        "warning_filled"
+      ],
+      "icon_px": 40,
+      "lines": [
+        "DECON CYCLE 03/07 ERR",
+        "DO NOT OPEN // QUARANTINE"
+      ]
+    },
     "tab_icons": {
       "AUDIO": "speaker",
       "DISPLAY": "monitor",
@@ -135,7 +155,7 @@
     },
     "tab_icon_px": 20,
     "icon_gap_px": 6,
-    "icon_texture_px": 64,
+    "icon_texture_px": 96,
     "icon_stroke": 0.085,
     "leader_gap_px": 10,
     "leader_px": 1,

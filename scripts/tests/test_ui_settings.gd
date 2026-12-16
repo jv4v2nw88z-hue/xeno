@@ -268,6 +268,28 @@ func _check_look() -> void:
 	check(_border(_panel.binding_buttons[action]["kb"]).is_equal_approx(_line_color("bind_kb")),
 		"a palette change re-colours the bind boxes")
 	_panel.choose_palette(SensorPalette.names()[0])
+	_check_corners()
+
+
+## The header's corner blocks (Brian's second pass on the mockup): a biohazard sign on the left,
+## two filled warning signs on the right, and the warning signs' glyphs cut out of them.
+func _check_corners() -> void:
+	var header: HBoxContainer = UiSettingsLook.header("SETTINGS")
+	add_child(header)
+	var left := header.get_node_or_null(^"CornerLeft") as Control
+	var signs := header.get_node_or_null(^"CornerRight/Signs") as Control
+	check(left != null and left.find_child("IconBiohazard", true, false) != null,
+		"the header's top-left corner shows the biohazard sign")
+	check(signs != null and signs.get_child_count() == Data.texts("settings", "look.corner_right.icons").size(),
+		"the header's top-right corner shows a sign for each look.corner_right icon")
+	check(left != null and is_equal_approx(left.custom_minimum_size.x, signs.get_parent().custom_minimum_size.x),
+		"both corner blocks are the same width, so SETTINGS stays centred")
+	var image: Image = UiSettingsLook.icon(UiSettingsLook.ICON_WARNING_FILLED).get_image()
+	var side: int = image.get_width()
+	var body: float = image.get_pixel(side / 2, int(float(side) * 0.85)).a
+	var glyph: float = image.get_pixel(side / 2, int(float(side) * 0.5)).a
+	check(body > 0.9 and glyph < 0.1, "a filled warning sign is solid with its ! cut out (body %.2f, glyph %.2f)" % [body, glyph])
+	header.queue_free()
 
 
 func _border(button: Button) -> Color:

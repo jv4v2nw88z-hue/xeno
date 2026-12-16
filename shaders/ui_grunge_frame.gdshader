@@ -44,6 +44,22 @@ uniform vec4 slime : source_color = vec4(0.45, 1.0, 0.24, 1.0);
 uniform vec4 slime_dark : source_color = vec4(0.11, 0.42, 0.06, 1.0);
 // Shifts the drip animation in time (tests and screenshots).
 uniform float time_offset = 0.0;
+// Extra weathering (0 leaves a style as it was): rust spreading into the glass from each corner
+// (strength 0..1, reach px), rust flaking along the glass's edge (strength, depth px), a worn bright
+// rim on the frame's outer edge (px), and a bolt in each corner of the glass (radius px, inset px).
+uniform float corner_rust = 0.0;
+uniform float corner_rust_px = 90.0;
+uniform float edge_rust = 0.0;
+uniform float edge_rust_px = 14.0;
+uniform float outer_edge_px = 0.0;
+uniform float inner_bolt_px = 0.0;
+uniform float inner_bolt_inset_px = 14.0;
+// Scales the metal's patterns (below 1: bigger, smoother rust patches; 1: as before).
+uniform float metal_scale = 1.0;
+// Pixel grain over the metal and the rust in the glass (0: none).
+uniform float metal_grain = 0.0;
+// Brightens the rust that eats into the glass (1: the frame's rust colours).
+uniform float glass_rust_light = 1.0;
 
 float hash1(float n) {
 	return fract(sin(n * 127.1 + seed * 13.7 + 0.37) * 43758.5453);
@@ -73,7 +89,8 @@ float fbm(vec2 p) {
 }
 
 // The worn metal of the frame at p: steel, rust patches, scratches, bevel by which edge it is on.
-vec3 metal(vec2 p, float d, float edge_light) {
+vec3 metal(vec2 p_px, float d, float edge_light) {
+	vec2 p = p_px * metal_scale;
 	float n = fbm(p * 0.045);
 	float fine = noise(p * 0.6);
 	float r = smoothstep(1.0 - rust_amount, 1.0 - rust_amount + 0.25, n + fine * 0.15);
@@ -87,6 +104,7 @@ vec3 metal(vec2 p, float d, float edge_light) {
 	// Scratches along the frame.
 	float scratch = step(0.985, noise(vec2(p.x * 0.08, p.y * 2.2)));
 	col += scratch * 0.12;
+	col *= 1.0 + (hash2(floor(p_px)) - 0.5) * metal_grain;
 	return col;
 }
 
@@ -195,6 +213,11 @@ void fragment() {
 			vec2 rel = length(corner_at) < length(rivet_at) ? corner_at : rivet_at;
 			vec3 rivet_col = mix(steel_dark.rgb, steel.rgb * 1.5, smoothstep(r, -r, rel.x + rel.y));
 			col = mix(col, rivet_col, head);
+			// A worn bright rim on the outer edge, rubbed through in places.
+			if (d < outer_edge_px) {
+				float wear = smoothstep(0.35, 0.7, noise(p * 0.12));
+				col = mix(col, steel.rgb * 1.7, (1.0 - wear) * (1.0 - d / max(outer_edge_px, 0.001)) * 0.8);
+			}
 			out_color = vec4(col, 1.0);
 		} else if (d < frame_px + lip_px) {
 			out_color = vec4(lip_color.rgb, lip_alpha);
@@ -215,6 +238,33 @@ void fragment() {
 			float glyph = code_rain(p) * (1.0 - shade);
 			col = mix(col, code.rgb, glyph);
 			a = max(a, glyph);
+			// Rust eating in from the corners and flaking along the edge, with dark pits.
+			vec2 q = vec2(min(p.x, w - p.x), min(p.y, h - p.y)) - vec2(frame_px + lip_px);
+			float ragged = 0.55 + 0.9 * fbm(p * 0.035 + 7.7);
+			float corner_m = corner_rust * (1.0 - smoothstep(0.3, 1.0, length(q) * ragged / max(corner_rust_px, 1.0)));
+			float edge_m = edge_rust * (1.0 - smoothstep(0.2, 1.0, inner * ragged / max(edge_rust_px, 1.0)));
+			float rust_m = clamp(max(corner_m, edge_m), 0.0, 1.0);
+			rust_m *= smoothstep(0.3, 0.5, fbm(p * 0.05 + 1.3) + rust_m * 0.35);
+			if (rust_m > 0.0) {
+				vec3 rusty = mix(rust_dark.rgb, rust.rgb, smoothstep(0.3, 0.8, fbm(p * 0.08 + 5.0)));
+				rusty *= 1.0 - step(0.8, noise(p * 0.35)) * 0.45;
+				rusty *= glass_rust_light * (1.0 + (hash2(floor(p)) - 0.5) * metal_grain);
+				col = mix(col, rusty, rust_m);
+				a = max(a, rust_m * 0.92);
+			}
+			// A bolt in each corner of the glass.
+			if (inner_bolt_px > 0.0) {
+				vec2 b = q - vec2(inner_bolt_inset_px);
+				float r = inner_bolt_px;
+				float bolt = 1.0 - smoothstep(r - 0.8, r, length(b));
+				float rim = 1.0 - smoothstep(r + 1.2, r + 2.4, length(b));
+				vec3 bolt_col = mix(steel_dark.rgb, steel.rgb * 1.6, smoothstep(r, -r, b.x + b.y));
+				// A slot across the head.
+				bolt_col *= 1.0 - step(abs(b.x - b.y), r * 0.22) * step(length(b), r * 0.75) * 0.6;
+				col = mix(col, steel_dark.rgb * 0.6, (rim - bolt) * 0.8);
+				col = mix(col, bolt_col, bolt);
+				a = max(a, rim);
+			}
 			out_color = vec4(col, a);
 		}
 		// Slime on the top edge and drips running down over the glass.

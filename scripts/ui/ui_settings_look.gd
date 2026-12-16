@@ -18,6 +18,10 @@ const ICON_SLIDERS: String = "sliders"
 const ICON_REFRESH: String = "refresh"
 const ICON_WARNING: String = "warning"
 const ICON_BIOHAZARD: String = "biohazard"
+const ICON_WARNING_FILLED: String = "warning_filled"
+const ICON_WARNING_BIO: String = "warning_bio"
+## The shape kind that cuts its own list of shapes out of what came before it.
+const SHAPE_CUT: String = "cut"
 ## Shape constants of the icons (not tuning).
 const GEAR_TEETH: int = 8
 const ARC_STEPS: int = 32
@@ -90,11 +94,7 @@ static func icon(icon_name: String) -> ImageTexture:
 	for y: int in px:
 		for x: int in px:
 			var p := Vector2((float(x) + 0.5) / float(px), (float(y) + 0.5) / float(px))
-			var cover: float = 0.0
-			for shape: Array in shapes:
-				cover = maxf(cover, _cover(shape, p, stroke, float(px)))
-				if cover >= 1.0:
-					break
+			var cover: float = _cover_all(shapes, p, stroke, float(px))
 			if cover > 0.0:
 				image.set_pixel(x, y, Color(1.0, 1.0, 1.0, cover))
 	var texture := ImageTexture.create_from_image(image)
@@ -124,13 +124,12 @@ static func small_label(words: String, size_px: int, color_key: String) -> Label
 	return out
 
 
-## The SETTINGS header: a hazard icon each side of the title and the subtitle under it.
+## The SETTINGS header: the corner blocks (look.corner_left, look.corner_right) each side of the
+## title, and the subtitle under it.
 static func header(title: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "Header"
-	var corners: PackedStringArray = Data.texts(DATA_FILE, LOOK + "corner_icons")
-	var side: float = num("corner_icon_px")
-	row.add_child(icon_rect(corners[0], side, "accent"))
+	row.add_child(_corner_left())
 	var middle := VBoxContainer.new()
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	middle.add_theme_constant_override(&"separation", 0)
@@ -143,8 +142,64 @@ static func header(title: String) -> HBoxContainer:
 	sub.name = "Subtitle"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	middle.add_child(sub)
-	row.add_child(icon_rect(corners[1], side, "accent"))
+	row.add_child(_corner_right())
 	return row
+
+
+## The top-left block: a big biohazard sign with a caption under it and tiny lines beside it.
+static func _corner_left() -> HBoxContainer:
+	var block := HBoxContainer.new()
+	block.name = "CornerLeft"
+	block.custom_minimum_size.x = num("corner_block_px")
+	var key: String = LOOK + "corner_left."
+	var sign := VBoxContainer.new()
+	sign.add_theme_constant_override(&"separation", 0)
+	sign.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sign.add_child(icon_rect(Data.text(DATA_FILE, key + "icon"), Data.num(DATA_FILE, key + "icon_px"), "accent"))
+	var caption: Label = small_label(Data.text(DATA_FILE, key + "caption"), _corner_text_px(), "text_dim")
+	caption.name = "Caption"
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sign.add_child(caption)
+	block.add_child(sign)
+	block.add_child(_tiny_lines(Data.texts(DATA_FILE, key + "lines"), HORIZONTAL_ALIGNMENT_LEFT))
+	return block
+
+
+## The top-right block: a row of filled warning signs with tiny lines under it.
+static func _corner_right() -> VBoxContainer:
+	var block := VBoxContainer.new()
+	block.name = "CornerRight"
+	block.custom_minimum_size.x = num("corner_block_px")
+	block.alignment = BoxContainer.ALIGNMENT_CENTER
+	block.add_theme_constant_override(&"separation", 2)
+	var key: String = LOOK + "corner_right."
+	var signs := HBoxContainer.new()
+	signs.name = "Signs"
+	signs.alignment = BoxContainer.ALIGNMENT_END
+	var side: float = Data.num(DATA_FILE, key + "icon_px")
+	for icon_name: String in Data.texts(DATA_FILE, key + "icons"):
+		signs.add_child(icon_rect(icon_name, side, "accent"))
+	block.add_child(signs)
+	block.add_child(_tiny_lines(Data.texts(DATA_FILE, key + "lines"), HORIZONTAL_ALIGNMENT_RIGHT))
+	return block
+
+
+static func _corner_text_px() -> int:
+	return Data.integer(DATA_FILE, LOOK + "corner_text_px")
+
+
+## A column of tiny dim lines (the mockup's terminal print in the corners).
+static func _tiny_lines(lines: PackedStringArray, align: HorizontalAlignment) -> VBoxContainer:
+	var out := VBoxContainer.new()
+	out.name = "Lines"
+	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	out.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	out.add_theme_constant_override(&"separation", 0)
+	for line: String in lines:
+		var label: Label = small_label(line, _corner_text_px(), "text_dim")
+		label.horizontal_alignment = align
+		out.add_child(label)
+	return out
 
 
 ## The green hazard-striped BACK button.
@@ -191,8 +246,55 @@ static func footer() -> VBoxContainer:
 static func frame() -> PanelContainer:
 	UiTheme.ensure()
 	var out := Frame.new()
-	UiTheme.add_frame(out, text("frame_style"))
+	UiTheme.add_frame(out, text("frame_style"), text("frame_lip_key"))
 	return out
+
+
+## Coverage of a list of shapes: the most of any shape, with each "cut" entry's own list taken out
+## of everything before it.
+static func _cover_all(shapes: Array, p: Vector2, half: float, px: float) -> float:
+	var cover: float = 0.0
+	for shape: Array in shapes:
+		if str(shape[0]) == SHAPE_CUT:
+			cover *= 1.0 - _cover_all(shape[1], p, half, px)
+		else:
+			cover = maxf(cover, _cover(shape, p, half, px))
+	return cover
+
+
+## `shapes` scaled by `scale` about the origin, then moved by `offset` (line widths scale too).
+static func _moved(shapes: Array, scale: float, offset: Vector2) -> Array:
+	var out: Array = []
+	for shape: Array in shapes:
+		var kind: String = shape[0]
+		match kind:
+			"line":
+				var pts: Array = []
+				for point: Vector2 in shape[1]:
+					pts.append(point * scale + offset)
+				out.append(["line", pts, float(shape[2]) * scale])
+			"arc":
+				out.append(["arc", (shape[1] as Vector2) * scale + offset, float(shape[2]) * scale,
+					shape[3], shape[4], float(shape[5]) * scale])
+			"poly":
+				var pts: Array = []
+				for point: Vector2 in shape[1]:
+					pts.append(point * scale + offset)
+				out.append(["poly", pts])
+			"dot":
+				out.append(["dot", (shape[1] as Vector2) * scale + offset, float(shape[2]) * scale])
+			SHAPE_CUT:
+				out.append([SHAPE_CUT, _moved(shape[1], scale, offset)])
+	return out
+
+
+## A filled warning triangle with a thin line cut just inside its edge and `glyph` cut out of it.
+static func _filled_sign(glyph: Array) -> Array:
+	var tri: Array = [Vector2(0.5, 0.07), Vector2(0.95, 0.88), Vector2(0.05, 0.88)]
+	var inset: Array = [Vector2(0.5, 0.21), Vector2(0.84, 0.82), Vector2(0.16, 0.82), Vector2(0.5, 0.21)]
+	var closed: Array = tri.duplicate()
+	closed.append(tri[0])
+	return [["poly", tri], ["line", closed, 1.1], [SHAPE_CUT, [["line", inset, 0.35]]], [SHAPE_CUT, glyph]]
 
 
 ## Coverage (0..1) of `shape` at unit point `p`. Shapes: ["line", [points], width_scale],
@@ -281,14 +383,24 @@ static func _shapes(icon_name: String) -> Array:
 				["line", [Vector2(0.5, 0.36), Vector2(0.5, 0.62)], 1.4],
 				["dot", Vector2(0.5, 0.75), 0.055]]
 		ICON_BIOHAZARD:
-			var bio: Array = [["arc", Vector2(0.5, 0.54), 0.1, 0.0, 360.0, 1.0],
-				["arc", Vector2(0.5, 0.54), 0.3, 0.0, 360.0, 0.6]]
+			# Three crescents (a disc with a bigger hole pushed outward, open at the tip), a hole in
+			# the middle and a thin ring over them.
+			var centre := Vector2(0.5, 0.55)
+			var bio: Array = []
+			var holes: Array = [["dot", centre, 0.075]]
 			for i: int in BIO_LOBES:
 				var a: float = -PI * 0.5 + TAU * float(i) / float(BIO_LOBES)
-				var c: Vector2 = Vector2(0.5, 0.54) + Vector2(cos(a), sin(a)) * 0.2
-				var facing: float = rad_to_deg(a)
-				bio.append(["arc", c, 0.19, facing - 130.0, facing + 130.0, 1.2])
+				var d := Vector2(cos(a), sin(a))
+				bio.append(["dot", centre + d * 0.2, 0.235])
+				holes.append(["dot", centre + d * 0.29, 0.17])
+			bio.append([SHAPE_CUT, holes])
+			bio.append(["arc", centre, 0.2, 0.0, 360.0, 0.55])
 			return bio
+		ICON_WARNING_FILLED:
+			return _filled_sign([["line", [Vector2(0.5, 0.38), Vector2(0.5, 0.6)], 1.6],
+				["dot", Vector2(0.5, 0.71), 0.055]])
+		ICON_WARNING_BIO:
+			return _filled_sign(_moved(_shapes(ICON_BIOHAZARD), 0.46, Vector2(0.27, 0.35)))
 	push_warning("UiSettingsLook: no icon named %s" % icon_name)
 	return []
 
