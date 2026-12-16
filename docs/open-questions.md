@@ -353,3 +353,7 @@ date and reason.
 - [ ] **Aim assist.** If yes (see the gamepad aim assist question), add a strength slider on the GAME tab.
 - [ ] **Brightness range.** 50% to 150% is a first guess (`data/settings.json ranges.brightness`). Check on a real screen.
 
+## Enemy bodies (Dec 16, 2026)
+
+- [ ] **Body colour.** Dead bodies repaint in the same red as live enemies when a later pulse reaches them. Keep red, or give the dead their own colour (grey, dim red) so they don't read as threats?
+- [ ] **Bodies and the passive sweep.** Only pulses repaint bodies now; should the short-range passive sweep show them too?
