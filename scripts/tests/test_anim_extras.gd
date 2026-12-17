@@ -18,6 +18,8 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const DRIFTER_SCENE: String = "res://scenes/enemies/drifter.tscn"
 const BOSS_SCENE: String = "res://scenes/enemies/boss_act1.tscn"
 const ID: String = "warden_7"
+const MODELS: String = "models"
+const LOCOMOTION: String = "locomotion"
 const SETTLE_FRAMES: int = 6
 const STEP_S: float = 1.0 / 60.0
 const STEP_FRAMES: int = 60
@@ -215,7 +217,18 @@ func _wait_rig(rig: CharacterRig, seconds: float) -> void:
 	rig.set_process(true)
 
 
+## These are the extras of the model's own AnimationPlayer: WARDEN-7's Mixamo tree (a locomotion
+## section, test_model_skinned and test_foot_slide) is set aside while they run.
 func _check_character() -> void:
+	var skinned: Dictionary = Data.section(MODELS, "characters.%s.skinned" % ID)
+	var locomotion: Variant = skinned.get(LOCOMOTION)
+	skinned.erase(LOCOMOTION)
+	await _check_character_clips()
+	if locomotion != null:
+		skinned[LOCOMOTION] = locomotion
+
+
+func _check_character_clips() -> void:
 	_player = PLAYER_SCENE.instantiate() as Player
 	_player.character_id = ID
 	_player.name = "Player"

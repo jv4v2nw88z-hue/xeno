@@ -31,6 +31,9 @@ Existing (in the code before the vertical slice):
 | `power_up_started` | `kind: String, seconds: float` | `PowerUps` |
 | `power_up_ended` | `kind: String` | `PowerUps` |
 | `emp_fired` | `origin: Vector3, radius: float, killed: int` | `PowerUps` |
+| `emote_wheel_toggled` | `open: bool` | `EmoteWheel` (on the player; `EmoteWheel.is_open()` also tells) |
+| `emote_started` | `id: String` (a `data/emotes.json` slot id) | `EmotePlayer` |
+| `emote_ended` | `id: String` | `EmotePlayer` (finished, cancelled or replaced) |
 | `decoy_landed` | `position: Vector3` | `Decoy` |
 | `flare_thrown` | `from: Vector3, to: Vector3` | `HandFlares` |
 | `flare_landed` | `position: Vector3` | `HandFlare` |

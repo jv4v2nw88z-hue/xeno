@@ -94,9 +94,9 @@
       "hazard": "#f0b20a"
     },
     "warden": {
-      "_doc": "The hero. character: a data/characters.json id. stand_clip: the Meshy clip he plays while standing, when his model has it (Title_Idle, docs/meshy-prompts/warden-7.md); until then his idle. yaw_deg 0 faces the camera.",
+      "_doc": "The hero. character: a data/characters.json id. stand_clip: the clip he plays while standing (library/clip): the Mixamo rifle stance (mixamo/stance, docs/mixamo-motion.md), which the hub's look preview plays too; a clip of his own model's (Title_Idle) still works when he has no Mixamo library. yaw_deg 0 faces the camera.",
       "character": "warden_7",
-      "stand_clip": "Title_Idle",
+      "stand_clip": "mixamo/stance",
       "position": [-0.7, 0.0, -0.3],
       "yaw_deg": -8.0
     },
