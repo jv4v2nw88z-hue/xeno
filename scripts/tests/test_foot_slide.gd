@@ -4,6 +4,8 @@ extends XenoTestScene
 ## the world is measured (a foot counts as planted within CONTACT_M of its lowest). The test fails
 ## when any direction slides more than its baseline (measured Dec 17, 2026, plus a margin), when a
 ## foot sinks into or floats over the floor, or when the gait is not the one asked for.
+## Also checks that his walk and sprint speeds (data/characters.json) sit within RATE_TOLERANCE of
+## the clips' own average foot speed (walk_mps, run_mps), so the clips play at about full rate.
 ## Visual run: the rig walks the 8 directions in turn (no keys).
 
 const MODELS: String = "models"
@@ -16,10 +18,14 @@ const WARM_FRAMES: int = 45
 const MEASURE_FRAMES: int = 120
 const TOES: PackedStringArray = ["mixamorig_LeftToeBase", "mixamorig_RightToeBase"]
 const CONTACT_M: float = 0.03
-## Baselines (m/s of planted-foot slide, the worst direction): measured Dec 17, 2026 (walk 0.425 bl,
-## sprint 0.437 fl) plus about 0.08 m/s.
-const WALK_SLIDE_MAX_MPS: float = 0.50
-const SPRINT_SLIDE_MAX_MPS: float = 0.52
+## Baselines (m/s of planted-foot slide, the worst direction): measured Dec 17, 2026 with the
+## clips at full rate (walk 2.0 m/s, sprint 5.5 m/s, clip speeds calibrated in game) plus a margin.
+## The sprint's worst is the run_fl clip's own slide (about 0.75 m/s at any speed set for it).
+const WALK_SLIDE_MAX_MPS: float = 0.45
+const SPRINT_SLIDE_MAX_MPS: float = 0.95
+## Walk and sprint stay within this fraction of the clips' average speed (Dec 17, 2026).
+const RATE_TOLERANCE: float = 0.1
+const LOCOMOTION: String = "characters.warden_7.skinned.locomotion"
 ## The lowest toe stays this close to the floor.
 const FLOOR_TOLERANCE_M: float = 0.08
 const DIRECTIONS: Dictionary = {
@@ -45,8 +51,25 @@ func run_checks() -> void:
 	await get_tree().process_frame
 	var walk: float = Data.num(CHARACTERS, ID + ".move_speed_mps")
 	var sprint: float = walk * Data.num(CHARACTERS, ID + ".sprint_speed_mult")
+	var walk_clip: float = _mean_mps("walk_mps")
+	var run_clip: float = _mean_mps("run_mps")
+	check(absf(walk / walk_clip - 1.0) <= RATE_TOLERANCE,
+		"walk %.2f m/s matches the walk clips (%.2f m/s, rate %.2f)" % [walk, walk_clip, walk / walk_clip])
+	check(absf(sprint / run_clip - 1.0) <= RATE_TOLERANCE,
+		"sprint %.2f m/s matches the run clips (%.2f m/s, rate %.2f)" % [sprint, run_clip, sprint / run_clip])
+	check(walk < Data.num(MODELS, LOCOMOTION + ".run_above_mps") and sprint >= Data.num(MODELS, LOCOMOTION + ".run_above_mps"),
+		"the walk plays the walk clips and the sprint the run clips")
 	_measure("walk", walk, CharacterRig.ANIM_WALK, WALK_SLIDE_MAX_MPS)
 	_measure("sprint", sprint, CharacterRig.ANIM_RUN, SPRINT_SLIDE_MAX_MPS)
+
+
+## The clips' average speed over the 8 directions (walk_mps or run_mps).
+func _mean_mps(key: String) -> float:
+	var speeds: Dictionary = Data.section(MODELS, LOCOMOTION + "." + key)
+	var total: float = 0.0
+	for dir: String in speeds:
+		total += float(speeds[dir])
+	return total / maxf(float(speeds.size()), 1.0)
 
 
 ## Drives the rig at `speed` in each direction and checks the planted feet.

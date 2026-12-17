@@ -19,7 +19,9 @@ WARDEN-7 moves with free Mixamo clips that Brian downloaded (Dec 17, 2026), bake
   exists, then advances itself each frame:
   - idle, or the rifle stance on a stand (title screen, hub look preview);
   - walk and run: an 8-way BlendSpace2D each, synced, played at ground speed over the clip's
-    measured speed (`walk_mps`, `run_mps`) so the planted foot stays put;
+    measured speed (`walk_mps`, `run_mps`) so the planted foot stays put. Those speeds were
+    calibrated in game (the speed where `test_foot_slide` sees the least slide), and WARDEN-7 walks at
+    2.0 m/s and sprints at 5.5 m/s (`data/characters.json`), so the clips play at about full rate;
   - one-shots: start, stop, turn in place, dodge (C), and a hit on the upper body only;
   - an act layer for the death clip, which holds its last frame.
 - `LowerBody` (`scripts/models/lower_body.gd`) runs before `SkinnedPose`: it holds the legs while the
@@ -30,7 +32,8 @@ WARDEN-7 moves with free Mixamo clips that Brian downloaded (Dec 17, 2026), bake
 ## Tests
 
 - `test_foot_slide`: walk and sprint in 8 directions; fails when the planted feet slide more than the
-  Dec 17 baseline plus a margin, or a foot leaves the floor.
+  Dec 17 baseline plus a margin, a foot leaves the floor, or the walk or sprint speed drifts more than
+  10% from the clips' average speed.
 - `test_model_skinned`: the tree, its clips and no rifle clipping in idle, walk, run and the stance.
 - `test_anim_extras` checks the model's own AnimationPlayer path with the locomotion section set aside.
 

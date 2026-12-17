@@ -1360,3 +1360,11 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **How:** clip speed is matched with the playback rate, not by warping the stride (warping made the feet slide more). The sprint (2.3 to 2.8 m/s) plays the run clips at about half speed; the sprint clips were further from that speed. SkinnedPose's torso twist is 32 degrees for the rifle pack clips and 46 for the stance (the pack's clips already turn the torso), and the head lifts 20 degrees while running, so nothing of him enters the rifle. Each transition is asked for its first input at setup (an AnimationNodeTransition plays nothing until it is).
 - **Alternatives:** the sprint clips at 1.5x speed; stride warping; root motion driving the player (the game's movement stays code-driven); keeping the Meshy clips.
 - **Licence:** Mixamo is royalty-free for use in a game but is not MIT, CC0 or CC-BY, so this is an exception to CLAUDE.md rule 7, logged in `docs/asset-licences.md` and `docs/open-questions.md`. Only baked motion is committed, never the FBX files.
+
+## 2026-12-17: WARDEN-7's speeds come from his Mixamo clips
+
+- **Decision:** WARDEN-7 walks at 2.0 m/s (was 1.7) and sprints at 5.5 m/s (`sprint_speed_mult` 2.75, was 2.3 m/s at 1.35), so the walk clips play at about 0.91 rate and the run clips at 1.0. Each direction's clip speed (`walk_mps`, `run_mps` in `data/models.json`) was calibrated in game to where `test_foot_slide`'s planted feet slide least: the bake's own numbers were low for walk fr and bl (1.8 to 2.3) and run fl (4.8 to 5.4). `run_above_mps` moved from 2.2 to 3.2 so a +25% walk upgrade still plays the walk clips. `test_foot_slide` now also fails when the walk or sprint drifts more than 10% from the clips.
+- **Why:** Brian: "Find a way to fix the code so it can line up with the animations. Don't worry about overwritten previous prompts work. We can scale the map as needed later on if the speed is too much." This overrides the Dec 17 halving for WARDEN-7 only.
+- **Alternatives:** per-direction speeds from the clips (the backward run would be faster than the forward one); slower jog clips; walk at the clips' 2.2 (Ines, at 2.05, would then be slower than him, against her tuning).
+- **Open:** enemy and map scale against the 5.5 m/s sprint, Ines's speeds, the `run_fl` slide, aim slow (`docs/open-questions.md`).
+

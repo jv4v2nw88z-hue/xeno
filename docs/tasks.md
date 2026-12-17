@@ -563,6 +563,7 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] `LocomotionTree`: 8-way walk and run blends at the clips' measured speeds, starts, stops, turn in place, lean, head lift, dodge, upper-body hits, deaths (`docs/mixamo-motion.md`)
 - [x] Rifle stance on the title and the hub look preview (`data/title.json stage.warden.stand_clip`)
 - [x] `test_foot_slide` (walk and sprint, 8 directions); `test_model_skinned` checks the tree and no rifle clipping
+- [x] Match WARDEN-7's walk (2.0 m/s) and sprint (5.5 m/s) to the clips' own speeds, calibrated in game; `test_foot_slide` checks they stay within 10%
 - [ ] Look at it in game: walk and sprint in 8 directions, starts and stops, turning on the spot, dodge, hits, deaths, title and hub stance
-- [ ] Answer the Mixamo questions in `open-questions.md` (sprint at half speed, walking death, death length, left forearm)
+- [ ] Answer the Mixamo questions in `open-questions.md` (sprint vs enemies, Ines's speeds, run_fl slide, aim slow, walking death, death length, left forearm)
 - [ ] Bake Mixamo clips for Ines, Okafor and Subject 9 when their rigs match
