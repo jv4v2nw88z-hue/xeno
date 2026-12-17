@@ -150,6 +150,27 @@ echoes". How it is built:
 - All synthesized (`tools/gen_horror_sfx.py`). Free sound libraries were not reachable from the
   build machine; a CC0 or CC-BY sound can replace any file by keeping its name.
 
+## Kill and gun sounds (2026-12-17, Brian: "more like a horror game", 3 per enemy)
+
+- **Kills:** every enemy type dies with one of three cries of its own
+  (`assets/audio/sfx/death/<type>_1..3.wav`, listed in `data/audio.json death_cries`), picked at
+  random and never the same twice running (`SoundSet`, shared by every enemy of a type). Each is a
+  wet, choking death: a voiced shriek or gurgle shaped by vowel resonances, a growl, flesh and bone
+  layers, and a body landing. The Drifter chokes and gurgles; the Sponge is a bloated wet rupture;
+  the Stalker shrieks and clicks; the Mimic's human voice breaks into something else; the Listener
+  rattles and screeches; a Swarm member pops like a sac. The four bosses get long, layered deaths
+  (THE FOREMAN groans through metal, THE HOST is a choir of voices dying out, THE ARRAY is
+  electrical and mechanical failure, THE DEEP a sub-bass roar sinking away).
+- **Guns:** each character's gun fires one of three shots of its own
+  (`assets/audio/sfx/weapons/<weapon>_1..3.wav`, `data/weapons.json sounds`) at its own level
+  (`sound_volume_db`): WARDEN-7's assault rifle a sharp, tight crack; Ines's nail gun a pneumatic
+  thunk and hiss; Okafor's pump shotgun a heavy boom with the pump rack; Subject 9's bolt pistol a
+  hard, punchy snap.
+- Short tails only: the room reverb comes from the buses. Made by `tools/gen_combat_sfx.py`, which
+  checks that the three of a set differ, that no two types sound alike, and that loudness and
+  peaks stay even (`--preview DIR` writes listening reels). Any file can be swapped for a CC0 or
+  CC-BY sound by keeping its name.
+
 ## Readability
 
 Enemies are marked by shape and pulse rhythm as well as colour, so the view works for colour-blind

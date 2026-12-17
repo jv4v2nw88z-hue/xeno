@@ -1315,3 +1315,10 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **How:** a hardware cursor (`Input.set_custom_mouse_cursor`) so it never lags the mouse; the art is the reference simplified for 64 px (bold rust and steel chips, a black ink edge so it reads on black and on bright points, see-through middle; the fine dashed ring only from 96 px up).
 - **Cost:** the floor no longer shows motion when nothing is scanned; the gamepad reticle sits at a fixed 5 m, not on the target.
 - **Alternatives:** a software cursor drawn by the HUD for both mouse and pad (one frame of lag); the crosshair in the menus too; keep a faint grid; put the pad reticle on the nearest enemy in line (aim assist).
+
+
+## 2026-12-17: Three horror kill sounds per enemy, three shots per gun
+
+- **Decision:** every enemy type (the 6 enemies and 4 bosses) gets three death cries of its own and each character's gun three shots of its own, synthesized by `tools/gen_combat_sfx.py`. A `SoundSet` (an `AudioStreamRandomizer` in no-repeat mode, one per type or weapon, shared) picks one per kill or shot. The death cries play at pitch 1.0 (a boss's `base_pitch` only re-pitched borrowed placeholders). Each gun has its own `sound_volume_db`; the Swarm's death cry drops from -4 to -8 dB, since its new sound is louder and Swarms die in groups. The pump shotgun's rack is part of each shot sound. The old single cries and `gunshot.wav` stay as fallbacks for anything without a set.
+- **Why:** Brian: "update the sounds for the killing of enimies. Have them sound more like a horror game and each enimy type should have a set of 3 unique sounds. Update the gun sounds to better match the weopens each charcter uses." He prefers free public assets; opengameart.org and freesound.org were blocked from the build machine, so the sounds are our own synthesis (CC0) and any of them can be swapped for a CC0 or CC-BY file of the same name.
+- **Alternatives:** public CC0 packs (blocked here); one sound per type with random pitch only; a separate pump sound timed to the fire rate.

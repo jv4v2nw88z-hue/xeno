@@ -1,5 +1,5 @@
 {
-  "_doc": "Weapon tuning (docs/04-characters.md starting weapons, docs/06-progression.md). Keys listed in _placeholder are prototype guesses, not design. Ammo: a magazine and a carried reserve, per weapon; ammo boxes (data/pickups.json) refill the reserve. Dec 15, 2026 (Brian): the starting rounds (magazine plus reserve_start) and reserve_max were doubled. Optional pellets (rays per shot, default 1), spread_deg (the fan they cover) and spread_jitter_deg (random wobble per pellet): the pump shotgun. Each pellet does the full damage.",
+  "_doc": "Weapon tuning (docs/04-characters.md starting weapons, docs/06-progression.md). Keys listed in _placeholder are prototype guesses, not design. Ammo: a magazine and a carried reserve, per weapon; ammo boxes (data/pickups.json) refill the reserve. Dec 15, 2026 (Brian): the starting rounds (magazine plus reserve_start) and reserve_max were doubled. Optional pellets (rays per shot, default 1), spread_deg (the fan they cover) and spread_jitter_deg (random wobble per pellet): the pump shotgun. Each pellet does the full damage. sounds: the weapon's shot sounds (assets/audio/sfx/<name>.wav, tools/gen_combat_sfx.py), one at random, never the same twice in a row; sound_volume_db, their loudness (Dec 17, 2026).",
   "low_ammo": {
     "_doc": "The low-ammo warning (Gun.is_low_on_ammo, PlayerHud ammo plate): with this many magazines or fewer left in all (magazine plus reserve), the HUD says LOW AMMO in red and blinks, and a low click plays once (data/audio.json low_ammo_*). Brian, Dec 15, 2026: yes to a scary low-ammo warning. Placeholder.",
     "_placeholder": ["magazines"],
@@ -20,7 +20,9 @@
     "magazine_size": 30,
     "reserve_start": 150,
     "reserve_max": 360,
-    "reload_s": 1.8
+    "reload_s": 1.8,
+    "sounds": ["weapons/assault_rifle_1", "weapons/assault_rifle_2", "weapons/assault_rifle_3"],
+    "sound_volume_db": -8.0
   },
   "nail_gun": {
     "display_name": "NAIL GUN",
@@ -38,7 +40,8 @@
     "reserve_start": 112,
     "reserve_max": 256,
     "reload_s": 2.2,
-    "sound": "nail_gun"
+    "sounds": ["weapons/nail_gun_1", "weapons/nail_gun_2", "weapons/nail_gun_3"],
+    "sound_volume_db": -14.0
   },
   "pump_shotgun": {
     "display_name": "PUMP SHOTGUN",
@@ -58,7 +61,9 @@
     "magazine_size": 6,
     "reserve_start": 42,
     "reserve_max": 96,
-    "reload_s": 2.6
+    "reload_s": 2.6,
+    "sounds": ["weapons/pump_shotgun_1", "weapons/pump_shotgun_2", "weapons/pump_shotgun_3"],
+    "sound_volume_db": -10.0
   },
   "bolt_pistol": {
     "display_name": "BOLT PISTOL",
@@ -75,6 +80,8 @@
     "magazine_size": 8,
     "reserve_start": 56,
     "reserve_max": 128,
-    "reload_s": 1.6
+    "reload_s": 1.6,
+    "sounds": ["weapons/bolt_pistol_1", "weapons/bolt_pistol_2", "weapons/bolt_pistol_3"],
+    "sound_volume_db": -7.0
   }
 }

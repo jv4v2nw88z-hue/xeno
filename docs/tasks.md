@@ -540,3 +540,9 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [ ] Playtest the new pace: walk and sprint speeds, aim-slow, Stalker vs walk (`data/characters.json`)
 - [x] Crosshair cursor after Brian's reference; aim line and green floor grid removed (`test_ui_crosshair`)
 - [ ] Playtest the crosshair size (64 px) and the gamepad reticle distance (`data/ui.json crosshair`)
+
+## Kill and gun sounds (2026-12-17)
+
+- [x] Three horror death cries per enemy type, three shots per character's gun, never the same twice running (`test_audio_combat_sfx`)
+- [ ] Listen in a real run: kill and gun volumes against the music and footsteps (`data/weapons.json sound_volume_db`, `data/enemies.json death_volume_db`)
+- [ ] Swap in CC0 recordings where they sound better (same file names), if a free library is reachable

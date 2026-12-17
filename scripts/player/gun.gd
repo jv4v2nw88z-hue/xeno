@@ -41,6 +41,7 @@ const RELOAD_SOUND: AudioStream = preload("res://assets/audio/sfx/reload.wav")
 const DRY_FIRE_SOUND: AudioStream = preload("res://assets/audio/sfx/dry_fire.wav")
 const SFX_BUS: StringName = &"SFX"
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
+const SHOT_SET_PREFIX: String = "shot:"
 
 ## Key into data/weapons.json.
 @export var weapon_id: String = "assault_rifle"
@@ -90,6 +91,7 @@ var _tracer: MeshInstance3D
 var _query: PhysicsRayQueryParameters3D
 var _point_cloud: PointCloud
 var _shot_audio: AudioStreamPlayer
+var _shot_volume_db: float
 var _reload_audio: AudioStreamPlayer
 var _dry_audio: AudioStreamPlayer
 var _shot_stream: AudioStream = SHOT_SOUND
@@ -110,7 +112,7 @@ func _ready() -> void:
 	_shot_audio = AudioStreamPlayer.new()
 	_shot_audio.name = "ShotSound"
 	_shot_audio.stream = _shot_stream
-	_shot_audio.volume_db = Data.num(AUDIO_FILE, "gunshot_volume_db")
+	_shot_audio.volume_db = _shot_volume_db
 	_shot_audio.max_polyphony = Data.integer(AUDIO_FILE, "gunshot_voices")
 	_shot_audio.bus = SFX_BUS
 	add_child(_shot_audio)
@@ -138,12 +140,20 @@ func load_weapon(id: String) -> void:
 	pellets = Data.integer(DATA_FILE, key + "pellets") if Data.has_value(DATA_FILE, key + "pellets") else 1
 	spread_deg = Data.num(DATA_FILE, key + "spread_deg") if Data.has_value(DATA_FILE, key + "spread_deg") else 0.0
 	spread_jitter_deg = Data.num(DATA_FILE, key + "spread_jitter_deg") if Data.has_value(DATA_FILE, key + "spread_jitter_deg") else 0.0
-	# A weapon may name its own shot sound (assets/audio/sfx/<sound>.wav); else the rifle's.
+	# A weapon names its own shots: "sounds" (a SoundSet, one at random, never the same twice in a
+	# row) or one "sound" (assets/audio/sfx/<sound>.wav); else the placeholder rifle shot.
+	# "sound_volume_db" sets its loudness; else data/audio.json gunshot_volume_db.
 	_shot_stream = SHOT_SOUND
-	if Data.has_value(DATA_FILE, key + "sound"):
+	if Data.has_value(DATA_FILE, key + "sounds"):
+		_shot_stream = SoundSet.get_set(SHOT_SET_PREFIX + id, Data.texts(DATA_FILE, key + "sounds"),
+			Data.num(AUDIO_FILE, "gunshot_random_pitch"))
+	elif Data.has_value(DATA_FILE, key + "sound"):
 		_shot_stream = load(SOUND_PATH % Data.text(DATA_FILE, key + "sound")) as AudioStream
+	_shot_volume_db = Data.num(DATA_FILE, key + "sound_volume_db") if Data.has_value(DATA_FILE, key + "sound_volume_db") \
+		else Data.num(AUDIO_FILE, "gunshot_volume_db")
 	if _shot_audio != null:
 		_shot_audio.stream = _shot_stream
+		_shot_audio.volume_db = _shot_volume_db
 	damage *= damage_mult
 	reload_time *= reload_mult
 	fire_interval *= fire_interval_mult
