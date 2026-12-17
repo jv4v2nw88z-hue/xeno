@@ -4,7 +4,8 @@
 # scenes/enemies/boss_act1.tscn) asleep at its north end. Beyond the arena's north-east door a
 # corridor leads to a locked exit and the stairs down to Act 2. Killing the boss clears the act
 # (BossFloor: objective kill_boss) and opens the locked exit; the player walks down the stairs as on
-# any floor. No safe room.
+# any floor. No safe room. The boss sleeps until the player is inside the arena, which then locks
+# (BossArena) until the boss dies.
 # Run tools/gen_kit.py and tools/gen_rooms.py first.
 # Usage (from the project root): python -B tools/gen_pump_halls_boss.py
 import math
@@ -21,6 +22,7 @@ FLOOR_ID = "pump_halls_boss"
 ROOT = "PumpHallsBoss"
 LEVEL_SCRIPT = "res://scripts/levels/boss_floor.gd"
 BOSS_SCENE = "res://scenes/enemies/boss_act1.tscn"
+ARENA_SCRIPT = "res://scripts/levels/boss_arena.gd"
 ROOMS_PATH = NAV_REGION + "/Rooms"
 
 # (node name, room kind, centre (x, z) in m, yaw in degrees). Screen up is -Z.
@@ -133,6 +135,14 @@ def main():
     room, node_name, local = BOSS
     s.node(node_name, parent="Enemies", instance=s.ext("PackedScene", BOSS_SCENE),
            props=[("transform", xform(room_point(centers, room, local)))])
+
+    # The arena locks: the boss sleeps until the player is inside its room, then the doorways shut
+    # until it dies (BossArena; Brian, 2026-12-17). Under Objectives, outside the navigation region.
+    s.node("BossArena", "Node3D", "Objectives", [
+        ("script", s.ext("Script", ARENA_SCRIPT)),
+        ("room", 'NodePath("../../%s/%s")' % (ROOMS_PATH, room)),
+        ("boss", 'NodePath("../../Enemies/%s")' % node_name),
+    ])
 
     # The act's props (tools/gen_dressing.py); the arena stays bare for the fight.
     add_dressing(s, FLOOR_ID, LAYOUT, centers, {PLAYER_SPAWN[0]: [PLAYER_SPAWN[1]]}, (BOSS[0],))

@@ -393,3 +393,6 @@ answers to the rest; every number is in `data/map_memory.json` and `data/view.js
 
 Since walk and sprint were halved, the Stalker (4.2 m/s), Swarm (3.6) and Mimic (2.8) outrun every character's sprint (2.3 to 2.8), and so do most bosses. Slow them to match, part way, or keep them faster? **Answered Dec 17:** Brian halved the Stalker, Mimic and the act 1, 2 and 4 bosses and slowed the Swarm by a third (see docs/decisions.md).
 
+## Arena lock on the other bosses (Dec 17, 2026)
+
+The foreman (Act 1) now sleeps until you enter his room, which then locks until he dies. Should the Act 2 to 4 boss floors do the same? `BossArena` works on any room and boss; only Act 1 has one so far.

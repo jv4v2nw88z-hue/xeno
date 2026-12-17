@@ -551,3 +551,8 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Three horror death cries per enemy type, three shots per character's gun, never the same twice running (`test_audio_combat_sfx`)
 - [ ] Listen in a real run: kill and gun volumes against the music and footsteps (`data/weapons.json sound_volume_db`, `data/enemies.json death_volume_db`)
 - [ ] Swap in CC0 recordings where they sound better (same file names), if a free library is reachable
+
+## Foreman arena lock (2026-12-17)
+
+- [x] The foreman sleeps until you enter his room; the room locks until he dies (`BossArena`, `test_boss_arena`)
+- [ ] Playtest the arena lock: seal margin (2 m), wake delay (0.9 s), slam and open sounds (`data/levels.json boss_arena`)

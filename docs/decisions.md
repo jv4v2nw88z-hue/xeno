@@ -1343,3 +1343,11 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** a CROSSHAIR slider on the settings ACCESS tab (`crosshair_opacity`, 20% to 100%, step 5%) multiplies both crosshair opacities from `data/ui.json` (centre 0.85, outer 0.6). Default 85%, so the centre now shows at about 72% and the turning parts at about 51%. It applies at once.
 - **Why:** Brian: "Add an option in the settings for the crosshair transparency. And make the default vaule slightly lower than it currently is".
 - **Alternatives:** two sliders (centre and outer); put it on the GAME tab (the camera zoom slider landed there at the same time); a lower floor than 20%, which can lose the crosshair in the dark.
+
+
+## 2026-12-17: The foreman sleeps until you enter his room, then the room locks until he dies
+
+- **Decision:** on Act 1's boss floor a `BossArena` (`scripts/levels/boss_arena.gd`, `data/levels.json boss_arena`) holds THE FOREMAN asleep and unhurtable (no wake by distance, gunfire, pulse, focus beam or EMP) until the player is 2 m inside his room (`Arena`). Then a shutter (`ArenaDoor`) slams up in each of the room's two open doorways with a slam sound and a camera shake, and he wakes 0.9 s later. When he dies the shutters sink back into the floor with an opening sound. The shutters are in group `door`, so the lidar paints them amber like the locked exit.
+- **Why:** Brian: "I want the foreman to not activate until your in the room he spawns in. When you enter that room you should be locked inside until you defeat him."
+- **How:** the shutters are built at runtime from the room's open sockets, outside the navigation bake; the seal waits until the player is well inside so no shutter rises into them. Sounds are generated (`tools/gen_door_sfx.py`, CC0) and stored as plain git files.
+- **Alternatives:** wake him on entry but leave the doors open; let shots from the corridor wake or hurt him; seal on the doorway line itself; lock the arena on the Act 2 to 4 boss floors too (not asked, see open-questions.md).
