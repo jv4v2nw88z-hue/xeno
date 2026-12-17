@@ -16,6 +16,7 @@ const TOLERANCE: float = 0.001
 const PICK_FPS: int = 60
 const PICK_RENDER: float = 0.75
 const PICK_UI: float = 1.1
+const PICK_CROSSHAIR: float = 0.5
 const PICK_BRIGHTNESS: float = 1.25
 const PICK_DEADZONE: float = 0.35
 const PICK_GRAIN: float = 0.5
@@ -126,6 +127,7 @@ func _check_apply() -> void:
 	_panel.set_setting(PauseSettings.MAX_FPS_KEY, PICK_FPS)
 	_panel.set_setting(PauseSettings.RENDER_SCALE_KEY, PICK_RENDER)
 	_panel.set_setting(PauseSettings.UI_SCALE_KEY, PICK_UI)
+	_panel.set_setting(PauseSettings.CROSSHAIR_OPACITY_KEY, PICK_CROSSHAIR)
 	_panel.set_setting(PauseSettings.BRIGHTNESS_KEY, PICK_BRIGHTNESS)
 	_panel.set_setting(PauseSettings.SHOW_FPS_KEY, true)
 	_panel.set_setting(PauseSettings.STICK_DEADZONE_KEY, PICK_DEADZONE)
@@ -134,6 +136,9 @@ func _check_apply() -> void:
 	check(Engine.max_fps == PICK_FPS, "FPS CAP sets the engine's frame cap")
 	check(absf(root.scaling_3d_scale - PICK_RENDER) < TOLERANCE, "RENDER SCALE sets the 3D scale")
 	check(absf(root.content_scale_factor - PICK_UI) < TOLERANCE, "UI SCALE scales the menus and HUD")
+	check(_panel.sliders.has(PauseSettings.CROSSHAIR_OPACITY_KEY), "ACCESS has a CROSSHAIR opacity slider")
+	check(absf(Settings.num(PauseSettings.CROSSHAIR_OPACITY_KEY) - PICK_CROSSHAIR) < TOLERANCE,
+		"CROSSHAIR sets the crosshair opacity")
 	check(Settings.brightness_shown(), "brightness other than 100% draws the brightness pass")
 	check(Settings.fps_shown(), "SHOW FPS shows the readout")
 	check(absf(InputMap.action_get_deadzone(DEADZONE_ACTION) - PICK_DEADZONE) < TOLERANCE, "STICK DEADZONE sets the move deadzone")

@@ -5,7 +5,8 @@ extends CanvasLayer
 ##
 ## Three see-through layers (Brian, 2026-12-17): the yellow centre (circle, ticks, dot) stays still,
 ## the grey bolted steel ring turns one way and the yellow plates and arcs turn the other.
-## Speeds and opacity: data/ui.json "crosshair".
+## Speeds and opacity: data/ui.json "crosshair". The player's CROSSHAIR setting (Settings
+## crosshair_opacity, ACCESS tab) multiplies both layer opacities and applies at once.
 ##
 ## Drawn on the HUD, not as the OS cursor, because an OS cursor can't turn or fade smoothly. With the
 ## mouse, the OS pointer is hidden and the crosshair follows the mouse position each frame. With the
@@ -63,10 +64,18 @@ func _ready() -> void:
 		rect.pivot_offset = box / 2.0
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		var alpha_key: String = "centre_alpha" if layer_name == LAYER_CENTRE else "outer_alpha"
-		rect.modulate.a = Data.num(UI_FILE, SECTION + alpha_key)
 		reticle.add_child(rect)
 		layers[layer_name] = rect
+	apply_opacity()
+	Events.settings_applied.connect(apply_opacity)
+
+
+## Sets each layer's opacity: its data/ui.json alpha times the player's crosshair_opacity setting.
+func apply_opacity() -> void:
+	var scale: float = Settings.num(PauseSettings.CROSSHAIR_OPACITY_KEY)
+	for layer_name: String in LAYERS:
+		var alpha_key: String = "centre_alpha" if layer_name == LAYER_CENTRE else "outer_alpha"
+		(layers[layer_name] as Control).modulate.a = Data.num(UI_FILE, SECTION + alpha_key) * scale
 
 
 ## The art for `layer_name` at the listed size nearest to `size_px` (data/ui.json crosshair.sizes_px).

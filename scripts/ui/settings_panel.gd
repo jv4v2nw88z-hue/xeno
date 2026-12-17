@@ -8,8 +8,8 @@ extends VBoxContainer
 ## - CONTROLS: STICK DEADZONE and a keyboard/mouse and a gamepad button per rebindable action
 ##   (InputBindings): press one, then the new key or pad input (Esc or Start cancels). An input
 ##   another action had swaps over to it.
-## - ACCESS: COLOURS (the sensor palette, default or colour-blind), UI SCALE, FILM GRAIN,
-##   SCREEN EFFECTS (chromatic split and glitch).
+## - ACCESS: COLOURS (the sensor palette, default or colour-blind), UI SCALE, CROSSHAIR (the run
+##   crosshair's opacity), FILM GRAIN, SCREEN EFFECTS (chromatic split and glitch).
 ## Each row: a dim caption, the control, and for sliders a percentage readout. The caption of the
 ## focused row lights up in the accent colour. Focusing a tab (keyboard, gamepad or mouse) shows its
 ## page; down goes into it. Every change applies at once (Settings.apply); save() writes everything
@@ -37,7 +37,7 @@ const TAB_KEYS: Dictionary = {
 	"DISPLAY": ["window_mode", "vsync", "max_fps", "render_scale", "brightness", "show_fps"],
 	"GAME": ["camera_mode", "camera_zoom", "shake_strength", "death_cam", "pause_on_focus_loss"],
 	"CONTROLS": ["bindings", "stick_deadzone"],
-	"ACCESS": ["palette", "ui_scale", "film_grain", "screen_effects"],
+	"ACCESS": ["palette", "ui_scale", "crosshair_opacity", "film_grain", "screen_effects"],
 }
 const SHAKE_CAPTION: String = "SHAKE"
 const PALETTE_CAPTION: String = "COLOURS"
@@ -52,6 +52,7 @@ const PERCENT: float = 100.0
 ## Slider rows that aren't volumes or shake: setting key -> caption.
 const SLIDER_CAPTIONS: Dictionary[String, String] = {
 	"render_scale": "RENDER SCALE", "brightness": "BRIGHTNESS", "ui_scale": "UI SCALE",
+	"crosshair_opacity": "CROSSHAIR",
 	"film_grain": "FILM GRAIN", "screen_effects": "SCREEN FX", "stick_deadzone": "DEADZONE",
 	"camera_zoom": "CAMERA ZOOM",
 }
@@ -440,6 +441,7 @@ func _build() -> void:
 
 	palette_option = _palette_row()
 	_range_row(TAB_ACCESS, PauseSettings.UI_SCALE_KEY)
+	_range_row(TAB_ACCESS, PauseSettings.CROSSHAIR_OPACITY_KEY)
 	_range_row(TAB_ACCESS, PauseSettings.FILM_GRAIN_KEY)
 	_range_row(TAB_ACCESS, PauseSettings.SCREEN_EFFECTS_KEY)
 

@@ -6,6 +6,7 @@ extends XenoTestScene
 ## the aim; Esc opens the pause menu and the normal arrow comes back.
 
 const SETTLE_FRAMES: int = 10
+const PICK_OPACITY: float = 0.4
 const STICK_FRAMES: int = 20
 ## The reticle's centre may sit this far (px) from the projected aim point.
 const PLACE_TOLERANCE_PX: float = 2.0
@@ -50,6 +51,17 @@ func run_checks() -> void:
 		"the turning layers turn about the aim point")
 	check(ring.modulate.a < 1.0 and plates.modulate.a < 1.0 and centre_layer.modulate.a < 1.0,
 		"every layer is see-through")
+	var default_scale: float = Settings.num(PauseSettings.CROSSHAIR_OPACITY_KEY)
+	check(default_scale < 1.0, "the CROSSHAIR setting starts below the art's own opacity (%.2f)" % default_scale)
+	check(is_equal_approx(ring.modulate.a, Data.num(Crosshair.UI_FILE, Crosshair.SECTION + "outer_alpha") * default_scale)
+		and is_equal_approx(centre_layer.modulate.a, Data.num(Crosshair.UI_FILE, Crosshair.SECTION + "centre_alpha") * default_scale),
+		"the CROSSHAIR setting scales every layer's opacity")
+	var picked: Dictionary = Settings.current.duplicate(true)
+	picked[PauseSettings.CROSSHAIR_OPACITY_KEY] = PICK_OPACITY
+	Settings.apply(picked)
+	check(is_equal_approx(plates.modulate.a, Data.num(Crosshair.UI_FILE, Crosshair.SECTION + "outer_alpha") * PICK_OPACITY),
+		"changing the CROSSHAIR setting changes the crosshair at once")
+	Settings.apply(PauseSettings.defaults())
 
 	get_tree().paused = true
 	await get_tree().process_frame

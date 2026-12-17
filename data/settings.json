@@ -1,13 +1,14 @@
 {
   "_doc": "The player's settings menu (SettingsPanel, title screen and pause menu) and the Settings autoload that applies it. Saved in user://settings.json (PauseSettings). Defaults that already lived elsewhere stay there: volumes (audio.json settings_default_volume), shake (feedback.json default_shake_strength), palette (view.json palette), camera mode (view.json camera_mode) and death cam (view.json death_cam_enabled). Every number is a placeholder.",
   "defaults": {
-    "_doc": "Default for each new setting. window_mode: one of window_modes. max_fps: one of fps_caps (0 = no cap). render_scale, brightness, ui_scale: 1 = as built. film_grain and screen_effects multiply data/fx.json post (grain, scanlines and flicker; chromatic split and hit/EMP glitch); 0 turns them off. stick_deadzone: the movement and aim sticks' InputMap deadzone (project.godot has 0.2). camera_zoom: the CAMERA ZOOM slider (TopDownCamera divides the mode's distance by it; 1 = as built, the adaptive camera's 7.5 m; above 1 = closer).",
+    "_doc": "Default for each new setting. window_mode: one of window_modes. max_fps: one of fps_caps (0 = no cap). render_scale, brightness, ui_scale: 1 = as built. crosshair_opacity multiplies the run crosshair's data/ui.json crosshair.centre_alpha and outer_alpha (1 = as built, lower = more see-through). film_grain and screen_effects multiply data/fx.json post (grain, scanlines and flicker; chromatic split and hit/EMP glitch); 0 turns them off. stick_deadzone: the movement and aim sticks' InputMap deadzone (project.godot has 0.2). camera_zoom: the CAMERA ZOOM slider (TopDownCamera divides the mode's distance by it; 1 = as built, the adaptive camera's 7.5 m; above 1 = closer).",
     "window_mode": "windowed",
     "vsync": true,
     "max_fps": 0,
     "render_scale": 1.0,
     "brightness": 1.0,
     "ui_scale": 1.0,
+    "crosshair_opacity": 0.85,
     "show_fps": false,
     "film_grain": 1.0,
     "screen_effects": 1.0,
@@ -31,6 +32,11 @@
     "ui_scale": [
       0.8,
       1.2,
+      0.05
+    ],
+    "crosshair_opacity": [
+      0.2,
+      1.0,
       0.05
     ],
     "film_grain": [

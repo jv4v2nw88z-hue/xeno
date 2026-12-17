@@ -1337,3 +1337,9 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Why:** Brian: "Make the crosshair semi transparents and a rotating animation. Keep the yellow center part of the crosshair locked. Then the outer grey parts rotating in one direction, and the outer yellow parts rotating in another."
 - **Cost:** an OS (hardware) cursor can't turn or fade smoothly, so the mouse crosshair is now a HUD sprite that follows the mouse each frame; it can trail the real mouse by about a frame. It also scales with the window (64 px at the 1920x1080 base size).
 - **Alternatives:** keep the hardware cursor and swap in pre-turned frames (choppy turning, and Windows rebuilds the cursor each swap); one opacity for every layer; faster or slower turning.
+
+## 2026-12-17: Crosshair opacity setting
+
+- **Decision:** a CROSSHAIR slider on the settings ACCESS tab (`crosshair_opacity`, 20% to 100%, step 5%) multiplies both crosshair opacities from `data/ui.json` (centre 0.85, outer 0.6). Default 85%, so the centre now shows at about 72% and the turning parts at about 51%. It applies at once.
+- **Why:** Brian: "Add an option in the settings for the crosshair transparency. And make the default vaule slightly lower than it currently is".
+- **Alternatives:** two sliders (centre and outer); put it on the GAME tab (the camera zoom slider landed there at the same time); a lower floor than 20%, which can lose the crosshair in the dark.

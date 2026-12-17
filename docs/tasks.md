@@ -541,6 +541,7 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Crosshair cursor after Brian's reference; aim line and green floor grid removed (`test_ui_crosshair`)
 - [ ] Playtest the crosshair size (64 px) and the gamepad reticle distance (`data/ui.json crosshair`)
 - [x] Crosshair turns (grey ring one way, yellow plates the other, centre still) and is see-through (`test_ui_crosshair`)
+- [x] CROSSHAIR opacity slider on the settings ACCESS tab, default 85% (`test_ui_settings`, `test_ui_crosshair`)
 - [ ] Playtest whether the HUD-drawn mouse crosshair feels behind the mouse; if it does, try pre-turned hardware cursor frames
 - [x] CAMERA ZOOM setting (80% to 120%, default 100%) and keyboard sprint Shift / dodge C (`test_camera_zoom`)
 - [ ] Playtest the zoom ends and the new sprint / dodge keys
