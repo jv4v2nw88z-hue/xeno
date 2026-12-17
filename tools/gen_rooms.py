@@ -20,6 +20,7 @@
 #   spot (group "objective_spot", a 4 x 2 m machine) are Marker3D nodes on the floor.
 # - Geometry sits under the room's NavigationRegion3D; spawns sit outside it.
 import copy
+import json
 import math
 import os
 import random
@@ -194,6 +195,11 @@ CAVE_KEEP_PROPS = ("crate", "barrel")
 # (-90: rises towards +X).
 CAVE_LEDGE = dict(kind="cave_large", replaces=(6, 4), center=(6.0, 4.0), size=(3.6, 4.0), height=0.5,
                   ramp=((2.2, 4.0), -90))
+# Alcoves: wall cells (side, cell-centre offset in m) that get no lining rocks, so the hand-placed
+# cave dressing (data/levels.json dressing.cave, tools/gen_dressing.py) has a bare wall face to stand
+# against and still leave a lane across the room.
+CAVE_ALCOVES = {kind: {(side, float(offset)) for side, offset in cells} for kind, cells in
+                json.load(open(os.path.join("data", "levels.json")))["dressing"]["cave"]["alcoves"].items()}
 
 
 def cave_spec(kind):
@@ -214,6 +220,7 @@ def cave_spec(kind):
     spec["rocks"] = rocks
     spec["cave"] = True
     spec["keep"] = CAVE_KEEP[kind]
+    spec["alcoves"] = CAVE_ALCOVES.get(kind, set())
     if CAVE_LEDGE["kind"] == kind:
         spec["ledge"] = CAVE_LEDGE
     return spec
@@ -377,6 +384,8 @@ def build_cave(s, kind, spec, size_m, door_span, put):
                 if protrusion <= CAVE_MIN_PROTRUSION_M:
                     continue
                 part = rock_against(rng, x, protrusion, radii, height)
+                if (side, float(c)) in spec["alcoves"]:
+                    continue  # drawn from the stream all the same, so the other rocks stay put
                 _, local, radii, height, taper, rock_yaw, points = part
                 add_rock(s, walls, n, ("rock", compose(wall_at, yaw, local), radii, height, taper,
                                        rock_yaw + yaw, turn_points(points, yaw)))

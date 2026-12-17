@@ -21,9 +21,11 @@
 [ext_resource type="PackedScene" path="res://scenes/pickups/decoy.tscn" id="19_decoy"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mimic.tscn" id="20_mimic"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/listener.tscn" id="21_listener"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_boulder.tscn" id="22_kit_boulder"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="23_kit_crate"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_stalagmite.tscn" id="24_kit_stalagmite"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_stalagmite.tscn" id="22_kit_stalagmite"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_boulder.tscn" id="23_kit_boulder"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body.tscn" id="24_kit_crew_body"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body_quarters.tscn" id="25_kit_crew_body_quarters"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_lidar_rig.tscn" id="26_kit_lidar_rig"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
 material = ExtResource("3_sensor_grid")
@@ -179,71 +181,131 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -8)
 
 [node name="Dressing" type="Node3D" parent="NavigationRegion3D"]
 
-[node name="StartBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_boulder") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -10.1991)
+[node name="StartStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -7.25)
 
-[node name="StartCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.488, 0, -11.5)
+[node name="StartBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_boulder") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0, -3.75)
 
-[node name="StartBoulder2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_boulder") groups=["dressing"]]
-transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, 2, 0, -4)
+[node name="StartStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -3.5)
 
-[node name="LedgeStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -8.488)
+[node name="StartStalagmite3" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -8.25)
 
-[node name="LedgeStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.488, 0, -9.5)
+[node name="LedgeCrewBody1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -8.5598)
 
-[node name="LedgeBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_boulder") groups=["dressing"]]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.8009, 0, -9)
+[node name="LedgeStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -8.488)
 
-[node name="LedgeCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -8.488)
+[node name="LedgeStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -9.5, 0, -6.25)
 
-[node name="GrottoBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_boulder") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -34.1991)
+[node name="Tunnel1Stalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.25, 0, -19)
 
-[node name="GrottoStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 2, 0, -28)
+[node name="Tunnel1Stalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.25, 0, -18)
 
-[node name="DriftAStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.512, 0, -11.5)
+[node name="GrottoStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0, -32.5)
 
-[node name="DriftABoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_boulder") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -10.1991)
+[node name="GrottoStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -29)
 
-[node name="DriftBStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -34.488)
+[node name="GrottoStalagmite3" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, -29)
 
-[node name="PoolStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -34.488)
+[node name="DriftAStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -8)
 
-[node name="ChamberStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -62.488)
+[node name="DriftAStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 13.25, 0, -3.5)
 
-[node name="ChamberStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
+[node name="DriftAStalagmite3" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -4.5)
+
+[node name="DriftLinkCrewBodyQuarters1" parent="NavigationRegion3D/Dressing" instance=ExtResource("25_kit_crew_body_quarters") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.6782, 0, -18.5)
+
+[node name="DriftBStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 0, -28.75)
+
+[node name="DriftBStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, 0, -32.75)
+
+[node name="DriftBStalagmite3" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.75, 0, -28.75)
+
+[node name="PoolStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, -31.25)
+
+[node name="PoolBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_boulder") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 0, -27.75)
+
+[node name="PoolStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -27.5)
+
+[node name="PoolStalagmite3" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -32.25)
+
+[node name="Tunnel2LidarRig1" parent="NavigationRegion3D/Dressing" instance=ExtResource("26_kit_lidar_rig") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.3793, 0, -42.75)
+
+[node name="Tunnel2Stalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.25, 0, -42.02)
+
+[node name="ChamberLidarRig1" parent="NavigationRegion3D/Dressing" instance=ExtResource("26_kit_lidar_rig") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -62.6173)
+
+[node name="ChamberStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -62.488)
+
+[node name="ChamberBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_boulder") groups=["dressing"]]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 5.25, 0, -59)
+
+[node name="ChamberStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -59.25)
+
+[node name="ChamberStalagmite3" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5, 0, -49.512)
 
-[node name="ChamberBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_boulder") groups=["dressing"]]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9, 0, -49.8009)
+[node name="HollowBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_boulder") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.75, 0, -56)
 
-[node name="ChamberStalagmite3" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, -6, 0, -59)
+[node name="HollowStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, -56.5)
 
-[node name="ChamberBoulder2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_boulder") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -59)
+[node name="TunnelNWStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.25, 0, -71)
 
-[node name="HollowStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, -53.512)
+[node name="TunnelNWStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.25, 0, -70)
 
-[node name="VaultStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_stalagmite") groups=["dressing"]]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.5, 0, -77.512)
+[node name="TunnelNEStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.75, 0, -70.5)
 
-[node name="VaultBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_boulder") groups=["dressing"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -90.1991)
+[node name="VaultStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.8, 0, -77.512)
 
-[node name="VaultCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.5, 0, -77.512)
+[node name="VaultStalagmite2" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.8, 0, -77.512)
+
+[node name="VaultBoulder1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_boulder") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -80.75)
+
+[node name="VaultStalagmite3" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5, 0, -81)
+
+[node name="VaultBoulder2" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_boulder") groups=["dressing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -90.1991)
+
+[node name="CorridorExitLidarRig1" parent="NavigationRegion3D/Dressing" instance=ExtResource("26_kit_lidar_rig") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.3793, 0, -98.75)
+
+[node name="CorridorExitStalagmite1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_stalagmite") groups=["dressing"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.25, 0, -98.02)
 
 [node name="Spawns" type="Node3D" parent="."]
 
