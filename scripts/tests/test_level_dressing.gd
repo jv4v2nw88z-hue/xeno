@@ -7,6 +7,8 @@ extends XenoTestScene
 ##   from at least one side hits each prop;
 ## - clear paths: every enemy spawn and pickup spawn of every room is reachable on the navigation
 ##   mesh from the player spawn, with the props in place.
+## - crew bodies: each is one of its act's body pieces (data/levels.json dressing.bodies, by the
+##   floor id's prefix), at most max_bodies_per_floor a floor.
 ## Played normally (F6) it shows the first floor with the player at its spawn.
 
 const LEVELS_FILE: String = "levels"
@@ -29,6 +31,8 @@ const RAY_DIRECTIONS: Array[Vector3] = [Vector3.FORWARD, Vector3.BACK, Vector3.L
 const LATERAL_SAMPLES: int = 7
 const SETTLE_FRAMES: int = 4
 const HALF: float = 0.5
+const BODIES_KEY: String = "dressing.bodies"
+const MAX_BODIES_KEY: String = "dressing.max_bodies_per_floor"
 
 var _floor: FloorLevel
 
@@ -79,6 +83,7 @@ func _check_floor(id: String) -> void:
 			unread.append(prop.name)
 	check(not_kit.is_empty(), "%s: every prop is a kit piece on the world layer (not: %s)" % [id, ", ".join(not_kit)])
 	check(unread.is_empty(), "%s: a pulse ray reads every prop (not: %s)" % [id, ", ".join(unread)])
+	_check_bodies(id, props)
 
 	var start: Vector3 = _floor.get_spawn("PlayerSpawn")
 	check(await LevelRules.wait_for_navigation(_floor, start, NAV_SNAP_M), "%s: the navigation mesh is ready" % id)
@@ -88,6 +93,28 @@ func _check_floor(id: String) -> void:
 			if not _reaches(start, marker.global_position):
 				stranded.append("%s/%s" % [room.name, marker.name])
 	check(stranded.is_empty(), "%s: navigation reaches every spawn with the props in place (not: %s)" % [id, ", ".join(stranded)])
+
+
+## Every crew body on the floor is one of its act's body pieces, and there are few of them.
+func _check_bodies(id: String, props: Array[Node]) -> void:
+	var by_act: Dictionary = Data.section(LEVELS_FILE, BODIES_KEY)
+	var act_pieces := PackedStringArray()
+	for act: String in by_act:
+		if id.begins_with(act):
+			act_pieces = PackedStringArray(by_act[act])
+	var all_pieces: PackedStringArray = BodyLogTracker.body_pieces()
+	var wrong := PackedStringArray()
+	var count: int = 0
+	for prop: Node in props:
+		var piece: String = str(prop.get_meta(KIT_META, ""))
+		if not all_pieces.has(piece):
+			continue
+		count += 1
+		if not act_pieces.has(piece):
+			wrong.append("%s (%s)" % [prop.name, piece])
+	check(not act_pieces.is_empty() and wrong.is_empty(),
+		"%s: its %d crew bodies are the act's (%s; not: %s)" % [id, count, ", ".join(act_pieces), ", ".join(wrong)])
+	check(count <= Data.integer(LEVELS_FILE, MAX_BODIES_KEY), "%s: at most %d crew bodies" % [id, Data.integer(LEVELS_FILE, MAX_BODIES_KEY)])
 
 
 ## True when a ray at a pulse slot height, from outside the prop on one of four sides, hits it.

@@ -229,7 +229,11 @@ Contracts: `docs/contracts.md`.
 - [x] Meshy generator pilot, shape only: `kit_generator` draws the Meshy model (`assets/models/props/meshy/prop_generator_meshy.glb` through `tools/model_swaps.json`); colliders unchanged (agent/world-art, 2026-12-16)
 - [x] Look at the generator pilot and decide whether the other kit props get Meshy shapes too (Brian: yes, 13 models)
 - [x] Meshy shapes for the other kit props: `boulder`, `stalagmite`, `bunk`, `lockers`, `table`, `lab_bench`, `server_racks`, `lidar_rig`, `water_tank`, `pump`, `crew_body`, each `assets/models/props/meshy/prop_<piece>_meshy.glb` through `tools/model_swaps.json`, at most 2,000 tris, inside its colliders; `specimen_tank` skipped (placed nowhere) (agent/world-art, 2026-12-16)
-- [ ] Kit pieces, story snapshots and dressing for the two body variants: GLBs ready (`prop_crew_body_quarters_meshy.glb`, `prop_crew_body_survey_meshy.glb`); `glb_to_mesh.gd` swap mode needs a kit scene, so no `.tres` yet
+- [x] Kit pieces and dressing for the two body variants: `kit_crew_body_quarters`, `kit_crew_body_survey` (same collider as `crew_body`), each act's body from `data/levels.json dressing.bodies`; `test_level_dressing` checks every floor's bodies are its act's (agent/world-art, 2026-12-16)
+- [x] Logs on a rare crew body: `"body:<piece>"` logs in `data/story.json` (6 placeholder drafts), `BodyLogTracker` puts one beside a body (chance 0.1, at most 1 a run, `body_logs`), taking it finds the log for the hub; `test_story_body_logs` (agent/world-art, 2026-12-16)
+- [ ] Write the real body log text and crew names (all six body logs are `[PLACEHOLDER]` drafts)
+- [ ] Cavern floors place no crew body yet (the body slot never fits among the cave rocks), so the cavern's mix of all three bodies is unseen; a hand-placed cave body or a looser cave rule if the cavern wants them
+- [ ] Story snapshots for the bodies (`docs/07-story-world.md`: "last moments show as frozen scan snapshots") are still unbuilt
 - [ ] Lit-view check of the new Meshy props in game (the pilot's shot script is not in the repo); some read small inside their colliders: lockers 1.29 m tall of 2.0, water tank 1.9 m wide of 3.6, lidar rig 0.97 m tall of 1.63
 - [ ] Remake the Mimic to match the Meshy lockers (open question)
 - [x] Placeholder props for Acts 2 to 4 in the kit, modelled the same way: `lockers`, `bunk` (crew quarters), `lab_bench`, `server_racks` (survey labs), `boulder` (two of the cave rooms' rock hulls), `stalagmite` (cavern); checked in `test_level_kit` (agent/props-flakes)
