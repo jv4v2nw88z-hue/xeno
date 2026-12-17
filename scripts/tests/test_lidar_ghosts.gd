@@ -10,6 +10,9 @@ const MAX_WAVE_FRAMES: int = 240
 const UPDATE_FRAMES: int = 3
 const TOLERANCE_M: float = 0.3
 const BLIP_OFFSET: Vector3 = Vector3(4.0, 0.0, 3.0)
+## Where the Drifter starts, from the player along the corridor: close enough that its ghost stays
+## on screen with the close camera (the HUD labels only ghosts on screen).
+const DRIFTER_OFFSET: Vector3 = Vector3(5.0, 0.0, 0.0)
 
 @onready var _level: GreyBoxLevel = $GreyBox01
 @onready var _player: Player = $Player
@@ -19,7 +22,7 @@ const BLIP_OFFSET: Vector3 = Vector3(4.0, 0.0, 3.0)
 
 func setup() -> void:
 	_player.global_position = _level.get_spawn("PlayerSpawn")
-	_drifter.global_position = _level.get_spawn("DrifterSpawnCorridor")
+	_drifter.global_position = _player.global_position + DRIFTER_OFFSET
 	_player.sweep.enabled = false
 	# The Drifter may reach and kill the player during the long waits; the slow-motion death camera
 	# would then stretch the ghost's fade past the frames counted here. Deaths aren't tested here.

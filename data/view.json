@@ -1,8 +1,8 @@
 {
-  "_doc": "Camera and sensor-view look (docs/08-art-audio.md). Colours are hex strings. Camera numbers are prototype guesses. Dec 17, 2026 (Brian: zoom in a little so maps feel bigger): camera_adaptive_distance_m 12 to 10.5, camera_distance_m 34 to 30. camera_mode: \"adaptive\" (smooth follow, movement and aim lead, threat framing, dynamic zoom, firing kick) or \"fixed\" (the first fixed camera: camera_pitch_deg, camera_follow_speed, aim lean and pulse zoom only); user://settings.json \"camera_mode\" overrides it.",
+  "_doc": "Camera and sensor-view look (docs/08-art-audio.md). Colours are hex strings. Camera numbers are prototype guesses. Dec 17, 2026 (Brian: zoom in a little so maps feel bigger): camera_adaptive_distance_m 12 to 10.5, camera_distance_m 34 to 30; then (Brian: \"maybe to 7.5\") 10.5 to 7.5 and 30 to 21.5. camera_mode: \"adaptive\" (smooth follow, movement and aim lead, threat framing, dynamic zoom, firing kick) or \"fixed\" (the first fixed camera: camera_pitch_deg, camera_follow_speed, aim lean and pulse zoom only); user://settings.json \"camera_mode\" overrides it.",
   "_placeholder": ["point_fresh_flash_s", "point_fresh_flash_boost", "point_glow_gain", "enemy_point_glow_gain", "point_depth_bias_m", "heat_color", "camera_lookahead_max_m", "camera_lookahead_mouse_full_frac", "camera_lookahead_speed", "camera_pulse_zoom_mult", "camera_pulse_zoom_out_speed", "camera_pulse_zoom_back_speed", "camera_pulse_zoom_hold_s", "camera_shake_max_offset_m", "camera_shake_frequency_hz", "camera_adaptive_pitch_deg", "camera_adaptive_distance_m", "camera_adaptive_fov_deg", "camera_adaptive_lookahead_max_m", "camera_aim_lean_frac", "camera_player_screen_max_frac", "camera_adaptive_shake_max_offset_m", "camera_smooth_time_s", "camera_move_lead_s", "camera_move_lead_max_m", "camera_move_lead_speed", "camera_lean_max_m", "camera_threat_radius_m", "camera_threat_frame_weight", "camera_threat_frame_max_m", "camera_threat_frame_speed", "camera_threat_zoom_per_enemy", "camera_threat_zoom_max", "camera_boss_radius_m", "camera_boss_zoom", "camera_space_probe_m", "camera_space_probe_rays", "camera_space_probe_height_m", "camera_space_tight_m", "camera_space_open_m", "camera_space_tight_zoom", "camera_space_open_zoom", "camera_sense_s", "camera_zoom_min", "camera_zoom_max", "camera_zoom_total_max", "camera_zoom_out_speed", "camera_zoom_in_speed", "camera_fire_shake_strength", "camera_fire_shake_s", "camera_fire_kick_m", "camera_fire_kick_return_speed", "camera_kill_shake_strength", "camera_kill_shake_s", "camera_kill_shake_radius_m", "camera_zones", "death_cam", "grid_line_color", "grid_major_line_color", "beacon_color", "sensor_beacon_px", "palettes.red_green.grid_line_color", "palettes.red_green.grid_major_line_color", "palettes.red_green.beacon_color", "palettes.blue_yellow.grid_line_color", "palettes.blue_yellow.grid_major_line_color", "palettes.blue_yellow.beacon_color", "memory_color", "palettes.red_green.memory_color", "palettes.blue_yellow.memory_color"],
   "camera_pitch_deg": 65.0,
-  "camera_distance_m": 30.0,
+  "camera_distance_m": 21.5,
   "camera_fov_deg": 45.0,
   "camera_follow_speed": 8.0,
   "camera_far_m": 250.0,
@@ -20,7 +20,7 @@
 
   "camera_mode": "adaptive",
   "camera_adaptive_pitch_deg": 60.0,
-  "camera_adaptive_distance_m": 10.5,
+  "camera_adaptive_distance_m": 7.5,
   "camera_adaptive_fov_deg": 59.0,
   "camera_adaptive_lookahead_max_m": 4.0,
   "camera_aim_lean_frac": 0.6,

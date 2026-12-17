@@ -1285,3 +1285,11 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   every regular enemy is slower than every sprint (Act 1, no heat). A Stalker (4.2) now outpaces a walk but not a run.
 - **Decision:** the rig plays the walk clip below 4.3 m/s (`run_above_mps` 2.8 to 4.3), so walking looks like a
   walk; the run clip is for sprinting. Vignette tighter (strength 0.55 to 0.65, radius 0.78 to 0.72).
+
+## 2026-12-17: Camera in again, to 7.5 m
+
+- **Decision:** `camera_adaptive_distance_m` 10.5 to 7.5 and the fixed `camera_distance_m` 30 to 21.5 (same ratio).
+- **Why:** Brian: "Zoom it in slighty more maybe to 7.5". Rooms fill the screen and feel bigger.
+- **Cost:** the screen now shows about 7 m to each side while the pulse reaches 30 m, so most tagged enemies show only as edge arrows. Ghost labels show only on screen, so `test_lidar_ghosts` starts its Drifter 5 m away; `test_player` reads the camera height from data.
+- **Alternatives:** 9 m (middle ground); raise `camera_zoom_max` so threats pull the camera out more.
+
