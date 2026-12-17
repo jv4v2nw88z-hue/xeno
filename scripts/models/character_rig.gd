@@ -172,6 +172,11 @@ var action_state: String = ""
 var _action_left: float = 0.0
 ## True when the death clip plays instead of the code topple.
 var death_clip: bool = false
+## Skinned mode with a locomotion section (WARDEN-7's Mixamo clips): the tree that plays them; null
+## otherwise (the AnimationPlayer plays the model's own clips).
+var locomotion: LocomotionTree
+## The ground speed this frame, unsmoothed (m/s).
+var raw_speed: float = 0.0
 
 
 ## Builds the rig for `id` (a key of data/models.json characters) holding weapon `weapon`, with the
@@ -268,6 +273,7 @@ func _build_rigid(key: String) -> void:
 ## The skinned model: a Model node in rig space (facing -Z, feet at its origin; it tips over on
 ## death) holding the imported scene, turned and scaled to stand height_m tall facing screen up.
 func _build_skinned() -> void:
+	locomotion = null
 	model = Node3D.new()
 	model.name = "Model"
 	add_child(model)
@@ -317,6 +323,16 @@ func _build_skinned() -> void:
 	pose.palm_roll_deg = Data.num(DATA_FILE, _skin_key("palm_roll_deg"))
 	pose.setup(self, skeleton, Data.section(DATA_FILE, _skin_key("bones")))
 	skeleton.add_child(pose)
+	if Data.has_value(DATA_FILE, _skin_key("locomotion")):
+		var tree := LocomotionTree.new()
+		if tree.setup(self, body, skeleton):
+			locomotion = tree
+			# Its LowerBody runs before SkinnedPose, and the model's own player stays out of the way.
+			skeleton.move_child(tree.lower, pose.get_index())
+			anim.stop()
+			anim.active = false
+		else:
+			tree.queue_free()
 	anim_state = ""
 	move_speed = 0.0
 	_forward_speed = 0.0
@@ -347,6 +363,8 @@ func has_clip(state: String) -> bool:
 ## walk comes back when it ends. False (and nothing plays) when the model has no such clip, the rig
 ## is dead or an ability clip is playing and this is a hit.
 func play_action(state: String) -> bool:
+	if locomotion != null:
+		return state == ANIM_HIT and not dead and locomotion.play_hit()
 	if not skinned or dead or not has_clip(state):
 		return false
 	if state == ANIM_HIT and not action_state.is_empty() and action_state != ANIM_HIT:
@@ -370,7 +388,7 @@ func arms_free() -> bool:
 ## Skinned mode: plays the clip for `state` (ANIM_*), blending over `blend` seconds.
 func _play(state: String, blend: float) -> void:
 	anim_state = state
-	if anim == null:
+	if anim == null or locomotion != null:
 		return
 	var clip: String = clip_for(state)
 	if state == ANIM_IDLE and not stand_clip.is_empty() and anim.has_animation(stand_clip):
@@ -383,6 +401,14 @@ func _play(state: String, blend: float) -> void:
 ## speed (backwards when backing off); the strafe, walk-back and stairs clips where the model has
 ## them; a one-shot (play_action) until it ends. On death: the death clip once, or frozen where it is.
 func _animate(delta: float) -> void:
+	if locomotion != null:
+		if dead and anim_state != ANIM_DEAD:
+			anim_state = ANIM_DEAD
+			locomotion.play_death()
+		locomotion.drive(delta)
+		if not dead:
+			anim_state = locomotion.gait
+		return
 	if anim == null:
 		return
 	if dead:
@@ -646,9 +672,15 @@ func play_death() -> void:
 	dead = true
 	_death_t = 0.0
 	_reload_left = 0.0
-	death_clip = skinned and has_clip(ANIM_DEATH)
+	death_clip = skinned and (locomotion != null or has_clip(ANIM_DEATH))
 	if flash != null:
 		flash.visible = false
+
+
+## The dodge (skinned mode with a locomotion tree): its clip, over the dodge's `seconds` and a recovery.
+func play_dodge(seconds: float) -> void:
+	if locomotion != null:
+		locomotion.play_dodge(seconds)
 
 
 func is_reloading() -> bool:
@@ -849,6 +881,7 @@ func _update_walk(delta: float) -> void:
 		_walk_phase += step.length() / Data.num(DATA_FILE, "walk_stride_m") * TAU
 	_last_position = pos
 	_has_last_position = true
+	raw_speed = speed
 	var target: float = clampf(speed / Data.num(DATA_FILE, "walk_full_speed_mps"), 0.0, 1.0)
 	if dead or on_stand:
 		target = 0.0

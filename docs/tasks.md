@@ -556,3 +556,13 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 
 - [x] The foreman sleeps until you enter his room; the room locks until he dies (`BossArena`, `test_boss_arena`)
 - [ ] Playtest the arena lock: seal margin (2 m), wake delay (0.9 s), slam and open sounds (`data/levels.json boss_arena`)
+
+## WARDEN-7 Mixamo movement (2026-12-17, Brian's clips)
+
+- [x] Bake Brian's Mixamo clips onto WARDEN-7's rig, motion only (`data/mixamo.json`, `tools/mixamo/bake.sh`, `assets/models/characters/warden_7_mixamo.tres`, 433 KB)
+- [x] `LocomotionTree`: 8-way walk and run blends at the clips' measured speeds, starts, stops, turn in place, lean, head lift, dodge, upper-body hits, deaths (`docs/mixamo-motion.md`)
+- [x] Rifle stance on the title and the hub look preview (`data/title.json stage.warden.stand_clip`)
+- [x] `test_foot_slide` (walk and sprint, 8 directions); `test_model_skinned` checks the tree and no rifle clipping
+- [ ] Look at it in game: walk and sprint in 8 directions, starts and stops, turning on the spot, dodge, hits, deaths, title and hub stance
+- [ ] Answer the Mixamo questions in `open-questions.md` (sprint at half speed, walking death, death length, left forearm)
+- [ ] Bake Mixamo clips for Ines, Okafor and Subject 9 when their rigs match

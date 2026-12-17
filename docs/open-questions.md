@@ -17,7 +17,8 @@ date and reason.
 
 - [ ] **Mixamo.** Its licence (free, royalty-free in a game, no redistribution) is not MIT/CC0/CC-BY,
       so the licence rule in `CLAUDE.md` currently excludes it. Allow it as an exception, or rig and
-      animate by other means?
+      animate by other means? **Dec 17:** Brian sent Mixamo clips for WARDEN-7's movement and they
+      are in (baked motion only, `docs/mixamo-motion.md`). Should rule 7 name Mixamo as allowed?
 - [ ] **Focus beam numbers.** Cone angle, range, battery drain per second.
 - [ ] **WARDEN-7 heat model.** Heat per pulse, cooling rate, overheat threshold (the 5 s shutdown is set).
 - [ ] **Battery pickups.** How much a battery restores.
@@ -396,3 +397,12 @@ Since walk and sprint were halved, the Stalker (4.2 m/s), Swarm (3.6) and Mimic 
 ## Arena lock on the other bosses (Dec 17, 2026)
 
 The foreman (Act 1) now sleeps until you enter his room, which then locks until he dies. Should the Act 2 to 4 boss floors do the same? `BossArena` works on any room and boss; only Act 1 has one so far. **Answered Dec 17:** Brian: "Just the foreman". Acts 2 to 4 stay as they are.
+
+## WARDEN-7's Mixamo motion (Dec 17, 2026)
+
+- [ ] **Sprint clips.** The sprint (2.3 to 2.8 m/s) plays the run clips (about 5.3 m/s) at about half speed, which can look slow-motion. Keep that, raise the sprint speed, or find slower jog clips?
+- [ ] **Walking death.** `death_walk` travels 2.8 m forward with the root kept. Keep the stumble, or use a standing death while moving?
+- [ ] **Death length.** The Mixamo deaths run 2.8 to 3.7 s, longer than `death_s`. Does the death screen wait for them?
+- [ ] **Left forearm.** In a few frames of the walk and the stance the left forearm grazes the rifle by 1 to 3 points (the test samples every 7 frames and sees none). Retune `elbow_pole_l`?
+- [ ] **Ines, Okafor, Subject 9.** They keep their Meshy clips. Bake Mixamo clips for them too once their rigs match?
+

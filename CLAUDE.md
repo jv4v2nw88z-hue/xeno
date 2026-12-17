@@ -69,6 +69,7 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 | `docs/playtest-log.md` | Playtest notes |
 | `docs/references/` | Reference images, menu screenshots, Defender notes (small JPEGs, not LFS) |
 | `docs/asset-licences.md` | Every third-party asset and its licence |
+| `docs/mixamo-motion.md` | WARDEN-7's Mixamo clips: the bake (`data/mixamo.json`, `tools/mixamo/bake.sh`) and the `LocomotionTree` that plays them |
 | `docs/meshy-workflow.md` | Making models and clips with Meshy AI and bringing them in (`data/meshy.json`, `tools/meshy/`, `tools/blender/meshy_prepare.py`, skill `meshy-import`) |
 | `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `pickups`, `drops`, `run`, `audio`, `mods`, `safe_room`, `view`, `hub` (rooms, perks), `story` (logs), `music` (cues, crossfades, ducking), `ui` (theme), `settings` (player settings defaults and ranges), `screens`, `title`, `menus`, `lab` (the 3D lab behind the hub and title), `meshy` (Meshy import rules) |
 | `scripts/core/` | Autoloads: `data_loader.gd`, `event_bus.gd`, `game_state.gd` (run state, meta save, salvaged data); `RunScene`; `HubRules` (rooms, perks, story logs) |

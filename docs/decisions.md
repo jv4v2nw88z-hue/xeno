@@ -1351,3 +1351,12 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Why:** Brian: "I want the foreman to not activate until your in the room he spawns in. When you enter that room you should be locked inside until you defeat him."
 - **How:** the shutters are built at runtime from the room's open sockets, outside the navigation bake; the seal waits until the player is well inside so no shutter rises into them. Sounds are generated (`tools/gen_door_sfx.py`, CC0) and stored as plain git files.
 - **Alternatives:** wake him on entry but leave the doors open; let shots from the corridor wake or hurt him; seal on the doorway line itself; lock the arena on the Act 2 to 4 boss floors too (Brian, Dec 17: "Just the foreman").
+
+
+## 2026-12-17: WARDEN-7 moves with baked Mixamo clips through an AnimationTree
+
+- **Decision:** Brian's free Mixamo clips are retargeted onto WARDEN-7's own rig and baked into one compressed AnimationLibrary (`assets/models/characters/warden_7_mixamo.tres`, 433 KB, plain git file). A `LocomotionTree` plays them: 8-way walk and run blend spaces (synced), starts, stops, turns in place, dodge, upper-body hits, deaths. The rifle stance (`clips2/Rifle_Idle.fbx`) is his pose on the title and hub. See `docs/mixamo-motion.md`.
+- **Why:** Brian asked for Last of Us-style movement with no Meshy credits, from the clips he downloaded, keeping his model and textures, the rifle hold and the arm IK.
+- **How:** clip speed is matched with the playback rate, not by warping the stride (warping made the feet slide more). The sprint (2.3 to 2.8 m/s) plays the run clips at about half speed; the sprint clips were further from that speed. SkinnedPose's torso twist is 32 degrees for the rifle pack clips and 46 for the stance (the pack's clips already turn the torso), and the head lifts 20 degrees while running, so nothing of him enters the rifle. Each transition is asked for its first input at setup (an AnimationNodeTransition plays nothing until it is).
+- **Alternatives:** the sprint clips at 1.5x speed; stride warping; root motion driving the player (the game's movement stays code-driven); keeping the Meshy clips.
+- **Licence:** Mixamo is royalty-free for use in a game but is not MIT, CC0 or CC-BY, so this is an exception to CLAUDE.md rule 7, logged in `docs/asset-licences.md` and `docs/open-questions.md`. Only baked motion is committed, never the FBX files.
