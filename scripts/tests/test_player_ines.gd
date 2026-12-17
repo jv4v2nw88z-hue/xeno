@@ -86,6 +86,8 @@ func run_checks() -> void:
 		and _player.gun.noise_radius < Data.num("weapons", "assault_rifle.noise_radius_m"),
 		"the nail gun (%.0f m) is quieter than her pulse and the rifle" % _player.gun.noise_radius)
 	await wait_physics_frames(ceili(_player.dodge_s * Engine.physics_ticks_per_second) + SPARE_FRAMES)
+	# The dash ends at walking speed; let her slow to a stop (the tactical gait has weight).
+	await wait_physics_frames(ceili(_player.move_speed / _player.deceleration * Engine.physics_ticks_per_second) + SPARE_FRAMES)
 
 	# The Survey beacon draws enemies to it.
 	var abilities: Abilities = _player.abilities

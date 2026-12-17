@@ -38,6 +38,13 @@ func run_checks() -> void:
 	var logo_mat := _title.logo.material as ShaderMaterial
 	check(logo_mat != null and logo_mat.shader != null and logo_mat.shader.resource_path == TitleScreen.LOGO_SHADER_PATH,
 		"the logo draws with the scan shader")
+	var logo_frame := _title.find_child("LogoFrame", true, false)
+	var logo_grunge: UiGrungeFrame = null
+	if logo_frame != null:
+		for child: Node in logo_frame.get_children(true):
+			if child is UiGrungeFrame:
+				logo_grunge = child
+	check(logo_grunge != null and logo_grunge.style == UiGrungeFrame.STYLE_LOGO, "the logo keeps its own riveted frame")
 	check(is_equal_approx(float(logo_mat.get_shader_parameter(&"period_s")), Data.num("title", "logo.period_s")),
 		"the scan timing comes from data/title.json")
 	check(_title.logo.custom_minimum_size.x == Data.num("title", "layout.logo_width_px") and _title.logo.size.y > 0.0,

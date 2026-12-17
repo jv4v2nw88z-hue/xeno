@@ -1253,6 +1253,7 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** `Flare` (Okafor's) gained `setup_from(file, key, emitter_name)`; `HandFlare` extends it with the throw, a speck in flight and sounds, and uses its own emitter name `HandFlareLight` so it gets its own lit kind. **Why:** reuse the burn and the silent scan instead of a copy. **Alternatives:** a new class from scratch.
 - **Decision:** four placeholder sounds (`pickup_flare`, `flare_throw`, `flare_land`, `flare_burn` loop) synthesized by `tools/gen_sfx.py`. **Why:** the brief asked for sounds hooked into `data/audio.json`; same pipeline as the other placeholders; stored as plain git files, not LFS (`.gitattributes` exception), because cloud sessions can't reach lfs.github.com.
 
+<<<<<<< HEAD
 ## 2026-12-16: Ines Varga's skinned Meshy model and the Meshy nail gun (agent/ines-model)
 
 - **Decision:** Ines wears her Meshy model (`char_ines_varga_meshy.glb`, `characters.ines_varga.use_skinned` true) in place of the code-built placeholder, which stays as the fallback (use_skinned false), as WARDEN-7's does. She plays the file's own Idle, Walking, Running and Death (`skinned.anims`), stands 1.8 m, and keeps her handheld scanner in the left hand (`left_hand: scanner`); the right hand holds the nail gun's pistol grip through SkinnedPose. **Why:** the brief asked for her model in place of the placeholder; the skinned path already supports a scanner hand, so it is data only. **Alternatives:** a two-handed hold like WARDEN-7's (it would drop the scanner, a design change).
@@ -1260,3 +1261,45 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** the nail gun is the Meshy `Industrial_Nailgun_Prop.glb`, prepared to 0.55 m, 2,000 tris and 1024 px (`weapons.nail_gun.use_meshy`, markers in `weapons.nail_gun.meshy`); held one-handed, not shouldered (no `butt_m`). Her stance: `mount_raise_m` 0.12, `grip_forward_m` 0.2, checked by eye with `rifle_shots.gd` pointed at `test_model_ines_skinned`. **Why:** a framing nailer is about half a metre; the lower, forward hold keeps the gun off her chest. **Alternatives:** the rifle's 0.28 m raise (the gun sat against her chest).
 - **Decision:** `data/meshy.json rig.loop_clips` gains `Idle` (her idle clip's name). **Why:** the import hook loops only the listed clips.
 - **Decision:** raw sources live in `assets/source/ines/` (LFS, with a `.gdignore` so Godot skips them). **Why:** the brief asked for the files in the repo; the 37 MB raw nail gun must not be imported as a game asset.
+=======
+## 2026-12-16: The settings rust on every metal border (Brian: "Make the rest of the metal borders in different areas of the game like the border for the settings.")
+
+- **Decision:** the weathering keys of `grunge.settings` (rust 0.62, corner rust in the glass, edge flaking, worn rim,
+  glass bolts, grain, no rivets) move into `grunge.frame`, so every `UiTheme.panel()` frame (loadout, act cleared card,
+  ending, death summary) wears them; `grunge.plate` (upgrade cards, filled loadout slots) gets the same look scaled to
+  its thin rim (corner rust reach 42 px, bolts 2.6 px). `grunge.settings` now lists only its own differences (no drips,
+  fainter code). **Why:** Brian's ask; one look in one place, and the settings frame stays exactly as he approved it.
+- **Decision:** the XENO logo on the title gets its own `grunge.logo` style that restores the older riveted frame, and
+  the button plates and in-run HUD plates read their own `rust_amount` (`grunge.buttons`, `grunge.hud`) so they stay
+  as they were. Slime drips stay on the panels that had them. **Why:** the brief kept the logo unchanged; buttons are
+  not borders and the settings buttons were approved as they are; the HUD plates are thin green glass over the point
+  cloud, not metal, and heavier rust there would cost readability. The hub panels (`UiTerminalPanel`) are clean green
+  glass, not metal, and stay as approved. **Alternatives:** drop the drips everywhere to match the settings frame
+  exactly; rust the HUD plates and hub panels too (both offered to Brian).
+
+
+## 2026-12-17: A closer camera and a slower, tactical gait (Brian: "make the game scarier and more tactical ... zoom in the camera a little ... make the character movement slower")
+
+- **Decision:** camera in a little: adaptive `camera_adaptive_distance_m` 12 to 10.5, fixed `camera_distance_m` 34
+  to 30 (`data/view.json`). **Why:** rooms fill more of the screen, so maps feel bigger and less is seen at once.
+  **Alternatives:** narrower FOV (flattens the steep view); a bigger cut (less warning before contact).
+- **Decision:** `move_speed_mps` is now a careful walk, about 24% slower (WARDEN-7 4.5 to 3.4, Ines 5.4 to 4.1,
+  Okafor 4.9 to 3.7, Subject 9 5.2 to 3.9), acceleration and deceleration about halved (weight), turn 900 to 720
+  deg/s. A new **sprint** action (Ctrl / L3, rebindable) runs at x1.35 (about the old speeds), but steps are heard
+  within `sprint_noise_radius_m` and play 4 dB louder. Holding fire or the focus beam slows you to x0.7 and stops a
+  sprint. **Why:** slowness becomes a choice (quiet walk or loud run), which fits pillar 1 (every advantage is a risk);
+  aim-slow makes stopping to shoot a decision. **Alternatives:** slower speed only, no sprint (enemies would need
+  slowing too, and escapes would rest on the dodge alone); sprint stamina.
+- **Decision:** enemy speeds unchanged. `test_player_gait` checks the ratios: a Drifter is slower than every walk, and
+  every regular enemy is slower than every sprint (Act 1, no heat). A Stalker (4.2) now outpaces a walk but not a run.
+- **Decision:** the rig plays the walk clip below 4.3 m/s (`run_above_mps` 2.8 to 4.3), so walking looks like a
+  walk; the run clip is for sprinting. Vignette tighter (strength 0.55 to 0.65, radius 0.78 to 0.72).
+
+## 2026-12-17: Camera in again, to 7.5 m
+
+- **Decision:** `camera_adaptive_distance_m` 10.5 to 7.5 and the fixed `camera_distance_m` 30 to 21.5 (same ratio).
+- **Why:** Brian: "Zoom it in slighty more maybe to 7.5". Rooms fill the screen and feel bigger.
+- **Cost:** the screen now shows about 7 m to each side while the pulse reaches 30 m, so most tagged enemies show only as edge arrows. Ghost labels show only on screen, so `test_lidar_ghosts` starts its Drifter 5 m away; `test_player` reads the camera height from data.
+- **Alternatives:** 9 m (middle ground); raise `camera_zoom_max` so threats pull the camera out more.
+
+>>>>>>> 715ff5befd1add5c7895ae722d7450e83d684388

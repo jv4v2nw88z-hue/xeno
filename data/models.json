@@ -114,7 +114,7 @@
           "run": "Running"
         },
         "walk_above_mps": 0.3,
-        "run_above_mps": 2.8,
+        "run_above_mps": 4.3,
         "walk_clip_mps": 1.4,
         "run_clip_mps": 4.4,
         "anim_rate_min": 0.5,

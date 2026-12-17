@@ -255,7 +255,8 @@ func _build_column() -> void:
 	# The logo in a rusted, riveted frame with slime dripping off it (UiLogo, UiGrungeFrame).
 	logo = UiLogo.new(Data.num(TITLE_FILE, "layout.logo_width_px"))
 	_logo_material = logo.shader_material
-	var logo_frame: PanelContainer = UiTheme.panel()
+	var logo_frame: PanelContainer = UiTheme.panel(&"", false)
+	UiTheme.add_frame(logo_frame, UiGrungeFrame.STYLE_LOGO)
 	logo_frame.name = "LogoFrame"
 	logo_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	logo_frame.add_child(logo)

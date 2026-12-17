@@ -295,7 +295,7 @@ static func _panels(t: Theme) -> void:
 	t.set_type_variation(HUD_PANEL, &"PanelContainer")
 	# The light touch over the point cloud: a soft plate with a faint rusty edge and corner rivets.
 	t.set_stylebox(&"panel", HUD_PANEL, UiGrungeArt.plate(color("panel_soft"), Color(color("border"), color("border").a * 0.5),
-		Vector2(hud_pad, hud_pad), num("grunge.plate.rust_amount"), num("grunge.hud.edge_alpha"), num("grunge.hud.rivet_alpha")))
+		Vector2(hud_pad, hud_pad), num("grunge.hud.rust_amount"), num("grunge.hud.edge_alpha"), num("grunge.hud.rivet_alpha")))
 	t.set_type_variation(PLATE_PANEL, &"PanelContainer")
 	var plate_pad: float = num("grunge.plate.frame_px") + hud_pad
 	t.set_stylebox(&"panel", PLATE_PANEL, _box(color("panel"), Color(0, 0, 0, 0), 0, Vector2(plate_pad * 1.5, plate_pad)))
@@ -322,7 +322,7 @@ static func _panels(t: Theme) -> void:
 static func _button_styles(t: Theme, type: StringName, padding: Vector2, idle_border: Color,
 		text_color: Color) -> void:
 	var focus_px: int = Data.integer(UI_FILE, "panel.focus_border_px")
-	var rust: float = num("grunge.frame.rust_amount")
+	var rust: float = num("grunge.buttons.rust_amount")
 	# Rusty generated plates (UiGrungeArt); the accent button is the hazard-striped plate.
 	var hazard: bool = type == ACCENT_BUTTON
 	t.set_stylebox(&"normal", type, _plate(hazard, color("panel_hover") if hazard else color("panel"), idle_border, padding, rust))
