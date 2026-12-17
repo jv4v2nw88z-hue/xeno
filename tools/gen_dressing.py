@@ -19,7 +19,9 @@
 # The dressing goes under the floor's NavigationRegion3D (Dressing), so the floor's bake routes
 # round it; scenes/tests/test_level_dressing.tscn checks every spawn and doorway stays reachable.
 # Every number here is a placeholder to tune by eye in the playtest.
+import json
 import math
+import os
 import random
 import zlib
 
@@ -41,8 +43,11 @@ ACTS = {
     "cavern": dict(wall=("stalagmite", "boulder", "crate", "stalagmite"), free=("stalagmite", "boulder", "lidar_rig", "stalagmite", "crew_body", "crate"),
                    density=0.22),
 }
-# Bodies are story beats (docs/07-story-world.md, crew bodies): at most this many a floor.
-MAX_BODIES = 2
+# Bodies are story beats (docs/07-story-world.md, crew bodies): at most max_bodies_per_floor a
+# floor. BODY in an act's free list is a body slot: the act's body pieces fill it in turn, starting
+# at a floor-seeded one (data/levels.json dressing.bodies; every body piece has the same collider).
+DRESSING_DATA = json.load(open(os.path.join("data", "levels.json")))["dressing"]
+MAX_BODIES = DRESSING_DATA["max_bodies_per_floor"]
 BODY = "crew_body"
 # Lane between any two obstacles (an enemy is 1 m across, and the navigation bake rounds to 0.25 m cells) and room round every spawn (gen_rooms.py
 # keeps 0.6 m round spawns from colliders; this adds a margin).
@@ -78,6 +83,12 @@ def act_of(floor_id):
         if floor_id.startswith(act):
             return act
     return None
+
+
+def body_piece(floor_id, placed):
+    """The kit piece for this floor's next body (placed: bodies already on the floor)."""
+    pieces = DRESSING_DATA["bodies"][act_of(floor_id)]
+    return pieces[(zlib.crc32(floor_id.encode()) + placed) % len(pieces)]
 
 
 def piece_box(name):
@@ -270,9 +281,12 @@ def dress_room(floor_id, room, kind, keep, bodies):
                     break
         else:
             piece = act["free"][free_turn % len(act["free"])]
-            if piece == BODY and bodies[0] >= MAX_BODIES:
+            body_slot = piece == BODY
+            if body_slot and bodies[0] >= MAX_BODIES:
                 free_turn += 1
                 continue
+            if body_slot:
+                piece = body_piece(floor_id, bodies[0])
             x, z = frees_left.pop()
             yaw = rng.randrange(0, 360, ROCK_YAW_STEP) if piece in NATURAL else rng.choice(STATION_YAWS)
             pos = (x, 0, z)
@@ -281,7 +295,7 @@ def dress_room(floor_id, room, kind, keep, bodies):
                 placed.append((piece, pos, yaw))
                 boxes.append(box)
                 free_turn += 1
-                if piece == BODY:
+                if body_slot:
                     bodies[0] += 1
     return placed
 

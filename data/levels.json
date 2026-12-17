@@ -290,5 +290,15 @@
         "stub": false
       }
     }
+  },
+  "dressing": {
+    "_doc": "Set dressing (tools/gen_dressing.py, read when the floors are generated; rerun tools/gen_floor_common.py's generators after a change). bodies: per act (the floor id's prefix), the crew body kit pieces (scenes/levels/kit/kit_<piece>.tscn) its floors use; with more than one, a floor takes them in turn. max_bodies_per_floor: bodies are story beats (docs/07-story-world.md), so at most this many a floor. BodyLogTracker also reads bodies to know which dressing is a body (data/story.json body_logs).",
+    "max_bodies_per_floor": 2,
+    "bodies": {
+      "pump_halls": ["crew_body"],
+      "crew_quarters": ["crew_body_quarters"],
+      "survey_labs": ["crew_body_survey"],
+      "cavern": ["crew_body", "crew_body_quarters", "crew_body_survey"]
+    }
   }
 }

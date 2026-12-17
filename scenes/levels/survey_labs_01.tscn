@@ -25,7 +25,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_server_racks.tscn" id="23_kit_server_racks"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_lab_bench.tscn" id="24_kit_lab_bench"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="25_kit_crate"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body.tscn" id="26_kit_crew_body"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body_survey.tscn" id="26_kit_crew_body_survey"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
 material = ExtResource("3_sensor_grid")
@@ -274,7 +274,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1, 0, -61.75)
 [node name="ScannerHallCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("25_kit_crate") groups=["dressing"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.25, 0, -79)
 
-[node name="ScannerHallCrewBody1" parent="NavigationRegion3D/Dressing" instance=ExtResource("26_kit_crew_body") groups=["dressing"]]
+[node name="ScannerHallCrewBodySurvey1" parent="NavigationRegion3D/Dressing" instance=ExtResource("26_kit_crew_body_survey") groups=["dressing"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -74)
 
 [node name="ControlServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_server_racks") groups=["dressing"]]

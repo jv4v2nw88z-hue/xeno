@@ -72,6 +72,18 @@
       "glb": "res://assets/models/props/meshy/prop_crew_body_meshy.glb",
       "node": "",
       "yaw_deg": 90
+    },
+    {
+      "piece": "crew_body_quarters",
+      "glb": "res://assets/models/props/meshy/prop_crew_body_quarters_meshy.glb",
+      "node": "",
+      "yaw_deg": 90
+    },
+    {
+      "piece": "crew_body_survey",
+      "glb": "res://assets/models/props/meshy/prop_crew_body_survey_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
     }
   ]
 }
