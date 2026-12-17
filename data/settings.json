@@ -1,7 +1,7 @@
 {
   "_doc": "The player's settings menu (SettingsPanel, title screen and pause menu) and the Settings autoload that applies it. Saved in user://settings.json (PauseSettings). Defaults that already lived elsewhere stay there: volumes (audio.json settings_default_volume), shake (feedback.json default_shake_strength), palette (view.json palette), camera mode (view.json camera_mode) and death cam (view.json death_cam_enabled). Every number is a placeholder.",
   "defaults": {
-    "_doc": "Default for each new setting. window_mode: one of window_modes. max_fps: one of fps_caps (0 = no cap). render_scale, brightness, ui_scale: 1 = as built. film_grain and screen_effects multiply data/fx.json post (grain, scanlines and flicker; chromatic split and hit/EMP glitch); 0 turns them off. stick_deadzone: the movement and aim sticks' InputMap deadzone (project.godot has 0.2).",
+    "_doc": "Default for each new setting. window_mode: one of window_modes. max_fps: one of fps_caps (0 = no cap). render_scale, brightness, ui_scale: 1 = as built. film_grain and screen_effects multiply data/fx.json post (grain, scanlines and flicker; chromatic split and hit/EMP glitch); 0 turns them off. stick_deadzone: the movement and aim sticks' InputMap deadzone (project.godot has 0.2). camera_zoom: the CAMERA ZOOM slider (TopDownCamera divides the mode's distance by it; 1 = as built, the adaptive camera's 7.5 m; above 1 = closer).",
     "window_mode": "windowed",
     "vsync": true,
     "max_fps": 0,
@@ -13,10 +13,11 @@
     "screen_effects": 1.0,
     "pause_on_focus_loss": true,
     "mute_on_focus_loss": false,
-    "stick_deadzone": 0.2
+    "stick_deadzone": 0.2,
+    "camera_zoom": 1.0
   },
   "ranges": {
-    "_doc": "Slider ends and step for each slider setting (min, max, step). Volumes and shake run 0..1 with menus.json settings_panel.slider_step.",
+    "_doc": "Slider ends and step for each slider setting (min, max, step). Volumes and shake run 0..1 with menus.json settings_panel.slider_step. camera_zoom ends (Dec 17, 2026, Brian: no game-breaking distances): 1.2 (closest, 6.25 m adaptive) keeps the whole 6 m passive sweep ring on screen above the player; 0.8 (farthest, 9.4 m adaptive) keeps the screen inside the 10 m enemies.json spawn_min_distance_m, so spawns stay off screen, and far inside the 30 m pulse. Room, threat, boss and pulse zooms still multiply on top.",
     "render_scale": [
       0.5,
       1.0,
@@ -45,6 +46,11 @@
     "stick_deadzone": [
       0.05,
       0.5,
+      0.05
+    ],
+    "camera_zoom": [
+      0.8,
+      1.2,
       0.05
     ]
   },

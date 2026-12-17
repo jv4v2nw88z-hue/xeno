@@ -4,7 +4,7 @@ extends VBoxContainer
 ## (TitleScreen). A row of tabs, the active tab's page and a RESET TAB button:
 ## - AUDIO: a volume slider per bus (Master, Music, SFX, Enemies, Ambience), MUTE UNFOCUSED.
 ## - DISPLAY: window mode, VSYNC, FPS CAP, RENDER SCALE, BRIGHTNESS, SHOW FPS.
-## - GAME: CAMERA (adaptive / fixed), SHAKE, DEATH CAM, PAUSE UNFOCUSED.
+## - GAME: CAMERA (adaptive / fixed), CAMERA ZOOM (100% = as built, higher = closer), SHAKE, DEATH CAM, PAUSE UNFOCUSED.
 ## - CONTROLS: STICK DEADZONE and a keyboard/mouse and a gamepad button per rebindable action
 ##   (InputBindings): press one, then the new key or pad input (Esc or Start cancels). An input
 ##   another action had swaps over to it.
@@ -35,7 +35,7 @@ const TABS: PackedStringArray = ["AUDIO", "DISPLAY", "GAME", "CONTROLS", "ACCESS
 const TAB_KEYS: Dictionary = {
 	"AUDIO": ["volumes", "mute_on_focus_loss"],
 	"DISPLAY": ["window_mode", "vsync", "max_fps", "render_scale", "brightness", "show_fps"],
-	"GAME": ["camera_mode", "shake_strength", "death_cam", "pause_on_focus_loss"],
+	"GAME": ["camera_mode", "camera_zoom", "shake_strength", "death_cam", "pause_on_focus_loss"],
 	"CONTROLS": ["bindings", "stick_deadzone"],
 	"ACCESS": ["palette", "ui_scale", "film_grain", "screen_effects"],
 }
@@ -53,6 +53,7 @@ const PERCENT: float = 100.0
 const SLIDER_CAPTIONS: Dictionary[String, String] = {
 	"render_scale": "RENDER SCALE", "brightness": "BRIGHTNESS", "ui_scale": "UI SCALE",
 	"film_grain": "FILM GRAIN", "screen_effects": "SCREEN FX", "stick_deadzone": "DEADZONE",
+	"camera_zoom": "CAMERA ZOOM",
 }
 const TOGGLE_CAPTIONS: Dictionary[String, String] = {
 	"vsync": "VSYNC", "show_fps": "SHOW FPS", "death_cam": "DEATH CAM",
@@ -424,6 +425,7 @@ func _build() -> void:
 	_toggle_row(TAB_DISPLAY, PauseSettings.SHOW_FPS_KEY)
 
 	_choice_row(TAB_GAME, PauseSettings.CAMERA_MODE_KEY)
+	_range_row(TAB_GAME, PauseSettings.CAMERA_ZOOM_KEY)
 	shake_slider = _slider_row(TAB_GAME, SHAKE_CAPTION, settings[PauseSettings.SHAKE_KEY],
 		[0.0, 1.0, Data.num(MENUS_FILE, "settings_panel.slider_step")])
 	shake_slider.name = "ShakeStrength"

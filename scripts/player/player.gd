@@ -21,7 +21,7 @@ extends CharacterBody3D
 ## an overheat shuts the scanner off. A "battery" character uses the emitter's battery.
 ## Footsteps: a step every footstep_stride_m walked; a loud character's steps are a noise enemies
 ## hear within footstep_noise_radius_m (WARDEN-7: "slow and loud").
-## Gait (tactical pace): move_speed_mps is a careful walk. Holding "sprint" (Ctrl / L3) while moving
+## Gait (tactical pace): move_speed_mps is a careful walk. Holding "sprint" (Shift / L3) while moving
 ## runs at sprint_speed_mult, and each step is heard within sprint_noise_radius_m and plays
 ## sprint_step_volume_boost_db louder. Holding "fire" or "focus_beam" slows you to aim_speed_mult
 ## (and stops a sprint). Upgrades still scale move_speed, so every gait scales with them.

@@ -6,7 +6,7 @@ extends XenoTestScene
 ## the slower pace fair: a Drifter is slower than every walk, and the Drifter, Stalker, Mimic,
 ## Listener and Sponge are slower than every character's sprint. The Swarm (slowed by a third, not
 ## halved, Dec 17, 2026, Brian's call) still outpaces WARDEN-7's sprint.
-## Play (F6): walk with WASD, hold Ctrl to run (louder steps), hold RMB to aim and slow down.
+## Play (F6): walk with WASD, hold Shift to run, C to dodge (louder steps), hold RMB to aim and slow down.
 
 const SETTLE_FRAMES: int = 20
 const MOVE_FRAMES: int = 90

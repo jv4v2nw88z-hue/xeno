@@ -24,7 +24,8 @@ fold its questions into session 1 below.
 | Pulse | Space | RB |
 | Focus beam (hold) | RMB | LT |
 | Overclock (ability) | Q | LB |
-| Dodge | Shift | B |
+| Dodge | C | B |
+| Sprint (hold) | Shift | L3 |
 | Interact (hold) | E | A |
 | Reload | R | |
 | Decoy | G | |
