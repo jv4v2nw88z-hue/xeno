@@ -11,8 +11,9 @@ extends StaticBody3D
 ##   kinds "overcharge", "floodlight": timed power-ups (PowerUps.start_timed); always taken.
 ##   kind "decoy": `amount` decoys to carry and throw, up to a cap (PowerUps.add_decoys).
 ##   kind "emp": goes off at once, killing every enemy in range (PowerUps.fire_emp); always taken.
-##   kind "keepsake": a story find that does nothing in the run (Sgt. Okafor's dog tags); always
-##     taken. CharacterUnlocks hears it through Events.pickup_collected.
+##   kind "keepsake": a story find that does nothing in the run (Sgt. Okafor's dog tags, a crew
+##     log on a body); always taken. CharacterUnlocks hears it through Events.pickup_collected;
+##     BodyLogTracker sees its log pickup taken (collected) as it leaves the tree.
 ## A pickup that would do nothing (health already full) stays where it is, for later.
 ## Like enemies, a pulse that touches a pickup draws its whole shape (every face of its case, once
 ## per pulse), not just the side the rays hit, so it reads as an object in the dark, and shows its

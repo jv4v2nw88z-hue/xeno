@@ -70,6 +70,8 @@ var run_floors: int = 0
 var run_data_sources: Dictionary = {}
 ## Story logs found this run (ids of data/story.json logs).
 var run_logs_found: PackedStringArray = PackedStringArray()
+## Crew bodies that carried a story log this run (BodyLogTracker; HubRules.pick_body_log's cap).
+var run_body_logs: int = 0
 ## The act of the last floor finished this run (data/levels.json floors.<id>.act), 0 if none.
 var run_act: int = 0
 ## Run modifiers from the hub's rooms and perks (HubRules.MODIFIER_DEFAULTS keys), set by begin_run.
@@ -141,6 +143,7 @@ func begin_run(character: String = "") -> void:
 	run_floors = 0
 	run_data_sources = {SOURCE_KILLS: 0, SOURCE_OBJECTIVES: 0, SOURCE_FLOORS: 0, SOURCE_ACT: 0}
 	run_logs_found = PackedStringArray()
+	run_body_logs = 0
 	run_act = 0
 	var who: String = selected_character if character.is_empty() else character
 	active_modifiers = HubRules.modifiers(meta, who)
@@ -424,6 +427,16 @@ func _on_floor_completed(floor_id: String) -> void:
 			add_data(Data.integer(RUN_FILE, SALVAGE_KEY + "act_clear"), SOURCE_ACT)
 			triggers.append(HubRules.FOUND_ACT_PREFIX + str(run_act))
 	_find_logs(triggers)
+
+
+## A story log the player took from a crew body (BodyLogTracker): found for good, like the others.
+## Returns false if it was found already.
+func record_body_log(id: String) -> bool:
+	if not HubRules.find_log(meta, id):
+		return false
+	run_logs_found.append(id)
+	Events.story_log_found.emit(id)
+	return true
 
 
 func _find_logs(triggers: PackedStringArray) -> void:

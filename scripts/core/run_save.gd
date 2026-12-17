@@ -215,6 +215,7 @@ static func _capture_stats() -> Dictionary:
 		"floors": GameState.run_floors,
 		"data_sources": GameState.run_data_sources.duplicate(),
 		"logs_found": Array(GameState.run_logs_found),
+		"body_logs": GameState.run_body_logs,
 		"run_act": GameState.run_act,
 	}
 
@@ -236,4 +237,5 @@ static func _restore_stats(saved: Dictionary) -> void:
 	GameState.run_logs_found = PackedStringArray()
 	for id: Variant in saved.get("logs_found", []):
 		GameState.run_logs_found.append(str(id))
+	GameState.run_body_logs = int(saved.get("body_logs", 0))
 	GameState.run_act = int(saved.get("run_act", 0))

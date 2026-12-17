@@ -5,7 +5,8 @@ extends RefCounted
 ## Salvaged data (meta.data_banked) buys base rooms and character perks (data/hub.json); both are
 ## kept for good. Owned rooms and perks become run modifiers that RunScene applies to the player
 ## when a run starts (apply_to_player). Story logs (data/story.json) are found by runs, objectives,
-## floors and acts and kept in meta.logs_found; the comms room decodes them.
+## floors and acts and kept in meta.logs_found; the comms room decodes them. A rare few are carried
+## by crew bodies in the levels ("body:<piece>", pick_body_log; data/story.json body_logs).
 ## Every name, cost and effect size is a placeholder (data/hub.json, data/story.json).
 ##
 ## Meta keys this owns: rooms (Array of room ids), perks (Dictionary: character id -> Array of
@@ -29,6 +30,10 @@ const FOUND_RUNS_PREFIX: String = "runs:"
 const FOUND_OBJECTIVE_PREFIX: String = "objective:"
 const FOUND_FLOOR_PREFIX: String = "floor:"
 const FOUND_ACT_PREFIX: String = "act:"
+## "body:<kit piece>": carried by a crew body of that piece (data/levels.json dressing.bodies);
+## BodyLogTracker puts it on a body (pick_body_log), and it is found when the player takes it.
+const FOUND_BODY_PREFIX: String = "body:"
+const BODY_LOGS_KEY: String = "body_logs."
 ## Run modifiers and their neutral values. Keys ending in _add add up; keys ending in _mult multiply.
 const MODIFIER_DEFAULTS: Dictionary = {
 	"max_health_add": 0.0,
@@ -214,7 +219,8 @@ static func story_log(id: String) -> Dictionary:
 
 
 ## Marks as found every log whose trigger is met: "start", "runs:N" (meta.runs >= N), or one of
-## triggers ("objective:<id>", "floor:<id>", "act:<n>"). Returns the ids found just now.
+## triggers ("objective:<id>", "floor:<id>", "act:<n>"); never a "body:" log. Returns the ids found
+## just now.
 static func find_logs(meta: Dictionary, triggers: PackedStringArray = PackedStringArray()) -> PackedStringArray:
 	var found: Array = meta[LOGS_FOUND_KEY]
 	var fresh := PackedStringArray()
@@ -223,6 +229,9 @@ static func find_logs(meta: Dictionary, triggers: PackedStringArray = PackedStri
 		if found.has(id):
 			continue
 		var how: String = entry["found"]
+		# Body logs are found only by taking them off a body (find_log).
+		if how.begins_with(FOUND_BODY_PREFIX):
+			continue
 		var met: bool = how == FOUND_START or triggers.has(how)
 		if how.begins_with(FOUND_RUNS_PREFIX):
 			met = int(meta.get(RUNS_KEY, 0)) >= how.trim_prefix(FOUND_RUNS_PREFIX).to_int()
@@ -230,6 +239,33 @@ static func find_logs(meta: Dictionary, triggers: PackedStringArray = PackedStri
 			found.append(id)
 			fresh.append(id)
 	return fresh
+
+
+## The log a crew body of kit piece `piece` carries, or "" (most carry none): roll (0..1, the
+## caller's random draw) must fall under data/story.json body_logs.chance, fewer than
+## body_logs.per_run_cap bodies may carry one so far this run (carried), and the log is the first
+## "body:<piece>" log not yet found and not in exclude (logs already on a body this run).
+static func pick_body_log(meta: Dictionary, piece: String, roll: float, carried: int,
+		exclude: PackedStringArray = PackedStringArray()) -> String:
+	if carried >= Data.integer(STORY_FILE, BODY_LOGS_KEY + "per_run_cap") \
+			or roll >= Data.num(STORY_FILE, BODY_LOGS_KEY + "chance"):
+		return ""
+	var found: Array = meta[LOGS_FOUND_KEY]
+	for entry: Dictionary in logs():
+		var id: String = entry["id"]
+		if entry["found"] == FOUND_BODY_PREFIX + piece and not found.has(id) and not exclude.has(id):
+			return id
+	return ""
+
+
+## Marks one log found (a log taken from a body). Returns false if it was found already or is not
+## a log of data/story.json.
+static func find_log(meta: Dictionary, id: String) -> bool:
+	var found: Array = meta[LOGS_FOUND_KEY]
+	if found.has(id) or story_log(id).is_empty():
+		return false
+	found.append(id)
+	return true
 
 
 static func is_log_read(meta: Dictionary, id: String) -> bool:

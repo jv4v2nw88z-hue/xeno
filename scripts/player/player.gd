@@ -24,7 +24,8 @@ extends CharacterBody3D
 ## MotionTracker child (`tracker`): no lidar pulse, the pulse key pings the tracker instead.
 ## "echolocation" (Subject 9) gets an Echolocation child (`echo`): free pulses, gunshots pulse too.
 ## A character with "heartbeat_health_fraction" (Subject 9) gets a Heartbeat child (`heartbeat`).
-## A CharacterUnlockTracker child records, during a run, what unlocks characters (CharacterUnlocks).
+## A CharacterUnlockTracker child records, during a run, what unlocks characters (CharacterUnlocks),
+## and a BodyLogTracker child puts the rare story log on a crew body (data/story.json body_logs).
 ## Tuning: data/characters.json, keyed by character_id (GameState.selected_character by default).
 
 const GROUP: StringName = &"player"
@@ -273,6 +274,10 @@ func _add_scanner_extras() -> void:
 	var unlocks := CharacterUnlockTracker.new()
 	unlocks.name = "CharacterUnlocks"
 	add_child(unlocks)
+	# The same for the rare crew body that carries a story log (data/story.json body_logs).
+	var body_logs := BodyLogTracker.new()
+	body_logs.name = "BodyLogs"
+	add_child(body_logs)
 
 
 ## Takes the heat scanner away, so the pulse and the focus beam go back to battery rules. For tests
