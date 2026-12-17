@@ -95,7 +95,8 @@
       "interact",
       "decoy",
       "throw_flare",
-      "toggle_sweep"
+      "toggle_sweep",
+      "emote_wheel"
     ],
     "reserved_keys": [
       4194305

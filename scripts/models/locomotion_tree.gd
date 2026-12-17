@@ -40,6 +40,7 @@ const P_HIT: String = "parameters/hit/request"
 const P_HIT_ACTIVE: String = "parameters/hit/active"
 const P_HIT_RATE: String = "parameters/hit_rate/scale"
 const P_ACT: String = "parameters/act/transition_request"
+const P_ACT_NOW: String = "parameters/act/current_state"
 const P_ACT_RATE: String = "parameters/act_rate/scale"
 const MOVE_START: String = "start"
 const MOVE_STOP: String = "stop"
@@ -60,6 +61,8 @@ var move_clip: String = ""
 var hit_clip: String = ""
 ## Seconds left of the act clip (a death).
 var act_left: float = 0.0
+## The full-body clip from outside the locomotion set (an emote, play_clip) playing now; "" for none.
+var outside_clip: String = ""
 
 var _key: String = ""
 var _idle: AnimationNodeAnimation
@@ -227,6 +230,14 @@ func drive(delta: float) -> void:
 		lower.lean_roll = _decay(lower.lean_roll, _num("lean_smoothing"), delta)
 		advance(delta)
 		return
+	if not outside_clip.is_empty():
+		# A full-body clip from outside (an emote) owns the body: the legs and lean settle.
+		lower.yaw = _decay(lower.yaw, _num("yaw_decay_moving"), delta)
+		lower.lean_pitch = _decay(lower.lean_pitch, _num("lean_smoothing"), delta)
+		lower.lean_roll = _decay(lower.lean_roll, _num("lean_smoothing"), delta)
+		lower.head_lift = _decay(lower.head_lift, _num("lean_smoothing"), delta)
+		advance(delta)
+		return
 	set_idle_clip()
 	var speed: float = rig.move_speed
 	var moving: bool = speed >= _num("walk_above_mps")
@@ -373,6 +384,30 @@ func play_dodge(dodge_s: float) -> void:
 	_fire(MOVE_DODGE, name_, dodge_s + _num("dodge_recover_s"))
 
 
+## A full-body clip from outside the locomotion set (an emote EmotePlayer added to one of this
+## tree's libraries): plays `clip_` in the act slot, blending in over act_blend_s, until
+## stop_clip(). It loops if the clip does. False (and nothing plays) when dead or there is no such clip.
+func play_clip(clip_: StringName) -> bool:
+	if rig.dead or not has_animation(clip_):
+		return false
+	_act.animation = clip_
+	set(P_MOVE, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+	set(P_HIT, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+	set(P_ACT_RATE, 1.0)
+	set(P_ACT, ACT_CLIP)
+	outside_clip = String(clip_)
+	return true
+
+
+## Ends the clip play_clip() started; the locomotion blends back in over act_blend_s.
+func stop_clip() -> void:
+	if outside_clip.is_empty():
+		return
+	outside_clip = ""
+	if not rig.dead:
+		set(P_ACT, ACT_LOCO)
+
+
 ## A hit on the upper body: the hit clip for the gait, at most hit_max_s long. False when dead.
 func play_hit() -> bool:
 	if rig.dead:
@@ -399,6 +434,7 @@ func play_death() -> void:
 		name_ = clip(deaths[randi() % deaths.size()])
 	if not has_animation(StringName(name_)):
 		return
+	outside_clip = ""
 	_act.animation = StringName(name_)
 	set(P_MOVE, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
 	set(P_HIT, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)

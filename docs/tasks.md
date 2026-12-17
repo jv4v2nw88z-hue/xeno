@@ -567,3 +567,13 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [ ] Look at it in game: walk and sprint in 8 directions, starts and stops, turning on the spot, dodge, hits, deaths, title and hub stance
 - [ ] Answer the Mixamo questions in `open-questions.md` (sprint vs enemies, Ines's speeds, run_fl slide, aim slow, walking death, death length, left forearm)
 - [ ] Bake Mixamo clips for Ines, Okafor and Subject 9 when their rigs match
+
+## Emote wheel (2026-12-17)
+
+- [x] Bake Brian's six Mixamo dances to motion-only clips and retarget them onto WARDEN-7 (`tools/godot/emote_bake.gd`, `EmoteRetarget`)
+- [x] Emote wheel after the reference picture, V / right stick click to open and close, click to pick, slightly see-through (`EmoteWheel`, `data/emotes.json`)
+- [x] Play, loop and cancel the dances on WARDEN-7 (`EmotePlayer`); test `scenes/tests/test_emote_wheel.tscn`
+- [x] Make the wheel a flat picture from the reference's own art (`tools/gen_emote_wheel_art.py`, `assets/ui/emote_wheel/`)
+- [ ] Playtest the wheel in a real run: opacity, size, the dances' speed and whether walking off should blend out slower
+- [x] Play the dances through WARDEN-7's `LocomotionTree` (its full-body act slot: `play_clip` / `stop_clip`)
+- [ ] Decide: emotes in the hub too? Emotes for the other characters (their rigs need Mixamo bone names)?

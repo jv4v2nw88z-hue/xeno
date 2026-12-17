@@ -385,6 +385,44 @@ func arms_free() -> bool:
 	return not action_state.is_empty() and action_state in Data.texts(DATA_FILE, EXTRAS_KEY + "arms_free")
 
 
+## The mixer that plays this rig's clips: the locomotion tree when the model has one, else the
+## model's own AnimationPlayer (null in rigid mode). EmotePlayer adds its clips here.
+func clip_mixer() -> AnimationMixer:
+	if locomotion != null:
+		return locomotion
+	return anim
+
+
+## Skinned mode: plays `clip` (any clip on clip_mixer(), e.g. an emote EmotePlayer added) as the
+## one-shot `state` for `seconds` (INF: until stop_action()), blending in over `blend` seconds. False
+## (and nothing plays) when the rig is dead or the model has no such clip.
+func play_clip(state: String, clip: StringName, seconds: float, blend: float) -> bool:
+	if locomotion != null:
+		if dead or not locomotion.play_clip(clip):
+			return false
+		action_state = state
+		_action_left = seconds
+		return true
+	if not skinned or dead or anim == null or not anim.has_animation(clip):
+		return false
+	anim.speed_scale = 1.0
+	anim.play(clip, blend)
+	anim.seek(0.0, true)
+	anim_state = state
+	action_state = state
+	_action_left = seconds
+	return true
+
+
+## Skinned mode: ends the one-shot playing now; the walk comes back on the next frame.
+func stop_action() -> void:
+	if locomotion != null:
+		locomotion.stop_clip()
+	action_state = ""
+	_action_left = 0.0
+	anim_state = ""
+
+
 ## Skinned mode: plays the clip for `state` (ANIM_*), blending over `blend` seconds.
 func _play(state: String, blend: float) -> void:
 	anim_state = state
@@ -405,9 +443,13 @@ func _animate(delta: float) -> void:
 		if dead and anim_state != ANIM_DEAD:
 			anim_state = ANIM_DEAD
 			locomotion.play_death()
+		if not action_state.is_empty() and not dead:
+			_action_left -= delta
+			if _action_left <= 0.0:
+				stop_action()
 		locomotion.drive(delta)
 		if not dead:
-			anim_state = locomotion.gait
+			anim_state = action_state if not action_state.is_empty() else locomotion.gait
 		return
 	if anim == null:
 		return

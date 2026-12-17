@@ -410,3 +410,7 @@ The foreman (Act 1) now sleeps until you enter his room, which then locks until 
 - [ ] **Left forearm.** In a few frames of the walk and the stance the left forearm grazes the rifle by 1 to 3 points (the test samples every 7 frames and sees none). Retune `elbow_pole_l`?
 - [ ] **Ines, Okafor, Subject 9.** They keep their Meshy clips. Bake Mixamo clips for them too once their rigs match?
 
+## Emotes (2026-12-17)
+
+- The six dances come from Mixamo, whose terms allow free use in games but are not MIT, CC0 or CC-BY (CLAUDE.md rule 7). Keep them, or swap for CC0 clips later?
+- Emotes in the hub too, and for the other characters?
