@@ -7,9 +7,9 @@ extends Control
 ## its own World3D holding one MultiMeshInstance3D that shares the PointCloud's MultiMesh (the same
 ## GPU buffer, nothing copied), on the seen render layer, and an orthographic camera that draws
 ## that layer only. No wall, prop or enemy body is ever in that world, so the unscanned layout
-## cannot show. The one exception is map memory: every room you have scanned on this floor, in this
-## run or an earlier one, stays as a faint line (MapMemory's outline mesh, mirrored into the map's
-## world), since it was scanned too.
+## cannot show. Map memory (MapMemory's outline of every room scanned on this floor, mirrored into
+## the map's world as a faint line) is off since Dec 17 (Brian: only the lidar scans), see
+## data/map_memory.json show_on_minimap.
 ## The map's dots are drawn bigger than the game's (hud.json minimap_point_size_*), or at map scale
 ## they would be smaller than a pixel.
 ##

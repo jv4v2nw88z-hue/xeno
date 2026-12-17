@@ -364,6 +364,8 @@ date and reason.
 
 Brian (Dec 15): scanned areas stay on the minimap permanently, no outline on the ground. Built that way with first-guess
 answers to the rest; every number is in `data/map_memory.json` and `data/view.json memory_color`.
+Dec 17: Brian asked for no faint green lines on the minimap, only the lidar scans, so `show_on_minimap` is off (rooms are
+still recorded). Open: should the map keep the scanned dots themselves permanently instead?
 
 - [ ] **What counts as scanned.** Today a room is kept when you fire a pulse while standing in it. Should rooms the pulse
       wave reaches from a doorway count too (more generous, costs a per-room hit check)?

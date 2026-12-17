@@ -1385,6 +1385,12 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Changes from the reference:** the bottom hint reads "[V] CLOSE [LEFT CLICK] PLAY" (his ask: the same key opens and closes, no hold) instead of "[Q] CLOSE HOLD [V] TO OPEN". The art is 1024 px from a 724 px crop of a 1344 x 756 picture, so it is a little soft at 4K.
 - **Alternatives:** redraw the art by hand or in Blender (slower, and further from the picture); keep the shader-drawn wheel (Brian said it wasn't close enough); bake the names into the picture (then only FLAIR could light up).
 
+## 2026-12-17: No map memory lines on the minimap (Brian: "update the mini map to not show the faint green lines only the lidar scans")
+
+- **Decision:** `data/map_memory.json show_on_minimap` is now false. The minimap draws only the live lidar dots, the player arrow and the objective marker; the faint green wall lines of remembered rooms are gone. Rooms you scan are still recorded in the save, so the lines can come back by setting the flag true. The game view is unchanged.
+- **Why:** Brian's change.
+- **Alternatives:** keep the lines but fainter; keep the real scanned dots on the map permanently instead (needs an accumulation texture per floor; open question).
+
 ## 2026-12-16: Ines Varga's skinned Meshy model and the Meshy nail gun (agent/ines-model)
 
 - **Decision:** Ines wears her Meshy model (`char_ines_varga_meshy.glb`, `characters.ines_varga.use_skinned` true) in place of the code-built placeholder, which stays as the fallback (use_skinned false), as WARDEN-7's does. She plays the file's own Idle, Walking, Running and Death (`skinned.anims`), stands 1.8 m, and keeps her handheld scanner in the left hand (`left_hand: scanner`); the right hand holds the nail gun's pistol grip through SkinnedPose. **Why:** the brief asked for her model in place of the placeholder; the skinned path already supports a scanner hand, so it is data only. **Alternatives:** a two-handed hold like WARDEN-7's (it would drop the scanner, a design change).
