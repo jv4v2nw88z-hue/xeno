@@ -395,4 +395,4 @@ Since walk and sprint were halved, the Stalker (4.2 m/s), Swarm (3.6) and Mimic 
 
 ## Arena lock on the other bosses (Dec 17, 2026)
 
-The foreman (Act 1) now sleeps until you enter his room, which then locks until he dies. Should the Act 2 to 4 boss floors do the same? `BossArena` works on any room and boss; only Act 1 has one so far.
+The foreman (Act 1) now sleeps until you enter his room, which then locks until he dies. Should the Act 2 to 4 boss floors do the same? `BossArena` works on any room and boss; only Act 1 has one so far. **Answered Dec 17:** Brian: "Just the foreman". Acts 2 to 4 stay as they are.
