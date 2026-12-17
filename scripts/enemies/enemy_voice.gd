@@ -8,8 +8,15 @@ extends RefCounted
 ## ("stalker.voice.moan_interval_min_s"). Keys: moan_interval_min_s, moan_interval_max_s,
 ## alert_pitch, pitch_variation, voice_volume_db, attack_volume_db, death_volume_db, unit_size_m,
 ## max_distance_m.
+## Death cries: where data/audio.json death_cries lists sounds for the enemy type (three each, Dec
+## 17 2026), use_death_set() swaps the single cry for a SoundSet: one picked at random, never the
+## same twice in a row, at their own pitch (base_pitch, which re-pitches a borrowed placeholder,
+## doesn't apply to them).
 
 const BUS: StringName = &"Enemies"
+const AUDIO_FILE: String = "audio"
+const DEATH_CRIES_KEY: String = "death_cries."
+const DEATH_SET_PREFIX: String = "death:"
 ## Height of the voice above the enemy's feet.
 const VOICE_HEIGHT_M: float = 1.5
 
@@ -26,6 +33,8 @@ var _prefix: String
 var _death_stream: AudioStream
 var _snarl_stream: AudioStream
 var _cry_name: String
+## Pitch the death cry plays at: base_pitch for the placeholder cry, 1.0 for a death set.
+var _death_pitch: float = -1.0
 var _moan_left: float = 0.0
 var _moan_min: float
 var _moan_max: float
@@ -97,11 +106,27 @@ func stop_snarl() -> void:
 	attack_voice.stop()
 
 
+## Uses the enemy type's death set (data/audio.json death_cries) if it has one. Returns whether it did.
+func use_death_set(enemy_type: StringName) -> bool:
+	var path: String = DEATH_CRIES_KEY + String(enemy_type)
+	if not Data.has_value(AUDIO_FILE, path):
+		return false
+	_death_stream = SoundSet.get_set(DEATH_SET_PREFIX + String(enemy_type), Data.texts(AUDIO_FILE, path),
+		Data.num(AUDIO_FILE, "death_cry_random_pitch"))
+	_death_pitch = 1.0
+	return true
+
+
+## The stream the death cry plays (a SoundSet's randomizer, or the single placeholder cry).
+func death_stream() -> AudioStream:
+	return _death_stream
+
+
 ## The body is freed this frame, so the cry gets its own player in the level that frees itself.
 func death_cry(pos: Vector3) -> void:
 	var cry := _make_player(_death_stream, _num("death_volume_db"))
 	cry.name = _cry_name
-	cry.pitch_scale = base_pitch
+	cry.pitch_scale = _death_pitch if _death_pitch > 0.0 else base_pitch
 	_body.get_parent().add_child(cry)
 	cry.global_position = pos + Vector3(0.0, VOICE_HEIGHT_M, 0.0)
 	cry.finished.connect(cry.queue_free)

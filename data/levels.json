@@ -10,6 +10,7 @@
     "objectives.extract_log.hold_s",
     "objectives.extract_log.noise_radius_m",
     "boss_floor.clear_delay_s",
+    "boss_arena (every key: when the arena seals, how fast its doors move, the slam shake)",
     "floors.pump_halls_boss.display_name",
     "objectives.*.noise_radius_m (Acts 2-4)",
     "objectives.*.hold_s (Acts 2-4)",
@@ -108,6 +109,20 @@
   "boss_floor": {
     "_doc": "BossFloor: on the run's last floor (or a boss floor with no ExitZone), seconds between the boss's death and Events.floor_completed (RUN CLEARED), so the death burst plays out. Boss floors with stairs end at their ExitZone like any floor. PLACEHOLDER.",
     "clear_delay_s": 2.5
+  },
+  "boss_arena": {
+    "_doc": "BossArena (scripts/levels/boss_arena.gd), on Act 1's boss floor (Brian, 2026-12-17: the foreman must not wake until you are in his room; then you are locked in until he dies). The boss is held asleep (no wake by distance, shots or scans, and no damage) until the player stands enter_margin_m inside the arena room's edge. Then an ArenaDoor rises in every open doorway of the room over close_s (slam sound at slam_volume_db, a camera shake of shake_strength for shake_s), and the boss wakes wake_delay_s after the seal starts. When the boss dies the doors sink over open_s (open sound at open_volume_db). door_sink_m: how far below the floor a door waits. PLACEHOLDER numbers.",
+    "enter_margin_m": 2.0,
+    "close_s": 0.32,
+    "wake_delay_s": 0.9,
+    "open_s": 1.5,
+    "door_sink_m": 2.6,
+    "shake_strength": 0.6,
+    "shake_s": 0.35,
+    "slam_volume_db": 2.0,
+    "open_volume_db": -2.0,
+    "slam_sound": "arena_door_slam",
+    "open_sound": "arena_door_open"
   },
   "act_screen": {
     "_doc": "ActClearedScreen (scripts/ui/act_cleared_screen.gd), PLACEHOLDER text and timings. banner: across the top when a boss dies (title % act, boss_down % the boss's name, then way_down, or last_act on the run's last floor), shown banner_s then faded over banner_fade_s. card: over the screen while the player walks down into the next act (title % the act cleared, next % the next act's number and name), held card_hold_s after the next floor is entered, then faded over card_fade_s. canvas_layer: below the upgrade pick (40) and the pause menu (50).",

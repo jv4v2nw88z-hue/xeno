@@ -3,7 +3,8 @@ extends XenoTestScene
 ## (scenes/levels/pump_halls_boss.tscn, made by tools/gen_pump_halls_boss.py).
 ## - The floor follows Pump halls 3, is Act 1's last (Act 2 follows), holds one boss in group `boss` with a
 ##   `dead` property, and has a locked exit and stairs down; the objective is kill_boss.
-## - The boss sleeps until the player comes within wake_radius_m; the health bar shows from then.
+## - The boss sleeps until the player walks into its arena (BossArena, test_boss_arena); the health
+##   bar shows from then.
 ## - Its pattern: a slam (ring telegraph, hits in a radius, shakes the camera, makes a noise), a
 ##   charge (line telegraph, a rush that hits once) and a spit (a fan of globs).
 ## - Armour: hits do armour_damage_mult unless a pulse or the focus beam exposed it (gold bar);
@@ -76,7 +77,7 @@ func _check_floor() -> void:
 		"the boss floor is Act 1's last, and Act 2 follows it")
 	check(_floor.floor_id == BOSS_FLOOR_ID and _floor.objective_id == "kill_boss", "its objective is kill_boss")
 	var exits: Array[Node] = _floor.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is ExitZone)
-	var doors: Array[Node] = get_tree().get_nodes_in_group(LockedExit.GROUP)
+	var doors: Array[Node] = _locked_exits()
 	check(exits.size() == 1 and doors.size() == 1, "it has one locked exit and one exit zone")
 	if not doors.is_empty():
 		check((doors[0] as LockedExit).required_objective == "kill_boss" and not (doors[0] as LockedExit).is_open, "the exit is shut until the boss dies")
@@ -116,7 +117,9 @@ func _check_sleep_and_wake() -> void:
 	check(not _boss.awake and _boss.state_name() == "ASLEEP", "the boss sleeps while the player is far (%.0f m)" % _flat(_boss, _player))
 	check(not bar.is_showing(), "its health bar is hidden while it sleeps")
 	_put_player(_boss.global_position + SLAM_OFFSET)
-	check(await _wait_until(func() -> bool: return _boss.awake, SLACK_FRAMES), "the player coming within %.0f m wakes it" % _boss.wake_radius)
+	# Inside the arena (BossArena): the doors shut and it wakes boss_arena.wake_delay_s later.
+	var wake_frames: int = _seconds(Data.num(LEVELS_FILE, "boss_arena.wake_delay_s"))
+	check(await _wait_until(func() -> bool: return _boss.awake, wake_frames + SLACK_FRAMES), "the player walking into its arena wakes it")
 	await get_tree().process_frame
 	check(bar.is_showing() and absf(bar.fill_fraction() - 1.0) < TOLERANCE, "the health bar shows, full")
 	check(bar.name_text() == Data.text(ENEMY_FILE, BOSS_KEY + "display_name"), "it reads the boss's name (%s)" % bar.name_text())
@@ -205,7 +208,7 @@ func _check_death() -> void:
 	check(_objectives == PackedStringArray(["kill_boss"]) and _floor.objective_done, "its death completes the kill_boss objective")
 	await get_tree().process_frame
 	check(get_tree().get_nodes_in_group(&"boss").is_empty(), "the dead boss leaves the boss group (freed)")
-	var door := get_tree().get_nodes_in_group(LockedExit.GROUP)[0] as LockedExit
+	var door := _locked_exits()[0] as LockedExit
 	check(door.is_open, "its death opens the locked exit")
 	var delay: int = _seconds(Data.num(LEVELS_FILE, BossFloor.CLEAR_DELAY_KEY))
 	await wait_physics_frames(delay + SLACK_FRAMES)
@@ -251,3 +254,8 @@ func _flat_points(a: Vector3, b: Vector3) -> float:
 
 func _find_globs() -> int:
 	return _floor.find_children("BossGlob*", "", true, false).size()
+
+
+## The floor's LockedExit (the arena's doors share group "door" with it).
+func _locked_exits() -> Array[Node]:
+	return get_tree().get_nodes_in_group(LockedExit.GROUP).filter(func(n: Node) -> bool: return n is LockedExit)

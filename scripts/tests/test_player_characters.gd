@@ -54,7 +54,9 @@ func run_checks() -> void:
 	check(_player.gun.weapon_id == "nail_gun", "she starts with the nail gun")
 	check(_player.gun.noise_radius < Data.num("weapons", "assault_rifle.noise_radius_m"), "which is quieter than the rifle (%.0f m)" % _player.gun.noise_radius)
 	var shot := _player.gun.get_node("ShotSound") as AudioStreamPlayer
-	check(shot.stream.resource_path.ends_with("nail_gun.wav"), "and has its own sound")
+	var rand := shot.stream as AudioStreamRandomizer
+	check(rand != null and rand.streams_count == 3 and rand.get_stream(0).resource_path.ends_with("nail_gun_1.wav"),
+		"and has its own sounds")
 
 	# A battery case fills her battery (WARDEN-7's vents heat: test_pickups).
 	var case := BATTERY_SCENE.instantiate() as Pickup

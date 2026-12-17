@@ -383,23 +383,21 @@ answers to the rest; every number is in `data/map_memory.json` and `data/view.js
 - [ ] **Light in flight.** `pickups.json flare.lit_in_flight` is off (lights only after landing). Try it on in play?
 - [ ] **Enemy reaction to light.** Enemies don't seek or flee the flare today (see "should enemies hate or seek light?").
 
-<<<<<<< HEAD
-## Ines Varga's Meshy model (agent/ines-model, 2026-12-16)
-
-- [ ] **Crouch.** Her Meshy file has a Crouch clip, but the game has no crouch. Add a crouch (sneak) state, use it for something else (the beacon pick-up?), or drop the clip?
-- [ ] **Clip quality.** Walk_Back, the strafes, Stairs_Down, Hit_Flinch and Beacon_Drop are procedural bakes from her own clips. Good enough, or replace them with Meshy clips (credits) or hand-keyed ones?
-=======
 ## Tactical gait (Dec 17, 2026)
 
 - Keep the sprint key, or slow movement only? Should sprint cost something besides noise (stamina, no shooting)?
 - Aim-slow on fire and focus beam (x0.7): keep, or only on the focus beam?
 - The walk clip plays up to 1.6x its rate at the new walk speeds (some foot slide); a slower walk or a tactical walk clip from Meshy?
-<<<<<<< HEAD
->>>>>>> 715ff5befd1add5c7895ae722d7450e83d684388
-=======
 
 ## Enemies faster than a sprint (Dec 17, 2026)
 
 Since walk and sprint were halved, the Stalker (4.2 m/s), Swarm (3.6) and Mimic (2.8) outrun every character's sprint (2.3 to 2.8), and so do most bosses. Slow them to match, part way, or keep them faster? **Answered Dec 17:** Brian halved the Stalker, Mimic and the act 1, 2 and 4 bosses and slowed the Swarm by a third (see docs/decisions.md).
 
->>>>>>> 5b6cb93b5b7f1514bbda3fcdca5451cf0f27d453
+## Arena lock on the other bosses (Dec 17, 2026)
+
+The foreman (Act 1) now sleeps until you enter his room, which then locks until he dies. Should the Act 2 to 4 boss floors do the same? `BossArena` works on any room and boss; only Act 1 has one so far. **Answered Dec 17:** Brian: "Just the foreman". Acts 2 to 4 stay as they are.
+
+## Ines Varga's Meshy model (agent/ines-model, 2026-12-16)
+
+- [ ] **Crouch.** Her Meshy file has a Crouch clip, but the game has no crouch. Add a crouch (sneak) state, use it for something else (the beacon pick-up?), or drop the clip?
+- [ ] **Clip quality.** Walk_Back, the strafes, Stairs_Down, Hit_Flinch and Beacon_Drop are procedural bakes from her own clips. Good enough, or replace them with Meshy clips (credits) or hand-keyed ones?

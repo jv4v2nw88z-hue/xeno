@@ -158,6 +158,7 @@ func _ready() -> void:
 	_sight_query.collision_mask = SIGHT_MASK
 	health = max_health
 	voice = _build_voice()
+	voice.use_death_set(enemy_type)
 	tag.display_name = display_name
 	nav = EnemyNavigator.new(_agent, self, arrive_distance)
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")

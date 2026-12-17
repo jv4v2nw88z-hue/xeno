@@ -36,6 +36,11 @@ extends Camera3D
 ## physics frames (see docs/agents/1-lidar.md), so on a screen faster than the physics rate it
 ## still moves every rendered frame, in even steps (test_lidar_camera_smoothing).
 ##
+## Player zoom (both modes; the CAMERA ZOOM slider, user://settings.json "camera_zoom"): the mode's
+## distance is divided by it, so 1 = as built, above 1 is closer. Its ends live in data/settings.json
+## ranges.camera_zoom, so the camera can't be pushed in or out to a distance that breaks the game.
+## Every other zoom (pulse, rooms, threats, zones, death cam) still multiplies on top.
+##
 ## Camera zones (adaptive mode; CameraZones, data/view.json camera_zones): in a boss's room, a
 ## safe room, a corridor or a hand-placed CameraZone, that zone's profile takes over the zoom, aim
 ## lean, pitch and a lead along the corridor, blending in and out. Death (both modes; DeathCam,
@@ -185,6 +190,10 @@ var _has_look_override: bool = false
 var _base_pitch_deg: float = 0.0
 var _distance_m: float = 0.0
 var _pitch_now_deg: float = 0.0
+## The mode's own distance before the player zoom.
+var _mode_distance_m: float = 0.0
+## The player's CAMERA ZOOM setting (1 = as built, above 1 = closer).
+var player_zoom: float = 1.0
 
 
 func _ready() -> void:
@@ -219,6 +228,7 @@ func _ready() -> void:
 	_on_debug_reveal_changed(GameState.debug_reveal)
 	_find_target()
 	_mode_setting = Settings.text(PauseSettings.CAMERA_MODE_KEY)
+	player_zoom = Settings.num(PauseSettings.CAMERA_ZOOM_KEY)
 	set_mode(mode_from_setting(_mode_setting))
 	Events.settings_applied.connect(_on_settings_applied)
 	if Data.flag(DATA_FILE, "sensor_hud_enabled"):
@@ -267,12 +277,34 @@ func _process(delta: float) -> void:
 	v_offset = _shake_v + kick.y
 
 
-## The settings menu changed: a new CAMERA choice switches the mode at once.
+## The settings menu changed: a new CAMERA choice switches the mode at once, and a new CAMERA ZOOM
+## moves the camera in or out at once.
 func _on_settings_applied() -> void:
 	var setting: String = Settings.text(PauseSettings.CAMERA_MODE_KEY)
+	var new_zoom: float = Settings.num(PauseSettings.CAMERA_ZOOM_KEY)
 	if setting != _mode_setting:
 		_mode_setting = setting
+		player_zoom = new_zoom
 		set_mode(mode_from_setting(setting))
+	elif not is_equal_approx(new_zoom, player_zoom):
+		set_player_zoom(new_zoom)
+
+
+## Sets the player zoom (1 = as built, above 1 = closer), clamped to data/settings.json
+## ranges.camera_zoom, and re-frames at once at the current pitch.
+func set_player_zoom(value: float) -> void:
+	var ends: PackedFloat32Array = PauseSettings.range_of(PauseSettings.CAMERA_ZOOM_KEY)
+	player_zoom = clampf(value, ends[PauseSettings.RANGE_MIN], ends[PauseSettings.RANGE_MAX])
+	_distance_m = _mode_distance_m / player_zoom
+	var pitch_deg: float = _base_pitch_deg if is_nan(_pitch_now_deg) else _pitch_now_deg
+	_pitch_now_deg = NAN
+	_apply_pitch(pitch_deg)
+
+
+## The camera's distance from the target before the pulse, room and zone zooms: the mode's
+## distance over the player zoom.
+func base_distance_m() -> float:
+	return _distance_m
 
 
 ## Switches between the adaptive and the fixed camera and snaps to the new framing.
@@ -285,7 +317,10 @@ func set_mode(new_mode: Mode) -> void:
 	_shake_max_offset = _fixed_shake_max_offset if mode == Mode.FIXED else _adaptive_shake_max_offset
 	look_offset = Vector3.ZERO
 	_base_pitch_deg = Data.num(DATA_FILE, pitch_key)
-	_distance_m = Data.num(DATA_FILE, distance_key)
+	_mode_distance_m = Data.num(DATA_FILE, distance_key)
+	var ends: PackedFloat32Array = PauseSettings.range_of(PauseSettings.CAMERA_ZOOM_KEY)
+	player_zoom = clampf(player_zoom, ends[PauseSettings.RANGE_MIN], ends[PauseSettings.RANGE_MAX])
+	_distance_m = _mode_distance_m / player_zoom
 	_pitch_now_deg = NAN
 	_apply_pitch(_base_pitch_deg)
 	move_lead = Vector3.ZERO

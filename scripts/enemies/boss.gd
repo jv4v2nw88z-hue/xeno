@@ -11,7 +11,8 @@ extends Enemy
 ##                         with a nova (pulse_answer), so the scan is the risk.
 ##   Act 4 THE DEEP        burrow / pools / nova / summon; it can't be hurt or scanned while burrowed.
 ##
-## - Asleep until the player comes within wake_radius_m, or shoots or scans it. Then it walks at the
+## - Asleep until the player comes within wake_radius_m, or shoots or scans it (or, with a BossArena
+##   on the floor, until the player is inside its room: held_asleep). Then it walks at the
 ##   player and cycles `pattern` (phase2.pattern in phase 2, if given), one attack every recover:
 ##     slam    wind-up with a red ring on the floor, then everyone inside radius_m is hit (shake,
 ##             noise). Only used inside trigger_m; otherwise a charge runs instead.
@@ -118,6 +119,10 @@ var pulse_answer_cooldown: float = 0.0
 		enemy_type = value
 
 var awake: bool = false
+## Held asleep by its BossArena until the player is inside the arena room: wake() does nothing and
+## nothing hurts it (no damage, no exposure), so it can't be woken or fought through a doorway. Scans
+## still paint it. BossArena clears it and wakes the boss once the doors have shut.
+var held_asleep: bool = false
 var phase: int = PHASE_ONE
 var attack: Attack = Attack.NONE
 ## Seconds left in which hits do full damage (a pulse or the focus beam touched it).
@@ -236,7 +241,7 @@ func on_tracker_hit(world_pos: Vector3, origin: Vector3) -> void:
 
 ## An EMP hurts it (emp_damage, through the armour) instead of killing it. Not while burrowed.
 func on_emp(_origin: Vector3) -> void:
-	if not burrowed:
+	if not burrowed and not held_asleep:
 		_hurt(emp_damage)
 
 
@@ -261,9 +266,10 @@ func health_fraction() -> float:
 	return clampf(health / max_health, 0.0, 1.0) if max_health > 0.0 else 0.0
 
 
-## Wakes it (the player came close, shot or scanned it). Safe to call twice.
+## Wakes it (the player came close, shot or scanned it). Safe to call twice. Does nothing while
+## held_asleep.
 func wake() -> void:
-	if awake or dead:
+	if awake or dead or held_asleep:
 		return
 	awake = true
 	voice.muted = false
@@ -724,12 +730,16 @@ func _pools() -> void:
 # --- Health and death ---
 
 func _expose() -> void:
+	if held_asleep:
+		return
 	exposed_left = exposed_s
 	wake()
 
 
 ## A pulse hit it: exposed (if pulses expose it), and its pulse_answer between attacks.
 func _pulsed() -> void:
+	if held_asleep:
+		return
 	if exposed_by_pulse:
 		_expose()
 	else:
@@ -744,7 +754,7 @@ func _pulsed() -> void:
 
 
 func _hurt(amount: float) -> void:
-	if dead or amount <= 0.0:
+	if dead or amount <= 0.0 or held_asleep:
 		return
 	health -= amount
 	damage_taken += amount

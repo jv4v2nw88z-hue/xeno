@@ -222,7 +222,7 @@
       "pitch_variation": 0.15,
       "voice_volume_db": -10.0,
       "attack_volume_db": -6.0,
-      "death_volume_db": -4.0,
+      "death_volume_db": -8.0,
       "unit_size_m": 3.0,
       "max_distance_m": 20.0
     },

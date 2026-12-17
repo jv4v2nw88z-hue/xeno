@@ -10,10 +10,12 @@ extends RefCounted
 ## - shake_strength: 0..1. Default data/feedback.json default_shake_strength.
 ## - palette: a SensorPalette name. Default data/view.json palette.
 ## - camera_mode: "adaptive" or "fixed". Default data/view.json camera_mode.
+## - camera_zoom: the CAMERA ZOOM slider, 1 = as built, above 1 = closer (TopDownCamera divides its
+##   distance by it). Default and safe ends: data/settings.json defaults and ranges.
 ## - death_cam: bool. Default data/view.json death_cam_enabled.
 ## - window_mode ("windowed", "fullscreen", "exclusive"), vsync, max_fps (one of
-##   data/settings.json fps_caps, 0 = no cap), render_scale, brightness, ui_scale, show_fps,
-##   film_grain, screen_effects, pause_on_focus_loss, mute_on_focus_loss, stick_deadzone.
+##   data/settings.json fps_caps, 0 = no cap), render_scale, brightness, ui_scale, crosshair_opacity,
+##   show_fps, film_grain, screen_effects, pause_on_focus_loss, mute_on_focus_loss, stick_deadzone.
 ##   Defaults and slider ranges: data/settings.json defaults and ranges.
 ## - bindings: rebinding overrides (InputBindings), {action: {"kb": code, "pad": code}}.
 
@@ -24,12 +26,14 @@ const SHAKE_KEY: String = "shake_strength"
 const PALETTE_KEY: String = "palette"
 const CAMERA_MODE_KEY: String = "camera_mode"
 const DEATH_CAM_KEY: String = "death_cam"
+const CAMERA_ZOOM_KEY: String = "camera_zoom"
 const WINDOW_MODE_KEY: String = "window_mode"
 const VSYNC_KEY: String = "vsync"
 const MAX_FPS_KEY: String = "max_fps"
 const RENDER_SCALE_KEY: String = "render_scale"
 const BRIGHTNESS_KEY: String = "brightness"
 const UI_SCALE_KEY: String = "ui_scale"
+const CROSSHAIR_OPACITY_KEY: String = "crosshair_opacity"
 const SHOW_FPS_KEY: String = "show_fps"
 const FILM_GRAIN_KEY: String = "film_grain"
 const SCREEN_EFFECTS_KEY: String = "screen_effects"
@@ -38,8 +42,8 @@ const MUTE_ON_FOCUS_LOSS_KEY: String = "mute_on_focus_loss"
 const STICK_DEADZONE_KEY: String = "stick_deadzone"
 const BINDINGS_KEY: String = "bindings"
 ## Slider settings with their ends in data/settings.json ranges.
-const RANGED_KEYS: PackedStringArray = ["render_scale", "brightness", "ui_scale", "film_grain",
-	"screen_effects", "stick_deadzone"]
+const RANGED_KEYS: PackedStringArray = ["render_scale", "brightness", "ui_scale", "crosshair_opacity",
+	"film_grain", "screen_effects", "stick_deadzone", "camera_zoom"]
 const BOOL_KEYS: PackedStringArray = ["death_cam", "vsync", "show_fps", "pause_on_focus_loss",
 	"mute_on_focus_loss"]
 ## Settings whose value is one of a data/settings.json list.

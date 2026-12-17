@@ -55,6 +55,8 @@ func run_checks() -> void:
 	await wait_physics_frames(_frames(TEST_DELAY_S * 2.0))
 	check(not _boss.awake and _restock.restocks == 0, "nothing drops while the boss sleeps")
 
+	# Wake it here, not by walking into its arena (BossArena holds it asleep until then).
+	_boss.held_asleep = false
 	_boss.wake()
 	# Hold the boss still so the distances stay put.
 	_boss.set_physics_process(false)

@@ -10,7 +10,23 @@
   "echo_voices": 8,
 
   "gunshot_volume_db": -8.0,
-  "gunshot_voices": 4,
+  "gunshot_voices": 6,
+  "gunshot_random_pitch": 1.03,
+
+  "_doc_death_cries": "Kill sounds (Dec 17, 2026, Brian: more like a horror game, 3 unique sounds per enemy type). Per enemy type, its death sounds (assets/audio/sfx/<name>.wav, made by tools/gen_combat_sfx.py); EnemyVoice plays one at random, never the same twice in a row (SoundSet), at death_cry_random_pitch, and at that enemy's own death_volume_db. A type not listed keeps its single placeholder cry.",
+  "death_cry_random_pitch": 1.04,
+  "death_cries": {
+    "drifter": ["death/drifter_1", "death/drifter_2", "death/drifter_3"],
+    "sponge": ["death/sponge_1", "death/sponge_2", "death/sponge_3"],
+    "stalker": ["death/stalker_1", "death/stalker_2", "death/stalker_3"],
+    "mimic": ["death/mimic_1", "death/mimic_2", "death/mimic_3"],
+    "listener": ["death/listener_1", "death/listener_2", "death/listener_3"],
+    "swarm": ["death/swarm_1", "death/swarm_2", "death/swarm_3"],
+    "boss_act1": ["death/boss_act1_1", "death/boss_act1_2", "death/boss_act1_3"],
+    "boss_act2": ["death/boss_act2_1", "death/boss_act2_2", "death/boss_act2_3"],
+    "boss_act3": ["death/boss_act3_1", "death/boss_act3_2", "death/boss_act3_3"],
+    "boss_act4": ["death/boss_act4_1", "death/boss_act4_2", "death/boss_act4_3"]
+  },
 
   "drifter_voice_volume_db": 0.0,
   "drifter_unit_size_m": 4.0,

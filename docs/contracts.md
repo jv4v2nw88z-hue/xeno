@@ -226,7 +226,7 @@ the player there. The interact point reads the `interact` input itself and emits
 `move_left/right/up/down`, `aim_left/right/up/down` (right stick), `fire` (LMB), `pulse` (Space),
 `focus_beam` (RMB), `ability` (Q), `interact` (E), `reload` (R), `decoy` (G), `throw_flare` (F, D-pad down), `pause` (Esc),
 `toggle_sweep` (Tab), `restart` (R in test scenes), `debug_reveal` (F1), **`debug_overlay` (F3, new,
-Agent 2)**, **`dodge` (Shift / pad B, new, Agent 3)**. Only Agent 5 edits the input map.
+Agent 2)**, **`dodge` (C / pad B, new, Agent 3; was Shift until Dec 17, 2026)**. Only Agent 5 edits the input map.
 
 **Palette (2026-12-15, agent/polish).** `SensorPalette.active()` is the player's pick (`PauseSettings`
 key `palette` in `user://settings.json`), else `view.json "palette"`. Anything that makes a material with palette
@@ -395,6 +395,10 @@ Ownership rulings (when two agents need the same file):
   overrides `data/view.json camera_mode`; a pause-menu toggle may write it (not built yet). The camera
   connects itself to its target's `gun.shot_fired(from, to, hit_enemy)` for the firing kick and to
   `Events.enemy_killed` for the kill shake; nothing else has to call it.
+- **Camera zoom setting** (2026-12-17): `user://settings.json "camera_zoom"` (the CAMERA ZOOM slider,
+  1 = as built, above 1 = closer, ends in `data/settings.json ranges.camera_zoom`). `TopDownCamera`
+  divides its mode's distance by it (`set_player_zoom`, `base_distance_m`) and follows
+  `Events.settings_applied` live.
 - **WARDEN-7 heat:** Agent 3's node, Agent 1's emitter, joined by the `scanner_power` interface above.
 - **FocusBeam on `player.tscn`:** Agent 1 builds the node; Agent 3 adds it to `player.tscn`.
 - **Mimic disguise:** done entirely in Agent 2's code through the `disguised` group.

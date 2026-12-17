@@ -6,7 +6,8 @@ extends SceneTree
 ## Options: mode=adaptive|fixed (default adaptive), aim=X,Y (look input -1..1, x = screen right,
 ## y = screen down), reveal=1 (draw the grey box, like F1), pulse=1 (fire one pulse and shoot while
 ## its wave travels), stick=X,Y (hold the right stick, -1..1, so the player aims with it and the
-## gamepad crosshair shows; x = screen right, y = screen down).
+## crosshair moves onto the aim; x = screen right, y = screen down), zoom=Z (the CAMERA ZOOM setting:
+## 1 = as built, above 1 = closer; clamped to data/settings.json ranges.camera_zoom).
 
 const SETTLE_FRAMES: int = 150
 const START_FRAMES: int = 5
@@ -47,6 +48,8 @@ func _run(args: PackedStringArray) -> void:
 	if camera != null and camera.has_method("set_mode"):
 		var fixed: bool = options.get("mode", "") == MODE_FIXED
 		camera.call("set_mode", MODE_FIXED_ENUM if fixed else MODE_ADAPTIVE_ENUM)
+		if options.has("zoom"):
+			camera.call("set_player_zoom", float(options["zoom"]))
 		if options.has("aim"):
 			var aim: PackedStringArray = String(options["aim"]).split(",")
 			camera.call("set_look_override", Vector2(float(aim[0]), float(aim[1])))

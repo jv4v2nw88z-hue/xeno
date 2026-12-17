@@ -1253,15 +1253,6 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Decision:** `Flare` (Okafor's) gained `setup_from(file, key, emitter_name)`; `HandFlare` extends it with the throw, a speck in flight and sounds, and uses its own emitter name `HandFlareLight` so it gets its own lit kind. **Why:** reuse the burn and the silent scan instead of a copy. **Alternatives:** a new class from scratch.
 - **Decision:** four placeholder sounds (`pickup_flare`, `flare_throw`, `flare_land`, `flare_burn` loop) synthesized by `tools/gen_sfx.py`. **Why:** the brief asked for sounds hooked into `data/audio.json`; same pipeline as the other placeholders; stored as plain git files, not LFS (`.gitattributes` exception), because cloud sessions can't reach lfs.github.com.
 
-<<<<<<< HEAD
-## 2026-12-16: Ines Varga's skinned Meshy model and the Meshy nail gun (agent/ines-model)
-
-- **Decision:** Ines wears her Meshy model (`char_ines_varga_meshy.glb`, `characters.ines_varga.use_skinned` true) in place of the code-built placeholder, which stays as the fallback (use_skinned false), as WARDEN-7's does. She plays the file's own Idle, Walking, Running and Death (`skinned.anims`), stands 1.8 m, and keeps her handheld scanner in the left hand (`left_hand: scanner`); the right hand holds the nail gun's pistol grip through SkinnedPose. **Why:** the brief asked for her model in place of the placeholder; the skinned path already supports a scanner hand, so it is data only. **Alternatives:** a two-handed hold like WARDEN-7's (it would drop the scanner, a design change).
-- **Decision:** the clips the other characters use and her file lacked (Walk_Back, Strafe_Left, Strafe_Right, Stairs_Down, Hit_Flinch, Beacon_Drop) are baked by `tools/blender/ines_anims.py` from her own Idle and Walking plus bone offsets, headless, posed with the nail gun parented to her right hand (`assets/source/ines/ines_nailgun_anims.blend`). The script also fixes the rig to the shared one: adds the `headfront` leaf and drops the two `Toe_End` leaves. **Why:** no Meshy credits (the brief), and the Blender MCP did not connect, so a script keeps it repeatable. **Alternatives:** Meshy animate_model / text-to-motion clips (credits); hand-keyed clips in the Blender UI.
-- **Decision:** the nail gun is the Meshy `Industrial_Nailgun_Prop.glb`, prepared to 0.55 m, 2,000 tris and 1024 px (`weapons.nail_gun.use_meshy`, markers in `weapons.nail_gun.meshy`); held one-handed, not shouldered (no `butt_m`). Her stance: `mount_raise_m` 0.12, `grip_forward_m` 0.2, checked by eye with `rifle_shots.gd` pointed at `test_model_ines_skinned`. **Why:** a framing nailer is about half a metre; the lower, forward hold keeps the gun off her chest. **Alternatives:** the rifle's 0.28 m raise (the gun sat against her chest).
-- **Decision:** `data/meshy.json rig.loop_clips` gains `Idle` (her idle clip's name). **Why:** the import hook loops only the listed clips.
-- **Decision:** raw sources live in `assets/source/ines/` (LFS, with a `.gdignore` so Godot skips them). **Why:** the brief asked for the files in the repo; the 37 MB raw nail gun must not be imported as a game asset.
-=======
 ## 2026-12-16: The settings rust on every metal border (Brian: "Make the rest of the metal borders in different areas of the game like the border for the settings.")
 
 - **Decision:** the weathering keys of `grunge.settings` (rust 0.62, corner rust in the glass, edge flaking, worn rim,
@@ -1302,9 +1293,6 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Cost:** the screen now shows about 7 m to each side while the pulse reaches 30 m, so most tagged enemies show only as edge arrows. Ghost labels show only on screen, so `test_lidar_ghosts` starts its Drifter 5 m away; `test_player` reads the camera height from data.
 - **Alternatives:** 9 m (middle ground); raise `camera_zoom_max` so threats pull the camera out more.
 
-<<<<<<< HEAD
->>>>>>> 715ff5befd1add5c7895ae722d7450e83d684388
-=======
 ## 2026-12-17: Walk and sprint halved
 
 - **Decision:** `move_speed_mps` halved for every character: WARDEN-7 3.4 to 1.7, Ines 4.1 to 2.05, Okafor 3.7 to 1.85, Subject 9 3.9 to 1.95. Sprint (x1.35 of walk) halves with it: 2.3 to 2.8 m/s. Acceleration, dodge and enemy speeds unchanged.
@@ -1319,9 +1307,6 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Result:** every sprint outruns the Stalker and Mimic; the Swarm (2.4) still outruns WARDEN-7's sprint (2.3) but not the others'; the act 3 boss (1.8) outpaces WARDEN-7's walk (1.7).
 - **Alternatives:** halve the Swarm too; leave enemies as they were.
 
-<<<<<<< HEAD
->>>>>>> 5b6cb93b5b7f1514bbda3fcdca5451cf0f27d453
-=======
 
 ## 2026-12-17: Crosshair cursor in place of the aim line and the floor grid
 
@@ -1330,4 +1315,47 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **How:** a hardware cursor (`Input.set_custom_mouse_cursor`) so it never lags the mouse; the art is the reference simplified for 64 px (bold rust and steel chips, a black ink edge so it reads on black and on bright points, see-through middle; the fine dashed ring only from 96 px up).
 - **Cost:** the floor no longer shows motion when nothing is scanned; the gamepad reticle sits at a fixed 5 m, not on the target.
 - **Alternatives:** a software cursor drawn by the HUD for both mouse and pad (one frame of lag); the crosshair in the menus too; keep a faint grid; put the pad reticle on the nearest enemy in line (aim assist).
->>>>>>> c884eeccc59e9f366bb69c40618daded6ef2e40c
+
+
+## 2026-12-17: Three horror kill sounds per enemy, three shots per gun
+
+- **Decision:** every enemy type (the 6 enemies and 4 bosses) gets three death cries of its own and each character's gun three shots of its own, synthesized by `tools/gen_combat_sfx.py`. A `SoundSet` (an `AudioStreamRandomizer` in no-repeat mode, one per type or weapon, shared) picks one per kill or shot. The death cries play at pitch 1.0 (a boss's `base_pitch` only re-pitched borrowed placeholders). Each gun has its own `sound_volume_db`; the Swarm's death cry drops from -4 to -8 dB, since its new sound is louder and Swarms die in groups. The pump shotgun's rack is part of each shot sound. The old single cries and `gunshot.wav` stay as fallbacks for anything without a set.
+- **Why:** Brian: "update the sounds for the killing of enimies. Have them sound more like a horror game and each enimy type should have a set of 3 unique sounds. Update the gun sounds to better match the weopens each charcter uses." He prefers free public assets; opengameart.org and freesound.org were blocked from the build machine, so the sounds are our own synthesis (CC0) and any of them can be swapped for a CC0 or CC-BY file of the same name.
+- **Alternatives:** public CC0 packs (blocked here); one sound per type with random pitch only; a separate pump sound timed to the fire rate.
+
+## 2026-12-17: Camera zoom setting, and sprint on Shift, dodge on C
+
+- **Decision:** a CAMERA ZOOM slider on the settings GAME tab (`camera_zoom`, saved in `user://settings.json`). It divides the camera's distance: 100% (default) = as built (adaptive 7.5 m, fixed 21.5 m), 80% = farthest (adaptive 9.4 m), 120% = closest (adaptive 6.25 m). Room, threat, boss, pulse, zone and death-cam zooms still multiply on top. Keyboard defaults: sprint Ctrl to Shift, dodge Shift to C; gamepad unchanged (sprint L3, dodge B).
+- **Why:** Brian: "add a options in the settings to zoom in the camera in or out. Keep the default as what its currently set to. Dont allow the camera to be moved to game breaking distances." and "make the default sprint button shift and dodge c".
+- **The ends:** closest keeps the whole 6 m passive sweep ring (`pulse.json passive_sweep_radius_m`) on screen above the player (6.06 m at 120%; 125% gave 5.8 m and was cut). Farthest keeps the screen inside the 10 m `enemies.json director.spawn_min_distance_m` (9.1 m up, 9.5 m to the side at 80%), so enemies never spawn in view and the view stays far inside the 30 m pulse. `test_camera_zoom` checks both against the data, so a tuning change that breaks them fails the suite.
+- **Cost:** in corridors the adaptive zoom (0.95) and tight spaces (0.85) push in further, so at 120% a corridor shows about 5.3 m above the player. Shift + Tab while sprinting also toggles the sweep (as Ctrl + Tab did).
+- **Alternatives:** wider ends (70% to 140%); a few fixed steps instead of a slider; mouse-wheel zoom in runs.
+
+## 2026-12-17: Crosshair turns and is see-through
+
+- **Decision:** the crosshair is three layers (`tools/gen_cursor.py`: `crosshair_<size>_ring|plates|centre.png`). The yellow centre stays still, the grey bolted steel ring turns clockwise (40°/s) and the yellow plates and arcs turn the other way (25°/s). The centre is drawn at 85% opacity and the turning parts at 60%, so the aim point stays easiest to read (`data/ui.json crosshair`). It is now drawn on the HUD for the mouse too, with the OS pointer hidden in runs; the arrow still comes back when paused or dead.
+- **Why:** Brian: "Make the crosshair semi transparents and a rotating animation. Keep the yellow center part of the crosshair locked. Then the outer grey parts rotating in one direction, and the outer yellow parts rotating in another."
+- **Cost:** an OS (hardware) cursor can't turn or fade smoothly, so the mouse crosshair is now a HUD sprite that follows the mouse each frame; it can trail the real mouse by about a frame. It also scales with the window (64 px at the 1920x1080 base size).
+- **Alternatives:** keep the hardware cursor and swap in pre-turned frames (choppy turning, and Windows rebuilds the cursor each swap); one opacity for every layer; faster or slower turning.
+
+## 2026-12-17: Crosshair opacity setting
+
+- **Decision:** a CROSSHAIR slider on the settings ACCESS tab (`crosshair_opacity`, 20% to 100%, step 5%) multiplies both crosshair opacities from `data/ui.json` (centre 0.85, outer 0.6). Default 85%, so the centre now shows at about 72% and the turning parts at about 51%. It applies at once.
+- **Why:** Brian: "Add an option in the settings for the crosshair transparency. And make the default vaule slightly lower than it currently is".
+- **Alternatives:** two sliders (centre and outer); put it on the GAME tab (the camera zoom slider landed there at the same time); a lower floor than 20%, which can lose the crosshair in the dark.
+
+
+## 2026-12-17: The foreman sleeps until you enter his room, then the room locks until he dies
+
+- **Decision:** on Act 1's boss floor a `BossArena` (`scripts/levels/boss_arena.gd`, `data/levels.json boss_arena`) holds THE FOREMAN asleep and unhurtable (no wake by distance, gunfire, pulse, focus beam or EMP) until the player is 2 m inside his room (`Arena`). Then a shutter (`ArenaDoor`) slams up in each of the room's two open doorways with a slam sound and a camera shake, and he wakes 0.9 s later. When he dies the shutters sink back into the floor with an opening sound. The shutters are in group `door`, so the lidar paints them amber like the locked exit.
+- **Why:** Brian: "I want the foreman to not activate until your in the room he spawns in. When you enter that room you should be locked inside until you defeat him."
+- **How:** the shutters are built at runtime from the room's open sockets, outside the navigation bake; the seal waits until the player is well inside so no shutter rises into them. Sounds are generated (`tools/gen_door_sfx.py`, CC0) and stored as plain git files.
+- **Alternatives:** wake him on entry but leave the doors open; let shots from the corridor wake or hurt him; seal on the doorway line itself; lock the arena on the Act 2 to 4 boss floors too (Brian, Dec 17: "Just the foreman").
+
+## 2026-12-16: Ines Varga's skinned Meshy model and the Meshy nail gun (agent/ines-model)
+
+- **Decision:** Ines wears her Meshy model (`char_ines_varga_meshy.glb`, `characters.ines_varga.use_skinned` true) in place of the code-built placeholder, which stays as the fallback (use_skinned false), as WARDEN-7's does. She plays the file's own Idle, Walking, Running and Death (`skinned.anims`), stands 1.8 m, and keeps her handheld scanner in the left hand (`left_hand: scanner`); the right hand holds the nail gun's pistol grip through SkinnedPose. **Why:** the brief asked for her model in place of the placeholder; the skinned path already supports a scanner hand, so it is data only. **Alternatives:** a two-handed hold like WARDEN-7's (it would drop the scanner, a design change).
+- **Decision:** the clips the other characters use and her file lacked (Walk_Back, Strafe_Left, Strafe_Right, Stairs_Down, Hit_Flinch, Beacon_Drop) are baked by `tools/blender/ines_anims.py` from her own Idle and Walking plus bone offsets, headless, posed with the nail gun parented to her right hand (`assets/source/ines/ines_nailgun_anims.blend`). The script also fixes the rig to the shared one: adds the `headfront` leaf and drops the two `Toe_End` leaves. **Why:** no Meshy credits (the brief), and the Blender MCP did not connect, so a script keeps it repeatable. **Alternatives:** Meshy animate_model / text-to-motion clips (credits); hand-keyed clips in the Blender UI.
+- **Decision:** the nail gun is the Meshy `Industrial_Nailgun_Prop.glb`, prepared to 0.55 m, 2,000 tris and 1024 px (`weapons.nail_gun.use_meshy`, markers in `weapons.nail_gun.meshy`); held one-handed, not shouldered (no `butt_m`). Her stance: `mount_raise_m` 0.12, `grip_forward_m` 0.2, checked by eye with `rifle_shots.gd` pointed at `test_model_ines_skinned`. **Why:** a framing nailer is about half a metre; the lower, forward hold keeps the gun off her chest. **Alternatives:** the rifle's 0.28 m raise (the gun sat against her chest).
+- **Decision:** `data/meshy.json rig.loop_clips` gains `Idle` (her idle clip's name). **Why:** the import hook loops only the listed clips.
+- **Decision:** raw sources live in `assets/source/ines/` (LFS, with a `.gdignore` so Godot skips them). **Why:** the brief asked for the files in the repo; the 37 MB raw nail gun must not be imported as a game asset.
