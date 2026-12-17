@@ -36,6 +36,24 @@
       "glb": "res://assets/models/props/meshy/prop_table_meshy.glb",
       "node": "",
       "yaw_deg": 90
+    },
+    {
+      "piece": "lab_bench",
+      "glb": "res://assets/models/props/meshy/prop_lab_bench_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "server_racks",
+      "glb": "res://assets/models/props/meshy/prop_server_racks_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "lidar_rig",
+      "glb": "res://assets/models/props/meshy/prop_lidar_rig_meshy.glb",
+      "node": "",
+      "yaw_deg": 90
     }
   ]
 }
