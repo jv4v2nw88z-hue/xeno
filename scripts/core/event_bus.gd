@@ -163,3 +163,13 @@ signal death_cam_ended()
 ## Settings.current again.
 @warning_ignore("unused_signal")
 signal settings_applied()
+
+## The emote wheel opened or closed (EmoteWheel). HUD bits that sit under it may hide.
+@warning_ignore("unused_signal")
+signal emote_wheel_toggled(open: bool)
+
+## An emote (data/emotes.json slot id) started or ended on the player's character (EmotePlayer).
+@warning_ignore("unused_signal")
+signal emote_started(id: String)
+@warning_ignore("unused_signal")
+signal emote_ended(id: String)

@@ -396,3 +396,8 @@ Since walk and sprint were halved, the Stalker (4.2 m/s), Swarm (3.6) and Mimic 
 ## Arena lock on the other bosses (Dec 17, 2026)
 
 The foreman (Act 1) now sleeps until you enter his room, which then locks until he dies. Should the Act 2 to 4 boss floors do the same? `BossArena` works on any room and boss; only Act 1 has one so far. **Answered Dec 17:** Brian: "Just the foreman". Acts 2 to 4 stay as they are.
+
+## Emotes (2026-12-17)
+
+- The six dances come from Mixamo, whose terms allow free use in games but are not MIT, CC0 or CC-BY (CLAUDE.md rule 7). Keep them, or swap for CC0 clips later?
+- Emotes in the hub too, and for the other characters?

@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="30_crosshair"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="12_pause"]
 [ext_resource type="Script" path="res://scripts/models/player_avatar.gd" id="13_avatar"]
+[ext_resource type="Script" path="res://scripts/ui/emote_wheel.gd" id="31_emote_wheel"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.45
@@ -94,5 +95,8 @@ script = ExtResource("6_hud")
 
 [node name="Crosshair" type="CanvasLayer" parent="."]
 script = ExtResource("30_crosshair")
+
+[node name="EmoteWheel" type="CanvasLayer" parent="."]
+script = ExtResource("31_emote_wheel")
 
 [node name="PauseMenu" parent="." instance=ExtResource("12_pause")]

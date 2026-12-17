@@ -88,9 +88,10 @@ static func texture_for(size_px: int, layer_name: String) -> Texture2D:
 	return load(Data.text(UI_FILE, SECTION + "texture_pattern") % [best, layer_name]) as Texture2D
 
 
-## True when the crosshair should show: in play, not paused, the player alive.
+## True when the crosshair should show: in play, not paused, the player alive, the emote wheel shut
+## (the wheel wants the normal pointer).
 func active() -> bool:
-	return _player != null and not _player.dead and not get_tree().paused
+	return _player != null and not _player.dead and not get_tree().paused and not EmoteWheel.is_open()
 
 
 func _process(delta: float) -> void:

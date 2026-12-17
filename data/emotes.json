@@ -1,0 +1,129 @@
+{
+  "_doc": "The emote wheel (EmoteWheel, scripts/ui/emote_wheel.gd) and the emotes it plays on the player's character (EmotePlayer, scripts/models/emote_player.gd). Brian, 2026-12-17: one key opens the wheel over the running game and the same key closes it, or a mouse click picks an emote; slightly see-through; look after docs/references/emote-wheel-reference.jpg. action: the input action that opens and closes it (V and the right stick click, rebindable in CONTROLS). slots: clockwise from first_slot_deg (degrees from straight up); each has its id, its label (\\n breaks the line), its clip (an EmoteClip baked by tools/godot/emote_bake.gd from a Mixamo clip, motion only) and whether it loops until cancelled. icons: the glowing figure on each slot, drawn as lines in a box from -1 to 1 (y down): head [x, y], torso (drawn thicker) and limbs (each a list of x, y points). wheel: sizes as fractions of the wheel's radius unless named _px or _frac; radius_frac is of the screen's shorter side. label_edge: how far out a slot's name may reach; its figure fills the room between the hub (face_inner plus icon_gap) and the name, icon_size at most; slots pointing sideways (|y| under stack_below_y) put the name under the figure instead; bracket_frac: the lit slot's bracket arms in figure half sizes. alpha: how opaque the whole wheel is (slightly see-through); backdrop_alpha: how much it dims the game behind it. pad_select_deadzone: how far the right stick must lean to pick a slot. cancel: the emote stops when the character moves faster than move_above_mps, presses one of actions, gets hit or dies. blend_s: blend into and out of an emote.",
+  "action": "emote_wheel",
+  "first_slot_deg": -30.0,
+  "slots": [
+    {"id": "backflip", "label": "BACKFLIP", "clip": "res://assets/models/characters/emotes/backflip.tres", "loop": false},
+    {"id": "flair", "label": "FLAIR", "clip": "res://assets/models/characters/emotes/flair.tres", "loop": true},
+    {"id": "thriller", "label": "THRILLER", "clip": "res://assets/models/characters/emotes/thriller.tres", "loop": true},
+    {"id": "robot", "label": "THE\nROBOT", "clip": "res://assets/models/characters/emotes/robot.tres", "loop": true},
+    {"id": "salsa", "label": "THE\nSALSA", "clip": "res://assets/models/characters/emotes/salsa.tres", "loop": true},
+    {"id": "twerk", "label": "TWERK", "clip": "res://assets/models/characters/emotes/twerk.tres", "loop": true}
+  ],
+  "icons": {
+    "backflip": {
+      "head": [-0.62, 0.12],
+      "torso": [-0.42, 0.02, -0.12, -0.12, 0.16, -0.22],
+      "limbs": [
+        [-0.38, 0.0, -0.58, 0.32, -0.78, 0.52],
+        [-0.36, 0.04, -0.2, 0.36, -0.02, 0.56],
+        [0.16, -0.22, 0.46, -0.52, 0.8, -0.4],
+        [0.16, -0.22, 0.52, -0.06, 0.84, -0.2]
+      ]
+    },
+    "flair": {
+      "head": [-0.36, 0.5],
+      "torso": [-0.24, 0.32, -0.08, 0.1, 0.06, -0.12],
+      "limbs": [
+        [-0.22, 0.32, -0.2, 0.6, -0.14, 0.88],
+        [-0.22, 0.3, -0.52, 0.12, -0.82, -0.08],
+        [0.06, -0.12, 0.38, -0.46, 0.66, -0.82],
+        [0.06, -0.12, 0.46, 0.0, 0.86, 0.06]
+      ]
+    },
+    "thriller": {
+      "head": [0.08, -0.74],
+      "torso": [0.02, -0.54, 0.0, -0.2, -0.04, 0.14],
+      "limbs": [
+        [0.02, -0.5, 0.32, -0.46, 0.64, -0.46, 0.74, -0.4],
+        [0.0, -0.44, 0.3, -0.36, 0.62, -0.34, 0.72, -0.28],
+        [-0.04, 0.14, 0.12, 0.5, 0.06, 0.88, 0.2, 0.9],
+        [-0.04, 0.14, -0.22, 0.5, -0.2, 0.88, -0.06, 0.9]
+      ]
+    },
+    "robot": {
+      "head": [0.0, -0.76],
+      "torso": [-0.22, -0.5, 0.22, -0.5, 0.12, 0.14, -0.12, 0.14, -0.22, -0.5],
+      "limbs": [
+        [0.22, -0.5, 0.52, -0.5, 0.52, -0.82],
+        [-0.22, -0.5, -0.52, -0.46, -0.52, -0.16],
+        [-0.12, 0.14, -0.2, 0.5, -0.2, 0.88, -0.34, 0.88],
+        [0.12, 0.14, 0.2, 0.5, 0.2, 0.88, 0.34, 0.88]
+      ]
+    },
+    "salsa": {
+      "head": [0.04, -0.76],
+      "torso": [0.0, -0.56, 0.02, -0.2, 0.1, 0.14],
+      "limbs": [
+        [-0.02, -0.52, -0.26, -0.76, -0.36, -1.0],
+        [0.02, -0.5, 0.32, -0.3, 0.16, 0.0],
+        [0.1, 0.14, 0.0, 0.5, -0.28, 0.88],
+        [0.1, 0.14, 0.28, 0.5, 0.32, 0.9]
+      ]
+    },
+    "twerk": {
+      "head": [-0.52, -0.42],
+      "torso": [-0.34, -0.32, -0.04, -0.14, 0.26, 0.04],
+      "limbs": [
+        [-0.32, -0.3, -0.28, 0.02, -0.12, 0.3],
+        [-0.3, -0.28, -0.18, 0.04, -0.02, 0.32],
+        [0.26, 0.04, -0.08, 0.46, 0.04, 0.88, 0.16, 0.9],
+        [0.26, 0.04, 0.08, 0.48, 0.24, 0.88, 0.36, 0.9]
+      ]
+    }
+  },
+  "wheel": {
+    "radius_frac": 0.41,
+    "alpha": 0.88,
+    "backdrop_alpha": 0.35,
+    "plate_inner": 0.92,
+    "plate_outer": 1.0,
+    "plate_half_deg": 8.0,
+    "rim_inner": 0.88,
+    "rim_outer": 0.95,
+    "stripe_inner": 0.83,
+    "stripe_outer": 0.88,
+    "face_inner": 0.3,
+    "hub_ring_inner": 0.24,
+    "hub_ring_outer": 0.3,
+    "gear_outer": 0.235,
+    "gear_inner": 0.2,
+    "gear_teeth": 12,
+    "disc": 0.17,
+    "spoke_width": 0.012,
+    "bolt_radius": 0.016,
+    "bolts_per_slot": 3,
+    "icon_size": 0.17,
+    "icon_gap": 0.03,
+    "icon_line_px": 4.0,
+    "icon_glow_px": 12.0,
+    "label_edge": 0.8,
+    "stack_below_y": 0.5,
+    "label_px": 24,
+    "hover_hint_px": 12,
+    "hint_px": 14,
+    "title_px": 40,
+    "title_gap": 0.09,
+    "hint_gap": 0.08,
+    "emblem_size": 0.1,
+    "emblem_px": 14,
+    "bracket_frac": 0.35,
+    "bracket_px": 3.0,
+    "rust_scale": 7.0,
+    "rust_amount": 0.55,
+    "stripe_count": 48.0,
+    "hover_glow": 0.55,
+    "title": "EMOTE WHEEL",
+    "emblem": "EMOTES",
+    "hover_hint": "%s\nTO ACTIVATE",
+    "mouse_pick": "LEFT CLICK",
+    "hint_close": "CLOSE",
+    "hint_pick": "PLAY"
+  },
+  "pad_select_deadzone": 0.5,
+  "cancel": {
+    "move_above_mps": 0.6,
+    "actions": ["fire", "focus_beam", "pulse", "ability", "dodge", "reload", "decoy", "throw_flare"]
+  },
+  "blend_s": 0.2
+}

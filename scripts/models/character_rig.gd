@@ -367,6 +367,28 @@ func arms_free() -> bool:
 	return not action_state.is_empty() and action_state in Data.texts(DATA_FILE, EXTRAS_KEY + "arms_free")
 
 
+## Skinned mode: plays `clip` (any clip on the model, e.g. an emote EmotePlayer added) as the
+## one-shot `state` for `seconds` (INF: until stop_action()), blending in over `blend` seconds. False
+## (and nothing plays) when the rig is dead or the model has no such clip.
+func play_clip(state: String, clip: StringName, seconds: float, blend: float) -> bool:
+	if not skinned or dead or anim == null or not anim.has_animation(clip):
+		return false
+	anim.speed_scale = 1.0
+	anim.play(clip, blend)
+	anim.seek(0.0, true)
+	anim_state = state
+	action_state = state
+	_action_left = seconds
+	return true
+
+
+## Skinned mode: ends the one-shot playing now; the walk comes back on the next frame.
+func stop_action() -> void:
+	action_state = ""
+	_action_left = 0.0
+	anim_state = ""
+
+
 ## Skinned mode: plays the clip for `state` (ANIM_*), blending over `blend` seconds.
 func _play(state: String, blend: float) -> void:
 	anim_state = state

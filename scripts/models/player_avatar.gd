@@ -18,6 +18,8 @@ const STAND_IN_NODES: PackedStringArray = ["Body", "Gun"]
 
 var rig: CharacterRig
 var lamp: OmniLight3D
+## Plays the emote wheel's emotes on the rig (data/emotes.json).
+var emotes: EmotePlayer
 var _player: Player
 var _gun: Gun
 
@@ -59,6 +61,10 @@ func _build() -> void:
 	Events.player_damaged.connect(_on_player_damaged)
 	if _player.abilities != null:
 		_player.abilities.ability_used.connect(_on_ability_used)
+	emotes = EmotePlayer.new()
+	emotes.name = "Emotes"
+	emotes.setup(rig, _player)
+	add_child(emotes)
 
 
 ## Dresses the rig in the character's equipped outfit and weapon skin (ShopRules.look). The skin
