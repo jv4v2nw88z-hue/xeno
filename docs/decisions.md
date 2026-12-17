@@ -1330,3 +1330,10 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **The ends:** closest keeps the whole 6 m passive sweep ring (`pulse.json passive_sweep_radius_m`) on screen above the player (6.06 m at 120%; 125% gave 5.8 m and was cut). Farthest keeps the screen inside the 10 m `enemies.json director.spawn_min_distance_m` (9.1 m up, 9.5 m to the side at 80%), so enemies never spawn in view and the view stays far inside the 30 m pulse. `test_camera_zoom` checks both against the data, so a tuning change that breaks them fails the suite.
 - **Cost:** in corridors the adaptive zoom (0.95) and tight spaces (0.85) push in further, so at 120% a corridor shows about 5.3 m above the player. Shift + Tab while sprinting also toggles the sweep (as Ctrl + Tab did).
 - **Alternatives:** wider ends (70% to 140%); a few fixed steps instead of a slider; mouse-wheel zoom in runs.
+
+## 2026-12-17: Crosshair turns and is see-through
+
+- **Decision:** the crosshair is three layers (`tools/gen_cursor.py`: `crosshair_<size>_ring|plates|centre.png`). The yellow centre stays still, the grey bolted steel ring turns clockwise (40°/s) and the yellow plates and arcs turn the other way (25°/s). The centre is drawn at 85% opacity and the turning parts at 60%, so the aim point stays easiest to read (`data/ui.json crosshair`). It is now drawn on the HUD for the mouse too, with the OS pointer hidden in runs; the arrow still comes back when paused or dead.
+- **Why:** Brian: "Make the crosshair semi transparents and a rotating animation. Keep the yellow center part of the crosshair locked. Then the outer grey parts rotating in one direction, and the outer yellow parts rotating in another."
+- **Cost:** an OS (hardware) cursor can't turn or fade smoothly, so the mouse crosshair is now a HUD sprite that follows the mouse each frame; it can trail the real mouse by about a frame. It also scales with the window (64 px at the 1920x1080 base size).
+- **Alternatives:** keep the hardware cursor and swap in pre-turned frames (choppy turning, and Windows rebuilds the cursor each swap); one opacity for every layer; faster or slower turning.

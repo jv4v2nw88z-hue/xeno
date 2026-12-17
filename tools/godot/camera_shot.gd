@@ -6,7 +6,7 @@ extends SceneTree
 ## Options: mode=adaptive|fixed (default adaptive), aim=X,Y (look input -1..1, x = screen right,
 ## y = screen down), reveal=1 (draw the grey box, like F1), pulse=1 (fire one pulse and shoot while
 ## its wave travels), stick=X,Y (hold the right stick, -1..1, so the player aims with it and the
-## gamepad crosshair shows; x = screen right, y = screen down), zoom=Z (the CAMERA ZOOM setting:
+## crosshair moves onto the aim; x = screen right, y = screen down), zoom=Z (the CAMERA ZOOM setting:
 ## 1 = as built, above 1 = closer; clamped to data/settings.json ranges.camera_zoom).
 
 const SETTLE_FRAMES: int = 150

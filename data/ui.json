@@ -270,13 +270,28 @@
     }
   },
   "crosshair": {
-    "_doc": "The in-run crosshair (Crosshair, scripts/ui/crosshair.gd) after Brian's reference (docs/references/cursor-reference.jpg, 2026-12-17): it replaces the mouse cursor and the old aim line. Art made by tools/gen_cursor.py at each of sizes_px (assets/ui/cursor/crosshair_<size>.png); the hotspot is the centre. mouse_size_px: the mouse cursor's size (one of sizes_px; a hardware cursor, so no lag). pad_size_px: the same art drawn on the HUD while you aim with the right stick, pad_distance_m along the aim from the player at aim height. pad_alpha: its opacity (0..1). The normal arrow comes back whenever the game is paused (pause menu, upgrade pick, loadout) or the player is dead.",
-    "_placeholder": ["mouse_size_px", "pad_size_px", "pad_distance_m", "pad_alpha"],
-    "texture_pattern": "res://assets/ui/cursor/crosshair_%d.png",
-    "sizes_px": [32, 48, 64, 96, 128],
-    "mouse_size_px": 64,
-    "pad_size_px": 64,
+    "_doc": "The in-run crosshair (Crosshair, scripts/ui/crosshair.gd) after Brian's reference (docs/references/cursor-reference.jpg, 2026-12-17): it replaces the mouse pointer and the old aim line. Art made by tools/gen_cursor.py at each of sizes_px in three layers (assets/ui/cursor/crosshair_<size>_<layer>.png: ring, plates, centre); the aim point is the centre. Drawn on the HUD (the OS pointer is hidden) so it can turn: ring_spin_deg_s turns the grey steel ring, plates_spin_deg_s the yellow plates and arcs (degrees per second, positive = clockwise); the yellow centre stays still (Brian, 2026-12-17). centre_alpha and outer_alpha: opacity of the centre and of the two turning layers (0..1). size_px: drawn size (one of sizes_px, at the 1920x1080 base size). pad_distance_m: with the right stick, the crosshair sits this far along the aim from the player at aim height. The normal arrow comes back whenever the game is paused (pause menu, upgrade pick, loadout) or the player is dead.",
+    "_placeholder": [
+      "size_px",
+      "pad_distance_m",
+      "ring_spin_deg_s",
+      "plates_spin_deg_s",
+      "centre_alpha",
+      "outer_alpha"
+    ],
+    "texture_pattern": "res://assets/ui/cursor/crosshair_%d_%s.png",
+    "sizes_px": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "size_px": 64,
     "pad_distance_m": 5.0,
-    "pad_alpha": 0.95
+    "ring_spin_deg_s": 40.0,
+    "plates_spin_deg_s": -25.0,
+    "centre_alpha": 0.85,
+    "outer_alpha": 0.6
   }
 }
