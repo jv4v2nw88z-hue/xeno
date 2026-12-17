@@ -171,6 +171,9 @@ func _check_character(id: String) -> void:
 	if rig.skinned and rig.has_clip(CharacterRig.ANIM_DEATH):
 		fall_s = maxf(fall_s, rig.anim.get_animation(rig.clip_for(CharacterRig.ANIM_DEATH)).length)
 	await _seconds(fall_s + SPARE_S)
+	if rig.locomotion != null and rig.locomotion.act_left > 0.0:
+		# WARDEN-7's Mixamo death clip runs longer than the code topple.
+		await _seconds(rig.locomotion.act_left + SPARE_S)
 	var lying: float = rig.head_position().y
 	check(rig.dead and lying < standing * 0.5, "%s falls when killed (head %.2f -> %.2f m)" % [id, standing, lying])
 	_player.queue_free()

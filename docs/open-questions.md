@@ -17,7 +17,8 @@ date and reason.
 
 - [ ] **Mixamo.** Its licence (free, royalty-free in a game, no redistribution) is not MIT/CC0/CC-BY,
       so the licence rule in `CLAUDE.md` currently excludes it. Allow it as an exception, or rig and
-      animate by other means?
+      animate by other means? **Dec 17:** Brian sent Mixamo clips for WARDEN-7's movement and they
+      are in (baked motion only, `docs/mixamo-motion.md`). Should rule 7 name Mixamo as allowed?
 - [ ] **Focus beam numbers.** Cone angle, range, battery drain per second.
 - [ ] **WARDEN-7 heat model.** Heat per pulse, cooling rate, overheat threshold (the 5 s shutdown is set).
 - [ ] **Battery pickups.** How much a battery restores.
@@ -396,6 +397,23 @@ Since walk and sprint were halved, the Stalker (4.2 m/s), Swarm (3.6) and Mimic 
 ## Arena lock on the other bosses (Dec 17, 2026)
 
 The foreman (Act 1) now sleeps until you enter his room, which then locks until he dies. Should the Act 2 to 4 boss floors do the same? `BossArena` works on any room and boss; only Act 1 has one so far. **Answered Dec 17:** Brian: "Just the foreman". Acts 2 to 4 stay as they are.
+
+## WARDEN-7's Mixamo motion (Dec 17, 2026)
+
+- [x] **Sprint clips.** Answered Dec 17 (Brian: "Find a way to fix the code so it can line up with the animations"): WARDEN-7 now walks at 2.0 m/s and sprints at 5.5 m/s, the clips' own speeds.
+- [ ] **WARDEN-7's sprint vs enemies.** At 5.5 m/s he outruns every enemy's walk (fastest the Swarm, 2.4) by over 2x; only the Listener's charge (6.5) and the Stalker's lunge (11) are faster. His walk (2.0) is slower than the Stalker (2.1) and the Swarm. Scale the maps, or the enemies, to suit?
+- [ ] **Ines vs WARDEN-7.** Ines walks a little faster (2.05 vs 2.0) but sprints at 2.77 m/s, half his 5.5. Give her clip-matched speeds once she has her own Mixamo clips?
+- [ ] **Run forward-left foot slide.** The `run_fl` clip's planted foot slides about 0.75 m/s at any speed set for it (the other run directions 0.3 to 0.5). Live with it, mirror `run_fr` into it in the bake, or add foot locking?
+- [ ] **Aim slow.** Holding fire still slows him to 0.7x, so the walk clips play at about 0.65 rate while aiming. Keep it?
+- [ ] **Walking death.** `death_walk` travels 2.8 m forward with the root kept. Keep the stumble, or use a standing death while moving?
+- [ ] **Death length.** The Mixamo deaths run 2.8 to 3.7 s, longer than `death_s`. Does the death screen wait for them?
+- [ ] **Left forearm.** In a few frames of the walk and the stance the left forearm grazes the rifle by 1 to 3 points (the test samples every 7 frames and sees none). Retune `elbow_pole_l`?
+- [ ] **Ines, Okafor, Subject 9.** They keep their Meshy clips. Bake Mixamo clips for them too once their rigs match?
+
+## Emotes (2026-12-17)
+
+- The six dances come from Mixamo, whose terms allow free use in games but are not MIT, CC0 or CC-BY (CLAUDE.md rule 7). Keep them, or swap for CC0 clips later?
+- Emotes in the hub too, and for the other characters?
 
 ## Ines Varga's Meshy model (agent/ines-model, 2026-12-16)
 

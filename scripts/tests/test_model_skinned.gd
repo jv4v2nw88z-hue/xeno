@@ -59,7 +59,7 @@ const BODY_PARTS: PackedStringArray = ["mixamorig_Hips", "mixamorig_Spine", "mix
 	"mixamorig_RightArm", "mixamorig_LeftForeArm", "mixamorig_RightForeArm", "mixamorig_LeftUpLeg", "mixamorig_RightUpLeg"]
 ## How long each pose is watched, and how often it is measured (each measure takes a few seconds).
 const POSE_FRAMES: int = 40
-const POSE_SAMPLE_EVERY: int = 20
+const POSE_SAMPLE_EVERY: int = 7
 ## The title screen's pose (data/title.json plays it as his idle).
 const TITLE_CLIP: String = "Title_Idle"
 ## The joint the stock is placed from (SkinnedPose.shoulder_position: the right upper arm's head).
@@ -182,6 +182,9 @@ func _check_grips(rig: CharacterRig, when: String) -> void:
 
 ## Idle, walk and run map to the model's clips, loop, and follow the speed.
 func _check_clips(rig: CharacterRig) -> void:
+	if rig.locomotion != null:
+		_check_tree(rig)
+		return
 	var looped: bool = true
 	for state: String in [CharacterRig.ANIM_IDLE, CharacterRig.ANIM_WALK, CharacterRig.ANIM_RUN]:
 		var clip: String = Data.text(MODELS, "characters.%s.skinned.anims.%s" % [ID, state])
@@ -200,6 +203,38 @@ func _check_clips(rig: CharacterRig) -> void:
 	check(rig.anim_state == CharacterRig.ANIM_WALK and rig.anim.speed_scale < 0.0, "backing off plays the walk backwards (rate %.2f)" % rig.anim.speed_scale)
 	_drive(rig, Vector3.ZERO)
 	check(rig.anim_state == CharacterRig.ANIM_IDLE, "stopping goes back to idle")
+
+
+## The Mixamo motion (docs/mixamo-motion.md): idle, the 8-way walk and run at the ground speed over
+## the clip's own, a start and a stop straight ahead or back.
+func _check_tree(rig: CharacterRig) -> void:
+	var tree: LocomotionTree = rig.locomotion
+	var loc: String = "characters.%s.skinned.locomotion." % ID
+	check(not rig.anim.active and tree.active and tree.lower.get_index() < rig.pose.get_index(),
+		"the Mixamo tree plays his motion (the model's own player is off; LowerBody runs before SkinnedPose)")
+	check(rig.anim_state == CharacterRig.ANIM_IDLE and tree.idle_clip == tree.clip(Data.text(MODELS, loc + "idle")),
+		"standing still plays %s" % tree.idle_clip)
+	var forward: Vector3 = -rig.global_basis.z.normalized()
+	_drive(rig, forward * WALK_MPS)
+	var pos: Vector2 = tree.get(LocomotionTree.P_WALK)
+	var rate: float = tree.get(LocomotionTree.P_WALK_RATE)
+	check(rig.anim_state == CharacterRig.ANIM_WALK and pos.distance_to(Vector2(0.0, 1.0)) < 0.05
+		and absf(rate - WALK_MPS / Data.num(MODELS, loc + "walk_mps.f")) < 0.05,
+		"walking ahead blends the forward walk at the ground speed (%.2f m/s, rate %.2f)" % [rig.move_speed, rate])
+	check(tree.move_clip == tree.clip(Data.text(MODELS, loc + "start.walk")), "setting off plays the walk start (%s)" % tree.move_clip)
+	_drive(rig, forward * RUN_MPS)
+	check(rig.anim_state == CharacterRig.ANIM_RUN, "running plays the run blend (%.2f m/s)" % rig.move_speed)
+	_drive(rig, -forward * WALK_MPS)
+	pos = tree.get(LocomotionTree.P_WALK)
+	check(rig.anim_state == CharacterRig.ANIM_WALK and pos.y < -0.95 and float(tree.get(LocomotionTree.P_WALK_RATE)) > 0.0,
+		"backing off blends the backward walk forwards (%.2f, %.2f)" % [pos.x, pos.y])
+	_drive(rig, rig.global_basis.x.normalized() * WALK_MPS)
+	pos = tree.get(LocomotionTree.P_WALK)
+	check(pos.x > 0.95, "a sidestep right blends the right walk (%.2f, %.2f)" % [pos.x, pos.y])
+	_drive(rig, -forward * WALK_MPS)
+	_drive(rig, Vector3.ZERO)
+	check(rig.anim_state == CharacterRig.ANIM_IDLE and tree.move_clip == tree.clip(Data.text(MODELS, loc + "stop.back")),
+		"stopping goes back to idle through the backward stop (%s)" % tree.move_clip)
 
 
 func _clip(state: String) -> String:
@@ -238,9 +273,16 @@ func _check_outfit(rig: CharacterRig) -> void:
 func _check_death(rig: CharacterRig) -> void:
 	var standing: float = rig.head_position().y
 	Events.player_died.emit(_player.global_position)
-	await get_tree().create_timer(Data.num(MODELS, "death_s") + SPARE_S).timeout
+	if rig.locomotion != null:
+		await get_tree().process_frame
+		await get_tree().create_timer(rig.locomotion.act_left + SPARE_S).timeout
+		check(rig.anim_state == CharacterRig.ANIM_DEAD and not rig.locomotion.act_clip.is_empty() and rig.locomotion.act_left <= 0.0,
+			"death plays a Mixamo death clip to its end (%s)" % rig.locomotion.act_clip)
+	else:
+		await get_tree().create_timer(Data.num(MODELS, "death_s") + SPARE_S).timeout
 	var lying: float = rig.head_position().y
-	check(rig.anim_state == CharacterRig.ANIM_DEAD and not rig.anim.is_playing(), "death freezes the clip")
+	if rig.locomotion == null:
+		check(rig.anim_state == CharacterRig.ANIM_DEAD and not rig.anim.is_playing(), "death freezes the clip")
 	check(lying < standing * 0.5, "the body falls when killed (head %.2f -> %.2f m)" % [standing, lying])
 
 
@@ -338,8 +380,15 @@ func _check_no_clipping(rig: CharacterRig) -> void:
 		Data.floats(MODELS, "characters.%s.skinned.stock_from_shoulder_m" % ID)[2])
 	for gait: Array in [["idle", 0.0], ["walk", WALK_MPS], ["run", RUN_MPS], ["title", 0.0]]:
 		if gait[0] == "title":
-			check(rig.anim.has_animation(TITLE_CLIP), "the model has the title pose's clip")
-			rig.stand_clip = TITLE_CLIP
+			if rig.locomotion != null:
+				# The title and the hub stand him in the Mixamo rifle stance (data/title.json).
+				var stance: String = Data.text("title", "stage.warden.stand_clip")
+				check(rig.locomotion.has_animation(StringName(stance)), "the Mixamo library has the title stance (%s)" % stance)
+				rig.stand_clip = stance
+				rig.on_stand = true
+			else:
+				check(rig.anim.has_animation(TITLE_CLIP), "the model has the title pose's clip")
+				rig.stand_clip = TITLE_CLIP
 			rig.anim_state = ""
 		var worst: int = 0
 		var butt_off: float = 0.0
@@ -359,6 +408,7 @@ func _check_no_clipping(rig: CharacterRig) -> void:
 		check(worst == 0, "%s (%s): nothing of his touches the rifle (%d points inside)" % [gait[0], rig.anim_state, worst])
 		check(butt_off < BUTT_TOLERANCE_M, "%s: the stock rides his shoulder (%.3f m off)" % [gait[0], butt_off])
 	rig.stand_clip = ""
+	rig.on_stand = false
 	rig.anim_state = ""
 	rig.pose.keep_bones = false
 	_player.global_position = start

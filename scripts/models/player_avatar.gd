@@ -18,8 +18,11 @@ const STAND_IN_NODES: PackedStringArray = ["Body", "Gun"]
 
 var rig: CharacterRig
 var lamp: OmniLight3D
+## Plays the emote wheel's emotes on the rig (data/emotes.json).
+var emotes: EmotePlayer
 var _player: Player
 var _gun: Gun
+var _was_dodging: bool = false
 
 
 func _ready() -> void:
@@ -59,6 +62,10 @@ func _build() -> void:
 	Events.player_damaged.connect(_on_player_damaged)
 	if _player.abilities != null:
 		_player.abilities.ability_used.connect(_on_ability_used)
+	emotes = EmotePlayer.new()
+	emotes.name = "Emotes"
+	emotes.setup(rig, _player)
+	add_child(emotes)
 
 
 ## Dresses the rig in the character's equipped outfit and weapon skin (ShopRules.look). The skin
@@ -120,6 +127,10 @@ func _on_ability_used(kind: String) -> void:
 func _process(_delta: float) -> void:
 	if rig != null and _player != null:
 		rig.descending = _player.descending
+		var dodging: bool = _player.is_dodging()
+		if dodging and not _was_dodging:
+			rig.play_dodge(_player.dodge_s)
+		_was_dodging = dodging
 
 
 ## Puts the model's seen meshes on the avatar layer too (stand-ins on the unseen layer stay as they are).

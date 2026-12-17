@@ -217,10 +217,12 @@ func _physics_process(delta: float) -> void:
 			get_tree().reload_current_scene()
 		return
 	_move(delta)
-	_update_aim(delta)
+	# The emote wheel (EmoteWheel) has the pointer and the fire button while it is open.
+	if not EmoteWheel.is_open():
+		_update_aim(delta)
 	if Input.is_action_just_pressed(&"pulse"):
 		try_pulse()
-	if Input.is_action_pressed(&"fire"):
+	if Input.is_action_pressed(&"fire") and not EmoteWheel.blocks_fire():
 		gun.try_fire()
 	if Input.is_action_just_pressed(&"reload"):
 		gun.reload()

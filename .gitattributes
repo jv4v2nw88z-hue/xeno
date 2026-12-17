@@ -43,3 +43,4 @@ assets/audio/sfx/weapons/*.wav !filter !diff !merge binary
 # Our own generated boss-arena door sounds (tools/gen_door_sfx.py, ~400 KB) are stored as plain
 # files, not LFS, so cloud sessions can push them (lfs.github.com is blocked there)
 assets/audio/sfx/arena_door*.wav !filter !diff !merge binary
+assets/ui/emote_wheel/*.webp binary
