@@ -1351,3 +1351,9 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Why:** Brian: "I want the foreman to not activate until your in the room he spawns in. When you enter that room you should be locked inside until you defeat him."
 - **How:** the shutters are built at runtime from the room's open sockets, outside the navigation bake; the seal waits until the player is well inside so no shutter rises into them. Sounds are generated (`tools/gen_door_sfx.py`, CC0) and stored as plain git files.
 - **Alternatives:** wake him on entry but leave the doors open; let shots from the corridor wake or hurt him; seal on the doorway line itself; lock the arena on the Act 2 to 4 boss floors too (Brian, Dec 17: "Just the foreman").
+
+## 2026-12-17: No map memory lines on the minimap (Brian: "update the mini map to not show the faint green lines only the lidar scans")
+
+- **Decision:** `data/map_memory.json show_on_minimap` is now false. The minimap draws only the live lidar dots, the player arrow and the objective marker; the faint green wall lines of remembered rooms are gone. Rooms you scan are still recorded in the save, so the lines can come back by setting the flag true. The game view is unchanged.
+- **Why:** Brian's change.
+- **Alternatives:** keep the lines but fainter; keep the real scanned dots on the map permanently instead (needs an accumulation texture per floor; open question).

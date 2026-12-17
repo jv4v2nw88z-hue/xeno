@@ -7,7 +7,8 @@ extends XenoTestScene
 ## - Showing (Brian, Dec 15: on the minimap only, permanently, no outline on the ground): nothing
 ##   before a room is scanned; a scanned room shows at once and again on the next load of the floor,
 ##   as flat strips along its wall pieces, never across a doorway. Nothing is drawn in the game
-##   view; the minimap mirrors the mesh in the palette's memory_color.
+##   view; the minimap mirrors the mesh in the palette's memory_color when show_on_minimap is on
+##   (off since Dec 17, Brian: only the lidar scans; then the map shows no memory line).
 ## Play (F6): Pump halls 1. WASD, Space pulses: rooms you pulse in stay on the minimap; R reloads the
 ## floor and they are still there.
 
@@ -90,7 +91,10 @@ func _check_recording() -> void:
 	check(MapMemoryRules.rooms(GameState.meta, FLOOR_ID).size() == 1, "scanning it again adds nothing")
 	check(memory.record_at(NOWHERE).is_empty() and MapMemoryRules.count(GameState.meta) == 1, "a scan outside every room remembers nothing")
 	check(not MapMemoryRules.remembers(GameState.meta, FLOOR_ID, ROOM_B), "%s, never scanned, is not remembered" % ROOM_B)
-	check(memory.mesh != null and memory.shown_rooms == PackedStringArray([ROOM_A]), "a room scanned during this visit shows at once")
+	if _lines_on():
+		check(memory.mesh != null and memory.shown_rooms == PackedStringArray([ROOM_A]), "a room scanned during this visit shows at once")
+	else:
+		check(memory.mesh == null and memory.shown_rooms == PackedStringArray([ROOM_A]), "lines off: the scanned room is kept but no line is built")
 	check(memory.find_children("*", "VisualInstance3D", true, false).is_empty(), "still nothing in the game view")
 	GameState.save_meta()
 	GameState.load_meta()
@@ -102,6 +106,9 @@ func _check_showing() -> void:
 	await wait_physics_frames(SETTLE_FRAMES)
 	var memory: MapMemory = _level.map_memory
 	check(memory.shown_rooms == PackedStringArray([ROOM_A]), "the next visit shows the remembered room")
+	if not _lines_on():
+		await _check_lines_off(memory)
+		return
 	check(memory.mesh != null and memory.strip_count > 0, "it is drawn (%d wall strips)" % memory.strip_count)
 	if memory.mesh == null:
 		return
@@ -135,6 +142,25 @@ func _check_showing() -> void:
 		check((material.get_shader_parameter(&"memory_color") as Color).is_equal_approx(SensorPalette.color_in("red_green", "memory_color")),
 			"and follows a palette change")
 		SensorPalette.clear_choice()
+
+
+## data/map_memory.json show_on_minimap (off since Dec 17, Brian: only the lidar scans on the map).
+func _lines_on() -> bool:
+	return Data.flag(MapMemoryRules.DATA_FILE, "show_on_minimap")
+
+
+## With the lines off: nothing is built and the minimap shows no memory line, only the lidar dots.
+func _check_lines_off(memory: MapMemory) -> void:
+	check(memory.mesh == null and memory.strip_count == 0, "lines off: no outline mesh is built")
+	var hud := _player.get_node_or_null("Hud") as PlayerHud
+	var map: Minimap = hud.minimap() if hud != null else null
+	check(map != null, "the player's HUD has a minimap")
+	if map == null:
+		return
+	map.follow = _player
+	map.refresh()
+	await wait_physics_frames(SETTLE_FRAMES)
+	check(map.memory_mirror_count() == 0, "lines off: no faint memory lines on the minimap")
 
 
 func _load_floor() -> void:
