@@ -26,8 +26,9 @@ const SLOT_COUNT: int = 6
 const KEY_V: int = 86
 const PAD_RIGHT_STICK: int = 8
 const FLAIR_DEG: float = 30.0
-## A slot's figure keeps at least this share of the wheel's radius as its half size.
+## A slot's figure keeps at least this share of the frame's half size as its half size.
 const MIN_ICON_FRAC: float = 0.08
+const ART_KEYS: Array[String] = ["wheel.plate", "wheel.figures"]
 
 var _player: Player
 var _wheel: EmoteWheel
@@ -98,17 +99,17 @@ func _check_input() -> void:
 			has_pad = true
 	check(has_v and has_pad, "it is on V and the right stick click")
 	check(action in InputBindings.actions(), "it can be rebound in CONTROLS")
+	for key: String in ART_KEYS:
+		check(load(Data.text(EMOTES_FILE, key)) is Texture2D, "the wheel's art %s loads" % key)
 	for i: int in SLOT_COUNT:
 		var place: Dictionary = _wheel.slot_layout(i)
-		var radius: float = _wheel.radius()
-		var label_r: float = (place.label - _wheel.centre()).length()
-		var icon_r: float = (place.icon - _wheel.centre()).length()
-		var name_gap: float = absf((place.label - place.icon).dot((place.label - place.icon).normalized()))
-		check(place.half > radius * MIN_ICON_FRAC and name_gap > place.half
-			and label_r < radius * Data.num(EMOTES_FILE, "wheel.label_edge")
-			and icon_r > radius * Data.num(EMOTES_FILE, "wheel.face_inner"),
-			"slot %d's figure and name both fit on its plate (figure %.0f px, name at %.0f of %.0f px)" % [
-				i, place.half * 2.0, label_r, radius])
+		var box: Rect2 = place.box
+		check(place.half > _wheel.radius() * MIN_ICON_FRAC
+			and _wheel.slot_at_point(place.label) == i
+			and _wheel.slot_at_point(place.icon) == i
+			and _wheel.slot_at_point(place.hint) == i
+			and not box.has_point(place.label),
+			"slot %d's figure, name and hint sit in its own slot (figure %.0f px)" % [i, place.half * 2.0])
 	check(_wheel.slot_at_angle(FLAIR_DEG) == EmotePlayer.ids().find("flair")
 		and _wheel.slot_at_angle(-FLAIR_DEG) == EmotePlayer.ids().find("backflip"),
 		"slots run clockwise: BACKFLIP top left, FLAIR top right")

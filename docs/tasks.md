@@ -562,6 +562,7 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Bake Brian's six Mixamo dances to motion-only clips and retarget them onto WARDEN-7 (`tools/godot/emote_bake.gd`, `EmoteRetarget`)
 - [x] Emote wheel after the reference picture, V / right stick click to open and close, click to pick, slightly see-through (`EmoteWheel`, `data/emotes.json`)
 - [x] Play, loop and cancel the dances on WARDEN-7 (`EmotePlayer`); test `scenes/tests/test_emote_wheel.tscn`
+- [x] Make the wheel a flat picture from the reference's own art (`tools/gen_emote_wheel_art.py`, `assets/ui/emote_wheel/`)
 - [ ] Playtest the wheel in a real run: opacity, size, the dances' speed and whether walking off should blend out slower
 - [ ] Wire the emote into WARDEN-7's AnimationTree once the movement rework lands (one-shot slot)
 - [ ] Decide: emotes in the hub too? Emotes for the other characters (their rigs need Mixamo bone names)?
