@@ -51,8 +51,9 @@ func run_checks() -> void:
 	var body := _stalker.get_node("Body") as MeshInstance3D
 	check(body.layers == TopDownCamera.UNSEEN_LAYER_BIT, "its black body is on the unseen render layer only")
 	_check_silhouette()
-	check(Data.num("enemies", "stalker.move_speed_mps") > Data.num("enemies", "drifter.move_speed_mps") * 2.0,
-		"it is more than twice as fast as a Drifter")
+	# Halved Dec 17, 2026 with the player's pace (Brian), so it is no longer twice a Drifter's speed.
+	check(Data.num("enemies", "stalker.move_speed_mps") > Data.num("enemies", "drifter.move_speed_mps"),
+		"it is faster than a Drifter")
 	check(_stalker.state == Enemy.State.CHASING, "it sees the player 6 m away (further than a Drifter senses) and comes")
 
 	# A pulse freezes it.

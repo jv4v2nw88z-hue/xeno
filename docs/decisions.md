@@ -1300,3 +1300,10 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Cost:** Stalker (4.2), Swarm (3.6) and Mimic (2.8) now outrun every sprint; act 1, 2 and 4 bosses (2.6, 3.2, 2.2) outrun most. `test_player_gait` now checks only the slow enemies (Drifter, Listener, Sponge) against sprint. The sprint plays the walk clip at its top rate.
 - **Alternatives:** slow those enemies by the same half; slow them part way; keep them faster as a threat you must fight, not flee.
 
+## 2026-12-17: Fast enemies slowed to the new pace
+
+- **Decision:** Stalker 4.2 to 2.1, Mimic 2.8 to 1.4, act 1 boss 2.6 to 1.3, act 2 boss 3.2 to 1.6, act 4 boss 2.2 to 1.1 (halved); Swarm 3.6 to 2.4 (a third slower). Drifter, Listener, Sponge, the act 3 boss, lunges and charges unchanged.
+- **Why:** Brian: "Merge and slow just the enimes listed but only slow the swarm by 33%".
+- **Result:** every sprint outruns the Stalker and Mimic; the Swarm (2.4) still outruns WARDEN-7's sprint (2.3) but not the others'; the act 3 boss (1.8) outpaces WARDEN-7's walk (1.7).
+- **Alternatives:** halve the Swarm too; leave enemies as they were.
+

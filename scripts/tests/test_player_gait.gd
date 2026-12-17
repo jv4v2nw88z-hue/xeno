@@ -3,10 +3,9 @@ extends XenoTestScene
 ## holding "sprint" while moving runs at sprint_speed_mult, and each step is then heard within
 ## sprint_noise_radius_m and plays sprint_step_volume_boost_db louder; holding "focus_beam" (or
 ## "fire") slows you to aim_speed_mult and stops a sprint. Also checks the speed ratios that keep
-## the slower pace fair: a Drifter is slower than every walk, and the slow enemies (Drifter,
-## Listener, Sponge) are slower than every character's sprint. Since walk and sprint were halved
-## (Dec 17, 2026) the Stalker, Mimic and Swarm outrun a sprint; whether they should is open
-## (docs/open-questions.md).
+## the slower pace fair: a Drifter is slower than every walk, and the Drifter, Stalker, Mimic,
+## Listener and Sponge are slower than every character's sprint. The Swarm (slowed by a third, not
+## halved, Dec 17, 2026, Brian's call) still outpaces WARDEN-7's sprint.
 ## Play (F6): walk with WASD, hold Ctrl to run (louder steps), hold RMB to aim and slow down.
 
 const SETTLE_FRAMES: int = 20
@@ -17,7 +16,7 @@ const CHARACTERS: String = "characters"
 const ENEMIES: String = "enemies"
 ## The roster's chasers (bosses and the director are not regular enemies; a Listener's charge is
 ## a lunge, like the Stalker's, and dodged rather than outrun).
-const OUTRUN_ENEMIES: Array[String] = ["drifter", "listener", "sponge"]
+const OUTRUN_ENEMIES: Array[String] = ["drifter", "stalker", "mimic", "listener", "sponge"]
 const MOVE_ACTION: StringName = &"move_right"
 const SPRINT_ACTION: StringName = &"sprint"
 const AIM_ACTION: StringName = &"focus_beam"

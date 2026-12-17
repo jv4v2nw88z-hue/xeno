@@ -391,5 +391,5 @@ answers to the rest; every number is in `data/map_memory.json` and `data/view.js
 
 ## Enemies faster than a sprint (Dec 17, 2026)
 
-Since walk and sprint were halved, the Stalker (4.2 m/s), Swarm (3.6) and Mimic (2.8) outrun every character's sprint (2.3 to 2.8), and so do most bosses. Slow them to match, part way, or keep them faster?
+Since walk and sprint were halved, the Stalker (4.2 m/s), Swarm (3.6) and Mimic (2.8) outrun every character's sprint (2.3 to 2.8), and so do most bosses. Slow them to match, part way, or keep them faster? **Answered Dec 17:** Brian halved the Stalker, Mimic and the act 1, 2 and 4 bosses and slowed the Swarm by a third (see docs/decisions.md).
 
