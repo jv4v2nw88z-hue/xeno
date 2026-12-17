@@ -347,3 +347,7 @@ date and reason.
 - [ ] **Clean font.** The hub uses DejaVu Sans (permissive, a little wider than the mockup's face). Keep it, or pick a narrower MIT / CC0 face?
 - [ ] **Mockup words.** The mockup shows ENTER on START RUN, ROTATE for A / D and the detail title STATION COMMS RELAY. The hub shows the real keys and the row names. Should rooms get longer display titles?
 
+
+## Meshy kit props (Dec 16, 2026, agent/world-art)
+
+- [ ] **Mimic and the new lockers.** `kit_lockers` now draws a Meshy model (three dented lockers, shape only). The Mimic's lit look was made to match the old Blender lockers, so a lit Mimic no longer matches the lockers beside it until the Mimic is remade (in the dark the pulse still paints the same colliders). Remake the Mimic from the Meshy lockers, or keep the two apart?

@@ -18,6 +18,24 @@
       "glb": "res://assets/models/props/meshy/prop_stalagmite_meshy.glb",
       "node": "",
       "yaw_deg": 0
+    },
+    {
+      "piece": "bunk",
+      "glb": "res://assets/models/props/meshy/prop_bunk_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "lockers",
+      "glb": "res://assets/models/props/meshy/prop_lockers_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "table",
+      "glb": "res://assets/models/props/meshy/prop_table_meshy.glb",
+      "node": "",
+      "yaw_deg": 90
     }
   ]
 }
