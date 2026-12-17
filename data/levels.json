@@ -305,5 +305,102 @@
         "stub": false
       }
     }
+  },
+  "dressing": {
+    "_doc": "Set dressing (tools/gen_dressing.py, read when the floors are generated; rerun tools/gen_floor_common.py's generators after a change). bodies: per act (the floor id's prefix), the crew body kit pieces (scenes/levels/kit/kit_<piece>.tscn) its floors use; with more than one, a floor takes them in turn. max_bodies_per_floor: bodies are story beats (docs/07-story-world.md), so at most this many a floor. BodyLogTracker also reads bodies to know which dressing is a body (data/story.json body_logs).",
+    "max_bodies_per_floor": 2,
+    "bodies": {
+      "pump_halls": ["crew_body"],
+      "crew_quarters": ["crew_body_quarters"],
+      "survey_labs": ["crew_body_survey"],
+      "cavern": ["crew_body", "crew_body_quarters", "crew_body_survey"]
+    },
+    "cave": {
+      "_doc": "Hand-dressed cave rooms (tools/gen_dressing.py; the cavern act's floors). templates: per cave room kind, variants of authored placements in room-local metres (x east, z south, like tools/gen_rooms.py); a floor takes each kind's variants in turn from a floor-seeded start. An entry is a kit piece either against a wall ({wall: N/S/E/W, along: metres from the side's middle; its back on the wall, facing in}) or free-standing ({at: [x, z], yaw: degrees}). piece \"body\" is a body slot: the act's next body (dressing.bodies) while the floor has fewer than max_bodies_per_floor, else its \"else\" entry, or nothing. Every placement must keep the generator's rules (a 1.8 m lane round it, clear of spawns and doorways; a rock may touch one rock or rock cluster): one that breaks them stops the generator with the reason. alcoves: wall cells (side, cell-centre offset in m) that tools/gen_rooms.py leaves without lining rocks, so a piece against them still leaves a lane across a narrow room. min_props: what test_level_dressing wants in every room of a cave kind. Placeholder placements, to tune by eye in the playtest.",
+      "min_props": {"cave_small": 3, "cave_medium": 3, "cave_large": 5, "cave_corridor": 1, "cave_junction": 1},
+      "alcoves": {
+        "cave_corridor": [["W", -1], ["W", 1]]
+      },
+      "templates": {
+        "cave_corridor": [
+          [
+            {"piece": "stalagmite", "wall": "W", "along": -1.0},
+            {"piece": "stalagmite", "wall": "W", "along": 0.0}
+          ],
+          [
+            {"piece": "body", "wall": "W", "along": -0.5, "else": {"piece": "stalagmite", "wall": "W", "along": -0.5}}
+          ],
+          [
+            {"piece": "lidar_rig", "wall": "W", "along": -0.75},
+            {"piece": "stalagmite", "wall": "W", "along": -0.02}
+          ]
+        ],
+        "cave_medium": [
+          [
+            {"piece": "stalagmite", "at": [-2.75, 1.25]},
+            {"piece": "stalagmite", "at": [1.25, -2.75]},
+            {"piece": "stalagmite", "at": [2.75, 1.25]}
+          ],
+          [
+            {"piece": "stalagmite", "at": [-2.5, -1.25]},
+            {"piece": "boulder", "at": [2.25, 2.25]},
+            {"piece": "stalagmite", "at": [1.0, 2.5]},
+            {"piece": "stalagmite", "at": [1.0, -2.25]}
+          ],
+          [
+            {"piece": "stalagmite", "at": [-1.75, -2.5]},
+            {"piece": "stalagmite", "at": [-2.5, 1.0]},
+            {"piece": "stalagmite", "at": [2.75, 1.0]}
+          ],
+          [
+            {"piece": "stalagmite", "at": [-1.0, -2.0]},
+            {"piece": "stalagmite", "at": [1.25, 2.5], "yaw": 30},
+            {"piece": "stalagmite", "at": [-2.5, 1.5]}
+          ]
+        ],
+        "cave_small": [
+          [
+            {"piece": "body", "wall": "N", "along": -2.5, "else": {"piece": "stalagmite", "wall": "N", "along": -3.2}},
+            {"piece": "stalagmite", "wall": "N", "along": 3.2},
+            {"piece": "stalagmite", "at": [0.5, -0.25], "yaw": 30}
+          ],
+          [
+            {"piece": "stalagmite", "wall": "N", "along": -3.2},
+            {"piece": "stalagmite", "wall": "N", "along": 3.2},
+            {"piece": "lidar_rig", "at": [0.25, -0.25], "yaw": 90}
+          ],
+          [
+            {"piece": "stalagmite", "wall": "W", "along": -3.2},
+            {"piece": "body", "wall": "E", "along": -2.6, "else": {"piece": "stalagmite", "wall": "E", "along": -3.2}},
+            {"piece": "stalagmite", "at": [0.25, 0.0]}
+          ]
+        ],
+        "cave_junction": [
+          [
+            {"piece": "stalagmite", "at": [0.75, -0.75]}
+          ],
+          [
+            {"piece": "boulder", "at": [0.25, 0.0], "yaw": 90},
+            {"piece": "stalagmite", "at": [-0.5, -0.5]}
+          ]
+        ],
+        "cave_large": [
+          [
+            {"piece": "stalagmite", "wall": "N", "along": -1.8},
+            {"piece": "stalagmite", "wall": "N", "along": 1.8},
+            {"piece": "boulder", "at": [-5.5, -3.25]},
+            {"piece": "stalagmite", "at": [5.0, -3.0]},
+            {"piece": "body", "wall": "S", "along": -5.5, "else": {"piece": "boulder", "wall": "S", "along": -5.5}}
+          ],
+          [
+            {"piece": "lidar_rig", "wall": "N", "along": -2.0},
+            {"piece": "stalagmite", "wall": "N", "along": 1.6},
+            {"piece": "boulder", "at": [5.25, -3.0], "yaw": 30},
+            {"piece": "stalagmite", "at": [-5.0, -3.25]},
+            {"piece": "stalagmite", "wall": "S", "along": -5.0}
+          ]
+        ]
+      }
+    }
   }
 }

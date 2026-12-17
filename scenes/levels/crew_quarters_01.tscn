@@ -23,7 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_lockers.tscn" id="21_kit_lockers"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_bunk.tscn" id="22_kit_bunk"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="23_kit_crate"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body.tscn" id="24_kit_crew_body"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body_quarters.tscn" id="24_kit_crew_body_quarters"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_table.tscn" id="25_kit_table"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
@@ -176,7 +176,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.71, 0, -3)
 [node name="ShowersCrate1" parent="NavigationRegion3D/Dressing" instance=ExtResource("23_kit_crate") groups=["dressing"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 0, -2.75)
 
-[node name="ShowersCrewBody1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body") groups=["dressing"]]
+[node name="ShowersCrewBodyQuarters1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body_quarters") groups=["dressing"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, -6)
 
 [node name="CorridorBunksLockers1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_lockers") groups=["dressing"]]

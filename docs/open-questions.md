@@ -421,3 +421,15 @@ The foreman (Act 1) now sleeps until you enter his room, which then locks until 
 
 - [ ] **Crouch.** Her Meshy file has a Crouch clip, but the game has no crouch. Add a crouch (sneak) state, use it for something else (the beacon pick-up?), or drop the clip?
 - [ ] **Clip quality.** Walk_Back, the strafes, Stairs_Down, Hit_Flinch and Beacon_Drop are procedural bakes from her own clips. Good enough, or replace them with Meshy clips (credits) or hand-keyed ones?
+
+## Meshy kit props (Dec 16, 2026, agent/world-art)
+
+- [ ] **Mimic and the new lockers.** `kit_lockers` now draws a Meshy model (three dented lockers, shape only). The Mimic's lit look was made to match the old Blender lockers, so a lit Mimic no longer matches the lockers beside it until the Mimic is remade (in the dark the pulse still paints the same colliders). Remake the Mimic from the Meshy lockers, or keep the two apart?
+
+## Logs on crew bodies (Dec 16, 2026, agent/world-art)
+
+- [ ] **Log text and crew names.** The six body logs in `data/story.json` are `[PLACEHOLDER]` drafts (two each for pump workers, crew quarters residents and survey technicians, no names). The real text, and whether a body log names its owner, are still to be written.
+- [ ] **How the player notices a log-carrying body.** Guessed: the log is a small case (0.3 x 0.4 x 0.25 m) lying 0.8 m off the body's side, painted in the pickup colour with the label CREW LOG when a pulse hits it, like every pickup. Should the body itself look different in the scan (a different point colour, a glint, a sound), or should it stay this quiet?
+- [ ] **What it looks like and says when taken.** Guessed: the dog tags' pickup sound, no toast; the log shows up in the run summary's logs and in the hub's LOGS tab. A "log found" line on the HUD?
+- [ ] **Rarity.** Chance 0.1 a body, at most one a run (`data/story.json body_logs`). With 1 to 2 bodies a floor most full runs will carry one; lower the chance, or raise the cap once there are more logs?
+- [ ] **Which bodies.** Every crew body can carry one; should some be marked (a named crew member's body, a fixed body per act) instead of a roll?

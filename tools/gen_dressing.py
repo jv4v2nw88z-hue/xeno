@@ -16,10 +16,18 @@
 # - it keeps SPAWN_CLEAR_M from every enemy, pickup and player spawn and every hand-placed enemy;
 # - it stays out of the clear square inside every doorway (gen_rooms.py door_rects, with a margin).
 # Stairwells and safe rooms are never dressed, nor the room a boss sleeps in.
+# Cave rooms are hand-dressed instead: data/levels.json dressing.cave.templates lists, per cave room
+# kind, a few variants of authored placements (rock clusters at walls and corners, stalagmites in
+# loose groups, a body slot against a wall); each floor takes a kind's variants in turn. Every
+# placement goes through the same checks, and one that fails stops the generator (fix the data).
+# A cave wall's depth is measured cell by cell: lining rocks, a doorway's rocks, or bare (an alcove,
+# dressing.cave.alcoves, where gen_rooms.py leaves the lining rocks out so a piece fits there).
 # The dressing goes under the floor's NavigationRegion3D (Dressing), so the floor's bake routes
 # round it; scenes/tests/test_level_dressing.tscn checks every spawn and doorway stays reachable.
 # Every number here is a placeholder to tune by eye in the playtest.
+import json
 import math
+import os
 import random
 import zlib
 
@@ -41,8 +49,11 @@ ACTS = {
     "cavern": dict(wall=("stalagmite", "boulder", "crate", "stalagmite"), free=("stalagmite", "boulder", "lidar_rig", "stalagmite", "crew_body", "crate"),
                    density=0.22),
 }
-# Bodies are story beats (docs/07-story-world.md, crew bodies): at most this many a floor.
-MAX_BODIES = 2
+# Bodies are story beats (docs/07-story-world.md, crew bodies): at most max_bodies_per_floor a
+# floor. BODY in an act's free list is a body slot: the act's body pieces fill it in turn, starting
+# at a floor-seeded one (data/levels.json dressing.bodies; every body piece has the same collider).
+DRESSING_DATA = json.load(open(os.path.join("data", "levels.json")))["dressing"]
+MAX_BODIES = DRESSING_DATA["max_bodies_per_floor"]
 BODY = "crew_body"
 # Lane between any two obstacles (an enemy is 1 m across, and the navigation bake rounds to 0.25 m cells) and room round every spawn (gen_rooms.py
 # keeps 0.6 m round spawns from colliders; this adds a margin).
@@ -73,11 +84,22 @@ FREE_STEP_M = 1.0
 TRIES = 200
 
 
+CAVE_DATA = DRESSING_DATA["cave"]
+# A template entry with this piece is a body slot (its "else" piece, if any, once the floor has its bodies).
+BODY_SLOT = "body"
+
+
 def act_of(floor_id):
     for act in ACTS:
         if floor_id.startswith(act):
             return act
     return None
+
+
+def body_piece(floor_id, placed):
+    """The kit piece for this floor's next body (placed: bodies already on the floor)."""
+    pieces = DRESSING_DATA["bodies"][act_of(floor_id)]
+    return pieces[(zlib.crc32(floor_id.encode()) + placed) % len(pieces)]
 
 
 def piece_box(name):
@@ -158,11 +180,39 @@ def room_obstacles(kind, spec):
         depth[side] = CAVE_WALL_DEPTH_M if spec.get("cave") else WALL_T / 2 + (PIPE_DEPTH_M if side in piped else 0)
     walls = {"N": (-hx, -hz, hx, -hz + depth["N"]), "S": (-hx, hz - depth["S"], hx, hz),
              "W": (-hx, -hz, -hx + depth["W"], hz), "E": (hx - depth["E"], -hz, hx, hz)}
+    segments = [(side, w) for side, w in walls.items()]
     if spec.get("cave"):
         c = CAVE_CORNER_M
         rocks += [(-hx, -hz, -hx + c, -hz + c), (hx - c, -hz, hx, -hz + c),
                       (-hx, hz - c, -hx + c, hz), (hx - c, hz - c, hx, hz)]
-    return obstacles, rocks, walls, depth
+        segments = cave_segments(spec, (hx * 2, hz * 2))
+    return obstacles, rocks, walls, depth, segments
+
+
+def cave_door_depth():
+    # How far a cave doorway's rocks (or a sealed socket's rock wall) reach into the room.
+    return max(piece_box("rock_doorway")[3], piece_box("rock_wall")[3])
+
+
+def cave_cell_depth(spec, side, offset):
+    if (side, float(offset)) in spec.get("alcoves", ()):
+        return WALL_T / 2
+    if any(abs(offset - d) < CELL_M * DOOR_CELLS / 2 for s, d in spec["sockets"].values() if s == side):
+        return cave_door_depth()
+    return CAVE_WALL_DEPTH_M
+
+
+def cave_segments(spec, size_m):
+    """[(side, rect)] of a cave room's walls, one a wall cell, each as deep as what stands on it."""
+    hx, hz = size_m[0] / 2, size_m[1] / 2
+    out = []
+    for side in ("N", "S", "E", "W"):
+        for c in side_cells(size_m, side):
+            d = cave_cell_depth(spec, side, c)
+            a0, a1 = c - CELL_M / 2, c + CELL_M / 2
+            out.append((side, {"N": (a0, -hz, a1, -hz + d), "S": (a0, hz - d, a1, hz),
+                               "W": (-hx, a0, -hx + d, a1), "E": (hx - d, a0, hx, a1)}[side]))
+    return out
 
 
 def wall_spots(spec, depth):
@@ -190,36 +240,38 @@ def free_spots(spec):
     return [(-hx + FREE_STEP_M * i, -hz + FREE_STEP_M * j) for i in range(1, nx) for j in range(1, nz)]
 
 
-def dress_room(floor_id, room, kind, keep, bodies):
-    """[(piece, room-local pos, yaw)] for one room; keep: extra room-local points to keep clear."""
-    act = ACTS[act_of(floor_id)]
-    spec = ROOMS[kind]
-    rng = random.Random(zlib.crc32(("%s/%s" % (floor_id, room)).encode()))
-    obstacles, rocks, walls, depth = room_obstacles(kind, spec)
-    size_m = (spec["size"][0] * CELL_M, spec["size"][1] * CELL_M)
-    doors = [grow(r, DOOR_MARGIN_M) for r in door_rects(spec, size_m)]
-    protect = [tuple(p) for p in protected_points(spec)] + list(keep)
-    target = max(1, round(spec["size"][0] * spec["size"][1] * act["density"]))
-    walls_left = wall_spots(spec, depth) if act["wall"] else []
-    frees_left = free_spots(spec)
-    rng.shuffle(walls_left)
-    rng.shuffle(frees_left)
-    placed, boxes = [], []
-    wall_turn, free_turn = rng.randrange(max(1, len(act["wall"]))), rng.randrange(len(act["free"]))
+class RoomFit:
+    """What is in one room, and the checks a new piece must pass (room-local metres)."""
 
-    def fits(box, against=None, natural=False):
-        # Touching an obstacle makes one bigger obstacle (no lane between them), so a piece may
-        # touch some, as long as that never closes a lane: a wall piece may touch its own wall and
-        # whatever stands against that wall (nearer it than a lane); a rock piece may touch one
-        # rock, or (in caves) one rock-lined wall, and nothing else. Anything a piece doesn't
-        # touch stays a lane away.
+    def __init__(self, kind, keep):
+        self.spec = spec = ROOMS[kind]
+        self.obstacles, self.rocks, self.walls, self.depth, self.segments = room_obstacles(kind, spec)
+        self.size_m = (spec["size"][0] * CELL_M, spec["size"][1] * CELL_M)
+        self.doors = [grow(r, DOOR_MARGIN_M) for r in door_rects(spec, self.size_m)]
+        self.protect = [tuple(p) for p in protected_points(spec)] + list(keep)
+        self.boxes = []
+        # Hand-placed rock pieces (cave templates): a later rock piece may touch them as it may a
+        # room rock. A rock piece joins what it touches into one cluster (one obstacle), so it may
+        # touch several things only when they are one cluster already (never closing a lane).
+        self.natural = []
+        self.cluster = {}
+        self.touched = []
+
+    def why_not(self, box, against=None, natural=False):
+        """"" when box fits, else why not.
+        Touching an obstacle makes one bigger obstacle (no lane between them), so a piece may
+        touch some, as long as that never closes a lane: a wall piece may touch its own wall and
+        whatever stands against that wall (nearer it than a lane); a rock piece may touch one
+        rock (or one cluster of them), or (in caves) one rock-lined wall, and nothing else.
+        Anything a piece doesn't touch stays a lane away."""
+        walls, rocks, boxes = self.walls, self.rocks, self.boxes
         touched = []
-        for o in obstacles + boxes + rocks:
+        for o in self.obstacles + boxes + rocks:
             g = gap(box, o)
             if g >= PATH_CLEAR_M:
                 continue
             if g >= TOUCH_M:
-                return False
+                return "no lane to %s" % (o,)
             if against is not None and gap(o, walls[against]) < PATH_CLEAR_M:
                 # Side by side along the wall only: never inside one another, and never one
                 # between the other and the room (it would hide it from the pulse).
@@ -227,27 +279,104 @@ def dress_room(floor_id, room, kind, keep, bodies):
                 # (A rock's box is loose round its hull, so it doesn't count; the lidar test checks.)
                 if o not in rocks and (overlaps(box, o) or in_front(o, box, w, against)) \
                         or (o in boxes and in_front(box, o, w, against)):
-                    return False
+                    return "inside or hiding %s" % (o,)
                 continue
-            if natural and o in rocks:
-                touched.append(o)
+            if natural and (o in rocks or o in self.natural):
+                touched.append(self.cluster.get(o, o))
                 continue
-            return False
-        for side, w in walls.items():
+            return "touches %s" % (o,)
+        for side, w in self.segments:
             if side == against or gap(box, w) >= PATH_CLEAR_M:
                 continue
             g = gap(box, w)
             if g < TOUCH_M and against is not None:
                 continue  # the end of a wall piece against a side wall: a corner
-            if g < TOUCH_M and natural and spec.get("cave"):
-                touched.append(w)
+            if g < TOUCH_M and natural and self.spec.get("cave"):
+                touched.append(self.cluster.get(side, side))
                 continue
-            return False
-        if len(touched) > 1:
-            return False
-        if any(point_gap(box, p) < SPAWN_CLEAR_M for p in protect):
-            return False
-        return not any(gap(box, d) == 0.0 for d in doors)
+            return "no lane to the %s wall %s" % (side, w)
+        self.touched = sorted(set(touched), key=str)
+        if len(self.touched) > 1:
+            return "touches %d rocks or walls" % len(self.touched)
+        for p in self.protect:
+            if point_gap(box, p) < SPAWN_CLEAR_M:
+                return "too near spawn %s" % (p,)
+        if any(gap(box, d) == 0.0 for d in self.doors):
+            return "in a doorway"
+        return ""
+
+    def fits(self, box, against=None, natural=False):
+        return not self.why_not(box, against, natural)
+
+    def wall_place(self, piece, side, offset):
+        """(pos, yaw, box) of a piece with its back on a cave wall at offset along side, as close
+        as the deepest wall cell behind it allows."""
+        yaw = {"N": 0, "S": 180, "E": -90, "W": 90}[side]
+        local = piece_box(piece)
+        half = max(abs(local[0]), abs(local[2]))
+        d = max(cave_cell_depth(self.spec, side, c) for c in side_cells(self.size_m, side)
+                if min(c + CELL_M / 2, offset + half) - max(c - CELL_M / 2, offset - half) > TOUCH_M)
+        pos = compose(side_point(self.size_m, side, offset), yaw, (0, 0, d + WALL_GAP_M - local[1]))
+        return pos, yaw, placed_box(local, pos, yaw)
+
+
+def cave_template(floor_id, kind, turn):
+    """The authored placements for this floor's turn-th room of a cave kind, or None."""
+    variants = CAVE_DATA["templates"].get(kind)
+    if not variants:
+        return None
+    return (zlib.crc32(floor_id.encode()) + turn) % len(variants), variants
+
+
+def dress_cave(floor_id, room, kind, keep, bodies, turn):
+    """[(piece, room-local pos, yaw)] for a hand-dressed cave room (dressing.cave.templates)."""
+    index, variants = cave_template(floor_id, kind, turn)
+    fit = RoomFit(kind, keep)
+    placed = []
+    for n, entry in enumerate(variants[index]):
+        is_body = entry["piece"] == BODY_SLOT and bodies[0] < MAX_BODIES
+        if entry["piece"] == BODY_SLOT and not is_body:
+            # The floor has its bodies: the slot's "else" placement, if any.
+            entry = entry.get("else")
+            if entry is None:
+                continue
+        piece = body_piece(floor_id, bodies[0]) if is_body else entry["piece"]
+        if "wall" in entry:
+            pos, yaw, box = fit.wall_place(piece, entry["wall"], entry["along"])
+            why = fit.why_not(box, entry["wall"], piece in NATURAL)
+        else:
+            yaw = entry.get("yaw", 0)
+            pos = (entry["at"][0], 0, entry["at"][1])
+            box = placed_box(piece_box(piece), pos, yaw)
+            why = fit.why_not(box, natural=piece in NATURAL)
+        if why:
+            raise SystemExit("data/levels.json dressing.cave.templates.%s[%d][%d] (%s in %s/%s): %s"
+                             % (kind, index, n, piece, floor_id, room, why))
+        placed.append((piece, pos, yaw))
+        fit.boxes.append(box)
+        if piece in NATURAL:
+            fit.natural.append(box)
+            # Joins the cluster it touched (or starts one).
+            fit.cluster[box] = fit.touched[0] if fit.touched else box
+        if is_body:
+            bodies[0] += 1
+    return placed
+
+
+def dress_room(floor_id, room, kind, keep, bodies):
+    """[(piece, room-local pos, yaw)] for one room; keep: extra room-local points to keep clear."""
+    act = ACTS[act_of(floor_id)]
+    spec = ROOMS[kind]
+    rng = random.Random(zlib.crc32(("%s/%s" % (floor_id, room)).encode()))
+    fit = RoomFit(kind, keep)
+    depth, size_m, boxes, fits = fit.depth, fit.size_m, fit.boxes, fit.fits
+    target = max(1, round(spec["size"][0] * spec["size"][1] * act["density"]))
+    walls_left = wall_spots(spec, depth) if act["wall"] else []
+    frees_left = free_spots(spec)
+    rng.shuffle(walls_left)
+    rng.shuffle(frees_left)
+    placed = []
+    wall_turn, free_turn = rng.randrange(max(1, len(act["wall"]))), rng.randrange(len(act["free"]))
 
     tries = 0
     while len(placed) < target and tries < TRIES and (walls_left or frees_left):
@@ -270,9 +399,12 @@ def dress_room(floor_id, room, kind, keep, bodies):
                     break
         else:
             piece = act["free"][free_turn % len(act["free"])]
-            if piece == BODY and bodies[0] >= MAX_BODIES:
+            body_slot = piece == BODY
+            if body_slot and bodies[0] >= MAX_BODIES:
                 free_turn += 1
                 continue
+            if body_slot:
+                piece = body_piece(floor_id, bodies[0])
             x, z = frees_left.pop()
             yaw = rng.randrange(0, 360, ROCK_YAW_STEP) if piece in NATURAL else rng.choice(STATION_YAWS)
             pos = (x, 0, z)
@@ -281,7 +413,7 @@ def dress_room(floor_id, room, kind, keep, bodies):
                 placed.append((piece, pos, yaw))
                 boxes.append(box)
                 free_turn += 1
-                if piece == BODY:
+                if body_slot:
                     bodies[0] += 1
     return placed
 
@@ -297,13 +429,19 @@ def add_dressing(s, floor_id, layout, centers, keep=None, skip=()):
     s.node("Dressing", "Node3D", NAV_REGION)
     bodies = [0]
     total = 0
+    turns = {}
     for room, kind, _, _ in layout:
         spec = ROOMS[kind]
         if kind in STAIRS_KINDS or spec.get("safe") or room in skip:
             continue
         center, room_yaw = centers[room]
         counts = {}
-        for piece, local, yaw in dress_room(floor_id, room, kind, keep.get(room, []), bodies):
+        if cave_template(floor_id, kind, 0):
+            turns[kind] = turns.get(kind, -1) + 1
+            props = dress_cave(floor_id, room, kind, keep.get(room, []), bodies, turns[kind])
+        else:
+            props = dress_room(floor_id, room, kind, keep.get(room, []), bodies)
+        for piece, local, yaw in props:
             counts[piece] = counts.get(piece, 0) + 1
             name = "%s%s%d" % (room, "".join(w.capitalize() for w in piece.split("_")), counts[piece])
             pos = compose((center[0], 0, center[1]), room_yaw, local)

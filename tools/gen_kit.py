@@ -399,6 +399,10 @@ PIECES = {
     "pump": ((1, 1), pump_parts()),
     "table": ((1, 1), table_parts()),
     "crew_body": ((1, 1), crew_body_parts()),
+    # Act variants of the body (tools/gen_dressing.py picks one per act, data/levels.json
+    # dressing.bodies): the same collider, a different Meshy model.
+    "crew_body_quarters": ((1, 1), crew_body_parts()),
+    "crew_body_survey": ((1, 1), crew_body_parts()),
     "lidar_rig": ((1, 1), lidar_rig_parts()),
     "specimen_tank": ((1, 1), specimen_tank_parts()),
 }

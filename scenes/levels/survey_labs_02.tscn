@@ -23,7 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_server_racks.tscn" id="21_kit_server_racks"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_lab_bench.tscn" id="22_kit_lab_bench"]
 [ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crate.tscn" id="23_kit_crate"]
-[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body.tscn" id="24_kit_crew_body"]
+[ext_resource type="PackedScene" path="res://scenes/levels/kit/kit_crew_body_survey.tscn" id="24_kit_crew_body_survey"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
 material = ExtResource("3_sensor_grid")
@@ -191,7 +191,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.25, 0, -16)
 [node name="AtriumServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.85, 0, -34.75)
 
-[node name="AtriumCrewBody1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body") groups=["dressing"]]
+[node name="AtriumCrewBodySurvey1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body_survey") groups=["dressing"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -27)
 
 [node name="ArchiveServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]
@@ -215,7 +215,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3, 0, -46.75)
 [node name="CellsLabBench1" parent="NavigationRegion3D/Dressing" instance=ExtResource("22_kit_lab_bench") groups=["dressing"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.35, 0, -57)
 
-[node name="CellsCrewBody1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body") groups=["dressing"]]
+[node name="CellsCrewBodySurvey1" parent="NavigationRegion3D/Dressing" instance=ExtResource("24_kit_crew_body_survey") groups=["dressing"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -64)
 
 [node name="Cell9ServerRacks1" parent="NavigationRegion3D/Dressing" instance=ExtResource("21_kit_server_racks") groups=["dressing"]]

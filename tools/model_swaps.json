@@ -1,4 +1,89 @@
 {
   "_about": "Downloaded models that replace kit pieces' Blender placeholders. Each entry: piece (a kit piece, scenes/levels/kit/kit_<piece>.tscn), glb (res:// path), node (optional: one mesh node of the file; empty merges every mesh), yaw_deg (optional: turn so the model's back faces -Z). Run: godot --headless --path . -s tools/glb_to_mesh.gd -- --swaps tools/model_swaps.json, then python3 -B tools/gen_kit.py. Empty until the CC0 packs are downloaded (docs/agents/props-flakes.md).",
-  "swaps": []
+  "swaps": [
+    {
+      "piece": "generator",
+      "glb": "res://assets/models/props/meshy/prop_generator_meshy.glb",
+      "node": "",
+      "yaw_deg": -90
+    },
+    {
+      "piece": "boulder",
+      "glb": "res://assets/models/props/meshy/prop_boulder_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "stalagmite",
+      "glb": "res://assets/models/props/meshy/prop_stalagmite_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "bunk",
+      "glb": "res://assets/models/props/meshy/prop_bunk_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "lockers",
+      "glb": "res://assets/models/props/meshy/prop_lockers_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "table",
+      "glb": "res://assets/models/props/meshy/prop_table_meshy.glb",
+      "node": "",
+      "yaw_deg": 90
+    },
+    {
+      "piece": "lab_bench",
+      "glb": "res://assets/models/props/meshy/prop_lab_bench_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "server_racks",
+      "glb": "res://assets/models/props/meshy/prop_server_racks_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "lidar_rig",
+      "glb": "res://assets/models/props/meshy/prop_lidar_rig_meshy.glb",
+      "node": "",
+      "yaw_deg": 90
+    },
+    {
+      "piece": "water_tank",
+      "glb": "res://assets/models/props/meshy/prop_water_tank_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "pump",
+      "glb": "res://assets/models/props/meshy/prop_pump_meshy.glb",
+      "node": "",
+      "yaw_deg": 180
+    },
+    {
+      "piece": "crew_body",
+      "glb": "res://assets/models/props/meshy/prop_crew_body_meshy.glb",
+      "node": "",
+      "yaw_deg": 90
+    },
+    {
+      "piece": "crew_body_quarters",
+      "glb": "res://assets/models/props/meshy/prop_crew_body_quarters_meshy.glb",
+      "node": "",
+      "yaw_deg": 90
+    },
+    {
+      "piece": "crew_body_survey",
+      "glb": "res://assets/models/props/meshy/prop_crew_body_survey_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    }
+  ]
 }

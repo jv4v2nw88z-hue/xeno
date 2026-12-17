@@ -121,5 +121,14 @@
     "amount": 1,
     "collect_radius_m": 0.8,
     "sound": "pickup_decoy"
+  },
+  "body_log": {
+    "display_name": "CREW LOG",
+    "_placeholder": ["display_name", "collect_radius_m", "shell_points", "sound"],
+    "shell_points": 40,
+    "kind": "keepsake",
+    "amount": 1,
+    "collect_radius_m": 0.8,
+    "sound": "pickup_decoy"
   }
 }

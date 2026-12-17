@@ -7,7 +7,8 @@ extends SceneTree
 ## y = screen down), reveal=1 (draw the grey box, like F1), pulse=1 (fire one pulse and shoot while
 ## its wave travels), stick=X,Y (hold the right stick, -1..1, so the player aims with it and the
 ## crosshair moves onto the aim; x = screen right, y = screen down), zoom=Z (the CAMERA ZOOM setting:
-## 1 = as built, above 1 = closer; clamped to data/settings.json ranges.camera_zoom).
+## 1 = as built, above 1 = closer; clamped to data/settings.json ranges.camera_zoom), player=X,Z (stand
+## the player there first, world metres, to frame a room).
 
 const SETTLE_FRAMES: int = 150
 const START_FRAMES: int = 5
@@ -19,6 +20,7 @@ const MODE_FIXED: String = "fixed"
 const MODE_ADAPTIVE_ENUM: int = 0
 const MODE_FIXED_ENUM: int = 1
 const PULSE_ACTION: StringName = &"pulse"
+const PLAYER_GROUP: StringName = &"player"
 
 
 func _initialize() -> void:
@@ -42,6 +44,11 @@ func _run(args: PackedStringArray) -> void:
 	root.add_child(packed.instantiate())
 	for i: int in START_FRAMES:
 		await process_frame
+	if options.has("player"):
+		var at: PackedStringArray = String(options["player"]).split(",")
+		var player := root.get_tree().get_first_node_in_group(PLAYER_GROUP) as Node3D
+		if player != null:
+			player.global_position = Vector3(float(at[0]), player.global_position.y, float(at[1]))
 	if options.get("reveal", "0") == "1":
 		root.get_node("GameState").call("set_debug_reveal", true)
 	var camera: Camera3D = root.get_camera_3d()

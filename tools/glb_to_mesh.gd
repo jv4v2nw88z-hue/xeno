@@ -9,7 +9,7 @@ extends SceneTree
 ## Swap mode puts a downloaded model (a CC0 pack's .glb) in place of a kit piece's Blender model.
 ## Each entry of the swap list names the piece and the .glb (and, if the file holds several models,
 ## the node to take; else every mesh in it is merged). The model is turned by yaw_deg, then scaled
-## (same on every axis) and moved to fit the piece's collider footprint, standing on the floor, and
+## (same on every axis) and moved to fit inside the piece's collider footprint and height, standing on the floor, and
 ## saved as that piece's prop_<piece>.tres without its materials (the kit draws it with the black
 ## sensor material). Then run tools/gen_kit.py. The colliders, what the pulse paints, never change.
 ## Usage: godot --headless --path . -s tools/glb_to_mesh.gd -- --swaps tools/model_swaps.json
@@ -118,7 +118,9 @@ func _swap(entry: Dictionary) -> bool:
 		placed.append(xf)
 		var box: AABB = xf * parts[i].mesh.get_aabb()
 		source = box if i == 0 else source.merge(box)
-	var fit_scale: float = minf(target.size.x / source.size.x, target.size.z / source.size.z)
+	# Footprint and height, so the model never pokes out of the colliders.
+	var fit_scale: float = minf(minf(target.size.x / source.size.x, target.size.z / source.size.z),
+		target.size.y / source.size.y)
 	var bottom := Vector3(source.get_center().x, source.position.y, source.get_center().z)
 	var to_floor := Vector3(target.get_center().x, target.position.y, target.get_center().z)
 	var fit := Transform3D(Basis.from_scale(Vector3.ONE * fit_scale), to_floor - bottom * fit_scale)
