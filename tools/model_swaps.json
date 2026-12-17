@@ -54,6 +54,18 @@
       "glb": "res://assets/models/props/meshy/prop_lidar_rig_meshy.glb",
       "node": "",
       "yaw_deg": 90
+    },
+    {
+      "piece": "water_tank",
+      "glb": "res://assets/models/props/meshy/prop_water_tank_meshy.glb",
+      "node": "",
+      "yaw_deg": 0
+    },
+    {
+      "piece": "pump",
+      "glb": "res://assets/models/props/meshy/prop_pump_meshy.glb",
+      "node": "",
+      "yaw_deg": 180
     }
   ]
 }
