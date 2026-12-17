@@ -1293,3 +1293,10 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Cost:** the screen now shows about 7 m to each side while the pulse reaches 30 m, so most tagged enemies show only as edge arrows. Ghost labels show only on screen, so `test_lidar_ghosts` starts its Drifter 5 m away; `test_player` reads the camera height from data.
 - **Alternatives:** 9 m (middle ground); raise `camera_zoom_max` so threats pull the camera out more.
 
+## 2026-12-17: Walk and sprint halved
+
+- **Decision:** `move_speed_mps` halved for every character: WARDEN-7 3.4 to 1.7, Ines 4.1 to 2.05, Okafor 3.7 to 1.85, Subject 9 3.9 to 1.95. Sprint (x1.35 of walk) halves with it: 2.3 to 2.8 m/s. Acceleration, dodge and enemy speeds unchanged.
+- **Why:** Brian: "Cut the walking speed and running speed in half".
+- **Cost:** Stalker (4.2), Swarm (3.6) and Mimic (2.8) now outrun every sprint; act 1, 2 and 4 bosses (2.6, 3.2, 2.2) outrun most. `test_player_gait` now checks only the slow enemies (Drifter, Listener, Sponge) against sprint. The sprint plays the walk clip at its top rate.
+- **Alternatives:** slow those enemies by the same half; slow them part way; keep them faster as a threat you must fight, not flee.
+
