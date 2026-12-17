@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/player/hit_feedback.gd" id="9_hit_feedback"]
 [ext_resource type="Script" path="res://scripts/audio/music_director.gd" id="10_music"]
 [ext_resource type="Script" path="res://scripts/lidar/focus_beam.gd" id="11_focus_beam"]
+[ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="30_crosshair"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="12_pause"]
 [ext_resource type="Script" path="res://scripts/models/player_avatar.gd" id="13_avatar"]
 
@@ -24,11 +25,6 @@ resource_name = "player_lit"
 shading_mode = 0
 albedo_color = Color(1, 0.54, 0.12, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aim"]
-resource_name = "player_aim"
-shading_mode = 0
-albedo_color = Color(0.45, 0.22, 0.05, 1)
-
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 material = SubResource("StandardMaterial3D_lit")
 radius = 0.45
@@ -37,10 +33,6 @@ height = 1.8
 [sub_resource type="BoxMesh" id="BoxMesh_gun"]
 material = SubResource("StandardMaterial3D_lit")
 size = Vector3(0.15, 0.15, 0.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_aim"]
-material = SubResource("StandardMaterial3D_aim")
-size = Vector3(0.03, 0.03, 4)
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
@@ -62,11 +54,6 @@ mesh = SubResource("CapsuleMesh_body")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.1, -0.55)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_gun")
-
-[node name="AimLine" type="MeshInstance3D" parent="Pivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.1, -2.95)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_aim")
 
 [node name="Weapon" type="Node3D" parent="Pivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.1, 0)
@@ -104,5 +91,8 @@ script = ExtResource("10_music")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 script = ExtResource("6_hud")
+
+[node name="Crosshair" type="CanvasLayer" parent="."]
+script = ExtResource("30_crosshair")
 
 [node name="PauseMenu" parent="." instance=ExtResource("12_pause")]

@@ -1319,4 +1319,15 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
 - **Result:** every sprint outruns the Stalker and Mimic; the Swarm (2.4) still outruns WARDEN-7's sprint (2.3) but not the others'; the act 3 boss (1.8) outpaces WARDEN-7's walk (1.7).
 - **Alternatives:** halve the Swarm too; leave enemies as they were.
 
+<<<<<<< HEAD
 >>>>>>> 5b6cb93b5b7f1514bbda3fcdca5451cf0f27d453
+=======
+
+## 2026-12-17: Crosshair cursor in place of the aim line and the floor grid
+
+- **Decision:** the green floor grid draws no lines (`view.json floor_grid_visible` false; the plane stays as the black floor so the stairwell hole and what sits below the floor behave as before). The orange aim line (`Player/Pivot/AimLine`) is deleted. In a run the mouse cursor is a rusty hazard-yellow crosshair after Brian's reference (`docs/references/cursor-reference.jpg`), 64 px with its hotspot in the centre (`Crosshair`, `data/ui.json crosshair`, art from `tools/gen_cursor.py`). With the right stick the mouse hides and the same art sits on the HUD 5 m along the aim. The normal arrow returns whenever the game is paused (pause menu, upgrade pick, loadout) or the player is dead.
+- **Why:** Brian: "Remove the green grid, and remove the weopons laser showing you where your aiming. Instead replace the cursor with a custom one. Use the reference photo for the design of the cursor."
+- **How:** a hardware cursor (`Input.set_custom_mouse_cursor`) so it never lags the mouse; the art is the reference simplified for 64 px (bold rust and steel chips, a black ink edge so it reads on black and on bright points, see-through middle; the fine dashed ring only from 96 px up).
+- **Cost:** the floor no longer shows motion when nothing is scanned; the gamepad reticle sits at a fixed 5 m, not on the target.
+- **Alternatives:** a software cursor drawn by the HUD for both mouse and pad (one frame of lag); the crosshair in the menus too; keep a faint grid; put the pad reticle on the nearest enemy in line (aim assist).
+>>>>>>> c884eeccc59e9f366bb69c40618daded6ef2e40c

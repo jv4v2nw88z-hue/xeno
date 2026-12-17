@@ -21,6 +21,9 @@ const PALETTES_KEY: String = "palettes"
 const GRID_MATERIAL_PATH: String = "res://assets/materials/sensor_grid.tres"
 ## sensor_grid.gdshader uniform -> data/view.json colour key.
 const GRID_UNIFORMS: Dictionary[String, String] = {"line_color": "grid_line_color", "major_line_color": "grid_major_line_color"}
+## sensor_grid.gdshader switch for its lines; data/view.json floor_grid_visible.
+const GRID_LINES_UNIFORM: StringName = &"lines_visible"
+const GRID_VISIBLE_KEY: String = "floor_grid_visible"
 
 ## The player's pick (pause menu). Empty: data/view.json "palette".
 static var _chosen: String = ""
@@ -73,7 +76,8 @@ static func follow(material: ShaderMaterial, uniforms: Dictionary) -> void:
 	_color_material(material, uniforms)
 
 
-## Colours the shared floor grid material in the active palette.
+## Colours the shared floor grid material in the active palette, and turns its lines on or off
+## (data/view.json floor_grid_visible).
 static func apply_grid() -> void:
 	if _grid == null:
 		_grid = load(GRID_MATERIAL_PATH) as ShaderMaterial
@@ -81,6 +85,7 @@ static func apply_grid() -> void:
 			push_error("SensorPalette: can't load %s" % GRID_MATERIAL_PATH)
 			return
 	_color_material(_grid, GRID_UNIFORMS)
+	_grid.set_shader_parameter(GRID_LINES_UNIFORM, Data.flag(VIEW_FILE, GRID_VISIBLE_KEY))
 
 
 ## The shared floor grid material, coloured in the active palette.

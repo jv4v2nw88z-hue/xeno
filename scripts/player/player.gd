@@ -533,6 +533,11 @@ func _update_aim(delta: float) -> void:
 	_pivot.rotation.y = rotate_toward(_pivot.rotation.y, target_yaw, turn_speed_rad * delta)
 
 
+## True while the right stick drives the aim (until the mouse moves again). Crosshair reads it.
+func using_stick() -> bool:
+	return _using_stick
+
+
 ## Where the mouse ray meets the horizontal plane at aim height, or null.
 func _mouse_ground_point() -> Variant:
 	var camera: Camera3D = get_viewport().get_camera_3d()

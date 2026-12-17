@@ -268,5 +268,15 @@
       "stripe_px": 9.0,
       "hazard_px": 34
     }
+  },
+  "crosshair": {
+    "_doc": "The in-run crosshair (Crosshair, scripts/ui/crosshair.gd) after Brian's reference (docs/references/cursor-reference.jpg, 2026-12-17): it replaces the mouse cursor and the old aim line. Art made by tools/gen_cursor.py at each of sizes_px (assets/ui/cursor/crosshair_<size>.png); the hotspot is the centre. mouse_size_px: the mouse cursor's size (one of sizes_px; a hardware cursor, so no lag). pad_size_px: the same art drawn on the HUD while you aim with the right stick, pad_distance_m along the aim from the player at aim height. pad_alpha: its opacity (0..1). The normal arrow comes back whenever the game is paused (pause menu, upgrade pick, loadout) or the player is dead.",
+    "_placeholder": ["mouse_size_px", "pad_size_px", "pad_distance_m", "pad_alpha"],
+    "texture_pattern": "res://assets/ui/cursor/crosshair_%d.png",
+    "sizes_px": [32, 48, 64, 96, 128],
+    "mouse_size_px": 64,
+    "pad_size_px": 64,
+    "pad_distance_m": 5.0,
+    "pad_alpha": 0.95
   }
 }
