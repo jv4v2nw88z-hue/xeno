@@ -5,7 +5,8 @@ extends SceneTree
 ##   godot --path . -s res://tools/godot/camera_shot.gd -- <scene> <out.png> [key=value ...]
 ## Options: mode=adaptive|fixed (default adaptive), aim=X,Y (look input -1..1, x = screen right,
 ## y = screen down), reveal=1 (draw the grey box, like F1), pulse=1 (fire one pulse and shoot while
-## its wave travels).
+## its wave travels), stick=X,Y (hold the right stick, -1..1, so the player aims with it and the
+## gamepad crosshair shows; x = screen right, y = screen down).
 
 const SETTLE_FRAMES: int = 150
 const START_FRAMES: int = 5
@@ -49,6 +50,10 @@ func _run(args: PackedStringArray) -> void:
 		if options.has("aim"):
 			var aim: PackedStringArray = String(options["aim"]).split(",")
 			camera.call("set_look_override", Vector2(float(aim[0]), float(aim[1])))
+	if options.has("stick"):
+		var stick: PackedStringArray = String(options["stick"]).split(",")
+		_hold(&"aim_right", &"aim_left", float(stick[0]))
+		_hold(&"aim_down", &"aim_up", float(stick[1]))
 	for i: int in SETTLE_FRAMES:
 		await process_frame
 	if options.get("pulse", "0") == "1":
@@ -62,3 +67,11 @@ func _run(args: PackedStringArray) -> void:
 	image.save_png(args[1])
 	print("saved ", args[1], " ", image.get_size())
 	quit(0)
+
+
+## Presses `positive` (or `negative` for a negative value) at strength |value|.
+func _hold(positive: StringName, negative: StringName, value: float) -> void:
+	if value > 0.0:
+		Input.action_press(positive, value)
+	elif value < 0.0:
+		Input.action_press(negative, -value)

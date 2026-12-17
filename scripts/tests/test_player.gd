@@ -1,6 +1,6 @@
 extends XenoTestScene
 ## Test: player movement, aim and the top-down camera.
-## Play (F6): WASD or left stick to move, mouse or right stick to aim. The floor grid shows motion.
+## Play (F6): WASD or left stick to move, mouse or right stick to aim.
 
 const MOVE_FRAMES: int = 60
 const SETTLE_FRAMES: int = 30

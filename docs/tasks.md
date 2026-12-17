@@ -538,3 +538,5 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [ ] Crafting flares from scrap once workbenches exist (open question)
 - [x] Tactical pace: closer camera, slower walk with weight, sprint (Ctrl / L3, loud steps), aim-slow, tighter vignette (`test_player_gait`)
 - [ ] Playtest the new pace: walk and sprint speeds, aim-slow, Stalker vs walk (`data/characters.json`)
+- [x] Crosshair cursor after Brian's reference; aim line and green floor grid removed (`test_ui_crosshair`)
+- [ ] Playtest the crosshair size (64 px) and the gamepad reticle distance (`data/ui.json crosshair`)

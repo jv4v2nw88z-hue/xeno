@@ -76,7 +76,7 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 | `scenes/hub/`, `scenes/run/` | Hub screen and run scenes; tuning in `data/run.json` |
 | `scripts/lidar/` | Pulse emitter, passive sweep, point cloud ring buffer |
 | `scripts/enemies/` | `Drifter`, `Sponge`, `PulseTag` (red tag and full-body shells) |
-| `scripts/ui/` | `DebugHud`, `PlayerHud` (health, ammo, power-ups, flashes, death), `RunSummary`, `HubScreen` |
+| `scripts/ui/` | `DebugHud`, `PlayerHud` (health, ammo, power-ups, flashes, death), `Crosshair` (in-run cursor and gamepad reticle, art by `tools/gen_cursor.py`), `RunSummary`, `HubScreen` |
 | `scripts/pickups/`, `scenes/pickups/` | `Pickup`, `Decoy`, `PickupDrops` (spawn fill and kill drops, `data/drops.json`) and one scene per pickup; tuning in `data/pickups.json`. Power-ups run in `scripts/player/power_ups.gd` |
 | `shaders/` | Point-cloud shaders |
 | `scenes/tests/` | One test scene per system |

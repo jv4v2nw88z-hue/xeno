@@ -134,6 +134,8 @@
   "heat_color": "#ff7a1a",
   "door_color": "#d08a10",
   "beacon_color": "#40e0ff",
+  "_floor_grid_doc": "floor_grid_visible: the faint green world grid on the floor (shaders/sensor_grid.gdshader). Off since Dec 17, 2026 (Brian: remove the green grid); the floor plane stays black and still hides what is below it. Set true to bring it back; grid_*_color are its line colours.",
+  "floor_grid_visible": false,
   "grid_line_color": "#051a0a",
   "grid_major_line_color": "#0a3314",
   "door_dash_height_frac": 0.4,
