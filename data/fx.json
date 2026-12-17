@@ -4,10 +4,10 @@
   "enabled": true,
 
   "post": {
-    "_doc": "Full-screen pass under the HUD (shaders/post_fx.gdshader). 0 turns an effect off.",
+    "_doc": "Full-screen pass under the HUD (shaders/post_fx.gdshader). 0 turns an effect off. Vignette tightened Dec 17, 2026 (Brian: scarier): strength 0.55 to 0.65, radius 0.78 to 0.72.",
     "canvas_layer": 0,
-    "vignette_strength": 0.55,
-    "vignette_radius": 0.78,
+    "vignette_strength": 0.65,
+    "vignette_radius": 0.72,
     "vignette_softness": 0.45,
     "grain_amount": 0.045,
     "grain_size_px": 1.6,

@@ -536,3 +536,5 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [ ] Tune flare numbers in play (`data/pickups.json flare`)
 - [ ] A real flare model in place of the thin black stick (`scenes/pickups/flare.tscn`)
 - [ ] Crafting flares from scrap once workbenches exist (open question)
+- [x] Tactical pace: closer camera, slower walk with weight, sprint (Ctrl / L3, loud steps), aim-slow, tighter vignette (`test_player_gait`)
+- [ ] Playtest the new pace: walk and sprint speeds, aim-slow, Stalker vs walk (`data/characters.json`)

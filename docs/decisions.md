@@ -1268,3 +1268,20 @@ Every name, number, attack and line below is a placeholder (the user's "placehol
   glass, not metal, and stay as approved. **Alternatives:** drop the drips everywhere to match the settings frame
   exactly; rust the HUD plates and hub panels too (both offered to Brian).
 
+
+## 2026-12-17: A closer camera and a slower, tactical gait (Brian: "make the game scarier and more tactical ... zoom in the camera a little ... make the character movement slower")
+
+- **Decision:** camera in a little: adaptive `camera_adaptive_distance_m` 12 to 10.5, fixed `camera_distance_m` 34
+  to 30 (`data/view.json`). **Why:** rooms fill more of the screen, so maps feel bigger and less is seen at once.
+  **Alternatives:** narrower FOV (flattens the steep view); a bigger cut (less warning before contact).
+- **Decision:** `move_speed_mps` is now a careful walk, about 24% slower (WARDEN-7 4.5 to 3.4, Ines 5.4 to 4.1,
+  Okafor 4.9 to 3.7, Subject 9 5.2 to 3.9), acceleration and deceleration about halved (weight), turn 900 to 720
+  deg/s. A new **sprint** action (Ctrl / L3, rebindable) runs at x1.35 (about the old speeds), but steps are heard
+  within `sprint_noise_radius_m` and play 4 dB louder. Holding fire or the focus beam slows you to x0.7 and stops a
+  sprint. **Why:** slowness becomes a choice (quiet walk or loud run), which fits pillar 1 (every advantage is a risk);
+  aim-slow makes stopping to shoot a decision. **Alternatives:** slower speed only, no sprint (enemies would need
+  slowing too, and escapes would rest on the dodge alone); sprint stamina.
+- **Decision:** enemy speeds unchanged. `test_player_gait` checks the ratios: a Drifter is slower than every walk, and
+  every regular enemy is slower than every sprint (Act 1, no heat). A Stalker (4.2) now outpaces a walk but not a run.
+- **Decision:** the rig plays the walk clip below 4.3 m/s (`run_above_mps` 2.8 to 4.3), so walking looks like a
+  walk; the run clip is for sprinting. Vignette tighter (strength 0.55 to 0.65, radius 0.78 to 0.72).

@@ -21,6 +21,10 @@ extends CharacterBody3D
 ## an overheat shuts the scanner off. A "battery" character uses the emitter's battery.
 ## Footsteps: a step every footstep_stride_m walked; a loud character's steps are a noise enemies
 ## hear within footstep_noise_radius_m (WARDEN-7: "slow and loud").
+## Gait (tactical pace): move_speed_mps is a careful walk. Holding "sprint" (Ctrl / L3) while moving
+## runs at sprint_speed_mult, and each step is heard within sprint_noise_radius_m and plays
+## sprint_step_volume_boost_db louder. Holding "fire" or "focus_beam" slows you to aim_speed_mult
+## (and stops a sprint). Upgrades still scale move_speed, so every gait scales with them.
 ## Other scanners (data/characters.json "<id>.scanner"): "motion_tracker" (Sgt. Okafor) gets a
 ## MotionTracker child (`tracker`): no lidar pulse, the pulse key pings the tracker instead.
 ## "echolocation" (Subject 9) gets an Echolocation child (`echo`): free pulses, gunshots pulse too.
@@ -39,6 +43,9 @@ const SCANNER_ECHOLOCATION: String = "echolocation"
 const HEARTBEAT_KEY: String = ".heartbeat_health_fraction"
 const SFX_BUS: StringName = &"SFX"
 const DODGE_ACTION: StringName = &"dodge"
+const SPRINT_ACTION: StringName = &"sprint"
+const FIRE_ACTION: StringName = &"fire"
+const FOCUS_ACTION: StringName = &"focus_beam"
 const DODGE_SOUND: AudioStream = preload("res://assets/audio/sfx/dodge.wav")
 const SOUND_PATH: String = "res://assets/audio/sfx/%s.wav"
 ## Per-character pulse rules (docs/contracts.md, "Per-character pulse rules"): data/characters.json
@@ -61,6 +68,15 @@ var move_speed: float
 var acceleration: float
 var deceleration: float
 var turn_speed_rad: float
+var sprint_speed_mult: float
+var aim_speed_mult: float
+var walk_noise_radius: float
+var sprint_noise_radius: float
+var sprint_step_volume_boost_db: float
+## The gait this physics frame: running (sprint held while moving, not aiming) or aiming (fire or
+## focus beam held). Neither: the careful walk.
+var sprinting: bool = false
+var aiming: bool = false
 var aim_height: float
 var aim_stick_deadzone: float
 
@@ -136,6 +152,11 @@ func _ready() -> void:
 	acceleration = Data.num(DATA_FILE, character_id + ".acceleration_mps2")
 	deceleration = Data.num(DATA_FILE, character_id + ".deceleration_mps2")
 	turn_speed_rad = deg_to_rad(Data.num(DATA_FILE, character_id + ".turn_speed_deg_s"))
+	sprint_speed_mult = Data.num(DATA_FILE, character_id + ".sprint_speed_mult")
+	aim_speed_mult = Data.num(DATA_FILE, character_id + ".aim_speed_mult")
+	walk_noise_radius = Data.num(DATA_FILE, character_id + ".footstep_noise_radius_m")
+	sprint_noise_radius = Data.num(DATA_FILE, character_id + ".sprint_noise_radius_m")
+	sprint_step_volume_boost_db = Data.num(DATA_FILE, character_id + ".sprint_step_volume_boost_db")
 	aim_height = Data.num(DATA_FILE, character_id + ".aim_height_m")
 	aim_stick_deadzone = Data.num(DATA_FILE, character_id + ".aim_stick_deadzone")
 	max_health = Data.num(DATA_FILE, character_id + ".max_health")
@@ -463,7 +484,8 @@ func _move(delta: float) -> void:
 		move_and_slide()
 		return
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	var desired := Vector3(input.x, 0.0, input.y) * move_speed
+	_update_gait(input)
+	var desired := Vector3(input.x, 0.0, input.y) * move_speed * gait_speed_mult()
 	var rate: float = acceleration if input != Vector2.ZERO else deceleration
 	velocity.x = move_toward(velocity.x, desired.x, rate * delta)
 	velocity.z = move_toward(velocity.z, desired.z, rate * delta)
@@ -472,6 +494,27 @@ func _move(delta: float) -> void:
 	else:
 		velocity.y -= _gravity * delta
 	move_and_slide()
+
+
+## Reads sprint and aim from the input map and sets how loud the steps are.
+func _update_gait(input: Vector2) -> void:
+	aiming = _held(FIRE_ACTION) or _held(FOCUS_ACTION)
+	sprinting = _held(SPRINT_ACTION) and input != Vector2.ZERO and not aiming
+	footsteps.noise_radius_m = sprint_noise_radius if sprinting else walk_noise_radius
+	footsteps.volume_boost_db = sprint_step_volume_boost_db if sprinting else 0.0
+
+
+func _held(action: StringName) -> bool:
+	return InputMap.has_action(action) and Input.is_action_pressed(action)
+
+
+## What the walk speed is multiplied by in the gait under way.
+func gait_speed_mult() -> float:
+	if aiming:
+		return aim_speed_mult
+	if sprinting:
+		return sprint_speed_mult
+	return 1.0
 
 
 func _update_aim(delta: float) -> void:

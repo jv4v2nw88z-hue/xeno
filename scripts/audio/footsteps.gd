@@ -27,6 +27,8 @@ const FEET_HEIGHT_M: float = 0.1
 
 var stride_m: float = 0.0
 var noise_radius_m: float = 0.0
+## Added to every step sound's volume (the player's sprint makes it louder). 0 = as tuned.
+var volume_boost_db: float = 0.0
 var steps: int = 0
 var noises: int = 0
 
@@ -35,6 +37,7 @@ var _travel: float = 0.0
 var _last: Vector3 = Vector3.ZERO
 var _has_last: bool = false
 var _pitch_variation: float = 0.0
+var _base_volume_db: float = 0.0
 ## The step sound's player last used (or the first one).
 var _audio: Node
 var _voices: Array[Node] = []
@@ -60,6 +63,7 @@ func configure(sound_preset: String, stride: float, noise_radius: float) -> void
 	stride_m = stride
 	noise_radius_m = noise_radius
 	_pitch_variation = Data.num(AUDIO_FILE, KEY % [preset, "pitch_variation"])
+	_base_volume_db = Data.num(AUDIO_FILE, KEY % [preset, "volume_db"])
 	for old: Node in _voices:
 		old.queue_free()
 	_voices.clear()
@@ -139,6 +143,7 @@ func _step() -> void:
 	if not _voices.is_empty():
 		_audio = _next_voice()
 		_audio.set(&"pitch_scale", 1.0 + randf_range(-_pitch_variation, _pitch_variation))
+		_audio.set(&"volume_db", _base_volume_db + volume_boost_db)
 		_audio.call(&"play")
 	if noise_radius_m > 0.0:
 		noises += 1

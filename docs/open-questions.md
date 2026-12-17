@@ -382,3 +382,9 @@ answers to the rest; every number is in `data/map_memory.json` and `data/view.js
 - [ ] **Landing noise.** The landing is a 4 m noise. Keep, louder, or silent?
 - [ ] **Light in flight.** `pickups.json flare.lit_in_flight` is off (lights only after landing). Try it on in play?
 - [ ] **Enemy reaction to light.** Enemies don't seek or flee the flare today (see "should enemies hate or seek light?").
+
+## Tactical gait (Dec 17, 2026)
+
+- Keep the sprint key, or slow movement only? Should sprint cost something besides noise (stamina, no shooting)?
+- Aim-slow on fire and focus beam (x0.7): keep, or only on the focus beam?
+- The walk clip plays up to 1.6x its rate at the new walk speeds (some foot slide); a slower walk or a tactical walk clip from Meshy?
