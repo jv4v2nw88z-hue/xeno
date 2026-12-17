@@ -3,8 +3,9 @@ extends XenoTestScene
 ## holding "sprint" while moving runs at sprint_speed_mult, and each step is then heard within
 ## sprint_noise_radius_m and plays sprint_step_volume_boost_db louder; holding "focus_beam" (or
 ## "fire") slows you to aim_speed_mult and stops a sprint. Also checks the speed ratios that keep
-## the slower pace fair: a Drifter is slower than every walk, and every regular enemy (Act 1, no
-## heat) is slower than every character's sprint.
+## the slower pace fair: a Drifter is slower than every walk, and the Drifter, Stalker, Mimic,
+## Listener and Sponge are slower than every character's sprint. The Swarm (slowed by a third, not
+## halved, Dec 17, 2026, Brian's call) still outpaces WARDEN-7's sprint.
 ## Play (F6): walk with WASD, hold Ctrl to run (louder steps), hold RMB to aim and slow down.
 
 const SETTLE_FRAMES: int = 20
@@ -15,7 +16,7 @@ const CHARACTERS: String = "characters"
 const ENEMIES: String = "enemies"
 ## The roster's chasers (bosses and the director are not regular enemies; a Listener's charge is
 ## a lunge, like the Stalker's, and dodged rather than outrun).
-const REGULAR_ENEMIES: Array[String] = ["drifter", "stalker", "mimic", "listener", "swarm", "sponge"]
+const OUTRUN_ENEMIES: Array[String] = ["drifter", "stalker", "mimic", "listener", "sponge"]
 const MOVE_ACTION: StringName = &"move_right"
 const SPRINT_ACTION: StringName = &"sprint"
 const AIM_ACTION: StringName = &"focus_beam"
@@ -96,12 +97,12 @@ func _check_data() -> void:
 			and Data.num(CHARACTERS, id + ".sprint_noise_radius_m") >= Data.num(CHARACTERS, id + ".footstep_noise_radius_m")
 		drifter_slower = drifter_slower and Data.num(ENEMIES, "drifter.move_speed_mps") < walk
 		slowest_sprint = minf(slowest_sprint, sprint)
-	for enemy: String in REGULAR_ENEMIES:
+	for enemy: String in OUTRUN_ENEMIES:
 		fastest_enemy = maxf(fastest_enemy, Data.num(ENEMIES, enemy + ".move_speed_mps"))
 	outrun = fastest_enemy < slowest_sprint
 	check(tuned, "every character runs faster than it walks, aims slower, and runs at least as loud")
 	check(drifter_slower, "a Drifter is slower than every character's walk")
-	check(outrun, "every regular enemy (%.1f m/s at most) is slower than every sprint (%.2f m/s at least)" % [fastest_enemy, slowest_sprint])
+	check(outrun, "every slow enemy (%.1f m/s at most) is slower than every sprint (%.2f m/s at least)" % [fastest_enemy, slowest_sprint])
 
 
 func _quiet_down() -> void:

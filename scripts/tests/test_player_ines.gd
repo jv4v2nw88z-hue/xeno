@@ -7,6 +7,9 @@ extends XenoTestScene
 ## this scene has no rooms, so the test calls it).
 ## Play (F6): you are Ines. Q drops a beacon (x2); stand on one and Q picks it back up.
 
+## Slower than this she counts as stopped; wait at most MAX_STOP_FRAMES for it after the dodge.
+const STOPPED_MPS: float = 0.05
+const MAX_STOP_FRAMES: int = 180
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const DRIFTER_SCENE: PackedScene = preload("res://scenes/enemies/drifter.tscn")
 const INES: String = "ines_varga"
@@ -86,8 +89,14 @@ func run_checks() -> void:
 		and _player.gun.noise_radius < Data.num("weapons", "assault_rifle.noise_radius_m"),
 		"the nail gun (%.0f m) is quieter than her pulse and the rifle" % _player.gun.noise_radius)
 	await wait_physics_frames(ceili(_player.dodge_s * Engine.physics_ticks_per_second) + SPARE_FRAMES)
-	# The dash ends at walking speed; let her slow to a stop (the tactical gait has weight).
-	await wait_physics_frames(ceili(_player.move_speed / _player.deceleration * Engine.physics_ticks_per_second) + SPARE_FRAMES)
+	# Let her slow to a stop after the dash (the tactical gait has weight).
+	var stop_frames: int = 0
+	var was_at: Vector3 = _player.global_position + Vector3.ONE
+	while _player.global_position.distance_to(was_at) > STOPPED_MPS / Engine.physics_ticks_per_second and stop_frames < MAX_STOP_FRAMES:
+		was_at = _player.global_position
+		await get_tree().physics_frame
+		stop_frames += 1
+	await wait_physics_frames(SPARE_FRAMES)
 
 	# The Survey beacon draws enemies to it.
 	var abilities: Abilities = _player.abilities
@@ -96,8 +105,9 @@ func run_checks() -> void:
 		"she carries %d beacons (%s)" % [carry, abilities.status_text()])
 	var drop_at: Vector3 = _player.global_position
 	var drifter := DRIFTER_SCENE.instantiate() as Enemy
+	# Placed before it enters the tree, so it never spawns at the origin on top of her and shoves her.
+	drifter.position = drop_at + DRIFTER_OFFSET
 	add_child(drifter)
-	drifter.global_position = drop_at + DRIFTER_OFFSET
 	await wait_physics_frames(SETTLE_FRAMES)
 	var battery: float = _player.emitter.battery_pct
 	check(abilities.try_use() and is_instance_valid(abilities.last_beacon), "Q drops a beacon")
