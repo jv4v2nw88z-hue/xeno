@@ -99,6 +99,8 @@ func _on_run_started() -> void:
 func _on_floor_entered(_floor_id: String) -> void:
 	if not is_active():
 		return
-	var level := get_tree().current_scene.get_node_or_null(LEVEL_NODE)
+	# No current scene when a tool adds the run scene to the root itself (tools/godot/camera_shot.gd).
+	var scene: Node = get_tree().current_scene
+	var level: Node = scene.get_node_or_null(LEVEL_NODE) if scene != null else null
 	if level != null:
 		place_logs.call_deferred(level)
