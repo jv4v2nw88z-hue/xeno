@@ -1,0 +1,40 @@
+# WARDEN-7's Mixamo motion
+
+WARDEN-7 moves with free Mixamo clips that Brian downloaded (Dec 17, 2026), baked onto his own
+24-bone Mixamo rig. No Meshy credits. His model and textures are unchanged: only motion is committed.
+
+## Pipeline
+
+- **Source clips** (not in the repo, 125 MB): Pro Rifle Pack, the 8-way pack, Basic Shooter and loose
+  clips, "FBX Without Skin" on Y Bot. Cloud copy: `/mnt/project-files/xeno-mixamo/`.
+- **Manifest:** `data/mixamo.json` names each clip, its source file and how its root moves
+  (`loop` strips the travel, `still`, `keep` for a death that falls forward, `turn` for a turn in place).
+- **Bake:** `tools/mixamo/bake.sh <clip folder>` runs `tools/mixamo/bake_mixamo.gd` headless. It
+  retargets each clip onto WARDEN-7's skeleton (A-pose to T-pose swing alignment), rotates gait loops to
+  start on the left foot's contact, measures each clip's ground speed from its planted feet, compresses
+  the clips and writes `assets/models/characters/warden_7_mixamo.tres` (36 clips, 433 KB) and
+  `tools/mixamo/report.json` (speeds, slide, lengths).
+- **Runtime:** `LocomotionTree` (`scripts/models/locomotion_tree.gd`), an AnimationTree that
+  `CharacterRig` builds under the model when `data/models.json characters.warden_7.skinned.locomotion`
+  exists, then advances itself each frame:
+  - idle, or the rifle stance on a stand (title screen, hub look preview);
+  - walk and run: an 8-way BlendSpace2D each, synced, played at ground speed over the clip's
+    measured speed (`walk_mps`, `run_mps`) so the planted foot stays put;
+  - one-shots: start, stop, turn in place, dodge (C), and a hit on the upper body only;
+  - an act layer for the death clip, which holds its last frame.
+- `LowerBody` (`scripts/models/lower_body.gd`) runs before `SkinnedPose`: it holds the legs while the
+  aim turns on the spot, leans the spine into acceleration and turns, and lifts the head while running
+  so it clears the stock. `SkinnedPose` then twists the torso into the hold, keeps the head on the aim
+  and reaches the arms to the rifle grips, as before.
+
+## Tests
+
+- `test_foot_slide`: walk and sprint in 8 directions; fails when the planted feet slide more than the
+  Dec 17 baseline plus a margin, or a foot leaves the floor.
+- `test_model_skinned`: the tree, its clips and no rifle clipping in idle, walk, run and the stance.
+- `test_anim_extras` checks the model's own AnimationPlayer path with the locomotion section set aside.
+
+## Adding a clip
+
+Download it "Without Skin" at 30 fps, add it to `data/mixamo.json`, rerun the bake, then use it from
+the locomotion section. Ines, Okafor and Subject 9 can share this setup once they use the same rig.

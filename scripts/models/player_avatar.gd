@@ -22,6 +22,7 @@ var lamp: OmniLight3D
 var emotes: EmotePlayer
 var _player: Player
 var _gun: Gun
+var _was_dodging: bool = false
 
 
 func _ready() -> void:
@@ -126,6 +127,10 @@ func _on_ability_used(kind: String) -> void:
 func _process(_delta: float) -> void:
 	if rig != null and _player != null:
 		rig.descending = _player.descending
+		var dodging: bool = _player.is_dodging()
+		if dodging and not _was_dodging:
+			rig.play_dodge(_player.dodge_s)
+		_was_dodging = dodging
 
 
 ## Puts the model's seen meshes on the avatar layer too (stand-ins on the unseen layer stay as they are).

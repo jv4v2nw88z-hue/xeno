@@ -57,7 +57,7 @@ static func ids() -> PackedStringArray:
 
 ## Whether the rig can play emotes now (a skinned model that is alive).
 func can_play() -> bool:
-	return rig != null and is_instance_valid(rig) and rig.skinned and not rig.dead and rig.anim != null \
+	return rig != null and is_instance_valid(rig) and rig.skinned and not rig.dead and rig.clip_mixer() != null \
 		and (player == null or not player.dead)
 
 
@@ -69,15 +69,16 @@ func play(id: String) -> bool:
 	if data.is_empty():
 		return false
 	var clip_name := StringName("%s/%s" % [LIBRARY, id])
-	if not rig.anim.has_animation(clip_name):
+	var mixer: AnimationMixer = rig.clip_mixer()
+	if not mixer.has_animation(clip_name):
 		var animation: Animation = animation_for(id)
 		if animation == null:
 			return false
-		if not rig.anim.has_animation_library(LIBRARY):
-			rig.anim.add_animation_library(LIBRARY, AnimationLibrary.new())
-		rig.anim.get_animation_library(LIBRARY).add_animation(StringName(id), animation)
+		if not mixer.has_animation_library(LIBRARY):
+			mixer.add_animation_library(LIBRARY, AnimationLibrary.new())
+		mixer.get_animation_library(LIBRARY).add_animation(StringName(id), animation)
 	var loop: bool = bool(data.get("loop", false))
-	var seconds: float = INF if loop else rig.anim.get_animation(clip_name).length
+	var seconds: float = INF if loop else mixer.get_animation(clip_name).length
 	if not rig.play_clip(STATE, clip_name, seconds, Data.num(EMOTES_FILE, "blend_s")):
 		return false
 	playing = id
@@ -100,7 +101,8 @@ func stop() -> void:
 
 ## The retargeted Animation of emote `id` for this rig's model (built once per model and emote).
 func animation_for(id: String) -> Animation:
-	var key: String = "%s|%s" % [rig.model.scene_file_path if rig.model != null else "", id]
+	# Keyed by model and mixer too: the tree and the player can root their tracks at different nodes.
+	var key: String = "%s|%s|%s" % [rig.model.scene_file_path if rig.model != null else "", rig.clip_mixer().get_class(), id]
 	if _cache.has(key):
 		return _cache[key]
 	var data: Dictionary = slot(id)
@@ -108,7 +110,8 @@ func animation_for(id: String) -> Animation:
 	if clip == null:
 		push_error("EmotePlayer: no EmoteClip for emote '%s'" % id)
 		return null
-	var root: Node = rig.anim.get_node(rig.anim.root_node)
+	var mixer: AnimationMixer = rig.clip_mixer()
+	var root: Node = mixer.get_node(mixer.root_node)
 	var prefix: String = str(root.get_path_to(rig.skeleton))
 	var animation: Animation = EmoteRetarget.build(clip, rig.skeleton, prefix, bool(data.get("loop", false)))
 	if animation != null:

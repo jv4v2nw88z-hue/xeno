@@ -28,6 +28,9 @@ const PAD_RIGHT_STICK: int = 8
 const FLAIR_DEG: float = 30.0
 ## A slot's figure keeps at least this share of the frame's half size as its half size.
 const MIN_ICON_FRAC: float = 0.08
+## An arm bone that the stance holds on the rifle and FLAIR swings, and how far (radians) it must move.
+const ARM_BONE: String = "mixamorig_LeftArm"
+const MIN_SWING_RAD: float = 0.3
 const ART_KEYS: Array[String] = ["wheel.plate", "wheel.figures"]
 
 var _player: Player
@@ -80,7 +83,7 @@ func _check_clips() -> void:
 				id, anim.get_track_count() if anim != null else 0, anim.length if anim != null else 0.0, ms])
 		if anim == null:
 			continue
-		var hips_track: int = anim.find_track(NodePath("%s:%s" % [_rig.anim.get_node(_rig.anim.root_node).get_path_to(_rig.skeleton), EmoteRetarget.HIPS]), Animation.TYPE_POSITION_3D)
+		var hips_track: int = anim.find_track(NodePath("%s:%s" % [_rig.clip_mixer().get_node(_rig.clip_mixer().root_node).get_path_to(_rig.skeleton), EmoteRetarget.HIPS]), Animation.TYPE_POSITION_3D)
 		check(hips_track >= 0, "%s moves the hips" % id)
 		var loops: bool = bool(EmotePlayer.slot(id).get("loop", false))
 		check((anim.loop_mode == Animation.LOOP_LINEAR) == loops, "%s %s" % [id, "loops" if loops else "plays once"])
@@ -185,7 +188,7 @@ func _check_pick() -> void:
 	await _click(spot, true)
 	check(not EmoteWheel.is_open(), "a left click on a slot shuts the wheel")
 	check(_emotes.playing == "robot" and _rig.action_state == EmotePlayer.STATE
-		and _rig.anim.current_animation == "emotes/robot", "and plays THE ROBOT on WARDEN-7 (%s)" % _rig.anim.current_animation)
+		and _now_playing() == "emotes/robot", "and plays THE ROBOT on WARDEN-7 (%s)" % _now_playing())
 	check(EmoteWheel.blocks_fire(), "the button that picked it still belongs to the wheel")
 	await wait_physics_frames(MOVE_FRAMES)
 	check(_player.gun.magazine == rounds, "the click doesn't fire the gun")
@@ -198,6 +201,15 @@ func _check_pick() -> void:
 	check(_rig.mount.visible and _rig.action_state.is_empty(), "stopping shows the weapon again")
 
 
+## The full-body clip WARDEN-7 plays now: the movement tree's outside clip when the model has
+## one (it plays the dance in its full-body slot), else the model's own player's clip.
+func _now_playing() -> String:
+	if _rig.locomotion != null:
+		var slot: String = str(_rig.locomotion.get(LocomotionTree.P_ACT_NOW))
+		return _rig.locomotion.outside_clip if slot == LocomotionTree.ACT_CLIP else ""
+	return _rig.anim.current_animation
+
+
 ## Steps the rig by hand (headless frames run faster than real time).
 func _wait_rig(seconds: float) -> void:
 	_rig.set_process(false)
@@ -207,15 +219,19 @@ func _wait_rig(seconds: float) -> void:
 
 
 func _check_loops_and_oneshot() -> void:
+	var arm: int = _rig.skeleton.find_bone(ARM_BONE)
+	var stance: Quaternion = _rig.skeleton.get_bone_global_pose(arm).basis.get_rotation_quaternion()
 	check(_emotes.play("flair"), "FLAIR plays")
-	var flair_s: float = _rig.anim.get_animation("emotes/flair").length
-	_wait_rig(flair_s * LOOPS_HELD)
+	var flair_s: float = _rig.clip_mixer().get_animation("emotes/flair").length
+	_wait_rig(flair_s * LOOPS_HELD + flair_s / 2.0)
+	var swung: float = stance.angle_to(_rig.skeleton.get_bone_global_pose(arm).basis.get_rotation_quaternion())
+	check(swung > MIN_SWING_RAD, "the dance moves WARDEN-7's body (left arm turned %.2f rad)" % swung)
 	await wait_physics_frames(TAP_FRAMES)
-	check(_emotes.playing == "flair" and _rig.anim.current_animation == "emotes/flair", "a dance keeps looping")
+	check(_emotes.playing == "flair" and _now_playing() == "emotes/flair", "a dance keeps looping")
 	_emotes.stop()
 	await wait_physics_frames(TAP_FRAMES)
 	check(_emotes.play("backflip"), "BACKFLIP plays")
-	_wait_rig(_rig.anim.get_animation("emotes/backflip").length + SPARE_S)
+	_wait_rig(_rig.clip_mixer().get_animation("emotes/backflip").length + SPARE_S)
 	await wait_physics_frames(TAP_FRAMES)
 	check(_emotes.playing.is_empty() and _rig.anim_state != EmotePlayer.STATE, "the backflip plays once (%s)" % _rig.anim_state)
 

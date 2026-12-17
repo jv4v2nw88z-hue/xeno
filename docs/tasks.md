@@ -557,6 +557,16 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] The foreman sleeps until you enter his room; the room locks until he dies (`BossArena`, `test_boss_arena`)
 - [ ] Playtest the arena lock: seal margin (2 m), wake delay (0.9 s), slam and open sounds (`data/levels.json boss_arena`)
 
+## WARDEN-7 Mixamo movement (2026-12-17, Brian's clips)
+
+- [x] Bake Brian's Mixamo clips onto WARDEN-7's rig, motion only (`data/mixamo.json`, `tools/mixamo/bake.sh`, `assets/models/characters/warden_7_mixamo.tres`, 433 KB)
+- [x] `LocomotionTree`: 8-way walk and run blends at the clips' measured speeds, starts, stops, turn in place, lean, head lift, dodge, upper-body hits, deaths (`docs/mixamo-motion.md`)
+- [x] Rifle stance on the title and the hub look preview (`data/title.json stage.warden.stand_clip`)
+- [x] `test_foot_slide` (walk and sprint, 8 directions); `test_model_skinned` checks the tree and no rifle clipping
+- [ ] Look at it in game: walk and sprint in 8 directions, starts and stops, turning on the spot, dodge, hits, deaths, title and hub stance
+- [ ] Answer the Mixamo questions in `open-questions.md` (sprint at half speed, walking death, death length, left forearm)
+- [ ] Bake Mixamo clips for Ines, Okafor and Subject 9 when their rigs match
+
 ## Emote wheel (2026-12-17)
 
 - [x] Bake Brian's six Mixamo dances to motion-only clips and retarget them onto WARDEN-7 (`tools/godot/emote_bake.gd`, `EmoteRetarget`)
@@ -564,6 +574,5 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [x] Play, loop and cancel the dances on WARDEN-7 (`EmotePlayer`); test `scenes/tests/test_emote_wheel.tscn`
 - [x] Make the wheel a flat picture from the reference's own art (`tools/gen_emote_wheel_art.py`, `assets/ui/emote_wheel/`)
 - [ ] Playtest the wheel in a real run: opacity, size, the dances' speed and whether walking off should blend out slower
-- [ ] Wire the emote into WARDEN-7's AnimationTree once the movement rework lands (one-shot slot)
+- [x] Play the dances through WARDEN-7's `LocomotionTree` (its full-body act slot: `play_clip` / `stop_clip`)
 - [ ] Decide: emotes in the hub too? Emotes for the other characters (their rigs need Mixamo bone names)?
-
