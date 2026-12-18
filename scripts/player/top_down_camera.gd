@@ -112,6 +112,11 @@ var space_m: float = 0.0
 var kick: Vector2 = Vector2.ZERO
 ## Adaptive mode: camera zones (boss room, safe room, corridor, CameraZone nodes).
 var zones: CameraZones
+## The admin menu's camera override (Admin, set_admin_view): a fixed pitch and FOV (NAN = the
+## game's own) and a distance multiplier (1 = the game's own).
+var admin_pitch_deg: float = NAN
+var admin_distance_mult: float = 1.0
+var admin_fov_deg: float = NAN
 ## The slow-motion death camera (a child node).
 var death_cam: DeathCam
 
@@ -301,6 +306,19 @@ func set_player_zoom(value: float) -> void:
 	_apply_pitch(pitch_deg)
 
 
+## The admin menu's camera override: `pitch_deg` and `fov_deg` (NAN = the game's own) and the
+## distance times `distance_mult`. Re-frames at once.
+func set_admin_view(pitch_deg: float, distance_mult: float, fov_deg: float) -> void:
+	admin_pitch_deg = pitch_deg
+	admin_distance_mult = distance_mult
+	admin_fov_deg = fov_deg
+	var fov_key: String = "camera_fov_deg" if mode == Mode.FIXED else "camera_adaptive_fov_deg"
+	fov = Data.num(DATA_FILE, fov_key) if is_nan(fov_deg) else fov_deg
+	var pitch: float = _base_pitch_deg if is_nan(_pitch_now_deg) else _pitch_now_deg
+	_pitch_now_deg = NAN
+	_apply_pitch(pitch)
+
+
 ## The camera's distance from the target before the pulse, room and zone zooms: the mode's
 ## distance over the player zoom.
 func base_distance_m() -> float:
@@ -313,7 +331,7 @@ func set_mode(new_mode: Mode) -> void:
 	var pitch_key: String = "camera_pitch_deg" if mode == Mode.FIXED else "camera_adaptive_pitch_deg"
 	var distance_key: String = "camera_distance_m" if mode == Mode.FIXED else "camera_adaptive_distance_m"
 	var fov_key: String = "camera_fov_deg" if mode == Mode.FIXED else "camera_adaptive_fov_deg"
-	fov = Data.num(DATA_FILE, fov_key)
+	fov = Data.num(DATA_FILE, fov_key) if is_nan(admin_fov_deg) else admin_fov_deg
 	_shake_max_offset = _fixed_shake_max_offset if mode == Mode.FIXED else _adaptive_shake_max_offset
 	look_offset = Vector3.ZERO
 	_base_pitch_deg = Data.num(DATA_FILE, pitch_key)
@@ -392,11 +410,14 @@ func total_lean() -> Vector3:
 
 ## Tilts the camera to `pitch_deg` (degrees down from level) at the mode's distance.
 func _apply_pitch(pitch_deg: float) -> void:
+	if not is_nan(admin_pitch_deg):
+		pitch_deg = admin_pitch_deg
 	if is_equal_approx(pitch_deg, _pitch_now_deg):
 		return
 	_pitch_now_deg = pitch_deg
 	var pitch: float = deg_to_rad(pitch_deg)
-	_offset = Vector3(0.0, sin(pitch) * _distance_m, cos(pitch) * _distance_m)
+	var distance: float = _distance_m * admin_distance_mult
+	_offset = Vector3(0.0, sin(pitch) * distance, cos(pitch) * distance)
 	basis = Basis.looking_at(-_offset, Vector3.UP)
 
 

@@ -33,6 +33,8 @@ var follow_offset: Vector3 = Vector3.ZERO
 var light: OmniLight3D
 ## 0..1, how far the light is on.
 var strength: float = 0.0
+## Scales the light's energy (the admin menu's PLAYER LIGHT slider; 1 = as tuned).
+var energy_mult: float = 1.0
 ## Lit copies alive now (tests).
 var copies: Array[MeshInstance3D] = []
 var builds: int = 0
@@ -154,7 +156,7 @@ func _process(delta: float) -> void:
 			wobble *= _dropout_level
 		elif _rng.randf() < _dropout_chance * delta:
 			_dropout_left = _dropout_s
-	light.light_energy = _energy * strength * wobble
+	light.light_energy = _energy * energy_mult * strength * wobble
 	if _core != null:
 		_core.visible = strength > 0.0
 	if _reveal:

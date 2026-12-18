@@ -88,6 +88,11 @@ var hurt_invulnerable_s: float
 var aim_direction: Vector3 = Vector3.FORWARD
 var health: float = 0.0
 var dead: bool = false
+## Admin cheats (Admin, docs/admin-menu.md): god_mode ignores every hit; noclip floats through
+## walls with no gravity (set_noclip).
+var god_mode: bool = false
+var noclip: bool = false
+var _noclip_mask: int = 0
 ## True while RunScene walks the player down the stairs between floors (docs/contracts.md, Floor
 ## transition): no control and no damage; RunScene moves the body itself, and the body walks: it
 ## turns to the way it goes, bobs a step at a time and leans into the flight (data/run.json
@@ -218,12 +223,15 @@ func _physics_process(delta: float) -> void:
 			get_tree().reload_current_scene()
 		return
 	_move(delta)
+	# The admin menu (AdminMenu) has the pointer and the buttons while it is open or flying.
+	if AdminMenu.blocks_actions():
+		return
 	# The emote wheel (EmoteWheel) has the pointer and the fire button while it is open.
 	if not EmoteWheel.is_open():
 		_update_aim(delta)
 	if Input.is_action_just_pressed(&"pulse"):
 		try_pulse()
-	if Input.is_action_pressed(&"fire") and not EmoteWheel.blocks_fire():
+	if Input.is_action_pressed(&"fire") and not EmoteWheel.blocks_fire() and not AdminMenu.blocks_fire():
 		gun.try_fire()
 	if Input.is_action_just_pressed(&"reload"):
 		gun.reload()
@@ -237,6 +245,18 @@ func _physics_process(delta: float) -> void:
 		try_dodge()
 	if Input.is_action_just_pressed(&"toggle_sweep"):
 		sweep.enabled = not sweep.enabled
+
+
+## Admin noclip: no collisions with the world or enemies, and no gravity.
+func set_noclip(on: bool) -> void:
+	if on == noclip:
+		return
+	noclip = on
+	if on:
+		_noclip_mask = collision_mask
+		collision_mask = 0
+	else:
+		collision_mask = _noclip_mask
 
 
 func set_descending(value: bool) -> void:
@@ -405,7 +425,7 @@ func refresh_overcharge() -> void:
 ## Takes a hit from something at `source_position`. Returns false if it did nothing (dead, or
 ## still invulnerable from the last hit).
 func take_damage(amount: float, source_position: Vector3) -> bool:
-	if dead or descending or invulnerable_left > 0.0:
+	if dead or descending or god_mode or invulnerable_left > 0.0:
 		return false
 	# Report the health actually lost, not overkill.
 	var lost: float = minf(amount, health)
@@ -491,12 +511,14 @@ func _move(delta: float) -> void:
 		move_and_slide()
 		return
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	if AdminMenu.blocks_move():
+		input = Vector2.ZERO
 	_update_gait(input)
 	var desired := Vector3(input.x, 0.0, input.y) * move_speed * gait_speed_mult()
 	var rate: float = acceleration if input != Vector2.ZERO else deceleration
 	velocity.x = move_toward(velocity.x, desired.x, rate * delta)
 	velocity.z = move_toward(velocity.z, desired.z, rate * delta)
-	if is_on_floor():
+	if is_on_floor() or noclip:
 		velocity.y = 0.0
 	else:
 		velocity.y -= _gravity * delta

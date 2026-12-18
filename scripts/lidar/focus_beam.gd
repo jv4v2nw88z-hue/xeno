@@ -158,7 +158,8 @@ func aim() -> Vector3:
 func _physics_process(delta: float) -> void:
 	_clock += delta
 	if read_input:
-		held = Input.is_action_pressed(ACTION) and not EmoteWheel.is_open()
+		held = Input.is_action_pressed(ACTION) and not EmoteWheel.is_open() \
+			and not AdminMenu.blocks_actions()
 	var parent: Node = get_parent()
 	var owner_dead: bool = parent != null and DEAD_PROPERTY in parent and parent.get(DEAD_PROPERTY)
 	firing = held and not owner_dead and can_fire()
