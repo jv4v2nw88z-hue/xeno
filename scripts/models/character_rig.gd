@@ -141,6 +141,13 @@ var _pump_rest: Vector3 = Vector3.ZERO
 var _model_rest_y: float = 0.0
 
 var _kick_left: float = 0.0
+## The weapon's weight (WeaponWeight, from weapons.<id>.weight; null for a weightless one) and what it
+## was last fed from.
+var weight: WeaponWeight
+var _weight_id: String = ""
+var _weight_pos: Vector3 = Vector3.ZERO
+var _weight_yaw: float = 0.0
+var _weight_fed: bool = false
 var _pump_left: float = 0.0
 var _flash_left: float = 0.0
 var _reload_left: float = 0.0
@@ -704,7 +711,10 @@ func weapon_key(name_: String) -> String:
 func play_fire() -> void:
 	if dead:
 		return
-	_kick_left = Data.num(DATA_FILE, weapon_key("kick_recover_s"))
+	if weight != null:
+		weight.fire()
+	else:
+		_kick_left = Data.num(DATA_FILE, weapon_key("kick_recover_s"))
 	_flash_left = Data.num(DATA_FILE, weapon_key("flash_s"))
 	if flash != null:
 		flash.visible = not silhouette
@@ -912,6 +922,7 @@ func _update_pose(delta: float) -> void:
 	if _reload_left > 0.0:
 		_reload_left = maxf(_reload_left - delta, 0.0)
 	_update_walk(delta)
+	_feed_weight(delta)
 	if skinned:
 		# The clips pose the body; SkinnedPose reaches the arms after them, each frame.
 		_animate(delta)
@@ -929,6 +940,30 @@ func _update_pose(delta: float) -> void:
 		_pose_death(delta)
 		return
 	_solve_arms()
+
+
+## Feeds the weapon's weight springs the rig's velocity and aim turn this frame (rig space).
+func _feed_weight(delta: float) -> void:
+	if _weight_id != weapon_id:
+		_weight_id = weapon_id
+		weight = null
+		if Data.has_value(DATA_FILE, weapon_key("weight")):
+			weight = WeaponWeight.new(Data.section(DATA_FILE, weapon_key("weight")))
+	if weight == null:
+		return
+	if dead:
+		weight.reset()
+		_weight_fed = false
+		return
+	var pos: Vector3 = global_position
+	var yaw: float = global_rotation.y
+	if _weight_fed and delta > 0.0:
+		var velocity: Vector3 = global_basis.inverse() * ((pos - _weight_pos) / delta)
+		velocity.y = 0.0
+		weight.step(delta, velocity, angle_difference(_weight_yaw, yaw) / delta)
+	_weight_pos = pos
+	_weight_yaw = yaw
+	_weight_fed = true
 
 
 func _update_walk(delta: float) -> void:
@@ -984,7 +1019,7 @@ func _pose_weapon() -> void:
 		return
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
-	if _kick_left > 0.0:
+	if _kick_left > 0.0 and weight == null:
 		var k: float = _kick_left / Data.num(DATA_FILE, weapon_key("kick_recover_s"))
 		k *= k
 		pos.z += Data.num(DATA_FILE, weapon_key("kick_back_m")) * k
@@ -1000,6 +1035,9 @@ func _pose_weapon() -> void:
 		pos.y -= Data.num(DATA_FILE, "reload_drop_m") * w
 		rot.x += deg_to_rad(Data.num(DATA_FILE, "reload_pitch_deg")) * w
 		rot.z += deg_to_rad(Data.num(DATA_FILE, "reload_roll_deg")) * w
+	if weight != null:
+		pos += weight.offset()
+		rot += weight.euler()
 	kick.position = pos
 	kick.rotation = rot
 	if mag != null:
