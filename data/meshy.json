@@ -49,7 +49,7 @@
     }
   },
   "rig": {
-    "_doc": "The shared rig every Meshy character and clip must use: the 24 bones of WARDEN-7's Meshy model (Meshy's 'mixamo' skeleton template, Godot renames 'mixamorig:' to 'mixamorig_'). bone_names are as Godot sees them. finger_bone_prefixes: a category with fingers true may add bones whose names start with one of these (Meshy's include_fingers adds Mixamo finger bones such as LeftHandThumb1; it may add fewer on mitten-like hands). Clips must be made on the same rig as their model, fingers included. loop_clips also holds the EnemyAnimator clips that loop (idle, move; lower case, so no Meshy key matches them), for Meshy enemies such as enemy_drifter_meshy.glb.",
+    "_doc": "The shared rig every Meshy character and clip must use: the 24 bones of WARDEN-7's Meshy model (Meshy's 'mixamo' skeleton template, Godot renames 'mixamorig:' to 'mixamorig_'). bone_names are as Godot sees them. finger_bone_prefixes: a category with fingers true may add bones whose names start with one of these (Meshy's include_fingers adds Mixamo finger bones such as LeftHandThumb1; it may add fewer on mitten-like hands). Clips must be made on the same rig as their model, fingers included. loop_clips also holds the EnemyAnimator clips that loop (idle, move, and the Mimic's disguise, search, turn_left, turn_right; lower case, so no Meshy key matches them), for Meshy enemies such as enemy_drifter_meshy.glb.",
     "reference": "res://assets/models/characters/char_warden_7_meshy.glb",
     "bone_names": [
       "mixamorig_Hips",
@@ -101,7 +101,11 @@
       "Stairs_Down",
       "idle",
       "move",
-      "move_original"
+      "move_original",
+      "disguise",
+      "search",
+      "turn_left",
+      "turn_right"
     ]
   },
   "blender": {

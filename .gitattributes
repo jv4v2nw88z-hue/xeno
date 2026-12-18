@@ -44,3 +44,9 @@ assets/audio/sfx/weapons/*.wav !filter !diff !merge binary
 # files, not LFS, so cloud sessions can push them (lfs.github.com is blocked there)
 assets/audio/sfx/arena_door*.wav !filter !diff !merge binary
 assets/ui/emote_wheel/*.webp binary
+# Vending-machine Mimic (tools/blender/mimic_vending_anims.py, ~7 MB with its disguise prop and textures): plain
+# files, not LFS, so cloud sessions can push them (lfs.github.com is blocked there)
+assets/models/enemies/enemy_mimic_meshy.glb !filter !diff !merge binary
+assets/models/enemies/enemy_mimic_meshy_Image_0.png !filter !diff !merge binary
+assets/models/props/meshy/prop_vending_machine_meshy.glb !filter !diff !merge binary
+assets/models/props/meshy/prop_vending_machine_meshy_Image_0.png !filter !diff !merge binary

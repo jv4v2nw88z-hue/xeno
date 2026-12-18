@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/meshy/prop_vending_machine_meshy.glb" id="1_glb"]
+
+[node name="enemy_mimic_disguise" type="Node3D"]
+
+[node name="Mesh" parent="." instance=ExtResource("1_glb")]
+transform = Transform3D(-1.993, 0, 0, 0, 1.993, 0, 0, 0, -1.993, 0, 0.8, 0)
