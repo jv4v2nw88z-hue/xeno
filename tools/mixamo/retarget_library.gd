@@ -29,6 +29,7 @@ func _init() -> void:
 	var fps: float = float(cfg["fps"])
 	var hip_ratio: float = dst.get_bone_global_rest(dst.find_bone(HIPS)).origin.y / src.get_bone_global_rest(src.find_bone(HIPS)).origin.y
 	var gait_scale: Dictionary = entry["leg_swing_scale"]
+	var gait_lift: Dictionary = entry["hips_lift_frac"]
 	var legs: Array = cfg["leg_bones"]
 	var src_rest: Array[Quaternion] = []
 	for i: int in src.get_bone_count():
@@ -38,10 +39,15 @@ func _init() -> void:
 		var j: int = src.find_bone(dst.get_bone_name(i))
 		if j >= 0:
 			map[i] = j
-	for clip_name: StringName in source_lib.get_animation_list():
-		var a: Animation = source_lib.get_animation(clip_name)
+	var alias: Dictionary = entry.get("alias", {})
+	var names: Array = Array(source_lib.get_animation_list())
+	for clip_name: StringName in names:
+		# An aliased clip is made from another clip of the library (a sprint backwards from the back-pedal).
+		var from_name: StringName = StringName(String(alias.get(String(clip_name), String(clip_name))))
+		var a: Animation = source_lib.get_animation(from_name)
 		var frames: int = maxi(int(round(a.length * fps)), 1)
-		var swing: float = float(gait_scale.get(String(clip_name).get_slice("_", 0), 1.0))
+		var swing: float = float(gait_scale.get(String(from_name).get_slice("_", 0), 1.0))
+		var lift: float = float(gait_lift.get(String(from_name).get_slice("_", 0), 0.0))
 		var n: Animation = Animation.new()
 		n.length = a.length
 		n.loop_mode = a.loop_mode
@@ -54,7 +60,6 @@ func _init() -> void:
 		var pos_k: int = n.add_track(Animation.TYPE_POSITION_3D)
 		n.track_set_path(pos_k, NodePath(dst_prefix + HIPS))
 		var hips_rest: Vector3 = src.get_bone_rest(src.find_bone(HIPS)).origin
-		var mean_leg: Dictionary = {}
 		var local_frames: Array = []
 		for s: int in frames + 1:
 			var t: float = minf(s / fps, a.length)
@@ -68,17 +73,18 @@ func _init() -> void:
 			local_frames[s] = {"local": local_frames[s], "delta": delta_g}
 		for name_: String in legs:
 			var b: int = src.find_bone(name_)
-			var sum := Vector3.ZERO
 			var base: Quaternion = (local_frames[0]["delta"][b] as Quaternion)
-			var rv: Array[Vector3] = []
+			var ds: Array[Quaternion] = []
+			var sum := Vector4.ZERO
 			for s: int in frames + 1:
-				var d: Quaternion = (local_frames[s]["delta"][b] as Quaternion) * base.inverse()
-				rv.append(d.get_euler())
-				sum += rv[s]
-			mean_leg[b] = sum / float(frames + 1)
+				var d: Quaternion = ((local_frames[s]["delta"][b] as Quaternion) * base.inverse()).normalized()
+				if d.dot(Quaternion.IDENTITY) < 0.0:
+					d = -d
+				ds.append(d)
+				sum += Vector4(d.x, d.y, d.z, d.w)
+			var mean := Quaternion(sum.x, sum.y, sum.z, sum.w).normalized()
 			for s: int in frames + 1:
-				var e: Vector3 = mean_leg[b] + (rv[s] - mean_leg[b]) * swing
-				local_frames[s]["delta"][b] = Quaternion.from_euler(e) * base
+				local_frames[s]["delta"][b] = mean.slerp(ds[s], swing) * base
 		for s: int in frames + 1:
 			var t3: float = minf(s / fps, a.length)
 			var delta_q: Array = local_frames[s]["delta"]
@@ -97,7 +103,9 @@ func _init() -> void:
 				var l: Quaternion = (gdst[p2].inverse() * gdst[i]).normalized() if p2 >= 0 else gdst[i]
 				n.rotation_track_insert_key(rot_track[i], t3, l)
 			var hp: Vector3 = _hips_position(src, local_frames[s]["local"], prefix, a, t3, hips_rest)
-			n.position_track_insert_key(pos_k, t3, hp * hip_ratio)
+			var hp_t: Vector3 = hp * hip_ratio
+			hp_t.y += lift * dst.get_bone_global_rest(hips_i).origin.y
+			n.position_track_insert_key(pos_k, t3, hp_t)
 		n.optimize(float(cfg["optimize"]["velocity_err"]), float(cfg["optimize"]["angular_err"]), int(cfg["optimize"]["precision"]))
 		if bool(cfg["optimize"]["compress"]):
 			n.compress()

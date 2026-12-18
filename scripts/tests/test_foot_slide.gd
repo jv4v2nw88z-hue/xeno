@@ -10,8 +10,6 @@ extends XenoTestScene
 
 const MODELS: String = "models"
 const CHARACTERS: String = "characters"
-const ID: String = "warden_7"
-const WEAPON: String = "assault_rifle"
 const STEP_S: float = 1.0 / 60.0
 ## Frames to settle into the gait, then frames measured (two walk cycles).
 const WARM_FRAMES: int = 45
@@ -21,11 +19,7 @@ const CONTACT_M: float = 0.03
 ## Baselines (m/s of planted-foot slide, the worst direction): measured Dec 17, 2026 with the
 ## clips at full rate (walk 2.0 m/s, sprint 5.5 m/s, clip speeds calibrated in game) plus a margin.
 ## The sprint's worst is the run_fl clip's own slide (about 0.75 m/s at any speed set for it).
-const WALK_SLIDE_MAX_MPS: float = 0.45
-const SPRINT_SLIDE_MAX_MPS: float = 0.95
 ## Walk and sprint stay within this fraction of the clips' average speed (Dec 17, 2026).
-const RATE_TOLERANCE: float = 0.1
-const LOCOMOTION: String = "characters.warden_7.skinned.locomotion"
 ## The lowest toe stays this close to the floor.
 const FLOOR_TOLERANCE_M: float = 0.08
 const DIRECTIONS: Dictionary = {
@@ -34,10 +28,29 @@ const DIRECTIONS: Dictionary = {
 	"l": Vector2(-1.0, 0.0), "fl": Vector2(-0.70710678, 0.70710678),
 }
 
+## Which character is measured and the slide limits (m/s); test_foot_slide_ines sets Ines's in _configure().
+var ID: String = "warden_7"
+var WEAPON: String = "assault_rifle"
+var WALK_SLIDE_MAX_MPS: float = 0.45
+var SPRINT_SLIDE_MAX_MPS: float = 0.95
+var LOCOMOTION: String = ""
+## true: a foot's slide is the median speed over its planted frames, not the mean. A short-legged rig's
+## toe sits within CONTACT_M of the floor for a few frames at toe-off and landing too; those fast frames
+## would swamp a mean though most of the stance holds still.
+var USE_MEDIAN: bool = false
+## Walk and sprint stay within this fraction of the clips' average speed (Dec 17, 2026).
+var RATE_TOLERANCE: float = 0.1
 var _rig: CharacterRig
 
 
+## Override to measure another character: set ID, WEAPON and the slide limits.
+func _configure() -> void:
+	pass
+
+
 func setup() -> void:
+	_configure()
+	LOCOMOTION = "characters.%s.skinned.locomotion" % ID
 	_rig = CharacterRig.new()
 	_rig.name = "Rig"
 	add_child(_rig)
@@ -45,7 +58,7 @@ func setup() -> void:
 
 
 func run_checks() -> void:
-	check(_rig.locomotion != null, "WARDEN-7 moves with the Mixamo tree")
+	check(_rig.locomotion != null, "%s moves with the Mixamo tree" % ID)
 	if _rig.locomotion == null:
 		return
 	await get_tree().process_frame
@@ -115,8 +128,7 @@ func _measure(label: String, speed: float, gait: String, limit: float) -> void:
 
 ## Mean ground speed of the toes while planted (both frames within CONTACT_M of that toe's lowest).
 func _slide(spots: Array) -> float:
-	var total: float = 0.0
-	var count: int = 0
+	var speeds: Array[float] = []
 	for foot: int in TOES.size():
 		var lowest: float = INF
 		for toes: Array in spots:
@@ -125,9 +137,16 @@ func _slide(spots: Array) -> float:
 			var a: Vector3 = spots[s][foot]
 			var b: Vector3 = spots[s + 1][foot]
 			if a.y <= lowest + CONTACT_M and b.y <= lowest + CONTACT_M:
-				total += Vector2(b.x - a.x, b.z - a.z).length() / STEP_S
-				count += 1
-	return total / count if count > 0 else INF
+				speeds.append(Vector2(b.x - a.x, b.z - a.z).length() / STEP_S)
+	if speeds.is_empty():
+		return INF
+	if USE_MEDIAN:
+		speeds.sort()
+		return speeds[speeds.size() / 2]
+	var total: float = 0.0
+	for v: float in speeds:
+		total += v
+	return total / speeds.size()
 
 
 ## The toe bone's world position as the tree posed it this frame.
