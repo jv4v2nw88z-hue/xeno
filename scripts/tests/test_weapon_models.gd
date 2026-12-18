@@ -28,6 +28,9 @@ const BARREL_TOLERANCE_DEG: float = 3.0
 ## How close is "on the gun line", and "the hand reached its grip".
 const LINE_TOLERANCE_M: float = 0.01
 const HAND_TOLERANCE_M: float = 0.03
+## A weighted weapon: one frame steps its springs, and its recoil is gone after this long.
+const WEIGHT_STEP_S: float = 1.0 / 60.0
+const WEIGHT_SETTLE_S: float = 2.5
 const SETTLED_M: float = 0.002
 const WALK_STEP_M: float = 0.06
 const STEP_S: float = 1.0 / 60.0
@@ -98,18 +101,18 @@ func _check_character(id: String) -> void:
 	# Equip settles; then the muzzle is on the gun line, ahead of the gun node, and the tracer starts
 	# there; both hands reach their grips.
 	await _seconds(Data.num(MODELS, "equip_s") * 2.0)
-	check(rig.kick.position.length() < SETTLED_M and not rig.is_equipping(), "%s: the weapon came up and settled" % id)
+	check(_kick_off(rig).length() < SETTLED_M and not rig.is_equipping(), "%s: the weapon came up and settled" % id)
 	var gun_space: Vector3 = _player.gun.global_transform.affine_inverse() * rig.muzzle.global_position
 	if rig.shouldered:
 		# A shouldered rifle (docs/weapon-hold.md) rides his shoulder, so its muzzle is off the gun line
 		# but ahead of the gun node, and the barrel runs along it.
 		var along: float = rad_to_deg((-rig.weapon.global_basis.z).angle_to(-_player.gun.global_basis.z))
-		check(Vector2(gun_space.x, gun_space.y - rig.mount_raise).length() < SHOULDERED_OFF_M and gun_space.z < 0.0 and along < BARREL_TOLERANCE_DEG,
+		check(Vector2(gun_space.x, gun_space.y - rig.mount_raise - _droop_y(rig) - _droop_tilt_y(rig, -gun_space.z)).length() < SHOULDERED_OFF_M and gun_space.z < 0.0 and along < BARREL_TOLERANCE_DEG,
 			"%s: the shouldered muzzle is %.2f m ahead, %.2f m off the gun line, barrel along it (%.1f deg)" % [id, -gun_space.z,
-			Vector2(gun_space.x, gun_space.y - rig.mount_raise).length(), along])
+			Vector2(gun_space.x, gun_space.y - rig.mount_raise - _droop_y(rig) - _droop_tilt_y(rig, -gun_space.z)).length(), along])
 	else:
-		check(absf(gun_space.x) < LINE_TOLERANCE_M and absf(gun_space.y - rig.mount_raise) < LINE_TOLERANCE_M and gun_space.z < 0.0,
-			"%s: the muzzle sits over the gun line, %.2f m ahead (off by %.3f, %.3f)" % [id, -gun_space.z, gun_space.x, gun_space.y - rig.mount_raise])
+		check(absf(gun_space.x) < LINE_TOLERANCE_M and absf(gun_space.y - rig.mount_raise - _droop_y(rig) - _droop_tilt_y(rig, -gun_space.z)) < LINE_TOLERANCE_M and gun_space.z < 0.0,
+			"%s: the muzzle sits over the gun line, %.2f m ahead (off by %.3f, %.3f)" % [id, -gun_space.z, gun_space.x, gun_space.y - rig.mount_raise - _droop_y(rig) - _droop_tilt_y(rig, -gun_space.z)])
 	check(_player.gun.tracer_origin == rig.muzzle, "%s: the tracer starts at the muzzle" % id)
 	var right: Vector3 = rig.right_hand_target()
 	check(rig.hand_position("R").distance_to(right) < HAND_TOLERANCE_M,
@@ -122,16 +125,16 @@ func _check_character(id: String) -> void:
 	check(_player.gun.try_fire(), "%s fires" % id)
 	# Checked at once: a slow frame (a busy test machine) can outlast the whole kick.
 	check(rig.flash != null and rig.flash.visible, "%s: the muzzle flash shows" % id)
-	rig._update_pose(0.0)
-	check(rig.kick.position.z > SETTLED_M, "%s: the shot kicks the weapon back (%.3f m)" % [id, rig.kick.position.z])
+	rig._update_pose(WEIGHT_STEP_S if rig.weight != null else 0.0)
+	check(_kick_off(rig).z > SETTLED_M, "%s: the shot kicks the weapon back (%.3f m)" % [id, _kick_off(rig).z])
 	if rig.pump != null:
 		rig.set_process(false)
 		rig._update_pose(Data.num(MODELS, rig.weapon_key("pump_s")) * HALF)
 		rig.set_process(true)
 		check(rig.pump.position.distance_to(rig._pump_rest) > SETTLED_M, "%s: the pump works" % id)
-	await _seconds(Data.num(MODELS, rig.weapon_key("kick_recover_s")) + Data.num(MODELS, rig.weapon_key("flash_s"))
+	await _seconds((WEIGHT_SETTLE_S if rig.weight != null else Data.num(MODELS, rig.weapon_key("kick_recover_s"))) + Data.num(MODELS, rig.weapon_key("flash_s"))
 		+ (Data.num(MODELS, rig.weapon_key("pump_s")) if rig.pump != null else 0.0))
-	check(rig.kick.position.length() < SETTLED_M and not rig.flash.visible, "%s: the kick and flash settle" % id)
+	check(_kick_off(rig).length() < SETTLED_M and not rig.flash.visible, "%s: the kick and flash settle" % id)
 	# A reload: the magazine drops away, then is back where it was.
 	_player.gun.magazine = 0
 	var reloading: bool = _player.gun.reload()
@@ -294,3 +297,20 @@ func _spawn(character_id: String) -> Player:
 	player.name = "Player"
 	add_child(player)
 	return player
+
+
+## A weighted weapon (Ines's nail gun) hangs this far under the grip line at rest (its droop).
+func _droop_y(rig: CharacterRig) -> float:
+	return -Data.num(MODELS, rig.weapon_key("weight.droop_m")) if rig.weight != null else 0.0
+
+
+## The kick node's offset from where the weapon rests (a weighted weapon rests drooped).
+func _kick_off(rig: CharacterRig) -> Vector3:
+	return rig.kick.position - Vector3(0.0, _droop_y(rig), 0.0)
+
+
+## How far a drooped nose sits under the gun line `ahead` metres out (its pitch down).
+func _droop_tilt_y(rig: CharacterRig, ahead: float) -> float:
+	if rig.weight == null:
+		return 0.0
+	return -ahead * sin(deg_to_rad(Data.num(MODELS, rig.weapon_key("weight.droop_pitch_deg"))))
