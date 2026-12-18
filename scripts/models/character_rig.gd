@@ -33,6 +33,8 @@ const DATA_FILE: String = "models"
 const LEFT_WEAPON: String = "weapon"
 const LEFT_SCANNER: String = "scanner"
 const LEFT_FREE: String = "free"
+## The name the model's own clip library gets on a locomotion tree (an ability one-shot plays from it).
+const OWN_LIBRARY: String = "own"
 const SIDES: PackedStringArray = ["L", "R"]
 const PART_PATHS: Dictionary = {
 	"Hips": "Hips",
@@ -327,6 +329,9 @@ func _build_skinned() -> void:
 		var tree := LocomotionTree.new()
 		if tree.setup(self, body, skeleton):
 			locomotion = tree
+			# The model's own clips (an ability one-shot such as Ines's beacon drop) stay playable on the tree.
+			if anim.has_animation_library(&""):
+				tree.add_animation_library(OWN_LIBRARY, anim.get_animation_library(&""))
 			# Its LowerBody runs before SkinnedPose, and the model's own player stays out of the way.
 			skeleton.move_child(tree.lower, pose.get_index())
 			anim.stop()
@@ -364,7 +369,9 @@ func has_clip(state: String) -> bool:
 ## is dead or an ability clip is playing and this is a hit.
 func play_action(state: String) -> bool:
 	if locomotion != null:
-		return state == ANIM_HIT and not dead and locomotion.play_hit()
+		if state == ANIM_HIT:
+			return not dead and locomotion.play_hit()
+		return _play_own_action(state)
 	if not skinned or dead or not has_clip(state):
 		return false
 	if state == ANIM_HIT and not action_state.is_empty() and action_state != ANIM_HIT:
@@ -376,6 +383,21 @@ func play_action(state: String) -> bool:
 	anim_state = state
 	action_state = state
 	_action_left = anim.get_animation(clip_for(state)).length
+	return true
+
+
+## Skinned mode with a locomotion tree: plays the model's own clip for an ability `state` once over the
+## tree (the clip is on the tree as OWN_LIBRARY/<clip>). False when there is none or the rig is dead.
+func _play_own_action(state: String) -> bool:
+	if dead or not has_clip(state):
+		return false
+	if not action_state.is_empty() and action_state != ANIM_HIT and action_state != state:
+		return false
+	var clip: String = clip_for(state)
+	if not locomotion.play_clip(StringName(OWN_LIBRARY + "/" + clip)):
+		return false
+	action_state = state
+	_action_left = anim.get_animation(clip).length
 	return true
 
 

@@ -1,0 +1,15 @@
+{
+  "_doc": "Carries WARDEN-7's baked Mixamo library onto another character that shares the rig (tools/mixamo/retarget_library.gd, docs/mixamo-motion.md). source_model / source_library: the skeleton and the clips to copy. characters.<id>: model: the character's own Meshy model; output: the library written; leg_swing_scale: per gait (the clip name up to its first underscore: walk, run; others stay 1), the leg bones' swing about its mean (below 1 is a shorter stride, so the clip's ground speed fits her shorter legs and slower sprint; calibrated with test_foot_slide_ines). leg_bones: the bones whose swing is scaled. fps: the sample rate. optimize: Animation.optimize's errors and compression.",
+  "source_model": "res://assets/models/characters/char_warden_7_meshy.glb",
+  "source_library": "res://assets/models/characters/warden_7_mixamo.tres",
+  "fps": 30,
+  "leg_bones": ["mixamorig_LeftUpLeg", "mixamorig_LeftLeg", "mixamorig_LeftFoot", "mixamorig_LeftToeBase", "mixamorig_RightUpLeg", "mixamorig_RightLeg", "mixamorig_RightFoot", "mixamorig_RightToeBase"],
+  "optimize": {"velocity_err": 0.01, "angular_err": 0.01, "precision": 3, "compress": true},
+  "characters": {
+    "ines_varga": {
+      "model": "res://assets/models/characters/char_ines_varga_meshy.glb",
+      "output": "res://assets/models/characters/ines_varga_mixamo.tres",
+      "leg_swing_scale": {"walk": 1.0, "run": 0.6}
+    }
+  }
+}

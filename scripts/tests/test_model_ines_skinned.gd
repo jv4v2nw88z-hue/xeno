@@ -4,7 +4,7 @@ extends XenoTestScene
 ## The player, as Ines, wears the model: inside the character triangle budget, on the shared rig,
 ## height_m tall, feet on the floor, facing screen up (-Z); every clip the other characters use is in
 ## the file (idle, walk, run, death and skinned_extras: hit, strafe, walk back, stairs, the beacon
-## drop) and the moving ones loop; standing, walking and running pick their clips; the beacon drop
+## drop) and the moving ones loop; standing, walking and running pick their gaits (the Mixamo tree); the beacon drop
 ## plays her own clip with the arms left to it; her right hand holds the nail gun's pistol grip and
 ## her left the handheld scanner; the nail gun is a real nail gun's size with its nose to -Z.
 ## Play (F6): Ines stands in the light. WASD walks, left mouse fires, Q drops a beacon, Space pulses.
@@ -18,7 +18,7 @@ const SETTLE_FRAMES: int = 30
 const STEP_S: float = 1.0 / 60.0
 const STEP_FRAMES: int = 60
 const WALK_MPS: float = 1.2
-const RUN_MPS: float = 4.5
+const RUN_MPS: float = 2.8
 const CROWN_BONE: String = "mixamorig_HeadTop_End"
 const FACE_BONE: String = "headfront"
 const TOE_BONES: PackedStringArray = ["mixamorig_LeftToeBase", "mixamorig_RightToeBase"]
@@ -140,19 +140,20 @@ func _check_clips(rig: CharacterRig) -> void:
 		if not rig.anim.has_animation(clip) or rig.anim.get_animation(clip).loop_mode != Animation.LOOP_LINEAR:
 			not_looping.append(clip)
 	check(not_looping.is_empty(), "the moving clips loop (not looping: %s)" % ", ".join(not_looping))
-	check(rig.anim_state == CharacterRig.ANIM_IDLE and rig.anim.current_animation == rig.clip_for(CharacterRig.ANIM_IDLE),
-		"standing still plays %s" % rig.clip_for(CharacterRig.ANIM_IDLE))
+	var loco: LocomotionTree = rig.locomotion
+	check(loco != null and rig.anim_state == CharacterRig.ANIM_IDLE and loco.gait == LocomotionTree.GAIT_IDLE,
+		"standing still plays her baked Mixamo idle")
 	var forward: Vector3 = -rig.global_basis.z.normalized()
 	_drive(rig, forward * WALK_MPS)
-	check(rig.anim.current_animation == rig.clip_for(CharacterRig.ANIM_WALK), "walking plays %s" % rig.clip_for(CharacterRig.ANIM_WALK))
+	check(loco.gait == LocomotionTree.GAIT_WALK, "walking plays the walk clips")
 	_drive(rig, forward * RUN_MPS)
-	check(rig.anim.current_animation == rig.clip_for(CharacterRig.ANIM_RUN), "running plays %s" % rig.clip_for(CharacterRig.ANIM_RUN))
+	check(loco.gait == LocomotionTree.GAIT_RUN, "running plays the run clips")
 	_drive(rig, Vector3.ZERO)
 
 
 func _check_beacon(rig: CharacterRig) -> void:
-	check(rig.play_action(BEACON_STATE) and rig.anim.current_animation == rig.clip_for(BEACON_STATE) and rig.arms_free(),
-		"the beacon drop plays %s, arms left to the clip" % rig.clip_for(BEACON_STATE))
+	check(rig.play_action(BEACON_STATE) and rig.locomotion.outside_clip.ends_with(rig.clip_for(BEACON_STATE)) and rig.arms_free(),
+		"the beacon drop plays %s over the tree, arms left to the clip" % rig.clip_for(BEACON_STATE))
 
 
 func _drive(rig: CharacterRig, velocity: Vector3) -> void:
