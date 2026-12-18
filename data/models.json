@@ -265,17 +265,17 @@
           "hand_R": "mixamorig_RightHand"
         },
         "elbow_pole": [
-          0.6,
+          1.0,
           -1.0,
-          0.4
+          0.0
         ],
         "elbow_pole_l": [
           -0.3,
           -1.0,
           0.0
         ],
-        "mount_raise_m": 0.12,
-        "grip_forward_m": 0.2,
+        "mount_raise_m": 0.00,
+        "grip_forward_m": 0.40,
         "grip_radius_m": 0.03,
         "palm_roll_deg": 0.0,
         "fingers": {
@@ -667,6 +667,11 @@
         "recoil_max_deg": 14.0,
         "max_step_s": 0.008
       },
+      "_reload_doc": "Her one-handed reload (the shared reload_* numbers are for a rifle that drops a rifle magazine 45 cm): the nail gun tips muzzle up (positive pitch) and cants away from the scanner hand, and its short magazine strip drops only a hand's length; her right hand stays on the pistol grip, the left on the scanner.",
+      "reload_drop_m": 0.06,
+      "reload_pitch_deg": 26.0,
+      "reload_roll_deg": -24.0,
+      "reload_mag_drop_m": 0.2,
       "kick_back_m": 0.03,
       "kick_pitch_deg": 4.0,
       "kick_recover_s": 0.12,

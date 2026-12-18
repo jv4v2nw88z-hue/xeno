@@ -954,6 +954,14 @@ func _update_pose(delta: float) -> void:
 	_solve_arms()
 
 
+## A tuning number the held weapon sets itself (weapons.<id>.<name>: the nail gun's one-handed reload),
+## else the shared one.
+func _weapon_or_global(name_: String) -> float:
+	if Data.has_value(DATA_FILE, weapon_key(name_)):
+		return Data.num(DATA_FILE, weapon_key(name_))
+	return Data.num(DATA_FILE, name_)
+
+
 ## 0 .. 1: how far the trigger finger is squeezed (1 at a shot, back to 0 over trigger_s).
 func trigger_squeeze() -> float:
 	return clampf(_trigger_left / _trigger_s, 0.0, 1.0) if _trigger_s > 0.0 else 0.0
@@ -1049,16 +1057,16 @@ func _pose_weapon() -> void:
 	var r: float = reload_progress()
 	if _reload_left > 0.0:
 		var w: float = smoothstep(0.0, RELOAD_TIP_IN, r) * (1.0 - smoothstep(RELOAD_TIP_OUT, 1.0, r))
-		pos.y -= Data.num(DATA_FILE, "reload_drop_m") * w
-		rot.x += deg_to_rad(Data.num(DATA_FILE, "reload_pitch_deg")) * w
-		rot.z += deg_to_rad(Data.num(DATA_FILE, "reload_roll_deg")) * w
+		pos.y -= _weapon_or_global("reload_drop_m") * w
+		rot.x += deg_to_rad(_weapon_or_global("reload_pitch_deg")) * w
+		rot.z += deg_to_rad(_weapon_or_global("reload_roll_deg")) * w
 	if weight != null:
 		pos += weight.offset()
 		rot += weight.euler()
 	kick.position = pos
 	kick.rotation = rot
 	if mag != null:
-		var drop: float = Data.num(DATA_FILE, "reload_mag_drop_m")
+		var drop: float = _weapon_or_global("reload_mag_drop_m")
 		if _reload_left <= 0.0:
 			mag.position = _mag_rest
 			mag.visible = not _mag_hidden_at_rest and not dead

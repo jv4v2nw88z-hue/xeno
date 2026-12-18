@@ -35,6 +35,18 @@ const BEACON_STATE: String = "ability_survey_beacon"
 const GUN_MIN_M: float = 0.4
 const GUN_MAX_M: float = 0.7
 const MUZZLE_TIP_TOLERANCE_M: float = 0.06
+const BODY_PARTS: PackedStringArray = ["mixamorig_Hips", "mixamorig_Spine", "mixamorig_Spine1", "mixamorig_Spine2",
+	"mixamorig_Neck", "mixamorig_Head", "mixamorig_RightShoulder", "mixamorig_RightArm", "mixamorig_RightForeArm",
+	"mixamorig_LeftShoulder", "mixamorig_LeftArm", "mixamorig_LeftForeArm", "mixamorig_RightUpLeg", "mixamorig_LeftUpLeg"]
+const POSE_FRAMES: int = 42
+const POSE_SAMPLE_EVERY: int = 7
+const FIRE_FRAME: int = 10
+## The forearm's wrist end rests on the pistol grip it holds: a few points of it count as inside.
+const GRIP_TOUCH_MAX_POINTS: int = 8
+const RELOAD_S: float = 0.8
+const RELOAD_FRAMES: int = 60
+const RELOAD_UP_MIN_DEG: float = 12.0
+const RELOAD_MAG_MAX_M: float = 0.3
 ## A curled middle fingertip is under this fraction of the straight finger's wrist distance.
 const CURL_MAX_FRAC: float = 0.85
 
@@ -61,6 +73,8 @@ func run_checks() -> void:
 	await _check_fingers(rig)
 	_check_clips(rig)
 	_check_beacon(rig)
+	await _check_no_clipping(rig)
+	await _check_reload(rig)
 	_player.queue_free()
 	await get_tree().process_frame
 
@@ -133,6 +147,52 @@ func _check_fingers(rig: CharacterRig) -> void:
 	var squeezed: float = (rig.pose.posed_bones[index_tip].origin - rig.pose.posed_bones[hand_r].origin).length()
 	check(squeezed < before, "a shot squeezes her trigger finger in (%.3f to %.3f)" % [before, squeezed])
 	rig.pose.keep_bones = false
+
+
+## Nothing of her touches the nail gun (hands and their fingers left out, they hold it) while she
+## stands, walks, runs and fires, with the gun drooping and lagging on its springs.
+func _check_no_clipping(rig: CharacterRig) -> void:
+	rig.pose.keep_bones = true
+	var start: Vector3 = _player.global_position
+	var forward: Vector3 = -rig.global_basis.z.normalized()
+	var shape: Dictionary = HoldClearance.rifle_shape(rig.weapon)
+	var points: PackedVector3Array = HoldClearance.rifle_points(rig.weapon)
+	for gait: Array in [["idle", 0.0], ["walk", WALK_MPS], ["run", RUN_MPS]]:
+		var worst: int = 0
+		for i: int in POSE_FRAMES:
+			await get_tree().process_frame
+			_player.global_position += forward * float(gait[1]) * get_process_delta_time()
+			if i == FIRE_FRAME:
+				rig.play_fire()
+			if i % POSE_SAMPLE_EVERY == POSE_SAMPLE_EVERY - 1:
+				var body: Dictionary = HoldClearance.posed_body(rig)
+				var a: Dictionary = HoldClearance.body_in_rifle(rig, body, shape, BODY_PARTS)
+				var b: Dictionary = HoldClearance.rifle_in_body(rig, body, points, BODY_PARTS)
+				if HoldClearance.total(a, b) > worst:
+					print("  touching: body in gun ", a, " gun in body ", b)
+				worst = maxi(worst, HoldClearance.total(a, b))
+		check(worst <= GRIP_TOUCH_MAX_POINTS, "%s: nothing of hers touches the nail gun but the wrist at the grip (%d points inside, up to %d)" % [gait[0], worst, GRIP_TOUCH_MAX_POINTS])
+	rig.pose.keep_bones = false
+	_player.global_position = start
+	await get_tree().process_frame
+
+
+## The reload is hers, one-handed: the nail gun tips muzzle up, its short magazine drops a hand's
+## length (not a rifle magazine's 45 cm) and her right hand stays on the grip throughout.
+func _check_reload(rig: CharacterRig) -> void:
+	rig.play_reload(RELOAD_S)
+	var up: float = 0.0
+	var mag_low: float = 0.0
+	var hand_off: float = 0.0
+	for _i: int in RELOAD_FRAMES:
+		await get_tree().process_frame
+		up = maxf(up, rad_to_deg(rig.kick.rotation.x))
+		if rig.mag != null:
+			mag_low = maxf(mag_low, rig._mag_rest.y - rig.mag.position.y)
+		hand_off = maxf(hand_off, rig.hand_position("R").distance_to(rig.right_hand_target()))
+	check(up >= RELOAD_UP_MIN_DEG, "the reload tips the nail gun muzzle up (%.0f deg)" % up)
+	check(mag_low <= RELOAD_MAG_MAX_M, "its short magazine drops a hand's length (%.2f m)" % mag_low)
+	check(hand_off <= HAND_TOLERANCE_M, "her right hand stays on the grip through the reload (%.3f m)" % hand_off)
 
 
 func _check_gun(rig: CharacterRig) -> void:
