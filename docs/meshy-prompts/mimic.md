@@ -1,5 +1,10 @@
 # Mimic (locker with legs) and the lockers prop
 
+> **Dec 18, 2026: the Mimic is now a vending machine spider.** Brian made the spider form and the
+> disguise prop in Meshy; the 15 clips are keyed by `tools/blender/mimic_vending_anims.py`. See
+> [../mimic-animation.md](../mimic-animation.md). The locker prompts below are the old plan and the
+> fallback model (`models.mimic.use_meshy` false).
+
 Shows up as wall dots until it moves. While disguised it must match the lockers prop **exactly**
 (same size, same door), so make both together from the same locker. Placeholder: box 0.9 x 1.6 x 0.9 m.
 

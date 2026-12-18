@@ -424,7 +424,7 @@ The foreman (Act 1) now sleeps until you enter his room, which then locks until 
 
 ## Meshy kit props (Dec 16, 2026, agent/world-art)
 
-- [ ] **Mimic and the new lockers.** `kit_lockers` now draws a Meshy model (three dented lockers, shape only). The Mimic's lit look was made to match the old Blender lockers, so a lit Mimic no longer matches the lockers beside it until the Mimic is remade (in the dark the pulse still paints the same colliders). Remake the Mimic from the Meshy lockers, or keep the two apart?
+- [x] **Mimic and the new lockers.** *Answered Dec 18:* the Mimic is now a vending machine (see below). `kit_lockers` now draws a Meshy model (three dented lockers, shape only). The Mimic's lit look was made to match the old Blender lockers, so a lit Mimic no longer matches the lockers beside it until the Mimic is remade (in the dark the pulse still paints the same colliders). Remake the Mimic from the Meshy lockers, or keep the two apart?
 
 ## Logs on crew bodies (Dec 16, 2026, agent/world-art)
 
@@ -433,3 +433,11 @@ The foreman (Act 1) now sleeps until you enter his room, which then locks until 
 - [ ] **What it looks like and says when taken.** Guessed: the dog tags' pickup sound, no toast; the log shows up in the run summary's logs and in the hub's LOGS tab. A "log found" line on the HUD?
 - [ ] **Rarity.** Chance 0.1 a body, at most one a run (`data/story.json body_logs`). With 1 to 2 bodies a floor most full runs will carry one; lower the chance, or raise the cap once there are more logs?
 - [ ] **Which bodies.** Every crew body can carry one; should some be marked (a named crew member's body, a fixed body per act) instead of a roll?
+
+## Vending machine Mimic (Dec 18, 2026, claude/project-thread-yozqg3)
+
+- [ ] **Leg count.** The Meshy model has four legs; spiders have eight. Keep four (reads clearly from above), or remake it with more?
+- [ ] **Size.** It is scaled to 1.6 m to fit the old locker collider (0.9 x 1.6 x 0.9 m); unscaled it is 1.9 m. Keep 1.6, or grow the collider?
+- [ ] **Disguise footprint.** The disguise prop is 0.91 x 0.71 m inside a 0.9 m deep collider, so a pulse paints a slightly deeper box than the machine. Fit the collider to the prop?
+- [ ] **Directional hits.** Flinches are not picked by the side the hit came from. Add left/right/back flinches?
+- [ ] **Side-flip death chance.** `death_flip` plays on 35% of deaths. Right amount?
