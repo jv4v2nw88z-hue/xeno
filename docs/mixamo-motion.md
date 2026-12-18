@@ -41,3 +41,20 @@ WARDEN-7 moves with free Mixamo clips that Brian downloaded (Dec 17, 2026), bake
 
 Download it "Without Skin" at 30 fps, add it to `data/mixamo.json`, rerun the bake, then use it from
 the locomotion section. Ines, Okafor and Subject 9 can share this setup once they use the same rig.
+
+## Ines (Dec 18, 2026)
+
+Ines plays the same 36 clips through the same `LocomotionTree` (`characters.ines_varga.skinned.locomotion`).
+
+- **Carry:** `godot --headless --path . --script res://tools/mixamo/retarget_library.gd -- data/mixamo_retarget.json ines_varga`
+  turns `warden_7_mixamo.tres` into `ines_varga_mixamo.tres` (her bones, 1.70 m, fingers follow the hand;
+  it needs no Mixamo files). Her run swing is shortened (`leg_swing_scale.run`) and her back-sprint is the
+  walk-back clips (`alias`); `hips_lift_frac` keeps her toes on the floor.
+- **Tests:** `test_foot_slide_ines` (median planted-foot slide, her walk 2.05 and sprint 2.77 m/s),
+  `test_model_ines_skinned` (tree, fingers, no clipping, reload, emote, dodge, beacon drop),
+  `test_weapon_weight`.
+- **Her own clips** (the beacon drop) stay playable on the tree as `own/<clip>`.
+- **Fingers and trigger:** `skinned.fingers` curls; the clips have none.
+- **Gun weight:** `weapons.nail_gun.weight` (`scripts/models/weapon_weight.gd`).
+- **Re-bake:** with the Pro Rifle, Basic Shooter and 8-way packs, make a manifest like `data/mixamo.json`
+  with her model and 1.70 m and run `tools/mixamo/bake.sh`; her speeds then come from her own feet.

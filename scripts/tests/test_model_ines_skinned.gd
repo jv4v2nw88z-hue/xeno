@@ -41,6 +41,7 @@ const BODY_PARTS: PackedStringArray = ["mixamorig_Hips", "mixamorig_Spine", "mix
 const POSE_FRAMES: int = 42
 const POSE_SAMPLE_EVERY: int = 7
 const FIRE_FRAME: int = 10
+const EMOTE_ID: String = "flair"
 ## The forearm's wrist end rests on the pistol grip it holds: a few points of it count as inside.
 const GRIP_TOUCH_MAX_POINTS: int = 8
 const RELOAD_S: float = 0.8
@@ -75,6 +76,8 @@ func run_checks() -> void:
 	_check_beacon(rig)
 	await _check_no_clipping(rig)
 	await _check_reload(rig)
+	await _check_emote(rig)
+	await _check_dodge(rig)
 	_player.queue_free()
 	await get_tree().process_frame
 
@@ -193,6 +196,26 @@ func _check_reload(rig: CharacterRig) -> void:
 	check(up >= RELOAD_UP_MIN_DEG, "the reload tips the nail gun muzzle up (%.0f deg)" % up)
 	check(mag_low <= RELOAD_MAG_MAX_M, "its short magazine drops a hand's length (%.2f m)" % mag_low)
 	check(hand_off <= HAND_TOLERANCE_M, "her right hand stays on the grip through the reload (%.3f m)" % hand_off)
+
+
+## The emote wheel's dances play on her, retargeted onto her bones (fingers and all), over the tree.
+func _check_emote(rig: CharacterRig) -> void:
+	var emotes: EmotePlayer = (_player.get_node("Pivot/Avatar") as PlayerAvatar).emotes
+	check(emotes != null and emotes.play(EMOTE_ID) and rig.locomotion.outside_clip.ends_with(EMOTE_ID) and rig.arms_free(),
+		"the %s emote plays on her, her arms left to it" % EMOTE_ID)
+	await get_tree().process_frame
+	if emotes != null:
+		emotes.stop()
+	await get_tree().process_frame
+
+
+## The dodge plays the dodge clip over her gait, and the walk comes back.
+func _check_dodge(rig: CharacterRig) -> void:
+	rig.play_dodge(Data.num("characters", ID + ".dodge_s"))
+	await get_tree().process_frame
+	check(rig.locomotion.move_kind == LocomotionTree.MOVE_DODGE and rig.locomotion.move_clip.ends_with(Data.text(MODELS, "characters.%s.skinned.locomotion.dodge" % ID)),
+		"the dodge plays her dodge clip (%s)" % rig.locomotion.move_clip)
+	await wait_physics_frames(SETTLE_FRAMES * 2)
 
 
 func _check_gun(rig: CharacterRig) -> void:

@@ -441,3 +441,10 @@ The foreman (Act 1) now sleeps until you enter his room, which then locks until 
 - [ ] **Disguise footprint.** The disguise prop is 0.91 x 0.71 m inside a 0.9 m deep collider, so a pulse paints a slightly deeper box than the machine. Fit the collider to the prop?
 - [ ] **Directional hits.** Flinches are not picked by the side the hit came from. Add left/right/back flinches?
 - [ ] **Side-flip death chance.** `death_flip` plays on 35% of deaths. Right amount?
+
+## Ines's motion (2026-12-18)
+
+- [ ] **Her sprint pace.** Her sprint (2.77 m/s) is half WARDEN-7's, so her run clips are a jog with a shortened stride. Keep the jog, or raise `sprint_speed_mult` (a design change)?
+- [ ] **Her walk speed.** 2.05 m/s plays the carried walk clips at 1.09 times. Tune after a look in play.
+- [ ] **Re-bake from the packs.** The carried clips use WARDEN-7's speeds scaled by hip height; the Mixamo packs are not on this PC. Re-bake from them for exact foot speeds?
+- [ ] **The gun's weight numbers.** Droop, lag, swing-through and recoil settle (`weapons.nail_gun.weight`) are first guesses, set by tests, not by eye. Look in play.
