@@ -180,7 +180,8 @@ func set_open(value: bool) -> void:
 
 func _panel_open_x() -> float:
 	var view: Vector2 = root.get_viewport_rect().size
-	return view.x - Data.num(DATA_FILE, "panel.width_px") - Data.num(DATA_FILE, "panel.margin_px")
+	var width: float = maxf(Data.num(DATA_FILE, "panel.width_px"), panel.size.x if panel else 0.0)
+	return view.x - width - Data.num(DATA_FILE, "panel.margin_px")
 
 
 func _process(_delta: float) -> void:
@@ -312,8 +313,14 @@ func _tab_bar() -> Control:
 	holder.add_child(_indicator)
 	holder.add_child(bar)
 	for i: int in TABS.size():
-		var b := _flat_button(TABS[i], "font_small_px")
+		var b := _flat_button(TABS[i], "font_tab_px")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
+		var pad := StyleBoxEmpty.new()
+		pad.content_margin_left = Data.num(DATA_FILE, "panel.tab_padding_px")
+		pad.content_margin_right = pad.content_margin_left
+		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed"]:
+			b.add_theme_stylebox_override(state, pad)
 		b.pressed.connect(show_tab.bind(i))
 		bar.add_child(b)
 		_tab_buttons.append(b)
@@ -601,9 +608,9 @@ func _row_box(id: String) -> HBoxContainer:
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	names.add_theme_constant_override(&"separation", 0)
 	var words: Array = LABELS.get(id, [id.to_upper(), ""])
-	names.add_child(_label(words[0], "font_body_px", "text", true))
+	names.add_child(_fit(_label(words[0], "font_body_px", "text", true)))
 	if not String(words[1]).is_empty():
-		names.add_child(_label(words[1], "font_small_px", "text_dim"))
+		names.add_child(_fit(_label(words[1], "font_small_px", "text_dim")))
 	row.add_child(reset)
 	row.add_child(names)
 	return row
@@ -775,6 +782,13 @@ func _label(text: String, size_key: String, color_key: String, bold: bool = fals
 	label.add_theme_font_size_override(&"font_size", int(Data.num(DATA_FILE, "panel." + size_key)))
 	label.add_theme_color_override(&"font_color", _color(color_key))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+## A row label that never widens the panel: long text ends in "…".
+func _fit(label: Label) -> Label:
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return label
 
 
