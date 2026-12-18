@@ -278,6 +278,69 @@
         "grip_forward_m": 0.2,
         "grip_radius_m": 0.03,
         "palm_roll_deg": 0.0,
+        "fingers": {
+          "_doc": "Her finger curls (scripts/models/skinned_pose.gd setup_fingers): the baked clips carry no fingers (WARDEN-7 has fists), so her hands would hang flat; each side's finger -> degrees of curl for its three joints, toward the palm. R: the right hand round the nail gun's pistol grip: the middle, ring and little fingers wrap the grip, the thumb lies along its far side, the index rests on the trigger guard, just curled. L: the left hand loosely round the handheld scanner. trigger_deg: extra curl of the index finger's joints at a full squeeze; trigger_s: how long a shot's squeeze takes to let go.",
+          "R": {
+            "thumb": [
+              10,
+              22,
+              28
+            ],
+            "index": [
+              18,
+              24,
+              10
+            ],
+            "middle": [
+              62,
+              78,
+              52
+            ],
+            "ring": [
+              68,
+              82,
+              56
+            ],
+            "pinky": [
+              72,
+              84,
+              58
+            ]
+          },
+          "L": {
+            "thumb": [
+              8,
+              14,
+              18
+            ],
+            "index": [
+              30,
+              42,
+              30
+            ],
+            "middle": [
+              34,
+              46,
+              32
+            ],
+            "ring": [
+              38,
+              48,
+              34
+            ],
+            "pinky": [
+              42,
+              50,
+              36
+            ]
+          },
+          "trigger_deg": [
+            10,
+            22,
+            14
+          ],
+          "trigger_s": 0.18
+        },
         "locomotion": {
           "_doc": "Ines's Mixamo motion: WARDEN-7's clip library carried onto her own bones, fingers and 1.70 m legs by tools/mixamo/retarget_library.gd (data/mixamo_retarget.json, docs/mixamo-motion.md), played through the same LocomotionTree and keys as WARDEN-7's locomotion section (read that one for what each key does). Differences: library; walk_mps / run_mps: the planted-foot speeds of her clips (hip-height ratio 0.85 on the walk; the run swing is shortened to leg_swing_scale.run so her 2.77 m/s sprint is a jog, not slow motion), to be calibrated with test_foot_slide_ines; run_above_mps sits between her walk and sprint; torso_twist_deg and stand_twist_deg are smaller: the nail gun is one-handed, so the clips' rifle shoulder turn is mostly taken out. head_lift_deg is 0 for the run: nothing stands in front of her face.",
           "library": "res://assets/models/characters/ines_varga_mixamo.tres",

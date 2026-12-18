@@ -148,6 +148,9 @@ var _weight_id: String = ""
 var _weight_pos: Vector3 = Vector3.ZERO
 var _weight_yaw: float = 0.0
 var _weight_fed: bool = false
+## Seconds left of the trigger squeeze a shot makes (skinned.fingers.trigger_s long).
+var _trigger_left: float = 0.0
+var _trigger_s: float = 0.0
 var _pump_left: float = 0.0
 var _flash_left: float = 0.0
 var _reload_left: float = 0.0
@@ -331,6 +334,13 @@ func _build_skinned() -> void:
 	pose.grip_radius_m = Data.num(DATA_FILE, _skin_key("grip_radius_m"))
 	pose.palm_roll_deg = Data.num(DATA_FILE, _skin_key("palm_roll_deg"))
 	pose.setup(self, skeleton, Data.section(DATA_FILE, _skin_key("bones")))
+	if Data.has_value(DATA_FILE, _skin_key("fingers")):
+		pose.trigger_deg = Array(Data.floats(DATA_FILE, _skin_key("fingers.trigger_deg")))
+		_trigger_s = Data.num(DATA_FILE, _skin_key("fingers.trigger_s"))
+		var curls: Dictionary = {}
+		for side: String in SIDES:
+			curls[side] = Data.section(DATA_FILE, _skin_key("fingers." + side))
+		pose.setup_fingers(skeleton, curls)
 	skeleton.add_child(pose)
 	if Data.has_value(DATA_FILE, _skin_key("locomotion")):
 		var tree := LocomotionTree.new()
@@ -711,6 +721,7 @@ func weapon_key(name_: String) -> String:
 func play_fire() -> void:
 	if dead:
 		return
+	_trigger_left = _trigger_s
 	if weight != null:
 		weight.fire()
 	else:
@@ -912,6 +923,7 @@ func _process(delta: float) -> void:
 func _update_pose(delta: float) -> void:
 	_time += delta
 	_kick_left = maxf(_kick_left - delta, 0.0)
+	_trigger_left = maxf(_trigger_left - delta, 0.0)
 	_pump_left = maxf(_pump_left - delta, 0.0)
 	_equip_left = maxf(_equip_left - delta, 0.0)
 	_pulse_left = maxf(_pulse_left - delta, 0.0)
@@ -940,6 +952,11 @@ func _update_pose(delta: float) -> void:
 		_pose_death(delta)
 		return
 	_solve_arms()
+
+
+## 0 .. 1: how far the trigger finger is squeezed (1 at a shot, back to 0 over trigger_s).
+func trigger_squeeze() -> float:
+	return clampf(_trigger_left / _trigger_s, 0.0, 1.0) if _trigger_s > 0.0 else 0.0
 
 
 ## Feeds the weapon's weight springs the rig's velocity and aim turn this frame (rig space).

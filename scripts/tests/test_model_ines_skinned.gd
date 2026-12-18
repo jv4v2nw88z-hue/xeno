@@ -35,6 +35,8 @@ const BEACON_STATE: String = "ability_survey_beacon"
 const GUN_MIN_M: float = 0.4
 const GUN_MAX_M: float = 0.7
 const MUZZLE_TIP_TOLERANCE_M: float = 0.06
+## A curled middle fingertip is under this fraction of the straight finger's wrist distance.
+const CURL_MAX_FRAC: float = 0.85
 
 var _player: Player
 
@@ -56,6 +58,7 @@ func run_checks() -> void:
 	_check_shape(rig)
 	_check_hands(rig)
 	_check_gun(rig)
+	await _check_fingers(rig)
 	_check_clips(rig)
 	_check_beacon(rig)
 	_player.queue_free()
@@ -105,6 +108,31 @@ func _check_hands(rig: CharacterRig) -> void:
 	var left: Variant = rig.left_hand_target()
 	var l_off: float = rig.hand_position("L").distance_to(left as Vector3) if left != null else INF
 	check(l_off < HAND_TOLERANCE_M, "her left hand holds the scanner (%.3f m)" % l_off)
+
+
+## Her fingers curl round the grips (the baked clips carry none): a fingertip sits well inside its
+## straight-finger distance from the wrist, and a shot squeezes the trigger finger further in.
+func _check_fingers(rig: CharacterRig) -> void:
+	var sk: Skeleton3D = rig.skeleton
+	rig.pose.keep_bones = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var tips: Dictionary = {"R": "mixamorig_RightHandMiddle4", "L": "mixamorig_LeftHandMiddle4"}
+	for side: String in tips:
+		var hand: int = sk.find_bone("mixamorig_%sHand" % ("Right" if side == "R" else "Left"))
+		var tip: int = sk.find_bone(tips[side])
+		var rest: float = (sk.get_bone_global_rest(tip).origin - sk.get_bone_global_rest(hand).origin).length()
+		var now: float = (rig.pose.posed_bones[tip].origin - rig.pose.posed_bones[hand].origin).length()
+		check(hand >= 0 and tip >= 0 and now <= rest * CURL_MAX_FRAC, "her %s hand's fingers curl round the grip (%.0f%% of straight)" % [side, now / rest * 100.0])
+	var index_tip: int = sk.find_bone("mixamorig_RightHandIndex4")
+	var hand_r: int = sk.find_bone("mixamorig_RightHand")
+	var before: float = (rig.pose.posed_bones[index_tip].origin - rig.pose.posed_bones[hand_r].origin).length()
+	rig.play_fire()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var squeezed: float = (rig.pose.posed_bones[index_tip].origin - rig.pose.posed_bones[hand_r].origin).length()
+	check(squeezed < before, "a shot squeezes her trigger finger in (%.3f to %.3f)" % [before, squeezed])
+	rig.pose.keep_bones = false
 
 
 func _check_gun(rig: CharacterRig) -> void:

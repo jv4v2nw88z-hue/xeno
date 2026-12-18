@@ -50,6 +50,11 @@ var _head: Vector3 = Vector3.ZERO
 ## side -> the palm's normal in the hand bone's own space (from the rest pose; the bone's Y runs
 ## from the wrist to the knuckles), and whether the hand was turned onto the grip in the last run.
 var _palm_local: Dictionary = {}
+## Finger curls (data skinned.fingers): side -> Array of {bone, axis (the joint's bone space), rest
+## (its rest rotation), deg (curl at rest), finger}, built by setup_fingers().
+var _fingers: Dictionary = {}
+## Extra curl of the index finger's three joints (degrees) at a full trigger squeeze.
+var trigger_deg: Array = []
 var _turned: Dictionary = {}
 
 
@@ -74,6 +79,46 @@ func setup(rig_: CharacterRig, skeleton: Skeleton3D, bones: Dictionary) -> bool:
 	if not ok:
 		push_error("SkinnedPose: %s lacks a bone named in data/models.json (%s)" % [skeleton.get_path() if skeleton.is_inside_tree() else skeleton.name, bones])
 	return ok
+
+
+## Gives each hand its finger curls: `curls` is side ("L"/"R") -> finger (thumb, index, middle, ring,
+## pinky) -> degrees for each of its three joints. A curl turns a joint toward the palm about the axis
+## at right angles to the finger and the palm normal (found from the rest pose, so it needs no per-rig
+## axis), in the joint's own space. Fingers a model lacks are skipped.
+func setup_fingers(skeleton: Skeleton3D, curls: Dictionary) -> void:
+	_fingers.clear()
+	for side: String in curls:
+		var ids: Array = arm_bones.get(side, []) as Array
+		if ids.size() < 3 or int(ids.min()) < 0 or not _palm_local.has(side):
+			continue
+		var prefix: String = "mixamorig_%sHand" % ("Left" if side == "L" else "Right")
+		var palm: Vector3 = (skeleton.get_bone_global_rest(ids[2]).basis * (_palm_local[side] as Vector3)).normalized()
+		var list: Array = []
+		for finger: String in curls[side]:
+			var degs: Array = curls[side][finger]
+			for j: int in degs.size():
+				var bone: int = skeleton.find_bone("%s%s%d" % [prefix, finger.capitalize(), j + 1])
+				var child: int = skeleton.find_bone("%s%s%d" % [prefix, finger.capitalize(), j + 2])
+				if bone < 0 or child < 0:
+					continue
+				var joint: Transform3D = skeleton.get_bone_global_rest(bone)
+				var dir: Vector3 = (skeleton.get_bone_global_rest(child).origin - joint.origin).normalized()
+				var axis: Vector3 = dir.cross(palm)
+				if axis.length_squared() < MIN_LENGTH_SQ:
+					continue
+				list.append({"bone": bone, "axis": (joint.basis.inverse() * axis.normalized()).normalized(),
+					"rest": skeleton.get_bone_rest(bone).basis.get_rotation_quaternion(),
+					"deg": float(degs[j]), "finger": finger, "joint": j})
+		_fingers[side] = list
+
+
+## Curls the fingers (setup_fingers), the index finger's extra squeeze scaled by `squeeze` (0 .. 1).
+func _curl_fingers(sk: Skeleton3D, side: String, squeeze: float) -> void:
+	for f: Dictionary in _fingers.get(side, []) as Array:
+		var deg: float = float(f["deg"])
+		if f["finger"] == "index" and int(f["joint"]) < trigger_deg.size():
+			deg += float(trigger_deg[int(f["joint"])]) * squeeze
+		sk.set_bone_pose_rotation(int(f["bone"]), (f["rest"] as Quaternion) * Quaternion(f["axis"] as Vector3, deg_to_rad(deg)))
 
 
 ## The palm's normal in hand-bone space: in the rest pose the palm faces the body's middle (the
@@ -161,6 +206,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 	_turned["L"] = false
 	if left != null:
 		_solve_arm(sk, "L", left as Vector3, rig.hand_dirs("L"))
+	for side: String in _fingers:
+		_curl_fingers(sk, side, rig.trigger_squeeze() if side == "R" else 0.0)
 	_keep_pose()
 
 
