@@ -441,3 +441,10 @@ The foreman (Act 1) now sleeps until you enter his room, which then locks until 
 - [ ] **Disguise footprint.** The disguise prop is 0.91 x 0.71 m inside a 0.9 m deep collider, so a pulse paints a slightly deeper box than the machine. Fit the collider to the prop?
 - [ ] **Directional hits.** Flinches are not picked by the side the hit came from. Add left/right/back flinches?
 - [ ] **Side-flip death chance.** `death_flip` plays on 35% of deaths. Right amount?
+
+## Admin menu (Dec 18, 2026, claude/project-thread-gpe334)
+
+- [ ] **Gamepad.** The menu is mouse only. Should it open and work from a gamepad too (which button)?
+- [ ] **Bosses outside their arena.** Spawning a boss on a normal floor works; whether killing it there ends the act like a real boss fight is not checked yet. Should menu-spawned bosses count?
+- [ ] **Saved starting stats per character.** Saved health and ammo apply to every character the same. Per character instead?
+- [ ] **Fly camera speed.** The mouse wheel changes the fly speed but the FLY SPEED slider doesn't follow it. Sync them?

@@ -592,3 +592,11 @@ Design: [title-scene.md](title-scene.md). Prompts: [meshy-prompts/title-scene.md
 - [ ] Playtest the wheel in a real run: opacity, size, the dances' speed and whether walking off should blend out slower
 - [x] Play the dances through WARDEN-7's `LocomotionTree` (its full-body act slot: `play_clip` / `stop_clip`)
 - [ ] Decide: emotes in the hub too? Emotes for the other characters (their rigs need Mixamo bone names)?
+
+## Admin menu (2026-12-18, Brian's request)
+
+- [x] F8 admin menu with cheats, spawning, time, lights, camera, stats and saved defaults (`Admin`, `AdminMenu`, `data/admin.json`, `docs/admin-menu.md`)
+- [x] Test scene `scenes/tests/test_admin_menu.tscn` (61 checks)
+- [x] Screenshots in the project files folder `xeno-admin-menu/`
+- [ ] Playtest it on Brian's PC at his screen size (panel width, font sizes, colours)
+- [ ] Gamepad navigation of the menu (it is mouse only for now)

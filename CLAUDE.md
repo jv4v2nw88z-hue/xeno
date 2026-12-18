@@ -17,7 +17,8 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 - **Render layers:** 1 seen, 2 unseen. Every black stand-in mesh (walls, props, pickups, enemy
   bodies) goes on layer 2 **only**; the game camera never draws it, so it can't blot out the grid.
 - **Autoloads:** `Data` (tuning loader), `Events` (signal bus), `GameState` (run state), `Music` (music across scenes),
-  `Settings` (applies player settings; defaults in `data/settings.json`, saved to `user://settings.json`).
+  `Settings` (applies player settings; defaults in `data/settings.json`, saved to `user://settings.json`),
+  `Admin` (F8 admin menu, debug builds only; `docs/admin-menu.md`, saved to `user://admin_defaults.json`).
 
 ## Hard rules
 
@@ -72,13 +73,14 @@ The design source of truth is `docs/`. Start with `docs/00-overview.md`.
 | `docs/mixamo-motion.md` | WARDEN-7's Mixamo clips: the bake (`data/mixamo.json`, `tools/mixamo/bake.sh`) and the `LocomotionTree` that plays them |
 | `docs/mimic-animation.md` | The vending machine Mimic: research, its 15 clips (`tools/blender/mimic_vending_anims.py`) and the disguise prop swap |
 | `docs/meshy-workflow.md` | Making models and clips with Meshy AI and bringing them in (`data/meshy.json`, `tools/meshy/`, `tools/blender/meshy_prepare.py`, skill `meshy-import`) |
-| `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `pickups`, `drops`, `run`, `audio`, `mods`, `safe_room`, `view`, `hub` (rooms, perks), `story` (logs), `music` (cues, crossfades, ducking), `ui` (theme), `settings` (player settings defaults and ranges), `screens`, `title`, `menus`, `lab` (the 3D lab behind the hub and title), `meshy` (Meshy import rules), `emotes` (emote wheel and dances) |
+| `data/*.json` | Tuning: `pulse`, `enemies`, `characters`, `weapons`, `pickups`, `drops`, `run`, `audio`, `mods`, `safe_room`, `view`, `hub` (rooms, perks), `story` (logs), `music` (cues, crossfades, ducking), `ui` (theme), `settings` (player settings defaults and ranges), `screens`, `title`, `menus`, `lab` (the 3D lab behind the hub and title), `meshy` (Meshy import rules), `emotes` (emote wheel and dances), `admin` (F8 admin menu) |
 | `scripts/core/` | Autoloads: `data_loader.gd`, `event_bus.gd`, `game_state.gd` (run state, meta save, salvaged data); `RunScene`; `HubRules` (rooms, perks, story logs) |
 | `scenes/ui/title_screen.tscn` | Title screen (main scene) with its 3D backdrop `TitleStage` (`docs/title-scene.md`); `scripts/ui/ui_theme.gd` is the shared UI theme; `scripts/ui/lab_room.gd` (`LabRoom`) is the 3D lab the hub and title stand in, inked by `scripts/fx/ink_post.gd` (`InkPost`) |
 | `scenes/hub/`, `scenes/run/` | Hub screen and run scenes; tuning in `data/run.json` |
 | `scripts/lidar/` | Pulse emitter, passive sweep, point cloud ring buffer |
 | `scripts/enemies/` | `Drifter`, `Sponge`, `PulseTag` (red tag and full-body shells) |
 | `scripts/ui/emote_wheel.gd`, `scripts/models/emote_*.gd` | Emote wheel (V, `EmoteWheel`; flat art in `assets/ui/emote_wheel/` cut from the reference by `tools/gen_emote_wheel_art.py`), dances on the character (`EmotePlayer`), Mixamo clips baked by `tools/godot/emote_bake.gd` to `assets/models/characters/emotes/` and retargeted at load (`EmoteRetarget`) |
+| `scripts/admin/`, `docs/admin-menu.md` | F8 admin menu: `Admin` autoload (cheats, spawning, saved defaults), `AdminMenu` panel, `AdminRules`, `AdminToggle`, `AdminFreeCam` (fly camera); tuning `data/admin.json` |
 | `scripts/ui/` | `DebugHud`, `PlayerHud` (health, ammo, power-ups, flashes, death), `Crosshair` (in-run cursor and gamepad reticle, art by `tools/gen_cursor.py`), `RunSummary`, `HubScreen` |
 | `scripts/pickups/`, `scenes/pickups/` | `Pickup`, `Decoy`, `PickupDrops` (spawn fill and kill drops, `data/drops.json`) and one scene per pickup; tuning in `data/pickups.json`. Power-ups run in `scripts/player/power_ups.gd` |
 | `shaders/` | Point-cloud shaders |
