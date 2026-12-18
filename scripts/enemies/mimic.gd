@@ -10,7 +10,10 @@ extends Enemy
 ##   it), it moves: back into "enemy", a short shriek (mimic_reveal.wav), and it hunts like
 ##   a Drifter, faster.
 ## - Disguise again: after redisguise_s standing idle (it lost you), it goes still and white again.
-## Shape: a squat block, so its white points read as a crate or a pillar stub.
+## Shape: a squat block, so its white points read as a crate or a pillar stub. The Meshy model is a
+## snack vending machine on four spider legs (docs/mimic-animation.md); while disguised it wears
+## Brian's plain vending machine (data/enemy_models.json models.mimic.disguise_prop, a DisguiseProp
+## child that EnemyAnimator shows in place of the model).
 ## Sound: its own placeholder voice (assets/audio/sfx/mimic_*.wav, tools/gen_sfx.py).
 ## Tuning: data/enemies.json "mimic".
 
@@ -21,6 +24,8 @@ const ATTACK_SNARL: AudioStream = preload("res://assets/audio/sfx/mimic_attack.w
 const DEATH_CRY_NAME: String = "MimicDeathCry"
 const REVEAL_SHRIEK: AudioStream = preload("res://assets/audio/sfx/mimic_reveal.wav")
 const VOICE_PREFIX: String = "mimic.voice."
+const DISGUISE_PROP_KEY: String = "disguise_prop"
+const DISGUISE_PROP_NAME: String = "DisguiseProp"
 
 var reveal_radius: float
 var reveal_pitch: float
@@ -42,7 +47,20 @@ func _ready() -> void:
 	reveal_radius = _num("reveal_radius_m")
 	reveal_pitch = _num("reveal_pitch")
 	redisguise_s = _num("redisguise_s")
+	_add_disguise_prop()
 	disguise()
+
+
+## Adds the disguise prop (models.mimic.disguise_prop) beside the Meshy model; the old locker
+## (use_meshy off) is its own disguise, so it gets none.
+func _add_disguise_prop() -> void:
+	var key: String = MODELS_KEY + String(enemy_type) + "."
+	if not Data.has_value(MODELS_FILE, key + DISGUISE_PROP_KEY) or not Data.flag(MODELS_FILE, key + USE_MESHY_KEY):
+		return
+	var prop := (load(Data.text(MODELS_FILE, key + DISGUISE_PROP_KEY)) as PackedScene).instantiate() as Node3D
+	prop.name = DISGUISE_PROP_NAME
+	prop.visible = false
+	add_child(prop)
 
 
 func is_disguised() -> bool:

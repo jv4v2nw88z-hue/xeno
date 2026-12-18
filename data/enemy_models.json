@@ -7,6 +7,13 @@
       "use_meshy": true,
       "meshy": "res://assets/models/enemies/enemy_drifter_meshy.tscn",
       "fallback": "res://assets/models/enemies/enemy_drifter.tscn"
+    },
+    "mimic": {
+      "_doc": "The Meshy Mimic is a snack vending machine on four spider legs (docs/mimic-animation.md, tools/blender/mimic_vending_anims.py). While disguised it shows disguise_prop, Brian's plain vending machine, in place of its model (EnemyAnimator swaps them once its fold clip ends; only with use_meshy on). The fallback is the old folding locker, its own disguise.",
+      "use_meshy": true,
+      "meshy": "res://assets/models/enemies/enemy_mimic_meshy.tscn",
+      "fallback": "res://assets/models/enemies/enemy_mimic.tscn",
+      "disguise_prop": "res://assets/models/enemies/enemy_mimic_disguise.tscn"
     }
   },
   "animator": {
@@ -16,13 +23,19 @@
     "blend_s": 0.15,
     "_doc_extras": "Optional clips, played only when the model has them (docs/meshy-prompts/): flinch on a hit (not during an attack; at most once per flinch_cooldown_s), wake when a boss wakes, and a boss's own clip per attack (slam, charge, spit, lash, blink, summon, beam, nova, burrow, erupt, pools) in place of attack.",
     "flinch_cooldown_s": 0.6,
+    "_doc_mimic": "More optional clips (the vending machine Mimic, docs/mimic-animation.md): disguise holds while DISGUISED (else idle), reveal plays once when it wakes, fold once when it disguises again, recover once when an attack's recovery starts, search while SEARCHING or INVESTIGATING and slower than move_threshold_mps, and turn_left / turn_right while it stands and turns faster than turn_threshold_deg_s.",
+    "turn_threshold_deg_s": 60.0,
     "clip_choice": {
       "_doc": "Per model scene (file name without .tscn): state clip -> the model's clip that plays for it, used only when the model has it. The Meshy Drifter has two of each: move (a small shuffle) and move_original (a hunched lurch, reads better from above), attack (an overhead swing over 0.9 s, fits the 0.7 s wind-up) and attack_original (a slower swipe over 1.5 s).",
       "enemy_drifter_meshy": { "move": "move_original", "attack": "attack" }
     },
     "clip_mix": {
-      "_doc": "Per model scene (file name without .tscn): state clip -> {model clip: weight}; one is picked by weight each time that state's clip starts (only clips the model has). The Meshy Drifter's two strikes: attack (overhead swing, 0.9 s) and attack_original (slower swipe, 1.5 s).",
-      "enemy_drifter_meshy": { "attack": { "attack": 0.5, "attack_original": 0.5 } }
+      "_doc": "Per model scene (file name without .tscn): state clip -> {model clip: weight}; one is picked by weight each time that state's clip starts (only clips the model has). The Meshy Drifter's two strikes: attack (overhead swing, 0.9 s) and attack_original (slower swipe, 1.5 s). The Meshy Mimic rears and bites (attack) or hammers down with its front legs (attack_slam), both landing at its 0.5 s wind-up, and some hits buckle a leg (flinch_heavy).",
+      "enemy_drifter_meshy": { "attack": { "attack": 0.5, "attack_original": 0.5 } },
+      "enemy_mimic_meshy": {
+        "attack": { "attack": 0.5, "attack_slam": 0.5 },
+        "flinch": { "flinch": 0.7, "flinch_heavy": 0.3 }
+      }
     }
   },
   "corpse": {
@@ -34,8 +47,9 @@
     "rescan_points_mult": 1.0,
     "rescan_aim_height_m": 0.3,
     "death_variants": {
-      "_doc": "Per model scene (file name without .tscn): another death clip and the chance (0 to 1) that it plays instead of death. The Meshy Drifter's death_blast is a body thrown back by a blast.",
-      "enemy_drifter_meshy": { "clip": "death_blast", "chance": 0.3 }
+      "_doc": "Per model scene (file name without .tscn): another death clip and the chance (0 to 1) that it plays instead of death. The Meshy Drifter's death_blast is a body thrown back by a blast; the Meshy Mimic's death_flip topples it onto its side.",
+      "enemy_drifter_meshy": { "clip": "death_blast", "chance": 0.3 },
+      "enemy_mimic_meshy": { "clip": "death_flip", "chance": 0.35 }
     }
   }
 }

@@ -6,7 +6,8 @@ extends Node
 ## enemy's movement, timing or hitbox.
 ##  - WINDUP, LUNGING, CHARGING: attack, restarted at the start of every attack;
 ##  - FROZEN (a Stalker in a pulse): the pose holds still;
-##  - DISGUISED (a Mimic): idle (its idle is the folded-up locker);
+##  - DISGUISED (a Mimic): disguise if the model has it, else idle (the old locker's idle is its
+##    folded-up pose);
 ##  - otherwise move while it walks faster than animator.move_threshold_mps, at a speed that follows
 ##    its ground speed, else idle.
 ## Death is EnemyCorpse's (Enemy._burst), because the enemy itself is freed at once.
@@ -17,7 +18,13 @@ extends Node
 ##    beam, nova, burrow, erupt, pools) in place of attack, started by the boss's signal so a burrow
 ##    that ends in an erupt plays both;
 ##  - wake: when a boss wakes, before it walks.
-## A flinch or a wake plays once through, then idle or move take over again.
+##  - the vending machine Mimic's (docs/mimic-animation.md): reveal once when it leaves DISGUISED,
+##    fold once when it goes back, recover once when RECOVERING starts, search while SEARCHING or
+##    INVESTIGATING and standing, turn_left / turn_right while it stands and turns faster than
+##    animator.turn_threshold_deg_s. With a disguise prop (data/enemy_models.json
+##    models.<type>.disguise_prop, added by the enemy as DisguiseProp), the prop shows in place of
+##    the model while it is disguised and no fold or reveal is playing.
+## A flinch, wake, reveal, fold or recover plays once through, then idle or move take over again.
 ## A model can map a state to another of its clips (data/enemy_models.json animator.clip_choice,
 ## by the model scene's file name): the Meshy Drifter walks with move_original. It can also mix
 ## clips for a state by weight (animator.clip_mix), picked each time the state's clip starts: the
@@ -32,15 +39,31 @@ const ATTACK: StringName = &"attack"
 const DEATH: StringName = &"death"
 const FLINCH: StringName = &"flinch"
 const WAKE: StringName = &"wake"
+const DISGUISE: StringName = &"disguise"
+const REVEAL: StringName = &"reveal"
+const FOLD: StringName = &"fold"
+const RECOVER: StringName = &"recover"
+const SEARCH: StringName = &"search"
+const TURN_LEFT: StringName = &"turn_left"
+const TURN_RIGHT: StringName = &"turn_right"
+const SEARCH_STATES: Array[Enemy.State] = [Enemy.State.SEARCHING, Enemy.State.INVESTIGATING]
+## _was_disguised before the first frame: the spawn pose is not a change, so no fold or reveal.
+const UNKNOWN: int = -1
 const ATTACK_STATES: Array[Enemy.State] = [Enemy.State.WINDUP, Enemy.State.LUNGING, Enemy.State.CHARGING]
 
 @export var model_path: NodePath = ^"../Model"
+## The enemy's disguise prop, if it has one (shown in place of the model while disguised).
+@export var disguise_prop_path: NodePath = ^"../DisguiseProp"
 
 ## The animation playing now, and how many attacks it has started (tests and debug).
 var current: StringName = &""
 var attacks_played: int = 0
 var flinches_played: int = 0
 var last_clip: StringName = &""
+var reveals_played: int = 0
+var folds_played: int = 0
+## True while the disguise prop shows in place of the model (tests and debug).
+var showing_prop: bool = false
 
 var _enemy: Enemy
 var _player: AnimationPlayer
@@ -62,6 +85,10 @@ var _signalled: bool = false
 var _choice: Dictionary = {}
 ## State clip -> {model clip: weight} (animator.clip_mix).
 var _mix: Dictionary = {}
+var _turn_threshold: float
+var _was_disguised: int = UNKNOWN
+var _was_recovering: bool = false
+var _last_yaw: float = 0.0
 
 
 func _ready() -> void:
@@ -72,9 +99,11 @@ func _ready() -> void:
 	_move_speed_max = Data.num(DATA_FILE, "animator.move_speed_scale_max")
 	_blend = Data.num(DATA_FILE, "animator.blend_s")
 	_flinch_cooldown = Data.num(DATA_FILE, "animator.flinch_cooldown_s")
+	_turn_threshold = deg_to_rad(Data.num(DATA_FILE, "animator.turn_threshold_deg_s"))
 	_boss = _enemy as Boss
 	if _enemy != null:
 		_last_health = _enemy.health
+		_last_yaw = _enemy.rotation.y
 	if _boss != null:
 		_boss.attack_started.connect(_on_attack_started)
 		_boss.woke.connect(_on_woke)
@@ -88,6 +117,7 @@ func bind_model() -> void:
 	_choice = {}
 	_mix = {}
 	current = &""
+	_was_disguised = UNKNOWN
 	if model != null and not model.scene_file_path.is_empty():
 		var model_name: String = model.scene_file_path.get_file().get_basename()
 		if Data.has_value(DATA_FILE, "animator.clip_choice." + model_name):
@@ -150,6 +180,23 @@ func _physics_process(delta: float) -> void:
 		_signalled = false
 	var hurt: bool = _enemy.health < _last_health
 	_last_health = _enemy.health
+	var yaw_rate: float = absf(angle_difference(_last_yaw, _enemy.rotation.y)) / maxf(delta, 1e-6)
+	var turn_sign: float = signf(angle_difference(_last_yaw, _enemy.rotation.y))
+	_last_yaw = _enemy.rotation.y
+	var disguised: bool = state == Enemy.State.DISGUISED
+	if _was_disguised != UNKNOWN and disguised != bool(_was_disguised):
+		if disguised and _player.has_animation(FOLD):
+			folds_played += 1
+			_play_once(FOLD)
+		elif not disguised and _player.has_animation(REVEAL):
+			reveals_played += 1
+			_play_once(REVEAL)
+	_was_disguised = int(disguised)
+	var recovering: bool = state == Enemy.State.RECOVERING
+	if recovering and not _was_recovering and _player.has_animation(RECOVER):
+		_play_once(RECOVER)
+	_was_recovering = recovering
+	_show_disguise(disguised and _oneshot_left <= 0.0)
 	if attacking:
 		_oneshot_left = 0.0
 		_player.speed_scale = 1.0
@@ -165,13 +212,33 @@ func _physics_process(delta: float) -> void:
 		_player.speed_scale = 1.0
 		return
 	var speed: float = Vector2(_enemy.velocity.x, _enemy.velocity.z).length()
-	if state != Enemy.State.DISGUISED and speed > _move_threshold:
+	_player.speed_scale = 1.0
+	if disguised:
+		_play(DISGUISE if _player.has_animation(DISGUISE) else IDLE)
+	elif speed > _move_threshold:
 		_play(MOVE)
 		var full: float = maxf(_enemy.move_speed, _move_threshold)
 		_player.speed_scale = clampf(speed / full, _move_speed_min, _move_speed_max)
+	elif yaw_rate > _turn_threshold and _player.has_animation(TURN_LEFT) and _player.has_animation(TURN_RIGHT):
+		# Godot's yaw grows to the left (counter-clockwise seen from above).
+		_play(TURN_LEFT if turn_sign > 0.0 else TURN_RIGHT)
+	elif state in SEARCH_STATES and _player.has_animation(SEARCH):
+		_play(SEARCH)
 	else:
 		_play(IDLE)
-		_player.speed_scale = 1.0
+
+
+## Shows the disguise prop in place of the model (`on`), or the model again. No prop: nothing to do.
+func _show_disguise(on: bool) -> void:
+	var prop := get_node_or_null(disguise_prop_path) as Node3D
+	if prop == null:
+		showing_prop = false
+		return
+	var model := get_node_or_null(model_path) as Node3D
+	prop.visible = on
+	if model != null:
+		model.visible = not on
+	showing_prop = on
 
 
 ## The clip a boss plays for attack `attack_name`: its own if the model has one, else attack.
